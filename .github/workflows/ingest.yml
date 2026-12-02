@@ -7,7 +7,7 @@ on:
         required: true
         default: text
       source:
-        description: 'glob prefix of the .part files (text mode)'
+        description: 'path prefix of the .part files (text mode)'
         required: false
       target:
         description: 'destination path (text mode)'
@@ -19,37 +19,37 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: concatenate
-        if: inputs.mode == 'text'
-        run: |
-          set -euo pipefail
-          mkdir -p "$(dirname "$INPUTS_TARGET")"
-          cat $INPUTS_SOURCE*.part > "$INPUTS_TARGET"
-          rm -f $INPUTS_SOURCE*.part
+      - name: assemble or rebuild
         env:
-          INPUTS_SOURCE: ${{ inputs.source }}
-          INPUTS_TARGET: ${{ inputs.target }}
-      - name: rebuild assets
-        if: inputs.mode == 'assets'
+          MODE: ${{ inputs.mode }}
+          SOURCE: ${{ inputs.source }}
+          TARGET: ${{ inputs.target }}
         run: |
-          set -euo pipefail
-          cd ironbloom && npm ci --no-audit --no-fund
-          mkdir -p vendor assets/fonts
-          cp node_modules/three/build/three.module.js vendor/three.module.js
-          cp node_modules/three/build/three.core.js vendor/three.core.js
-          cp node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2 assets/fonts/
-          cp node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2 assets/fonts/
-          cp node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-700-normal.woff2 assets/fonts/
-          cd ../tools && npm ci --no-audit --no-fund
-          cd .. && node tools/make-armor.mjs
-          ls -l ironbloom/vendor ironbloom/assets/fonts
-          du -sh ironbloom/assets/armor
+          set -euxo pipefail
+          if [ "${MODE}" = "assets" ]; then
+            cd ironbloom
+            npm ci --no-audit --no-fund
+            mkdir -p vendor assets/fonts
+            cp node_modules/three/build/three.module.js vendor/three.module.js
+            cp node_modules/three/build/three.core.js vendor/three.core.js
+            for w in 400 600 700; do
+              cp "node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-${w}-normal.woff2" assets/fonts/
+            done
+            cd ..
+            node tools/make-armor.mjs
+          else
+            mkdir -p "$(dirname "${TARGET}")"
+            cat "${SOURCE}"*.part > "${TARGET}"
+            rm -f "${SOURCE}"*.part
+          fi
+          ls -l ironbloom/vendor ironbloom/assets/fonts || true
+          du -sh ironbloom/assets/armor || true
       - name: commit
         run: |
           set -euo pipefail
           git config user.name "ironbloom-ingest"
           git config user.email "ingest@users.noreply.github.com"
           git add -A
-          if git diff --cached --quiet; then echo 'nothing to commit'; exit 0; fi
-          git commit -m "ingest: ${{ inputs.mode }}"
+          if git diff --cached --quiet; then echo nothing to commit; exit 0; fi
+          git commit -m "ingest"
           git push
