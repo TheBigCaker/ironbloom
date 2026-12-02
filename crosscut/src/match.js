@@ -2,7 +2,7 @@
 // It owns the rounds, the clock, thrown things in the air, and the record of what
 // happened. It knows nothing about pixels.
 
-import { RULES, WORLD, WEAPONS, CLASSES, CAM, UNARMED, STORM, BRAMBLE } from './config.js';
+import { RULES, WORLD, WEAPONS, CLASSES, CAM, UNARMED, STORM, BRAMBLE, ANODOS } from './config.js';
 import { Fighter, resolve, seg_dist } from './body.js';
 import { Brain } from './brain.js';
 
@@ -86,11 +86,21 @@ export class Match {
     // where a wall stands, and whose it is. The whip reads this: while the bramble
     // is up the lash is thrown from it, not from the shoulder.
     for (const f of this.fighters) { f.wall_x = null; f.wall_hp = null; f.wall_max = null; f.wall_chain = 0; }
+    // WHOSE SEASON IT IS. The seed one body has open is felt across the ring: her
+    // winter is his shorter stride and her longest night is his lighter hand, so
+    // each body is told what the other one is holding.
+    this.a.anodos_foe = this.b.anodos;
+    this.b.anodos_foe = this.a.anodos;
     for (const w of this.walls) {
       w.owner.wall_x = w.x;
       w.owner.wall_hp = w.hp;
       w.owner.wall_max = w.max;
       w.t = (w.t || 0) + dt;           // the wall's own clock: the chain window reads it
+      // SPRING. The second seed is the bramble's own season: it grows back the health
+      // he has already taken out of it, up to what it was planted with.
+      // A wall already at nothing is dead, not regrowing: spring brings a bramble
+      // back, it does not raise one his last cut has taken.
+      if (w.owner.anodos === 2 && w.hp > 0) w.hp = Math.min(w.max, w.hp + ANODOS.regen * dt);
       // how deep into a string the wall already is, while it is still live: the brain
       // burns on this, because his next blow is the one that takes the seed for good
       w.owner.wall_chain = w.chain && w.t - w.chain.at <= BRAMBLE.chain_window
@@ -152,7 +162,7 @@ export class Match {
           const dmg = w.chain.dmg * BRAMBLE.chain_share;
           if (dmg > 0.5) {
             const dir = Math.sign(w.owner.x - w.chain.from.x) || 1;
-            w.owner.take_hit({ power: dmg, dir, stun: 0, cut: 'mid', from: w.chain.from });
+            w.owner.take_hit({ power: dmg, dir, stun: 0, cut: 'mid', from: w.chain.from, chain: false });
             this.events.push({ type: 'wall_chain', wall: w, dmg, hits: w.chain.hits });
           }
         }
@@ -348,6 +358,10 @@ export class Match {
     if (!seed || seed.spent || f.wall_lost) return false;
     if (this.walls.some((w) => w.owner === f)) return false;
     seed.spent = true;
+    // THE YEAR TURNS ON THE PLANTING. One wall is one seed and the six seeds are the
+    // year: this planting opens the full moon, the next spring, and the sixth wraps
+    // back to the first. The way to summer is the torch, not the clock.
+    f.seed_tier = (f.seed_tier % ANODOS.turn) + 1;
     const x = f.x + f.facing * BRAMBLE.reach;
     this.walls.push({ owner: f, x, hp: BRAMBLE.hp, max: BRAMBLE.hp });
     this.events.push({ type: 'wall', x, owner: f });

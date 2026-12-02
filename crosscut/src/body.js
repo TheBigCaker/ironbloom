@@ -5,7 +5,7 @@
 // Drawing costs the seconds a real arm needs. A bow needs a held hand, a pilum
 // leaves the hand for good, and neither is free.
 
-import { BODY, WEAPONS, CUTS, WORLD, UNARMED, CAM, TRAITS, STORM, HANDS, THROW, MAX_BELT, CC, PYTHIAN, WING, RAM, BRAMBLE } from './config.js';
+import { BODY, WEAPONS, CUTS, WORLD, UNARMED, CAM, TRAITS, STORM, HANDS, THROW, MAX_BELT, CC, PYTHIAN, WING, RAM, BRAMBLE, ANODOS } from './config.js';
 import { Anatomy } from './tissue.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -138,6 +138,13 @@ export class Fighter {
     this.wall_max = null;
     this.wall_chain = 0;    // how deep into his string the standing wall is: the brain burns on it
     this.wall_lost = false;
+    // ANODOS: SHE IS THE SEASON. Six seeds are the year and the tier is which one
+    // is open — turned by the planting, wrapping at six. The other body's open seed
+    // is published by the match, because winter and the longest night are read off
+    // the body across the ring and not off her own.
+    this.seed_tier = 0;
+    this.anodos_foe = 0;
+    this.hit_chain = null;  // his run on her body: the same string a wall carries
     this.cc_free = 0;       // the crown's held window: no stun, no root
     this.iai_pending = [null, null];
     this.move = null;
@@ -380,6 +387,28 @@ export class Fighter {
     if (!this.cls.storm) return 'none';
     const w = this.slot ? WEAPONS[this.slot.id] : null;
     return w && w.storm ? 'storm' : 'mist';
+  }
+
+  // ANODOS, THE ASCENT. She is the season: six seeds, one year, and the tier says
+  // which seed is open. Read off the body like every other aura and never set by a
+  // key. The first three seeds are hers (the full moon, spring, summer) and the last
+  // three are the weather she brings (fall, winter, no moon).
+  get anodos() { return this.aura === 'anodos' ? this.seed_tier : 0; }
+  // What her feet are worth this season: the full moon is a longer stride, winter is
+  // a shorter one for whoever is standing across from her.
+  get move_mul() {
+    let m = 1;
+    if (this.anodos === 1) m += ANODOS.speed;
+    if (this.anodos_foe === 5) m -= ANODOS.slow;
+    return m;
+  }
+  // What her hand is worth: summer lands heavier, and the longest night takes
+  // something out of the arm that lands on her.
+  get hit_mul() {
+    let m = 1;
+    if (this.anodos === 3) m += ANODOS.power;
+    if (this.anodos_foe === 6) m -= ANODOS.weaken;
+    return m;
   }
 
   // The main hand is holding something that wants both hands on it — a polearm or
@@ -776,6 +805,10 @@ export class Fighter {
       return;
     }
     const b = this.body;
+    // ANODOS ON THE FEET. A season is not a stat sheet: it is a longer or a shorter
+    // stride and a faster or a slower shift of weight, and it is the same mobility
+    // the gait already derives from the leg.
+    const mm = this.move_mul;
 
     // A SNARE is a root and nothing else: the feet are pinned, the hands are free,
     // and he can still draw, cut, cam and answer from where he stands. A STAGGER is
@@ -792,7 +825,7 @@ export class Fighter {
     // into it is the only thing that puts a body off a committed line.
     const sx = rooted ? 0 : (a.sx || 0);
     if (Math.abs(sx) > 0.2) {
-      this.lane = clamp(this.lane + sx * STRAFE_SPEED * WORLD.dt, -1, 1);
+      this.lane = clamp(this.lane + sx * STRAFE_SPEED * mm * WORLD.dt, -1, 1);
       this.still = 0;
     }
     if (!rooted && (a.roll || a.dodge)) this.start_roll(a);
@@ -826,9 +859,9 @@ export class Fighter {
     if (lift_req >= 0 && this.feet[1 - lift_req].planted) {
       const target = this.feet[1 - lift_req].side;
       const dir = Math.sign(target - this.weight) || target;
-      this.weight = clamp(this.weight + dir * b.shift_speed * 1.7 * WORLD.dt, -1, 1);
+      this.weight = clamp(this.weight + dir * b.shift_speed * 1.7 * mm * WORLD.dt, -1, 1);
     } else {
-      const shift = clamp(go, -1, 1) * b.shift_speed * WORLD.dt;
+      const shift = clamp(go, -1, 1) * b.shift_speed * mm * WORLD.dt;
       this.weight = clamp(this.weight + shift * 1.4, -1, 1);
     }
     this.crouch = lerp(this.crouch, a.y < -0.3 ? 0.16 : 0, 0.18);
@@ -880,7 +913,7 @@ export class Fighter {
           const stride = (leg * Math.sin(hip_now)) / b.lift_time;
           // the ankle is the last link: a leg that cannot plantarflex pushes less
           const push = 0.7 + 0.3 * Math.min(1, act.leg[i].ankle / 0.55);
-          const travel = go * stride * push * Math.min(1, act.force) * footed * WORLD.dt;
+          const travel = go * stride * push * Math.min(1, act.force) * footed * mm * WORLD.dt;
           this.x += travel;
           f.x += travel * 1.2;
           f.y = 0.10 + 0.06 * Math.sin(Math.PI * clamp((f.lift - 0.25) / 0.75, 0, 1));
@@ -1495,7 +1528,7 @@ export class Fighter {
     return Math.min(seconds * mult, CC.cap);
   }
 
-  take_hit({ power, dir, stun, cut, region, from = null, cc = null }) {
+  take_hit({ power, dir, stun, cut, region, from = null, cc = null, chain = true }) {
     // THE MIRROR, one use. It does not soak the blow, it returns it: the move that
     // found him arrives on the body that threw it, whole. The bounce carries
     // from:null, so a mirror on the other side cannot bat it back again.
@@ -1506,6 +1539,30 @@ export class Fighter {
       this.last_ability = 'reflect';
       from.take_hit({ power, dir: -dir, stun, cut, region, from: null });
       return false;
+    }
+    // ANODOS ARRIVES WITH THE BLOW. Her summer is a heavier hand, her winter is a
+    // shorter stride on the other side of the ring, and her longest night takes
+    // something out of the arm that lands on her.
+    if (from && from !== this && from.hit_mul) power *= from.hit_mul;
+    // A STRING ON A BODY IS A STRING. The 1% a count is not a property of the
+    // bramble, it is a property of a run: each landed blow inside the window is one
+    // count, each count lands 1% heavier and costs the body 1% of its steadiness,
+    // and the run is three blows long whether or not a wall was ever involved. A
+    // chain that never touches the wall gets exactly the wall's treatment.
+    // `chain: false` sits a blow out — the one a broken wall conducts is the wall's
+    // string arriving on her, not a new string opening.
+    if (chain && from && from !== this) {
+      const now = this.clock;
+      if (!this.hit_chain || this.hit_chain.from !== from
+          || now - this.hit_chain.at > BRAMBLE.chain_window) {
+        this.hit_chain = { at: now, hits: 0, from };
+      }
+      this.hit_chain.at = now;
+      if (this.hit_chain.hits < BRAMBLE.chain_len) {
+        this.hit_chain.hits++;
+        power *= 1 + BRAMBLE.chain_power * (this.hit_chain.hits - 1);
+        this.stagger = Math.max(this.stagger, BRAMBLE.chain_stability * this.hit_chain.hits);
+      }
     }
     this.tissue.hit(power);
     let p = power;
@@ -1545,6 +1602,9 @@ export class Fighter {
     // as that lasts nothing new gets to buy its time.
     if (this.cc_free <= 0) this.stun = Math.max(this.stun, this.cc_dose(cc || cut || 'hit', stun));
     this.stagger = Math.max(this.stagger, stun * 0.6);
+    // FALL. The fourth seed is the drop: everything that lands on a body shakes more
+    // of its footing loose than the blow itself would.
+    if (from && from !== this && from.anodos === 4) this.stagger = Math.max(this.stagger, ANODOS.stagger);
     this.flash = 1;
     this.still = 0;
     this.vx += dir * p * 0.05;

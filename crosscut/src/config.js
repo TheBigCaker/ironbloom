@@ -124,6 +124,22 @@ export const BRAMBLE = {
   chain_stability: 0.01,  // and costs her 1% of her steadiness per count: hiding behind it is a bad plan
 };
 
+// ANODOS, THE ASCENT. Her aura, and the only one in the game that changes over a
+// fight: six seeds are the year (the six she ate), and the tier says which one is
+// open — one per planting, wrapping at the sixth. The first three seeds are hers
+// and the last three are the weather she brings. It is a stance read off the body,
+// never a key: this is what she IS, the way the cloud is what Susanoo is.
+export const ANODOS = {
+  turn: 6,         // the year has six seeds and then it is the full moon again
+  seeds: ['full moon', 'spring', 'summer', 'fall', 'winter', 'no moon'],
+  speed: 0.12,     // 1 · full moon: her stride, her weight shift, her side-step
+  regen: 1.0,      // 2 · spring: the bramble grows back this much health a second
+  power: 0.12,     // 3 · summer: her lines land this much heavier
+  stagger: 0.07,   // 4 · fall: every blow that lands on a body shakes this much loose
+  slow: 0.12,      // 5 · winter: the body across from her walks this much slower
+  weaken: 0.10,    // 6 · no moon: and its hand lands this much lighter
+};
+
 // Every weapon is somebody's answer to a specific problem. The trait is what makes
 // it that weapon and not a stat line: it changes how the steel behaves.
 export const TRAITS = {
@@ -617,6 +633,9 @@ export const CLASSES = [
     // a body that has been pinned.
     trinkets: ['pomegranate', 'crown'],
     wall: true,          // she plants the seed and walks through what it grows
+    // ANODOS, THE ASCENT — her aura, and the only one that turns during a fight.
+    // Six seeds are the year and the planting advances it. See ANODOS.
+    aura_id: 'anodos',
     moves: [
       { id: 'chthonic_reap', label: 'CHTHONIC REAP', keys: ['rk', 're'], power: 1.22 },
       { id: 'bramble_wall', label: 'BRAMBLE WALL', keys: ['lk', 'lf'], wall: true },
