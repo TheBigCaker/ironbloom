@@ -17,7 +17,7 @@
     "id": "male_base",
     "sex": "male",
     "build": "base",
-    "label": "male \u00b7 medium"
+    "label": "male · medium"
    },
    "hip": {
     "w": 1,
@@ -57,7 +57,7 @@
     "id": "female_base",
     "sex": "female",
     "build": "base",
-    "label": "female \u00b7 medium"
+    "label": "female · medium"
    },
    "hip": {
     "w": 1.18,
@@ -103,7 +103,7 @@
      "id": "male_base",
      "sex": "male",
      "build": "base",
-     "label": "male \u00b7 medium"
+     "label": "male · medium"
     }
    },
    {
@@ -114,7 +114,7 @@
      "id": "female_base",
      "sex": "female",
      "build": "base",
-     "label": "female \u00b7 medium"
+     "label": "female · medium"
     }
    }
   ],
@@ -125,7 +125,7 @@
      "id": "male_base",
      "sex": "male",
      "build": "base",
-     "label": "male \u00b7 medium"
+     "label": "male · medium"
     },
     "bellies": 247,
     "tris": 34580,
@@ -306,7 +306,7 @@
      "id": "female_base",
      "sex": "female",
      "build": "base",
-     "label": "female \u00b7 medium"
+     "label": "female · medium"
     },
     "bellies": 247,
     "tris": 34580,
