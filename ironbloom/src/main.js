@@ -219,11 +219,17 @@ function draw() {
 function loop_line(tag) {
   const b = match.brains[tag === 'A' ? 0 : 1];
   const L = b && b.loop;
-  if (!L) return '  loop: (no policy layer)';
+  if (!L) return ['  loop: (no policy layer)'];
   const f = (x) => (Number.isFinite(x) ? x.toFixed(2) : '--');
   const R = L.read || {};
-  return `  loop: ${L.step} of ${L.pair} (not ${L.complement})   adv ${f(L.shape.advance)}  pressure ${f(L.pressure)}\n` +
-    `  affect: arousal ${f(R.arousal)}  stress ${f(R.stress)}  uninhibited ${f(R.uninhibited)}  detached ${f(R.detached)}  sluggish ${f(R.sluggish)}  unsteady ${f(R.unsteady)}`;
+  // two short lines rather than one long one: the panel is 700 px and the mono
+  // face is 7.2 px a character, so a single affect line had its last three
+  // numbers cut off at the edge
+  return [
+    `  loop: ${L.step} of ${L.pair} (not ${L.complement})   adv ${f(L.shape.advance)}  pressure ${f(L.pressure)}`,
+    `  affect: arousal ${f(R.arousal)}  stress ${f(R.stress)}  uninhibited ${f(R.uninhibited)}`,
+    `          detached ${f(R.detached)}  sluggish ${f(R.sluggish)}  unsteady ${f(R.unsteady)}`,
+  ];
 }
 
 function draw_chem(c, v) {
@@ -237,7 +243,7 @@ function draw_chem(c, v) {
       `  tone ${n(e.tone)}   pain_gate ${n(e.pain_gate)}`,
       `  hydro: pressure ${n(h.pressure)}  compliance ${n(h.compliance)}  tension ${n(h.tension)}  supply ${n(h.supply)}`,
       `  fascia gain ${n(t.fascia.thoracolumbar.gain)}  compliance ${n(t.fascia.thoracolumbar.compliance)}  vein bias ${n(t.veins.femoral[0].supply_bias)}`,
-      loop_line(tag),
+      ...loop_line(tag),
     ];
   };
   const rows = [...lines(match.a, 'A'), ...lines(match.b, 'B')];
