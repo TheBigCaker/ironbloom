@@ -1,0 +1,8 @@
+gcc-14-base
+libbsd0
+libc6
+libexpat1
+libgcc-s1
+libmd0
+libpcre2-8-0
+libselinux1
