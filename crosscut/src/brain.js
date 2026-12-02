@@ -2,7 +2,7 @@
 // the player has: to move it must dump weight onto one foot and pick up the other.
 // Everything it does goes through the same command object a keyboard produces.
 
-import { WORLD, WEAPONS, CUTS, WING, BRAMBLE } from './config.js';
+import { WORLD, WEAPONS, CUTS, WING, BRAMBLE, GRAPPLE } from './config.js';
 
 const REACT = [0.42, 0.24, 0.15];
 
@@ -13,7 +13,7 @@ const blank = () => ({
   next: false, sheathe: false, reset: false,
   lh_down: false, rh_down: false,
   sx: 0, roll: false, dodge: false,
-  crown: false,
+  crown: false, grab: false,
 });
 
 export class Brain {
@@ -115,6 +115,9 @@ export class Brain {
         // backing off to change weapons is a luxury of distance. In the clinch a
         // body that walks backwards is a body being hit, so he stands and does it.
         a.x = this.walk(self, dist > 1.6 ? -toward : 0); break;
+      case 'grapple':
+        // the hold is the movement: lean into the body, not the ground
+        a.x = toward; break;
       case 'strike':
       case 'strike_far': {
         // Footwork, not a charge: every cut in this game needs a balanced body,
@@ -183,6 +186,12 @@ export class Brain {
     // ---- actions --------------------------------------------------------
     const idle = self.hands_idle && !self.drawing && self.sheathe_t <= 0;
 
+    // THE GRAPPLE IS THE OTHER REACH. A body that already has a hand on it reaches
+    // back with the same press the grabber used — the hold is a contest, not a lock.
+    if ((self.grappled_by || self.mode === 'grapple') && !self.grapple && self.grapple_hand(0)) {
+      this.key('grab', 0.05);
+    }
+
     // only when the hand is actually empty: a stale mode must not cycle the belt
     // The draw is the attack. A hand press draws *and* queues the cut that lands
     // as the steel clears, so the bot gets the iai bonus and its draw puts a line
@@ -244,8 +253,8 @@ export class Brain {
     if (idle && self.trinkets.eagle && !self.trinkets.eagle.spent && self.loose_count > 0) this.key('eagle', 0.05);
 
     // THE POMEGRANATE. A wall is planted in the middle distance, where it is a
-    // barrier and the hand the whip is thrown from. One seed, spent in the
-    // planting: she does not replant what is already up.
+    // barrier with its own vines. One seed, spent in the planting: she does not
+    // replant what is already up.
     this.wall_cd = Math.max(0, this.wall_cd - dt);
     const seed = self.trinkets.pomegranate;
     if (idle && seed && !seed.spent && !self.wall_lost && self.wall_x == null
@@ -288,7 +297,7 @@ export class Brain {
     // A HARVEST LINE. The cut that crosses her bramble is the one that pays her:
     // the wall stops it, so it is a cut spent on her own body instead of his.
     if (this.mode === 'harvest' && idle && self.balanced()
-        && self.weapon.harvest > 0 && self.wall_x != null
+        && self.weapon.wall_bank && self.wall_x != null
         && Math.abs(self.x - self.wall_x) <= self.weapon.reach * 0.95) {
       // never the last of it: a cut that empties the wall kills the seed with it
       const take = Math.min(self.wall_hp, self.weapon.harvest * BRAMBLE.drain);
@@ -463,6 +472,9 @@ export class Brain {
       return;
     }
 
+    // A HAND ALREADY ON A BODY KEEPS IT: the hold is the plan until it resolves.
+    if (self.grapple || self.grappled_by) { this.mode = 'grapple'; return; }
+
     // A STRING IS NOT A PERSEPHONE RULE. A body that has already landed this beat of a
     // run keeps the run: the next blow inside the window is worth more than the one
     // before it, so the plan is the cut — not a swap, not a retreat, not a hesitation.
@@ -504,6 +516,10 @@ export class Brain {
     // a body in draw is a body that cannot answer
     const punish = foe.drawing || foe.sheathe_t > 0 || foe.stun > 0.1;
 
+    // THE BODY IS A TARGET TOO. A hand can reach for it instead of the belt, and the
+    // clinch is where a surprised or shorter-armed body's steel stops being the answer.
+    if (this.grapple_want(self, foe, dist)) { this.mode = 'grapple'; return; }
+
     if (self.drawing || self.hand_slot < 0) { this.mode = 'draw'; }
     // A bow inside its own range is not a bow: the archer has to put it away and
     // fight. This used to fall into 'draw', which with the bow already drawn meant
@@ -533,6 +549,20 @@ export class Brain {
     // not without something to hesitate about
     if (this.level === 0 && !this.press && Math.random() < 0.18) this.wait = 0.25;
     if (this.wait > 0 && !this.press) this.mode = 'space';
+  }
+
+  // WHEN TO REACH FOR THE BODY. An empty hand has no other line, so inside the arm
+  // it takes the body. A hand full of steel only reaches for the body on the two
+  // chassis that train it, and only when the clinch is the answer rather than the
+  // choice: a punish, or a weapon that cannot answer the range it is standing in.
+  grapple_want(self, foe, dist) {
+    if (self.grapple || self.ko || self.stun > 0) return false;
+    if (!self.grapple_hand(0)) return false;
+    if (dist > GRAPPLE.reach * 1.15) return false;
+    if (self.hand_slot < 0) return true;
+    const punish = foe.drawing || foe.sheathe_t > 0 || foe.stun > 0.1 || foe.stagger > 0.15;
+    const outranged = (foe.weapon ? foe.weapon.reach : 0) > (self.weapon.reach || 0) * 1.3;
+    return !!self.cls.grapple_armed && (punish || outranged);
   }
 
   // THE BLOOD BANK, AS A TACTIC. A wall is her hp in a second body, and the
@@ -572,7 +602,7 @@ export class Brain {
     if (whp == null) return false;
     return self.slots.some((s, i) => {
       const w = WEAPONS[s.id];
-      if (!w || !w.harvest || s.spent || self.holstered(i)) return false;
+      if (!w || !w.wall_bank || s.spent || self.holstered(i)) return false;
       return whp - Math.min(whp, w.harvest * BRAMBLE.drain) >= BRAMBLE.keep;
     });
   }
@@ -626,17 +656,16 @@ export class Brain {
     return found;
   }
 
-  // What to cut it with: the highest harvest in the belt. The sickle is the
-  // harvester's hook and the scepter is the rod she can swing through her own
-  // wall; the whip's 30 is a way of staying in touch, not a bank.
+  // What to cut it with: the hook, and only the hook. The rod passes through her own
+  // bramble and the whip is her own arm; neither takes its health.
   bank_slot(self) {
-    let best = null;
+    let found = null;
     self.slots.forEach((s, i) => {
       const w = WEAPONS[s.id];
-      if (!w || !w.harvest || s.spent || self.holstered(i)) return;
-      if (!best || w.harvest > best.h) best = { i, h: w.harvest };
+      if (found !== null || !w || !w.wall_bank || s.spent || self.holstered(i)) return;
+      found = i;
     });
-    return best ? best.i : null;
+    return found;
   }
 
   // How many of a weapon's own blows actually fit inside one chain window. A string is

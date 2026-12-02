@@ -207,13 +207,17 @@ it is not also a weapon. Swords and hammers keep the hand free and pay for it.
 **The empty grip is a weapon.** With nothing left to draw, the hand press is a cut
 with `UNARMED`, a real line on the same cam rules as steel.
 
-**The draw wheel.** A draw belongs to a hand (`start_draw(hand, index)`). Press an
-empty hand and it reaches for its natural pick — the last thing that hand drew,
-else the first thing its side of the belt allows. For the first 0.18 s the hand is
-still travelling, and the yaw (`a.yaw`: pad right stick, or ← / →) chooses which
-sheath it arrives at; no yaw means it goes where it went last. The wheel is shown
-while the hand is in the air. The back hand's own reach is `F`; a cut press while
-it is on the haft is a cut, delivered by the driving hand.
+**The draw wheel, on every body.** A draw belongs to a hand (`start_draw(hand,
+index)`). Press an empty hand and it reaches for its natural pick — the last thing
+that hand drew, else the first thing its side of the belt allows. The hand is
+*aimed* by the direction control: `a.yaw` reads the pad's right stick, else
+`,` / `.`, else the walk stick itself (`A` / `D`), because a hand reaching out
+follows the body's hands. The aim is live for the whole reach (clamped to the
+draw), not the first fifth of a second. No aim means it goes where it went last.
+The wheel is drawn for *both* fighters — while a hand is in the air, and while the
+front hand is empty, so the wheel is the belt read out, not a menu that appears
+after a press. The back hand's own reach is `F`; a cut press while it is on the
+haft is a cut, delivered by the driving hand.
 
 **Iaijutsu angles.** A hand with the `iai` ability banks the stick angle all the
 way through the draw, so the cut is thrown on the angle the hand turned to while
@@ -302,10 +306,42 @@ the body — forward input is ignored until the foot lands — and it is what ta
 body out of the lane a cut is in, because `resolve` already misses anything more
 than `LANE_REACH` out of line.
 
-**The wheel has its own axis.** `,` and `.` (or a pad's right stick) turn the draw
-wheel; `←` / `→` only lean. These were one axis until now, which meant that
-leaning to set up a side-step silently changed which sheath the hand reached for.
-The body's lean and the hand's choice are two decisions and they get two axes.
+**The wheel reads the direction control.** `A` / `D` (and the pad's left stick, and
+`, ` / `. as a fine axis) aim the hand; `←` / `→` only lean. These were one axis
+until now, which meant that leaning to set up a side-step silently changed which
+sheath the hand reached for. The body's lean and the hand's choice are two
+decisions and they get two axes — but the hand follows the same stick the body
+walks with, since both are one direction control.
+
+## The grapple (implemented)
+
+A hand can reach for the *body* instead of the belt, and after that it is the same
+machinery a cut runs on — a reach that commits a hand, a score, a bind, a winner.
+What changes is what the line lands on: leverage instead of tissue. "Of two
+swordsmen of equal stature and equal sword ability, the better grapple will win" —
+the hold is not a coin, it is a score.
+
+- **Reach.** `GRAPPLE.reach` is 0.80 m from the chest — the arm, not the steel —
+  and closing takes `GRAPPLE.reach_time` (0.16 s). It is universal with an empty
+  hand; Susanoo and Jupiter can also take hold with steel in the fist, at
+  `GRAPPLE.armed` (0.72) of the grip, because a hand full of a weapon cannot
+  close as hard. Persephone and Apollo only ever grab with an empty hand.
+- **Score.** `mass^(1/2)`, footing (`balanced()`), the direction control read as
+  weight (`push`: leaning into the hold loads it, leaning away gives it up), and the
+  stagger the body is carrying. A heavy chassis is leverage; a body off its feet
+  cannot push `GRAPPLE.brace`.
+- **The hold.** Pressure is the *difference* between two scores
+  (`|sa − sb| / GRAPPLE.power`), so two equal bodies load nothing — that is the
+  deadlock, and after `GRAPPLE.break_after` (2.4 s) both let go with a stagger and
+  no damage. A body that has been grabbed but never grabbed back still braces at
+  `GRAPPLE.held`, and a hold it out-pushes breaks after `GRAPPLE.defend_break`.
+- **The stance goes where the weight goes.** The losing body is walked toward the
+  winner at `GRAPPLE.slip` (its feet go with it — it is a slide, not a step), and
+  when the pressure fills (`gain >= 1`) the winner throws it: `GRAPPLE.throw` into
+  the tissue, a stagger, and the thrower keeps the initiative. Any landed line
+  breaks the hold: a grapple is not a lock to sit in.
+
+Section 28 pins the reach, the score, the throw and the deadlock.
 
 ## The kits: four weapons to a titan
 
@@ -734,9 +770,12 @@ are one object:
 - **a blood bank** — her own harvest line into her own bramble takes its health and
   puts it in her body (`bramble_cut`, `Anatomy.heal`: 12.6 wall hp per sickle cut,
   80 hp in the wall, which is 80 hp of her bar if she drains the whole thing);
-- **the hand the whip is thrown from** — while a wall of hers stands `tip_now`
-  starts the lash at the wall, not the shoulder. That is her range; with no wall up
-  the whip is a line from her own hand like anything else;
+- **a hedge that fights** — while a wall of hers stands it grows vines, and they
+  lash whoever stands at it on the wall's own clock (`BRAMBLE.vine`). No hand of
+  hers is on it: that is her dual wield, the wall keeping the near body busy while
+  she works with a weapon in her own hands. Her own steel passes through the
+  bramble; the rod passes through it; only the sickle harvests it; the torch burns
+  it back to a seed;
 - **a seed she can take back** — burning her own wall with her torch takes it down
   whole and unspends the pomegranate. The torch is the **only** way back.
 
@@ -789,11 +828,11 @@ same time.
 The **key scepter** carries `wall_pierce`: its line crosses a wall the way she walks
 through it.
 
-The whip is thrown from the wall only while the wall is **ahead of her**, toward the
-body it is aimed at. Once she has walked past her own bramble the wall is behind her,
-and a lash that starts back there is a lash thrown backwards — it can never land, so
-`tip_now` falls back to her own hand. "From herself" is what a whip is with no wall
-on its side. Section 26 pins both the throw from the wall and the throw past it.
+**Only the hook harvests the wall.** `bramble_cut` takes health only for a weapon
+with `wall_bank` — the sickle. The key scepter carries `wall_pierce` and swings
+through the wall, the torch has `burn`, and the whip is her own arm from her own
+hand; if any of them could take the bramble's health the bank would not be the
+sickle's alone. Section 26 pins all four hands.
 
 The **crown** is a break in both senses: `O` clears stun, stagger and root and holds
 the body clear of new stun and new roots for 1.2 s. It is read *before* the stun

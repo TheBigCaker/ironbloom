@@ -5,7 +5,7 @@
 // Drawing costs the seconds a real arm needs. A bow needs a held hand, a pilum
 // leaves the hand for good, and neither is free.
 
-import { BODY, WEAPONS, CUTS, WORLD, UNARMED, CAM, TRAITS, STORM, HANDS, THROW, MAX_BELT, CC, PYTHIAN, WING, RAM, BRAMBLE, ANODOS, seed_tier_of } from './config.js';
+import { BODY, WEAPONS, CUTS, WORLD, UNARMED, CAM, TRAITS, STORM, HANDS, THROW, MAX_BELT, CC, PYTHIAN, WING, RAM, BRAMBLE, ANODOS, GRAPPLE, seed_tier_of } from './config.js';
 import { Anatomy } from './tissue.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -131,7 +131,7 @@ export class Fighter {
     this.drag = null;       // { t, total, dir, dist } while a hook has hold of him
     this.roll_cd = 0;
     this.want_wall = false; // Persephone asks the match to plant
-    // the bramble: where her standing wall is (the whip is thrown from it), and
+    // the bramble: where her standing wall is (it grows its own vines), and
     // whether the pomegranate has been lost — a wall an enemy takes down is not a
     // wall she gets to grow again this round
     this.wall_x = null;
@@ -139,6 +139,13 @@ export class Fighter {
     this.wall_max = null;
     this.wall_chain = 0;    // how deep into his string the standing wall is: the brain burns on it
     this.wall_lost = false;
+    // THE GRAPPLE. A hand can reach for the body instead of the belt: the same
+    // reach a draw is, the same committed movement, and the same contest a cut has
+    // — except the line it wins lands on the other body's balance, not its tissue.
+    this.grapple = null;      // { hand, phase, t, total, armed, push, gain, held }
+    this.grappled_by = null;  // the body whose hand is on this one
+    this.grapple_broken = false;
+    this.wheel_yaw = 0;       // where the direction control is pointing the hand
     // ANODOS: SHE IS THE SEASON. The six seeds are six bands of her own bar, so the
     // tier is not a counter at all — it is where she is standing on her health. The
     // other body's open seed is published by the match, because winter and the longest
@@ -513,6 +520,41 @@ export class Fighter {
     return true;
   }
 
+  // THE GRAPPLE IS THE OTHER REACH. A grab is a committed movement of one hand, and
+  // it can only close on a body inside the arm. An empty hand can always take hold;
+  // a hand full of steel only for the chassis built for it, and it holds worse —
+  // the weapon is what the grip costs.
+  grapple_hand(hand = 0) {
+    if (this.ko || this.stun > 0 || this.drawing || this.sheathe_t > 0 || this.grapple) return false;
+    const h = this.hold[hand];
+    if (!h || !this.hands[hand] || this.hands[hand].phase !== 'idle') return false;
+    if (h.state === 'grip') return false;                    // that hand is on a haft
+    if (h.state === 'held' && h.slot >= 0) return !!this.cls.grapple_armed;
+    return true;                                             // an empty hand is universal
+  }
+  begin_grapple(hand = 0) {
+    if (!this.grapple_hand(hand)) return false;
+    const armed = this.hold[hand].state === 'held' && this.hold[hand].slot >= 0;
+    this.grapple = {
+      hand, phase: 'reach', t: 0, total: GRAPPLE.reach_time,
+      armed, push: 0, gain: 0, held: null,
+    };
+    this.last_ability = 'grapple';
+    return true;
+  }
+  // WHAT A HOLD IS WORTH. Not the steel: the hand. Mass is leverage, a body over
+  // its own feet can push, a shaken body cannot, and the direction control is the
+  // weight — leaning into the hold adds pressure, leaning away gives it up.
+  grapple_score() {
+    const armed = this.grapple && this.grapple.armed ? GRAPPLE.armed : 1;
+    const brace = this.balanced() ? 1 : GRAPPLE.brace;
+    const mass = Math.pow(this.body.mass / BODY.mass, 0.5);
+    const push = clamp(this.grapple ? (this.grapple.push || 0) : 0, -1, 1);
+    const lean = Math.max(0.2, 1 + GRAPPLE.shift * push);
+    const shook = 1 - Math.min(0.35, this.stagger * 0.7);
+    return GRAPPLE.power * armed * brace * mass * lean * shook;
+  }
+
   // A board already on the arm is worn, not on the belt: there is nothing at that
   // sheath to draw, and a hand that keeps reaching for it never takes a weapon.
   holstered(k) {
@@ -815,6 +857,18 @@ export class Fighter {
       return;
     }
     const b = this.body;
+    // WHERE THE DIRECTION CONTROL IS POINTING. The draw wheel reads this: the hand
+    // is aimed while it travels, and the HUD shows where it is pointed.
+    this.wheel_yaw = clamp(a.yaw || 0, -1, 1);
+    // THE GRAPPLE IS PRESSED LIKE A DRAW. One press reaches for the body; a second
+    // lets go. Once the hands are on each other the direction control is not a walk,
+    // it is weight: push in to load the hold, lean back to resist.
+    if (a.grab && !this.grapple) this.begin_grapple(0, a);
+    else if (a.grab && this.grapple) { this.grapple = null; this.grappled_by = null; this.last_ability = 'let_go'; }
+    if (this.grapple && this.grapple.phase === 'grip') {
+      this.grapple.push = clamp((a.x || 0) * this.facing, -1, 1);
+      this.weight = clamp(this.weight + this.grapple.push * 1.2 * WORLD.dt, -1, 1);
+    }
     // ANODOS ON THE FEET. A season is not a stat sheet: it is a longer or a shorter
     // stride and a faster or a slower shift of weight, and it is the same mobility
     // the gait already derives from the leg.
@@ -827,7 +881,10 @@ export class Fighter {
     const rooted = this.snare > 0;
     // a side-step is committed: the body is going sideways, not forward
     const sidestep = !!this.strafe_move;
-    const go = rooted || sidestep ? 0 : a.x;
+    // a grip owns the feet: the hold is the movement now, and the direction control
+    // has already been read as weight above
+    const gripped = !!(this.grapple && this.grapple.phase === 'grip');
+    const go = rooted || sidestep || gripped ? 0 : a.x;
     const footed = 1 - Math.min(0.55, this.stagger * 0.85);
 
     // ---- side to side, and the roll ---------------------------------------
@@ -986,11 +1043,11 @@ export class Fighter {
     if (this.drawing) {
       const d = this.drawing;
       // THE WHEEL. A draw is not a menu: the hand is already travelling to the
-      // sheath, and for the first fifth of a second the yaw decides which sheath
-      // it arrives at. No yaw means it goes where it went last. This is also where
-      // an iaijutsu hand banks its angle: the stick is the cut, and nothing on the
-      // body moves while the angle is being chosen.
-      if (d.t <= d.retarget) {
+      // sheath, and for as long as it travels the direction control decides which
+      // sheath it arrives at. No aim means it goes where it went last. This is also
+      // where an iaijutsu hand banks its angle: the stick is the cut, and nothing on
+      // the body moves while the angle is being chosen.
+      if (d.t <= Math.min(d.retarget, d.total)) {
         const yaw = a.yaw || 0;
         if (Math.abs(yaw) > HANDS.wheel.dead) {
           const pick = this.wheel_pick(d.hand, yaw);
@@ -1495,25 +1552,13 @@ export class Fighter {
   tip_now(h) {
     const chest = this.chest;
     const w = WEAPONS[h.weapon] || UNARMED;
-    // THE WHIP FROM THE BRAMBLE. While her wall stands ahead of her, the lash is
-    // thrown from the wall and not from the shoulder: the bramble is the hand, and
-    // its range is hers. NOT once she has walked past it — a wall behind her cannot
-    // lash what is in front of her, and a line that starts back there is a lash
-    // thrown backwards that the air (and the in-arc rule) never lets land. Past her
-    // own bramble she whips from herself, which is what a whip is without a wall.
-    const tgt = this.target ? this.target.chest : null;
-    const toward = tgt ? (Math.sign(tgt.x - this.x) || this.facing) : this.facing;
-    const wall_ahead = this.wall_x != null
-      && (Math.sign(this.wall_x - this.x) || this.facing) === toward;
-    const from_wall = !!(w.from_wall && wall_ahead);
-    const sh = from_wall
-      ? V(this.wall_x, chest.y - 0.05)
-      : V(chest.x + this.facing * 0.12, chest.y - 0.05);
+    // every line starts at the body that throws it. The bramble has its own vines and
+    // they are not a hand: a wall that could throw her whip made her range and her
+    // wall the same object, and she could never hold a second weapon while it worked.
+    const sh = V(chest.x + this.facing * 0.12, chest.y - 0.05);
     const cut = CUTS[h.cut] || CUTS.mid;
     const reach = (h.nova ? w.nova.reach : w.reach) * cut.reach * (h.reach_scale ?? 1);
-    const d = from_wall && tgt
-      ? norm(V(tgt.x - sh.x, tgt.y - sh.y))
-      : (h.arm_dir || h.dir || V(this.facing, 0));
+    const d = h.arm_dir || h.dir || V(this.facing, 0);
     if (h.phase === 'idle') {
       const guard = norm(V(this.facing * 0.7, 0.34));
       const r = Math.min(reach * 0.46, 0.62);
@@ -1625,6 +1670,10 @@ export class Fighter {
     if (from && from !== this && from.anodos === 4) this.stagger = Math.max(this.stagger, ANODOS.stagger);
     this.flash = 1;
     this.still = 0;
+    // A HAND ON A BODY LETS GO WHEN THE BODY IS HIT. A grapple is not a lock: any
+    // line that lands on either body breaks the hold, which is what makes the
+    // clinch a place to be punished and not a place to hide.
+    if (from && from !== this) this.grapple_broken = true;
     this.vx += dir * p * 0.05;
     this.weight = clamp(this.weight - dir * 0.3, -1, 1);
     if (this.hp <= 0) { this.hp = 0; this.ko = true; this.stun = 999; }

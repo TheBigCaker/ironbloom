@@ -69,16 +69,19 @@ export class Input {
       delphi: edge(KEYS.delphi),
       wing: edge(KEYS.wing),
       crown: edge(KEYS.crown),
-      reset: edge('KeyR'),
+      grab: edge(KEYS.grab),
+      reset: edge('Backspace'),
     };
-    // The wheel has its own axis. It used to take the lane keys, which meant that
-    // leaning changed which weapon the hand reached for — the body's lean and the
-    // hand's choice are not the same decision.
+    // THE DIRECTION CONTROL AIMS THE HAND. The draw wheel reads the same stick that
+    // walks the body: push right and the hand arrives at the sheath on that side.
+    // A pad's right stick is the fine axis, `,` / `.` the fine keyboard axis, and the
+    // walk direction is the coarse one — a hand reaching out follows the body's lean.
     const pad = this.pad();
     const stick = pad ? pad.axes[2] : 0;
-    out.yaw = pad && Math.abs(stick) > 0.18
-      ? stick
-      : (this.has(KEYS.yaw_r) ? 1 : 0) - (this.has(KEYS.yaw_l) ? 1 : 0);
+    const turn = (this.has(KEYS.yaw_r) ? 1 : 0) - (this.has(KEYS.yaw_l) ? 1 : 0);
+    out.yaw = pad && Math.abs(stick) > 0.18 ? stick
+      : turn !== 0 ? turn
+      : Math.abs(x) > 0.2 ? x : 0;
     out.pad = !!pad;
     // a queued press is consumed by the body that read it, not by the frame clock
     this.queued.clear();

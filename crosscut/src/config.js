@@ -84,8 +84,11 @@ export const HANDS = {
   // a second weapon in the other hand is weight this swing is carrying. One
   // formula over mass and reach — the pairs change, the physics does not.
   tax: { base: 0.06, k: 0.05, cap: 0.22, slow: 0.6 },
-  // how long into a draw the yaw can still choose which sheath the hand arrives at
-  wheel: { retarget: 0.18, dead: 0.30 },
+  // THE DRAW WHEEL. The direction control aims the hand, and it keeps aiming for
+  // the whole reach: a draw is not a menu you have to hit inside the first fifth of
+  // a second. `retarget` is the aim window (clamped to the draw itself); once the
+  // hand has arrived, nothing turns it.
+  wheel: { retarget: 0.55, dead: 0.30 },
 };
 
 // A SHIELD DOES NOT CUT. A board owns air and rocks a body; the edge that opens
@@ -96,8 +99,8 @@ export const RAM = { into: 0.25 };
 // THE POMEGRANATE. Not a stance and not an aura: one seed she plants, and the wall
 // it grows IS the pomegranate. The bramble does four things and they are one thing:
 // it is a barrier she walks through, a blood bank (harvested, what it holds is hers),
-// the hand the whip is thrown from, and a seed she can take back by burning it with
-// her own torch. Lose it to somebody else's steel and the seed is gone for the
+// a hedge that grows its own vines and fights for her, and a seed she can take back
+// by burning it with her own torch. Lose it to somebody else's steel and the seed is gone for the
 // match — a wall is a decision, not a resource to farm.
 export const BRAMBLE = {
   // 80 is the first number a heavy blade cannot open in three blows: a hammer's cut is
@@ -122,6 +125,17 @@ export const BRAMBLE = {
   stand: 0.85,      // m from the wall she stands to cut through it, on his far side
   keep: 13,         // the floor a harvest never takes the wall below: one cut's worth
                     // of bramble stays standing, because a wall at nothing is a dead seed
+  // THE WALL'S OWN LINE. A standing bramble grows vines, and they lash the body
+  // standing at it on the wall's clock. No hand of hers is on this: that is the
+  // dual wield — the hedge keeps the near body busy while she works with a weapon
+  // in her own hands. She is never a target of her own bramble.
+  vine: {
+    reach: 1.75,    // m from the wall
+    windup: 0.32,   // s of growth before the lash, so a body can step out of it
+    every: 1.70,    // s between lashes once the wall is in reach
+    power: 6,       // a vine is not steel: it rocks and stings
+    stun: 0.08,
+  },
   // WHAT A BROKEN WALL CONDUCTS. Enemy hits on a wall are a string: each hit within
   // chain_window of the one before it is the same run, and when a run takes the wall
   // down, the run lands on her. Her own cuts are never in the run.
@@ -214,6 +228,28 @@ export const PYTHIAN = {
   oracle: 3.0,     // s. Delphi: the next bind in this window is already won
 };
 
+// THE GRAPPLE. A hand can reach for the body instead of the belt, and everything
+// after that is the same physics a cut already runs on — a reach, a line, a bind,
+// leverage and weight — except the line lands on the other body's balance instead
+// of its tissue. "Of two swordsmen of equal stature and equal sword ability, the
+// better grapple will win": the hold is not a coin, it is a score, and the score is
+// mass, footing, the hand's stability and which way the weight is leaning.
+export const GRAPPLE = {
+  reach: 0.80,        // m from the body a hand can find: the arm, not the steel
+  reach_time: 0.16,   // s the hand takes to close — a grab is a committed movement
+  power: 12,          // what an empty hand's hold is worth against a body
+  armed: 0.72,        // a hand full of a weapon cannot close as hard (Susanoo, Jupiter)
+  held: 0.60,         // a body with a hand on it and no grip of its own still braces
+  brace: 0.55,        // off its own feet, a body pushes at this share
+  shift: 0.35,        // the direction control: lean into the hold, or away from it
+  slip: 0.35,         // m/s the losing stance is walked toward the winner
+  gain: 0.9,          // pressure per second at a score advantage of 1.0
+  even: 0.40,         // a score difference under this is a deadlock
+  break_after: 2.4,   // s an even hold lasts before both bodies let go
+  defend_break: 0.8,  // s a held body that is out-pushing the grip lasts
+  throw: { power: 18, stun: 0.60, stagger: 0.50 },   // the slam when pressure fills
+};
+
 // THE WINGS. Not a shield and not a jet: a wingbeat is work, and the aura is what
 // keeps the work aloft. A downstroke carries him up; at the top of the stroke the
 // Pythian light holds him there long enough to bend a bow and loose (a draw is
@@ -254,7 +290,9 @@ export const KEYS = {
   lh: 'KeyQ', rh: 'KeyE', lf: 'KeyZ', rf: 'KeyC',
   lk: 'Digit1', rk: 'Digit3', le: 'Digit2', re: 'Digit4',
   next: 'Tab', sheathe: 'KeyG', off_draw: 'KeyF', strafe: 'KeyV',
-  // the draw wheel's own axis: leaning is not choosing
+  // the grab: the same reach as a draw, aimed at the body instead of the belt
+  grab: 'KeyR',
+  // the draw wheel's own fine axis; the direction control also aims it
   yaw_l: 'Comma', yaw_r: 'Period',
   mirror: 'KeyX', beads: 'KeyB',
   silex: 'KeyT', eagle: 'KeyY',
@@ -432,24 +470,26 @@ export const WEAPONS = {
   // Persephone. It is here because she is the harvest below and it is what she
   // cuts with — a house call, labelled as one.
   // One hand: it is a hook, and the hook is the point. Its harvest is the highest
-  // in the armoury, because the wall it cuts is her own blood.
+  // in the armoury, because the wall it cuts is her own blood — and it is the ONLY
+  // hand that harvests. The rod passes through her bramble, the torch burns it, the
+  // vines fight from it; taking its health is the hook's job alone.
   sickle: {
     label: 'SICKLE', shape: 'sickle', titan: 'persephone', kind: 'the hook', type: 'blade',
     joules: 1600, cut: 130, harvest: 300, reach: 1.30, mass: 1.00, pob: 0.45,
-    draw: 0.40, sheathe: 0.45,
+    draw: 0.40, sheathe: 0.45, wall_bank: true,
     windup: 0.09, extend: 0.09, recover: 0.16, power: 15,
   },
   // PROVENANCE: house, no basis. No myth issues Persephone a whip. It is the house
   // answer to one problem only: she has no way to touch a body that will not come
   // inside the sickle.
-  // THE WHIP IS HER RANGE, AND THE BRAMBLE IS WHERE IT COMES FROM. While a wall of
-  // hers stands the lash is thrown from the wall, not the shoulder — it is why a
-  // wall is worth planting before a body closes. With no wall up it is a line from
-  // her own hand like anything else. A lash is a soft line: it owns very little air.
+  // THE WHIP IS HER OWN RANGE, FROM HER OWN HAND. The bramble used to throw it, which
+  // meant her range and her wall were the same object and she could not hold a second
+  // weapon while the wall worked. The wall now grows its own vines; the lash is hers.
+  // A lash is a soft line: it owns very little air.
   whip: {
     label: 'WHIP', shape: 'whip', titan: 'persephone', kind: 'the reach', type: 'blade',
     joules: 700, cut: 55, harvest: 30, reach: 2.60, mass: 0.30, pob: 0.92,
-    draw: 0.34, sheathe: 0.40, from_wall: true,
+    draw: 0.34, sheathe: 0.40,
     windup: 0.11, extend: 0.09, recover: 0.22, power: 6,
   },
   // PROVENANCE: house, on an attested basis. Hekate is the key-bearer (kleidophoros)
@@ -597,6 +637,9 @@ export const CLASSES = [
     // no off_start: the second blade is DRAWN by the second hand, and the wheel is
     // how it chooses. Both hands reach the whole belt.
     cam_mult: 0.88,      // two lines of steel are harder to keep on the inside
+    // a hand with a haft in it can still take hold of a body: the storm is a
+    // wrestler's frame, and the sword does not make it less of one
+    grapple_armed: true,
     storm: true,         // his cloud: sake-mist, or the storm once a sword is out
     trinkets: ['yata', 'magatama'],
     moves: [
@@ -620,6 +663,8 @@ export const CLASSES = [
     loadout: ['hammer', 'longsword', 'gladius', 'aegis'],
     start_armed: false,
     can_throw: true,     // any blade in his hand is a throw, not just a pilum
+    // the anvil is the other body built to take hold with steel in its fist
+    grapple_armed: true,
     shield_slot: 3,      // the board's slot in the belt, not a hand
     off_pick: ['gladius', 'aegis'],   // what the back hand is allowed to reach
     off_first: 'aegis',              // what it reaches for when the yaw says nothing
