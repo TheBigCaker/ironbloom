@@ -136,6 +136,7 @@ export class Fighter {
     this.wall_x = null;
     this.wall_hp = null;    // what the bank holds: read by the brain, drained by her steel
     this.wall_max = null;
+    this.wall_chain = 0;    // how deep into his string the standing wall is: the brain burns on it
     this.wall_lost = false;
     this.cc_free = 0;       // the crown's held window: no stun, no root
     this.iai_pending = [null, null];

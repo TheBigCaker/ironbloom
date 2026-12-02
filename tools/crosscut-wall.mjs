@@ -16,7 +16,7 @@
 // The wall's health is hers point for point (both sides of the exchange are in the
 // match: bramble_cut gives back `take × BRAMBLE.graft`, and section 26 of
 // crosscut-sim pins a full drain at 55 wall hp → 55 bar hp).
-import { CLASSES, WORLD } from '../crosscut/src/config.js';
+import { CLASSES, WORLD, BRAMBLE } from '../crosscut/src/config.js';
 import { Match } from '../crosscut/src/match.js';
 import { Anatomy } from '../crosscut/src/tissue.js';
 
@@ -48,7 +48,7 @@ const agg = {
   planted: 0, lives: [], eaten: 0, harvest_cuts: 0, bank_s: 0,
   held_s: 0, runs: [], run: 0,
   downs: 0, burns: 0, drains: 0, standing_at_bell: 0, damage_taken: 0,
-  chains: 0, chain_hp: 0, chain_hits: 0,
+  chains: 0, chain_hp: 0, chain_hits: 0, burns_mid: 0,
 };
 
 for (const s of SEEDS) {
@@ -84,7 +84,13 @@ for (const s of SEEDS) {
           // the last of it — the two are the same death
           if (e.by === 'own') agg.drains++; else agg.downs++;
         }
-        else if (e.type === 'wall_gone') agg.burns++;   // the torch: the seed is home
+        else if (e.type === 'wall_gone') {              // the torch: the seed is home
+          agg.burns++;
+          // ...and taken while his string was still live on it: the brain reading the
+          // combo rather than waiting for the blow that would have killed the seed
+          if (e.wall && e.wall.chain
+              && (e.wall.t || 0) - e.wall.chain.at <= BRAMBLE.chain_window) agg.burns_mid++;
+        }
         else if (e.type === 'wall_chain') {            // the string that broke it, on her
           agg.chains++;
           agg.chain_hp += e.dmg || 0;
@@ -167,6 +173,7 @@ const stat = {
   chain_hp_per_round: +(agg.chain_hp / rounds).toFixed(2),
   chain_hp_per_chain: +(agg.chain_hp / Math.max(1, agg.chains)).toFixed(2),
   chain_hits_mean: +(agg.chain_hits / Math.max(1, agg.chains)).toFixed(2),
+  burns_mid_string: agg.burns_mid,
   walls_standing_at_bell: agg.standing_at_bell,
 };
 
@@ -186,6 +193,8 @@ console.log(`down           ${stat.walls_cut_down} cut down by the enemy, ` +
   `${stat.walls_killed_by_her_hand} killed by her own hand (seed gone with it), ` +
   `${stat.walls_burned_by_her} burned for the seed, ${stat.walls_standing_at_bell} still up at the bell`);
 console.log(`chain          ${stat.chains_landed} strings landed, ${stat.chain_hp_per_round} hp a round, ` +
-  `${stat.chain_hp_per_chain} hp each (${stat.chain_hits_mean} hits a string), against ` +
-  `${stat.damage_taken_per_round} hp taken`);
+  `${stat.chain_hp_per_chain} hp each (${stat.chain_hits_mean} hits a string, ` +
+  `${BRAMBLE.chain_len} the most one carries), against ${stat.damage_taken_per_round} hp taken`);
+console.log(`burned mid     ${stat.burns_mid_string} of her ${stat.walls_burned_by_her} burns were taken ` +
+  `while his string was still live on the wall`);
 console.log(`\n${JSON.stringify(stat)}`);

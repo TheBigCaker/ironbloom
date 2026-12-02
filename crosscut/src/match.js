@@ -85,12 +85,16 @@ export class Match {
 
     // where a wall stands, and whose it is. The whip reads this: while the bramble
     // is up the lash is thrown from it, not from the shoulder.
-    for (const f of this.fighters) { f.wall_x = null; f.wall_hp = null; f.wall_max = null; }
+    for (const f of this.fighters) { f.wall_x = null; f.wall_hp = null; f.wall_max = null; f.wall_chain = 0; }
     for (const w of this.walls) {
       w.owner.wall_x = w.x;
       w.owner.wall_hp = w.hp;
       w.owner.wall_max = w.max;
       w.t = (w.t || 0) + dt;           // the wall's own clock: the chain window reads it
+      // how deep into a string the wall already is, while it is still live: the brain
+      // burns on this, because his next blow is the one that takes the seed for good
+      w.owner.wall_chain = w.chain && w.t - w.chain.at <= BRAMBLE.chain_window
+        ? w.chain.hits : 0;
     }
 
     for (const w of this.walls) {
@@ -106,9 +110,10 @@ export class Match {
           if (Math.abs(tip.x - w.x) >= 0.28) continue;
           h.hasHit = true;
           if (!mine) {
-            const dmg = (wd.power || 0) * (h.power || 1) * 0.8;
-            w.hp -= dmg;
-            this.wall_struck(w, f, dmg);
+            const raw = (wd.power || 0) * (h.power || 1) * 0.8;
+            // the string lands heavier the longer it runs, and what it took is what
+            // comes back through the wall when the last of it breaks
+            w.hp -= this.wall_struck(w, f, raw);
           } else {
             this.bramble_cut(w, f, wd);
           }
@@ -142,7 +147,9 @@ export class Match {
         // onto her. Her own hand killing it is already paid for with the seed, so a
         // drain transfers nothing.
         if (!w.drained && !w.owner.ko && w.chain && w.chain.hits > 0) {
-          const dmg = Math.min(w.chain.dmg, BRAMBLE.chain_cap) * BRAMBLE.chain_share;
+          // NO CAP ON THE TRANSFER. Three blows is the length of a string, not the size
+          // of it: what those blows carry is what lands, and a heavy run is a heavy run.
+          const dmg = w.chain.dmg * BRAMBLE.chain_share;
           if (dmg > 0.5) {
             const dir = Math.sign(w.owner.x - w.chain.from.x) || 1;
             w.owner.take_hit({ power: dmg, dir, stun: 0, cut: 'mid', from: w.chain.from });
@@ -288,16 +295,30 @@ export class Match {
   // is one string and three pokes a second and a half apart are three. The run is
   // what the removal rule hands her; nothing else about the wall's health matters to
   // the transfer, only the blows that ended it.
-  wall_struck(w, f, dmg) {
+  wall_struck(w, f, raw) {
     const at = w.t || 0;
     if (!w.chain || at - w.chain.at > BRAMBLE.chain_window) {
       w.chain = { at, dmg: 0, hits: 0, from: f };
     }
     w.chain.at = at;
-    w.chain.dmg += dmg;
-    w.chain.hits++;
     w.chain.from = f;
+    // A STRING IS THREE BLOWS AND THEN IT IS NOT A STRING. He can load six cuts before
+    // the break; the wall carries the first three of the run and the rest are cuts on
+    // a bramble that is already gone. The length is capped, the blows are not.
+    if (w.chain.hits >= BRAMBLE.chain_len) {
+      this.events.push({ type: 'wall_hit', wall: w, dmg: raw, chain: w.chain.hits });
+      return raw;
+    }
+    w.chain.hits++;
+    // AND EACH BLOW IN THE STRING IS HEAVIER THAN THE ONE BEFORE IT, by 1% a count, and
+    // costs the body behind the wall the same 1% of its steadiness. This is the whole
+    // reason a wall is not a place to hide: let him string it and every blow in the
+    // string is a little worse than the last, on a wall and on her.
+    const dmg = raw * (1 + BRAMBLE.chain_power * (w.chain.hits - 1));
+    w.chain.dmg += dmg;
+    w.owner.stagger = Math.max(w.owner.stagger, BRAMBLE.chain_stability * w.chain.hits);
     this.events.push({ type: 'wall_hit', wall: w, dmg });
+    return dmg;
   }
   bramble_cut(w, f, wd) {
     if (wd.burn) {

@@ -531,6 +531,9 @@ export class Brain {
     if (self.ko || self.drawing || self.sheathe_t > 0) return false;
     if (this.reclaim_slot(self) === null) return false;
     if (!this.can_eat(self)) return true;
+    // he is already inside a string on it: the next blow of the run is the one that
+    // kills it, so the torch has to be on its way before that blow lands
+    if (this.string_want(self, foe)) return true;
     if (self.wall_hp > BRAMBLE.thin) return false;
     const bar = self.hp / (self.hp_max || 100);
     const room = (foe.weapon ? foe.weapon.reach : 1.0) + BRAMBLE.quiet;
@@ -538,6 +541,19 @@ export class Brain {
     // burning it costs her the wall until she can plant again, so she only does it
     // with somewhere to put a new one
     return bar >= BRAMBLE.whole && dist > 1.5;
+  }
+
+  // THE STRING IS THE CLOCK. A wall he is already into is a wall whose next blow may
+  // be the last, and a wall his steel kills is a seed she never gets back — so a live
+  // string on a wall that will not survive another blow is a reclaim whether or not
+  // she still has room to eat: burning it mid-string is how a combo is denied, and
+  // not burning it is how a wall becomes a place to die behind.
+  string_want(self, foe) {
+    const hits = self.wall_chain || 0;
+    if (!hits || self.wall_hp == null) return false;
+    const blow = (foe.weapon ? foe.weapon.power : 10) * 0.8
+      * (1 + BRAMBLE.chain_power * hits);
+    return self.wall_hp <= blow + BRAMBLE.keep;
   }
 
   // The torch is the only thing that turns a bramble back into a seed.
