@@ -2,7 +2,7 @@
 // played by the real rules at full speed: bodies, belts, arrows, cams, rounds.
 //
 // node tools/crosscut-sim.mjs
-import { CLASSES, WORLD, CAM, WEAPONS, STORM, HANDS, KEYS, UNARMED, CC, BRAMBLE, ANODOS, seed_tier_of } from '../crosscut/src/config.js';
+import { CLASSES, WORLD, CAM, WEAPONS, STORM, HANDS, KEYS, UNARMED, CC, BRAMBLE, ANODOS, GRAPPLE, ROLL, roll_line, seed_tier_of } from '../crosscut/src/config.js';
 import { Fighter, resolve } from '../crosscut/src/body.js';
 import { Brain } from '../crosscut/src/brain.js';
 import { simulate, Match, cam_resolve } from '../crosscut/src/match.js';
@@ -2400,7 +2400,7 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
     }
     return {
       began, held: !!held, threw: !!threw, dmg: +(was - gb.hp).toFixed(2),
-      stun: +gb.stun.toFixed(2), let_go: !ga.grapple && !gb.grappled_by,
+      stun: +gb.stun.toFixed(2), rolled: !!gb.roll, let_go: !ga.grapple && !gb.grappled_by,
       seconds: +t.toFixed(2), throws: gm.stats.grapple_throws, grapples: gm.stats.grapples,
     };
   })();
@@ -2410,7 +2410,9 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
   if (!gp.threw) fail(`a filled hold never threw in six seconds (dmg ${gp.dmg})`);
   else {
     if (!(gp.dmg > 1)) fail(`the throw landed ${gp.dmg} hp on the body it held`);
-    if (!(gp.stun > 0.1)) fail(`the throw did not shake the body loose (${gp.stun})`);
+    // the slam is followed by a roll, not by a stun: that is the roll-out rule
+    if (!gp.rolled) fail('the thrown body did not roll out of the throw');
+    if (gp.stun > 0.01) fail(`the throw left a ${gp.stun}s stun on top of the roll`);
     if (!gp.let_go) fail('the hold was still on after the throw');
   }
 
@@ -2443,6 +2445,182 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
   if (dl.threw) fail('an even hold threw a body it could not out-push');
   if (!dl.released) fail('a broken hold left a hand on the body');
   if (!(dl.dmg <= 0.01)) fail(`a deadlock hurt the two bodies for ${dl.dmg} hp`);
+}
+
+// ---- 29. THE HEDGE SCALES WITH ITS LIFE, AND A ROLL IS A THROW OF ONESELF -----
+// A bramble's vines are read off its own bar; collecting the seed pays her back what
+// the wall spent; she kites around the hedge; and rolling uses the throw's maths.
+{
+  // FASTER WHIPS AT FULL LIFE, AND A LONGER REACH. The same body at the same distance
+  // is lashed more often by a whole wall than by a hurt one, and the reach shrinks too.
+  const hedge = (frac) => {
+    const vm = new Match(CLASSES[2], CLASSES[1], null, { level: 1, player_side: 0 });
+    const vp = vm.a, vj = vm.b;
+    vm.brains[1] = { axes: () => hold({}), reset() {} };
+    vp.want_wall = true;
+    vm.step(dt, hold({}));
+    const w = vm.walls.find((x) => x.owner === vp);
+    if (!w) return null;
+    w.hp = w.max * frac;
+    const was = vj.hp;
+    let t = 0, lashes = 0, power = 0;
+    const before = vm.events.length;
+    while (t < 6.0) {
+      // he stands at the hedge; pin him there so the sample is the wall's, not his gait
+      vj.x = w.x + 0.9;
+      vm.step(dt, hold({}));
+      t += dt;
+    }
+    const evs = vm.events.slice(before).filter((e) => e.type === 'wall_vine' && e.hit);
+    lashes = evs.length;
+    power = evs.length ? +evs[0].power.toFixed(2) : 0;
+    return { lashes, power, reach: evs.length ? +evs[0].reach.toFixed(2) : 0, hp: +(was - vj.hp).toFixed(2) };
+  };
+  const whole = hedge(1), thin = hedge(0.25);
+  out.hedge = { whole, thin };
+  if (!whole || !thin) fail('the seed did not plant a wall for the hedge test');
+  else {
+    if (!(whole.lashes > thin.lashes)) fail(`a whole bramble lashed ${whole.lashes} times, a hurt one ${thin.lashes}`);
+    if (!(whole.lashes >= 3)) fail(`a whole bramble grew only ${whole.lashes} lashes in six seconds`);
+    if (!(whole.reach > thin.reach)) fail(`the hurt hedge still reached ${thin.reach} m against ${whole.reach} m`);
+    if (!(whole.power > thin.power)) fail(`the hurt hedge still lashed at ${thin.power} against ${whole.power}`);
+    if (!(whole.hp > thin.hp)) fail('a whole bramble did not take more off the body at it than a hurt one');
+  }
+
+  // THE SEED IS COLLECTED WITH WHAT THE WALL DID NOT SPEND. Burning a drained wall
+  // returns more of her bar than burning a whole one, and a whole one returns nothing.
+  const seed = (frac) => {
+    const sm = new Match(CLASSES[2], CLASSES[2], null, { level: 1, player_side: 1 });
+    const sp = sm.a;
+    sp.want_wall = true;
+    sm.step(dt, hold({}));
+    const w = sm.walls.find((x) => x.owner === sp);
+    if (!w) return null;
+    sp.tissue.damage(70, { part: 'chest', side: 0 });
+    sp.hp = sp.tissue.hp();
+    w.hp = w.max * frac;
+    const was = sp.hp;
+    sm.bramble_cut(w, sp, WEAPONS.torch);
+    const healed = +(sp.hp - was).toFixed(2);
+    // the filter that returns the seed runs in step, exactly as it does in a fight
+    sm.step(dt, hold({}));
+    return {
+      healed, walls: sm.walls.length,
+      spent: sp.trinkets.pomegranate.spent,
+      event: (sm.events.find((e) => e.type === 'wall_burn') || {}).healed ?? null,
+    };
+  };
+  const whole_seed = seed(1), thin_seed = seed(0.2);
+  out.hedge.seed = { whole: whole_seed, thin: thin_seed };
+  if (!thin_seed) fail('the seed did not plant a wall for the collection test');
+  else {
+    if (!(thin_seed.healed > whole_seed.healed + 1)) fail(`a thin wall returned ${thin_seed.healed} hp, a whole one ${whole_seed.healed}`);
+    if (Math.abs(whole_seed.healed) > 0.01) fail(`a whole bramble returned ${whole_seed.healed} hp on collection`);
+    if (!(thin_seed.healed > 10)) fail(`burning a wall at a fifth of its life returned only ${thin_seed.healed} hp`);
+    if (thin_seed.walls !== 0) fail('the torch did not take the wall down');
+    if (thin_seed.spent) fail('collecting the seed left the pomegranate spent');
+  }
+
+  // A KITE IS HER PLAY. With the hedge between them she holds the far side, outside his
+  // reach, while his hands are idle; the moment his hands are busy she stops kiting.
+  const kite = (() => {
+    const km = new Match(CLASSES[2], CLASSES[1], null, { level: 1, player_side: 0 });
+    const ka = km.a, kb = km.b;
+    ka.want_wall = true;
+    km.step(dt, hold({}));
+    const w = km.walls.find((x) => x.owner === ka);
+    if (!w) return { planted: false };
+    const brain = new Brain(1);
+    // he is at the hedge; she is on the far side, outside his hammer. Both hands are
+    // idle to begin with: the rival brain moved during the planting step, and a cut
+    // already in the air is not the idle case this check is about.
+    kb.drawing = null; kb.sheathe_t = 0; kb.stun = 0;
+    for (const h of kb.hands) h.phase = 'idle';
+    // he is near the hedge but not on it, so she holds the far side of it
+    kb.x = w.x + 1.2; kb.facing = -1;
+    ka.x = w.x - 1.8; ka.facing = 1;
+    // an empty hand is not a kite, it is a retreat: put her steel in her hand first
+    ka.hand_slot = ka.slots.findIndex((s) => s.id === 'sickle');
+    ka.drawing = null; ka.sheathe_t = 0;
+    for (const f of ka.feet) f.x = ka.x + f.side * 0.1;
+    brain.decide(ka, kb, Math.abs(kb.x - ka.x), 1);
+    const idle = brain.mode;
+    // HE IS ON THE HEDGE: his cut is going into the bramble, so this is her beat to step in
+    kb.x = w.x + 0.45;
+    brain.decide(ka, kb, Math.abs(kb.x - ka.x), 1);
+    const sneaking = brain.mode;
+    // his hands are in a cut: the same beat, wherever he is standing
+    kb.x = w.x + 1.2;
+    kb.hands[0].phase = 'extend';
+    brain.decide(ka, kb, Math.abs(kb.x - ka.x), 1);
+    const busy = brain.mode;
+    kb.hands[0].phase = 'idle';
+    // and the kite's footwork is the far side of her own hedge
+    brain.mode = 'kite';
+    const x0 = ka.x;
+    for (let i = 0; i < 90; i++) ka.update(brain.axes(ka, kb, dt), kb);
+    return {
+      planted: true, idle, sneaking, busy, from: +x0.toFixed(2), to: +ka.x.toFixed(2),
+      wall: +w.x.toFixed(2), gap: +Math.abs(kb.x - ka.x).toFixed(2),
+    };
+  })();
+  out.kite = kite;
+  if (!kite.planted) fail('the seed did not plant a wall for the kite test');
+  else {
+    if (kite.idle !== 'kite') fail(`with his hands idle she did not kite (${kite.idle})`);
+    if (kite.sneaking === 'kite') fail('she kept kiting while he stood on the hedge: she never steps in');
+    if (kite.busy === 'kite') fail('she kept kiting while his hands were committed: she never steps in');
+    if (!(kite.to > kite.from + 0.05)) fail(`the kite did not move her toward the far side (${kite.from} → ${kite.to})`);
+    if (!(kite.to < kite.wall)) fail('the kite walked her through her own hedge instead of holding the far side');
+  }
+
+  // A ROLL IS A THROW OF ONESELF. The heavier the body, the slower it goes and the
+  // shorter the roll; and a body that has been thrown rolls out of it.
+  const roll_of = (cls) => {
+    const f = new Fighter({ cls, x: 0, facing: 1, driven: true });
+    const line = roll_line(f);
+    const began = f.start_roll({ x: 1 });
+    return {
+      mass: f.body.mass, speed: +line.speed.toFixed(2), dist: +line.dist.toFixed(2),
+      began, roll: f.roll ? { dist: +f.roll.dist.toFixed(2), total: f.roll.total } : null,
+    };
+  };
+  const rolls = { light: roll_of(CLASSES[3]), mid: roll_of(CLASSES[0]), heavy: roll_of(CLASSES[1]) };
+  out.roll = rolls;
+  if (!(rolls.light.dist > rolls.mid.dist && rolls.mid.dist > rolls.heavy.dist)) {
+    fail(`the roll does not scale with the body: ${rolls.light.dist}/${rolls.mid.dist}/${rolls.heavy.dist}`);
+  }
+  if (!(rolls.light.speed > rolls.mid.speed && rolls.mid.speed > rolls.heavy.speed)) fail('a lighter body does not roll faster');
+  for (const r of Object.values(rolls)) {
+    if (!r.began || !r.roll) fail('a body would not start a roll');
+    else if (Math.abs(r.roll.dist - r.dist) > 0.02) fail(`the roll the body takes is ${r.roll.dist} m, the line is ${r.dist}`);
+    else if (Math.abs(r.roll.total - ROLL.time) > 0.001) fail('the roll is not on the throw\'s clock');
+  }
+
+  // ROLLING AFTER BEING THROWN. The slam is followed by the floor, not by a stun: the
+  // thrown body rolls away on its own roll line and keeps moving.
+  const thrown = (() => {
+    const tm = new Match(CLASSES[1], CLASSES[2], null, { level: 1, player_side: 0 });
+    const ta = tm.a, tb = tm.b;
+    tm.brains[1] = { axes: () => hold({}), reset() {} };
+    ta.x = -0.3; tb.x = 0.3;
+    const was = tb.hp;
+    tm.throw_grapple(ta, tb);
+    const line = roll_line(tb);
+    return {
+      dmg: +(was - tb.hp).toFixed(2), stun: +tb.stun.toFixed(2),
+      roll: tb.roll ? { dist: +tb.roll.dist.toFixed(2), dir: tb.roll.dir } : null,
+      line: +line.dist.toFixed(2), events: tm.events.some((e) => e.type === 'grapple_throw'),
+    };
+  })();
+  out.roll.thrown = thrown;
+  if (!(thrown.dmg > 1)) fail(`the throw did not land (${thrown.dmg})`);
+  if (!thrown.roll) fail('a thrown body did not roll out of it');
+  else {
+    if (Math.abs(thrown.roll.dist - thrown.line) > 0.02) fail('the throw-out roll is not on the roll line');
+    if (thrown.roll.dir <= 0) fail('the thrown body rolled into the body that threw it');
+    if (thrown.stun > 0.01) fail(`the throw left a ${thrown.stun}s stun on top of the roll`);
+  }
 }
 
 out.failures = failures;
