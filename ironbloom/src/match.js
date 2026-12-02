@@ -30,6 +30,7 @@ export class Match {
     this.loose = [];   // steel on the ground: thrown, or struck out of a hand
     this.stats = { strikes: [0, 0], cams: 0, shot_cams: 0, storm_returns: 0, reversals: 0, shots: 0, ranged_hits: 0, novas: 0, throws: 0, grapples: 0, grapple_throws: 0 };
     this.grapple_t = 0;   // how long the current hold has lasted
+    this.frame = 0;       // whose body moves and swings first: it alternates
 
     this.setup_round();
   }
@@ -94,8 +95,20 @@ export class Match {
     const aa = this.player_side === 0 && player_axes ? player_axes : this.brains[0].axes(this.a, this.b, dt);
     const ab = this.player_side === 1 && player_axes ? player_axes : this.brains[1].axes(this.b, this.a, dt);
 
-    this.a.update(aa, this.b);
-    this.b.update(ab, this.a);
+    // WHO MOVES FIRST IS A TIE-BREAK, SO IT ALTERNATES. Both axis sets are read
+    // before either body moves, but the body that updates second sees the other one
+    // already moved this frame — a small advantage that, applied to every frame of
+    // every match, is one side of the ring getting a head start on footwork and on
+    // the frame a tip arrives. A mirror is where that shows up: identical bodies,
+    // identical brains, and side 0 winning 100–0. The ring takes turns instead.
+    this.frame++;
+    if (this.frame & 1) {
+      this.b.update(ab, this.a);
+      this.a.update(aa, this.b);
+    } else {
+      this.a.update(aa, this.b);
+      this.b.update(ab, this.a);
+    }
 
     // Persephone plants the pomegranate: a wall she is not carrying, which she
     // walks through and everyone else has to cut down
@@ -300,9 +313,13 @@ export class Match {
       this.events.push({ type: 'cam', cam });
     }
 
-    const hitA = resolve(this.a, this.b);
-    const hitB = resolve(this.b, this.a);
-    const hit = hitA || hitB;
+    // AND THE SAME TURN IS TAKEN BY THE STEEL. Two cuts that land on the same frame
+    // are resolved in an order, and the body resolved first has its hit counted
+    // before the other's — including the stagger that decides whether the other
+    // line was still travelling. Alternating the order makes a same-frame exchange
+    // a tie over a match rather than a property of spawning at x = −1.55.
+    const first = (this.frame & 1) ? [this.b, this.a] : [this.a, this.b];
+    const hit = resolve(first[0], first[1]) || resolve(first[1], first[0]);
     if (hit) {
       this.last_hit = hit;
       const idx = hit.attacker === this.a ? 0 : 1;
@@ -666,7 +683,11 @@ export class Match {
     let winner;
     if (a_dead && !b_dead) winner = 1;
     else if (b_dead && !a_dead) winner = 0;
-    else winner = this.a.hp >= this.b.hp ? 0 : 1;
+    // THE BELL ON LEVEL BARS IS NOT A WIN FOR THE LEFT SIDE. `hp >= hp` gave every
+    // exact draw to side 0, which is a whole round handed over for standing still.
+    else if (this.a.hp > this.b.hp) winner = 0;
+    else if (this.b.hp > this.a.hp) winner = 1;
+    else winner = Math.random() < 0.5 ? 0 : 1;
 
     this.wins[winner]++;
     this.state = 'round_end';
@@ -847,7 +868,11 @@ export function cam_resolve(a, b, shots = []) {
 
       const sa = a.cam_score(ha);
       const sb = b.cam_score(hb);
-      let a_wins = sa >= sb;
+      // AN EVEN BIND IS NOT SIDE 0'S BIND. `sa >= sb` handed every tie to the body
+      // that spawned on the left, and a mirror match is nothing but even binds —
+      // 2039 cams in one 70 s jupiter mirror, every one of them a coin tossed onto
+      // the same face. Equal steel is settled by the ring's coin.
+      let a_wins = sa > sb ? true : sa < sb ? false : Math.random() < 0.5;
       // THE ORACLE AT DELPHI. He has already seen this line: the bind he called is
       // the bind he wins, whichever steel is better on the day. Spent on the bind;
       // two oracles on the same air cancel and the steel decides again.
@@ -882,7 +907,7 @@ export function simulate(clsA, clsB, level = 1, max_seconds = 60) {
   let t = 0;
   while (m.state !== 'done' && t < max_seconds) { m.step(dt); t += dt; }
   let side = m.winner;
-  if (side === null) side = m.a.hp >= m.b.hp ? 0 : 1;
+  if (side === null) side = m.a.hp > m.b.hp ? 0 : m.b.hp > m.a.hp ? 1 : (Math.random() < 0.5 ? 0 : 1);
   // the bracket wants to know which class won, not which side of the ring
   return {
     winner: side === 0 ? clsA : clsB,

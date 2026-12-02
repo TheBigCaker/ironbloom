@@ -2,7 +2,7 @@
 // the player has: to move it must dump weight onto one foot and pick up the other.
 // Everything it does goes through the same command object a keyboard produces.
 
-import { WORLD, WEAPONS, CUTS, WING, BRAMBLE, GRAPPLE } from './config.js';
+import { WORLD, WEAPONS, UNARMED, CUTS, WING, BRAMBLE, GRAPPLE } from './config.js';
 
 const REACT = [0.42, 0.24, 0.15];
 
@@ -46,6 +46,9 @@ export class Brain {
     this.press = false;
     this.wall_cd = 0;
     this.swap_hold = 0;          // s before the belt may be redrawn again
+    this.slip_cd = 0;            // s before the body may leave a line again
+    this.slip_side = 0;          // which way it last went round a committed cut
+    this.wcmd = 0;               // body-local weight command, kept out of the stick
   }
 
   key(name, dur = 0.07) { this.pulse[name] = this.t + dur; }
@@ -78,6 +81,41 @@ export class Brain {
     }
 
     const a = blank();
+
+    // ---- THE LINE, NOT THE SPACE ------------------------------------------
+    // The first principle of the sword: do not fight for the space a deadly object
+    // is taking. Until now the brain had no way to leave a line at all — `sx`, `roll`
+    // and `dodge` exist on every body and only a keyboard ever wrote them — so every
+    // exchange was two bodies standing in the same air, and an even bind was decided
+    // by which spawn got the tie. Here he observes the committed line, orients to the
+    // side of it he has been given, decides, and MOVES: the third principle, and the
+    // only one that saves a body after the first two.
+    this.slip_cd = Math.max(0, this.slip_cd - dt);
+    const line = this.his_line(self, foe);
+    // AND IT IS A REACTION, NOT A PREMONITION. A body answers a line it can SEE —
+    // one already 60 ms into its windup — and one that will actually land on it.
+    // Slipping against every windup turned both sides of a mirror into evaders who
+    // never threw: 71 of 100 persephone mirrors ran the whole clock without a KO.
+    if (line && this.slip_cd <= 0 && self.stun <= 0 && !self.roll && self.cc_free <= 0
+        && self.hands_idle && dist <= line.reach && line.eta <= 0.22) {
+      // ALIGN FROM BEHIND. The side his hands are committed to is the side he cannot
+      // cover, so the body goes round that side — not away from him, which is the
+      // retreat the ring's walls turn into a corner.
+      const side = line.side >= 0 ? -1 : 1;
+      this.slip_side = side;
+      if (line.eta < 0.12) a.dodge = true;             // too late to walk: go over
+      else { a.strafe = true; a.sx = side; }
+      this.slip_cd = 0.40 + Math.random() * 0.20;
+    } else if (self.hands_idle && !self.roll && self.stun <= 0 && !line
+        && Math.abs(self.lane) > 0.04) {
+      // COME BACK ROUND. A side-step is a way OFF a line, not a new address. `resolve`
+      // and `cam_resolve` both refuse a body more than LANE_REACH across the lane, so a
+      // body that slips and stays there is outside every cut in the ring — including
+      // its own — and two of them are a 70 s round with no strikes in it at all. Susanoo
+      // against Jupiter stood at lane 0.91 for the whole clock for exactly this reason.
+      // Once the line is behind him, the lane walks back to the middle.
+      a.sx = -Math.sign(self.lane);
+    }
 
     // ---- movement -------------------------------------------------------
     switch (this.mode) {
@@ -145,17 +183,20 @@ export class Brain {
           a.y = 0.30;
           break;
         }
-        // backing off to change weapons is a luxury of distance. In the clinch a
-        // body that walks backwards is a body being hit, so he stands and does it.
-        a.x = this.walk(self, dist > 1.6 ? -toward : 0);
+        // NO RETREAT TO CHANGE HANDS. Backing off to draw is the RIRD loop — react,
+        // ignore, reject, disengage — and with the ring's walls behind both bodies it
+        // ended where flight always ends: two bodies pinned at x = ±3.2 churning
+        // draw/retool until the bell, 0 hits in 45 s of a mirror. The hand works
+        // while the feet walk IN; inside the steel's own reach he stands, because a
+        // body walking backwards in the clinch is a body being hit.
+        a.x = this.walk(self, dist > 1.6 ? toward : 0);
         break;
       }
       case 'space':
       case 'retool':
       case 'reload':
-        // backing off to change weapons is a luxury of distance. In the clinch a
-        // body that walks backwards is a body being hit, so he stands and does it.
-        a.x = this.walk(self, dist > 1.6 ? -toward : 0); break;
+        // the same rule: the belt is changed on the way in, never on the way out
+        a.x = this.walk(self, dist > 1.6 ? toward : 0); break;
       case 'grapple':
         // the hold is the movement: lean into the body, not the ground
         a.x = toward; break;
@@ -277,8 +318,15 @@ export class Brain {
       // the draw on spawn made the walk-in a fiction — the sword was out before the
       // bodies had closed and the whole approach was made in storm.
       const iai_wait = this.iai_hold(self, foe) && dist > this.iai_reach(self);
+      // THE BACK HAND ARMS STEEL, NEVER A BOARD. A hand press draws *and* queues the
+      // cut that lands as the steel clears, so an off-draw of the aegis was a shield
+      // swung as a draw-cut — one cut in five of Jupiter's, and the board rule counted
+      // every one of them. A board is a line the front hand raises or the arm wears;
+      // the back hand reaches for an edge.
+      const off_steel = self.draw_candidates(1)
+        .filter((k) => !(WEAPONS[self.slots[k].id] || {}).shield);
       if (self.hand_slot < 0 && !iai_wait) this.key('lh', 0.05);
-      else if (self.hand_slot >= 0 && arm_free && self.draw_candidates(1).length) this.key('off_draw', 0.05);
+      else if (self.hand_slot >= 0 && arm_free && off_steel.length) this.key('off_draw', 0.05);
     }
 
     // The want is STATE, not a press. A 50 ms pulse is swallowed by a stun and
@@ -353,7 +401,13 @@ export class Brain {
       // can put a point on, and the hand it finds lets go of its steel
       const flint = self.trinkets.silex;
       if (flint && !flint.spent && !self.silex_armed && this.level >= 1) this.key('silex', 0.05);
-      this.key('rh', 0.05);
+      // THE THROW LEAVES THE HAND THAT HOLDS THE BLADE. `rh` was hardcoded, so a body
+      // whose right hand was on the board threw whatever that hand had — one aegis cut
+      // in ten of Jupiter's was a shield put into the air.
+      const th = self.weapon.shield
+        ? (self.off_slot >= 0 && !(WEAPONS[self.slots[self.off_slot].id] || {}).shield ? 1 : null)
+        : 0;
+      if (th !== null) this.key(th === 1 ? 'rh' : 'lh', 0.05);
     }
 
     // the oracle is spent where a bind is coming: inside the other weapon's reach
@@ -440,10 +494,17 @@ export class Brain {
       a.le = true;
       a.re = true;
       if (!this.nova_sent && self.elbows[0] > 0.6 && self.elbows[1] > 0.6) {
-        this.key('rh', 0.05);
+        // and the blast comes out of the hand that is holding it, not out of the board
+        const main = WEAPONS[(self.slots[self.hand_slot] || {}).id] || {};
+        const nh = main.nova ? 0
+          : (self.off_slot >= 0 && (WEAPONS[self.slots[self.off_slot].id] || {}).nova ? 1 : 0);
+        this.key(nh === 1 ? 'rh' : 'lh', 0.05);
         this.nova_sent = true;
       }
     }
+
+    // the weight command rides beside the stick, never in it
+    if (this.wcmd) { a.w = this.wcmd; this.wcmd = 0; }
 
     // ---- pulses + held feet --------------------------------------------
     for (const k in this.pulse) {
@@ -645,6 +706,20 @@ export class Brain {
     // commitment, but a longer one traps the body in the band it wanted to leave.
     const RETOOL_HOLD = 0.9;
     const stranded = dist > (self.weapon.reach || 0) * 1.35;
+    // A BELT CHANGE IS NOT A WAY TO CROSS THE RING. `stranded` means the steel in
+    // hand cannot reach the fight in front of it; it is not a licence to churn the
+    // belt at six metres, which was the other half of the corner livelock. At range
+    // the answer is the weapon already in the hand and the feet under it.
+    const far = dist > 3.0;
+    // AND IT IS NOT A THING TO DO IN SOMEONE'S GUARD. Inside the reach of the weapon
+    // already in hand, the sheathe is a beat with no steel in front of a body that can
+    // hit you — and the empty hand invites the grapple that follows it. Susanoo spent a
+    // whole 70 s round at 0.55 m drawing and sheathing against a body reaching for him:
+    // no cut, no clinch that filled, nothing but a belt going round.
+    // ...unless the thing in the hand is a board. A board is a line you raise, not a
+    // plan of attack, and `retool` already knows to trade it for steel; holding it
+    // there with the gate shut is how 20% of Jupiter's cuts became shield rams.
+    const in_guard = !self.weapon.shield && dist <= (self.weapon.reach || 1.0) * 0.85;
     // THE HEDGE HOLDS THE HAND IT HAS. While her own bramble is between them and the
     // steel in her hand already reaches him across it, the belt is not the answer: a
     // swap is two sheaths of no steel for a line she can throw now. This was a third
@@ -655,7 +730,7 @@ export class Brain {
       && Math.abs(foe.x - self.wall_x) <= BRAMBLE.vine.reach
       && dist <= (self.weapon.reach || 0) * 1.05
       && !self.drawing && self.sheathe_t <= 0;
-    const swap = hedge_own ? null : ((this.swap_hold > 0 && !stranded) ? null : this.retool(self, dist));
+    const swap = (hedge_own || far || in_guard) ? null : ((this.swap_hold > 0 && !stranded) ? null : this.retool(self, dist));
     if (swap !== null && swap !== self.hand_slot) {
       this.want = swap;
       this.swap_hold = RETOOL_HOLD;
@@ -674,6 +749,17 @@ export class Brain {
     // THE BODY IS A TARGET TOO. A hand can reach for it instead of the belt, and the
     // clinch is where a surprised or shorter-armed body's steel stops being the answer.
     if (this.grapple_want(self, foe, dist)) { this.mode = 'grapple'; return; }
+
+    // HIS SPENT CUT IS THE DOOR. A body in recovery owns no air, so the frame to be
+    // inside it is this one: step into the recovery and cut, rather than trading into
+    // his windup. That is aligning from behind — the angle behind the line he has
+    // already thrown — and it is the difference between fighting and trading space.
+    if (this.open_line(self, foe, dist)) {
+      this.press = true;
+      this.aim = this.pick_aim(self, foe, dist, w.reach * 1.05);
+      this.mode = dist <= w.reach * 1.15 ? 'strike' : 'strike_far';
+      return;
+    }
 
     if (self.drawing || self.hand_slot < 0) { this.mode = 'draw'; }
     // A bow inside its own range is not a bow: the archer has to put it away and
@@ -718,6 +804,36 @@ export class Brain {
     const punish = foe.drawing || foe.sheathe_t > 0 || foe.stun > 0.1 || foe.stagger > 0.15;
     const outranged = (foe.weapon ? foe.weapon.reach : 0) > (self.weapon.reach || 0) * 1.3;
     return !!self.cls.grapple_armed && (punish || outranged);
+  }
+
+  // HIS LINE, AS A BODY READS IT. Which hand is committed, how long it has before it
+  // arrives, and which side of his own body it has left open. A cut that cannot
+  // reach us is not a line to leave: a body that steps out of a cut aimed past it has
+  // given the ring away for nothing.
+  his_line(self, foe) {
+    let best = null;
+    for (let i = 0; i < foe.hands.length; i++) {
+      const h = foe.hands[i];
+      if (h.phase !== 'windup' && h.phase !== 'extend') continue;
+      // a cut has to be visible before it can be answered: the first 60 ms of a
+      // windup is the body's own decision, not information the other body has
+      if (h.phase === 'windup' && h.t < 0.06) continue;
+      const wd = WEAPONS[h.weapon] || UNARMED;
+      const eta = h.phase === 'extend' ? 0 : Math.max(0, (wd.windup || 0.1) - h.t);
+      const reach = (wd.reach || 0.9) * 1.10;
+      if (Math.abs(foe.x - self.x) > reach) continue;
+      if (!best || eta < best.eta) best = { eta, reach, side: i ? 1 : -1 };
+    }
+    return best;
+  }
+
+  // Has he just thrown a line that is now spent? A cut in recovery owns no air, and
+  // a body in its follow-through is the only body in the ring that cannot answer.
+  open_line(self, foe, dist) {
+    if (self.drawing || self.sheathe_t > 0 || self.hand_slot < 0) return false;
+    if (!self.hands_idle || !self.weapon.cut) return false;
+    if (dist > self.weapon.reach * 1.35) return false;
+    return foe.hands.some((h) => h.phase === 'recover');
   }
 
   // IS HER OWN HEDGE BETWEEN THEM? The geometry is read in the kite, the trade-from-
@@ -926,7 +1042,16 @@ export class Brain {
     const w0 = self.weapon;
     if (!w0.shield) return 0;
     const off = self.off_slot >= 0 ? WEAPONS[self.slots[self.off_slot].id] : null;
-    return off && !off.shield ? 1 : null;
+    if (off && !off.shield) return 1;
+    // AND NOT WHILE THERE IS STEEL ON THE BELT. A dry blade is still a blade — it comes
+    // back on its charge — so a body ramming with its board while it waits is the
+    // "fighting with his shield" this rule exists to stop. The board is a line for the
+    // body that has nothing else left, not for the body between two charges.
+    const steel = self.slots.some((s, i) => {
+      const w = WEAPONS[s.id];
+      return w && !s.spent && !self.holstered(i) && !w.shield && (w.type === 'blade' || w.type === 'throw');
+    });
+    return steel ? null : 0;
   }
 
   pick_aim(self, foe, dist, reach) {
@@ -964,8 +1089,22 @@ export class Brain {
 
     if (this.step.phase === 'shift') {
       this.hold_foot = -1;
+      // WHICH FOOT CARRIES THE WEIGHT IS NOT A COMPASS. `shift_dir` is body-local:
+      // +1 loads feet[1], whichever way the body is facing. It used to be returned
+      // as the stick's world direction, so a body facing +x travelled forward while
+      // it loaded and a body facing −x travelled BACKWARD and leaned away from the
+      // fight — the left spawn got half a step and a lean out of every gait cycle,
+      // won the first exchange, and a mirror came out 100–0. The weight goes out on
+      // its own channel now; the stick stays 0 while the body loads.
+      this.wcmd = shift_dir;
       if (self.load(self.feet[foot]) < 0.32 || this.step.t > 0.5) { this.step.phase = 'lift'; this.step.t = 0; }
-      return shift_dir;
+      // NO TRAVEL WHILE THE LOAD MOVES. The foot that is about to lift carries no
+      // weight, so the chassis is not yet under itself: this is the beat where a body
+      // plants, never one where it walks. (The body used to read this as the stick and
+      // travel in `shift_dir` — forward for a right-facing body, backward for a
+      // left-facing one. See the settle floor in body.js, which holds the pelvis still
+      // for this one beat instead.)
+      return 0;
     }
     if (this.step.phase === 'lift') {
       this.hold_foot = foot;

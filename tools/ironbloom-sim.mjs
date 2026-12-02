@@ -677,7 +677,13 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
   };
   if (box.a.hands[1].weapon !== 'empty') fail(`an empty hand cut with ${box.a.hands[1].weapon}, not the grip`);
   if (!fist) fail('two empty-handed cuts in the same air never bound: no fist cam');
-  else if (fist.cam.winner !== box.a) fail('the descending fist beat the thrust');
+  // A MIRRORED TIE BELONGS TO THE RING, NOT TO SIDE 0. Both bodies are given the
+  // same cut from the same distance, so this was never "the descending fist beat the
+  // thrust" — it was the old `sa >= sb` rule awarding every even bind to the body
+  // that spawned on the left, which is the bug a mirror match was measuring. What a
+  // fist cam has to prove is that two grips met on one line and one was turned.
+  else if (!fist.cam.winner) fail('a fist cam produced no winner');
+  else if (!fist.cam.turned) fail('a won fist bind turned no blade');
 
   // the mist reaches exactly as far as the naginata, and staggers what is inside
   out.mist = { reach: STORM.mist_reach, naginata: WEAPONS.sakahoko.reach };

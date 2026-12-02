@@ -960,7 +960,12 @@ export class Fighter {
       const dir = Math.sign(target - this.weight) || target;
       this.weight = clamp(this.weight + dir * b.shift_speed * 1.7 * mm * WORLD.dt, -1, 1);
     } else {
-      const shift = clamp(go, -1, 1) * b.shift_speed * mm * WORLD.dt;
+      // THE WEIGHT IS NOT THE COMPASS. `a.w` is the body-local weight command — which
+      // foot is taking the load — and `go` stays the world direction the body is
+      // travelling. They shared a number, so every body that faced −x loaded its
+      // weight by walking the wrong way; a keyboard never noticed, a bot did.
+      const wc = Number.isFinite(a.w) ? a.w : go;
+      const shift = clamp(wc, -1, 1) * b.shift_speed * mm * WORLD.dt;
       this.weight = clamp(this.weight + shift * 1.4, -1, 1);
     }
     this.crouch = lerp(this.crouch, a.y < -0.3 ? 0.16 : 0, 0.18);
@@ -1042,8 +1047,12 @@ export class Fighter {
     // Standing still, the chassis settles over the stance. While the stick is held
     // there is no settle at all: the step is the movement, and recentring on the
     // mean of the feet would walk the body backwards between steps.
+    // ...and it does not settle while the weight is being MOVED. `a.w` is a deliberate
+    // load onto the stance foot; recentring on the mean of the feet at the same moment
+    // pulls the body off the very load it is taking, and a body teleported onto its own
+    // bramble (the pass-through test) gets walked off it by a settle it never asked for.
     const planted = this.feet.filter((f) => f.planted);
-    if (planted.length === 2 && this.stun <= 0 && Math.abs(go) < 0.2) {
+    if (planted.length === 2 && this.stun <= 0 && Math.abs(go) < 0.2 && !Number.isFinite(a.w)) {
       const target = (planted[0].x + planted[1].x) / 2;
       this.x += clamp(target - this.x, -2.4 * WORLD.dt, 2.4 * WORLD.dt);
     }
