@@ -398,4 +398,3 @@
   d1.press_hand(1, hold({ rh: true, x: 1 }), { draw: true });
   out.hands_split = d1.drawing ? { hand: d1.drawing.hand, slot: d1.slots[d1.drawing.slot].id } : null;
   if (!naturalOff) fail('the back hand does not reach for the board by default');
-
