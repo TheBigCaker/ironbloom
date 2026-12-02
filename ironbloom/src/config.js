@@ -63,6 +63,14 @@ export const STORM = {
   // air: half its head is gone and the root goes with it. The plague is not the
   // shaft, so it rides on regardless. Read in update_shots().
   mist_arrow: { power: 0.55, snare: 0.5, venom: false },
+  // THE STORM DOES NOT EAT THE SHAFT — IT EARTHS IT. A cloud is a body of air, and
+  // a sword out does not take the air away: it turns it electric. So the storm
+  // answers an arrow in a different currency. The shaft still lands whole (the
+  // storm is not a curtain of wet air and does not blunt a point), the plague is
+  // burnt off the head on the way in, and the charge runs down the shaft into the
+  // hand that loosed it. Mist is denial; storm is a bill. Draw the sword and an
+  // archer is still paying for every arrow — just not in hp he took from you.
+  storm_arrow: { shock: 3.4, venom: false },
 };
 
 // THE HANDS. There are two, and they are not interchangeable. The front hand

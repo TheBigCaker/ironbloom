@@ -28,7 +28,7 @@ export class Match {
     this.winner = null;
     this.events = [];
     this.loose = [];   // steel on the ground: thrown, or struck out of a hand
-    this.stats = { strikes: [0, 0], cams: 0, reversals: 0, shots: 0, ranged_hits: 0, novas: 0, throws: 0, grapples: 0, grapple_throws: 0 };
+    this.stats = { strikes: [0, 0], cams: 0, shot_cams: 0, storm_returns: 0, reversals: 0, shots: 0, ranged_hits: 0, novas: 0, throws: 0, grapples: 0, grapple_throws: 0 };
     this.grapple_t = 0;   // how long the current hold has lasted
 
     this.setup_round();
@@ -293,6 +293,7 @@ export class Match {
     const cam = cam_resolve(this.a, this.b, this.shots);
     if (cam) {
       this.stats.cams++;
+      if (cam.shot) this.stats.shot_cams++;
       this.stats.reversals++;
       // a shot that met a line is spent on the bind, not still flying
       if (cam.shot) cam.shot.life = 0;
@@ -564,6 +565,9 @@ export class Match {
   update_shots(dt) {
     const keep = [];
     for (const p of this.shots) {
+      // where it was last frame: the shot is a segment, not a point (see cam_resolve)
+      p.px = p.x;
+      p.py = p.y;
       const prev = { x: p.x, y: p.y };
       p.vy -= 9.81 * dt;
       p.x += p.vx * dt;
@@ -593,6 +597,7 @@ export class Match {
         // the same arm's length as one in clear air: the arrow arrives with half a
         // head and its root cut down. The plague is not the shaft and rides on.
         const misted = p.kind === 'arrow' && target.aura === 'mist';
+        const stormed = p.kind === 'arrow' && target.aura === 'storm';
         const power = misted ? p.power * STORM.mist_arrow.power : p.power;
         // an arrow is a flinch, not a stagger: it must not lock a body out of footwork
         // a projectile is its own kind of line: arrows do not eat the diminishing
@@ -607,11 +612,25 @@ export class Match {
           target.snare = Math.max(target.snare, snare * (misted ? STORM.mist_arrow.snare : 1));
         }
         // the plague goes in with the point and stays after it comes out
-        if (landed && p.venom && !target.ko && !(misted && !STORM.mist_arrow.venom)) target.apply_venom(p.venom);
+        const plague_burnt = (misted && !STORM.mist_arrow.venom) || (stormed && !STORM.storm_arrow.venom);
+        if (landed && p.venom && !target.ko && !plague_burnt) target.apply_venom(p.venom);
+        // THE CHARGE COMES BACK DOWN THE SHAFT. The arrow is in the cloud's air and
+        // its shaft is the wire: a body in storm that takes a point sends the
+        // discharge into the archer. It is the same shock a lost bind pays, from the
+        // same cloud, and it is why drawing the Kusanagi is not the same as taking
+        // the cloud down.
+        if (landed && stormed && !p.owner.ko) {
+          p.owner.take_hit({
+            power: STORM.storm_arrow.shock, dir: Math.sign(p.vx) || 1,
+            stun: 0.02, cut: 'shock', from: target, chain: false,
+          });
+          this.stats.storm_returns++;
+          this.events.push({ type: 'storm_return', shot: p, archer: p.owner, power: STORM.storm_arrow.shock });
+        }
         this.stats.ranged_hits++;
         // a blade that has been thrown is on the ground when it stops
         if (p.kind !== 'arrow') this.loose.push({ id: p.weapon, x: p.x, y: 0, owner: p.owner });
-        this.events.push({ type: 'shot_hit', shot: p, target, power, misted });
+        this.events.push({ type: 'shot_hit', shot: p, target, power, misted, stormed });
         this.last_hit = { attacker: p.owner, defender: target, power, cut: 'thrust', tip: { x: p.x, y: p.y }, weapon: p.weapon, ranged: true, kind: p.kind };
         continue;
       }
@@ -714,7 +733,50 @@ function forward(h) {
 // that cut it owns the initiative, exactly as it would against a blade. Any weapon
 // can do it — this is the same cam test, not a shield and not a class trick — and it
 // is why a bowman cannot farm a body that is already swinging at him.
-export const SHOT_LINE = 0.34;
+// How close a shaft has to come to the drawn steel to be taken by it. This used to
+// be 0.34 — sized for a POINT test, where the tolerance stood in for the frames the
+// test could not see. The path is sampled now, so the tolerance can be what a bind
+// actually is: the same 0.16 the blades use on each other (BIND_GAP). A shaft that
+// grazes 30 cm past a recovering bow is not a cam; one that crosses the steel is.
+export const SHOT_LINE = BIND_GAP;
+
+// A LINE THAT MEETS A SHOT IS A LINE, NOT A POSE. Two things make a close arrow
+// catchable, and both are the physics a blade bind already runs on.
+//
+// 1. The shaft is tested along the path it covered this frame. At 46 m/s an arrow
+//    moves 0.38 m between frames — more than the 0.34 m line it is meant to meet —
+//    so a point test steps clean over the blade. That is why the close shot, the
+//    only one worth cutting, was uncatchable while slow arrows from the far wall
+//    were not.
+// 2. A blade past the middle of its windup is already travelling forward. A cut is
+//    0.15 s of windup and an arrow from 2.4 m arrives in 0.05 s, so waiting for the
+//    extend phase means the answer always starts too late to arrive.
+function shot_line(h, p, defender) {
+  if (!on_line(h)) return false;
+  if (h.phase !== 'windup') return true;
+  // A CUT STARTED AFTER THE LOOSE CANNOT MEET IT. The test is whether the edge is
+  // forward by the time the shaft crosses the line — the time left in this windup
+  // against the time the arrow still needs. At 2.4 m an arrow is 50 ms away and no
+  // cut in the armoury is forward that fast, so a bowman in his own volley distance
+  // is still unparryable; a shaft from further out, or one loosed into a swing that
+  // was already going, is met. This is the doctrine, not a reflex: you own the air
+  // with a line you already committed.
+  const w = WEAPONS[h.weapon] || UNARMED;
+  const eta = Math.abs(p.x - defender.chest.x) / (Math.abs(p.vx) || 30);
+  return (w.windup || 0.1) - h.t <= eta;
+}
+
+// closest approach of this frame's travel to the blade line
+function shot_gap(p, chest, tip) {
+  const x0 = p.px ?? p.x;
+  const y0 = p.py ?? p.y;
+  let best = Infinity;
+  for (let k = 0; k <= 4; k++) {
+    const t = k / 4;
+    best = Math.min(best, seg_dist({ x: x0 + (p.x - x0) * t, y: y0 + (p.y - y0) * t }, chest, tip));
+  }
+  return best;
+}
 
 // The storm discharges down the line that lost the bind, through the steel, into
 // the tissue: a small dose and a flinch, never a stun. It is his own cloud, so it
@@ -739,9 +801,14 @@ export function cam_resolve(a, b, shots = []) {
     const defender = shooter === a ? b : a;
     if (!shooter || !defender) continue;
     for (const h of defender.limbs) {
-      if (!on_line(h) || !forward(h)) continue;
+      if (!shot_line(h, p, defender)) continue;
       const tip = defender.tip_now(h);
-      const gap = Math.min(seg_dist(p, defender.chest, tip), seg_dist(p, defender.head, tip));
+      // THE STEEL MEETS THE SHAFT, NOT THE BODY. Testing chest-to-tip made every
+      // committed swing a shield: the line ran back through the arm and the chest,
+      // so an arrow aimed at the body was always within the line. The bind is on the
+      // drawn steel, exactly as a blade on blade is (see `drawn` above) — an arrow at
+      // the chest only meets a tip that is actually across its path.
+      const gap = shot_gap(p, drawn(defender, tip), tip);
       if (gap > SHOT_LINE) continue;
       h.phase = 'recover';
       h.t = 0;
@@ -760,7 +827,7 @@ export function cam_resolve(a, b, shots = []) {
       cam_stats.binds++;
       return {
         winner: defender, loser: shooter, at: { x: p.x, y: p.y },
-        cut: 'shot', turned: h.cut, shot: p, kind: p.kind, shock,
+        cut: 'shot', turned: h.cut, shot: p, kind: p.kind, shock, gap,
       };
     }
   }

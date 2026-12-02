@@ -1333,9 +1333,13 @@ Susanoo–Apollo still 0/12 each way. The next lever is not the arrow, it is the
 opening exchange and the ground he gives: his belt policy, his closing distance, or
 what happens when a body is cornered at ±3.2 m.
 
-`Section 30` pins the mist: 10 power into the mist lands at 5.5 with a 0.8 s root and
-no plague; the same arrow into a body in `storm`, or into the archer, lands at 10 with
-1.6 s and the plague, and reports `misted: false`.
+`Section 30` pins the cloud: 10 power into the mist lands at 5.5 with a 0.8 s root and
+no plague; the same arrow into a body in `storm` lands whole at 10 with its 1.6 s root,
+loses the plague, reports `stormed: true` and earths `STORM.storm_arrow.shock` back into
+the archer; into an archer's own body it lands whole with its root and plague.
+
+*(The storm half of that pin is new — see "The clinch pass" at the end of this file.
+Everything above it was written when a storm body simply ate nothing.)*
 
 ### The polearm is the approach; an arrow is answered by a line
 
@@ -1408,5 +1412,89 @@ hammer that lands 0.3 times a match while his 13-power gladius lands 15.8.
 
 And the interaction worth carrying into the clinch work: drawing the Kusanagi (storm)
 takes him out of the mist, so the arrow rule that was eating shafts stops applying for the
-26.5 s a match he spends in storm. The two fixes fight each other; the storm needs its own
-answer to the arrow.
+26.5 s a match he spends in storm. The two fixes fight each other; the storm needed its own
+answer to the arrow — which is what the clinch pass at the end of this file gave it.
+
+### The clinch pass: the storm's arrow, the close bind, the iai walk-in
+
+Three mechanics, one rule fix, and a measurement that went the wrong way. Everything here
+is reproducible: `node tools/ironbloom-roundrobin.mjs` (72 matches, both seats, six seeds).
+
+**1. The storm earths the shaft.** `STORM.storm_arrow = { shock: 3.4, venom: false }`, read
+in `update_shots`. A sword out does not take the air away, it turns it electric, so the
+cloud answers an arrow in a different currency from the mist: the shaft lands **whole**
+and keeps its root, the plague is burnt off the head, and the charge runs down the shaft
+into the archer for the same 3.4 a lost bind pays. Mist is denial; storm is a bill. Drawing
+the Kusanagi no longer unarms him against a bow — it makes the bowman pay for every arrow
+he lands. `stats.storm_returns` counts it.
+
+**2. The shaft is a segment, and the steel is the steel.** Two geometry errors kept a close
+shot uncatchable, and both are now the same physics a blade bind uses:
+
+- `shot_gap` samples the path the arrow covered **this frame** against the blade. At 46 m/s
+  that is 0.38 m — more than the old 0.34 m tolerance — so a point test stepped clean over
+  the blade, and the close shot was the one it always missed.
+- The line it is tested against is the **drawn** steel (`drawn()`), not chest-to-tip. Testing
+  from the chest made every committed swing a shield: the line ran back through the arm, so
+  an arrow aimed at the body was always within it.
+- `SHOT_LINE` falls from 0.34 to `BIND_GAP` (0.16), because a sampled path no longer needs
+  slack standing in for missed frames.
+- A cut started *after* the loose cannot meet it: `shot_line` compares the time left in the
+  windup with the time the arrow still needs. At 2.4 m an arrow is 50 ms away and no cut in
+  the armoury is forward that fast, so a bowman inside his own volley distance is still
+  unparryable; a shaft from further out, or one loosed into a swing already travelling, is
+  met. That is the doctrine — you own the air with a line you already committed — not a
+  reflex that reacts to a projectile.
+
+**3. The sheathed walk-in.** `brain.js` now waits for the draw instead of clearing steel on
+spawn: while the hand is empty and the foe's reach is not longer than the sword's, he walks
+in under the mist (`iai_hold`), the direction control is held at the body (`a.y = 0.30`, a
+horizontal nukitsuke, not a rising cut — a rising draw is the strongest bind in the game and
+scored 12–0 on its own), and the hand goes to the sheath at 0.72 × the blade's reach. The
+queued draw-cut lands as the steel clears.
+
+**Two rules the pass had to fix, both found by the probe:**
+
+- **A belt swap was an iai cut.** `draw_done_at` opened the 35% window for *any* draw,
+  including the hand putting one weapon away and taking another: eight rewarded draws a
+  match, and the whole belt became a damage engine. The window now opens only for a draw
+  that began with an **empty hand** (`drawing.rested` in `body.js`). A swap is re-arming.
+- **The draw-cut was paid twice.** `begin_cut` already pays 1.35 for a cut begun inside
+  0.20 s of the steel clearing, and the iai branch multiplied another 1.2 on top: 1.62× on a
+  26-power sword, not the 35% the ability advertises. Removed. One draw, one bonus.
+
+**What it measured (72 matches, both seats, six seeds):**
+
+| | Persephone | Susanoo | Jupiter | Apollo |
+|---|---|---|---|---|
+| before this pass | 25/36 (69%) | 20/36 (56%) | 15/36 (42%) | 12/36 (33%) |
+| after | **30/36 (83%)** | **24/36 (67%)** | **17/36 (47%)** | **1/36 (3%)** |
+
+| cell | before | after | mean round |
+|---|---|---|---|
+| Susanoo–Apollo | Susanoo 1/12 | **Susanoo 12/12** | 23.0 s (was 37.4) |
+| Susanoo–Jupiter | 12/12 | 11/12 | 33.0 s |
+| Susanoo–Persephone | 7/12 | **1/12** | — |
+
+Cams across the round robin fell 427 → 257, of which 36 are shot cams; storm returns: **0**.
+
+**The lockout did not go away, it changed hands.** Susanoo now arrives at the clinch, and
+the clinch was never Apollo's. The measured cause is the approach, not the arrow: in the
+cell Apollo holds the bow 4.3 s a match and looses **0.6 arrows**, because his 0.95 s charge
+is longer than the time Susanoo needs to cross 3.1 m. The bow only comes out past 1.70 m, so
+he draws it against a charging body and has to put it away. Meanwhile the storm rule never
+fires in AI play — the archer only shoots when the sword is away, so no arrow ever meets
+`storm` (0 returns in 72 matches). The rule is correct and pinned; the bot never gives it a
+customer.
+
+And the walk-in is a real decision, not a free opener: against Persephone — a 2.6 m whip —
+sheathing the sword is a way to lose, which is why his cell against her fell 7/12 → 1/12. He
+is now strong exactly where his kit was designed to be strong, and the archer has no
+answer to being walked at.
+
+**What this pass did not touch:** Apollo's wing buffet still cannot fire (`idle &&
+!self.hands_idle` is a contradiction, see the scope review above), the wings still have no
+hp, and the laurel still needs a charge with unplanted feet and no lift at once. Apollo has
+three kit pieces that never act, and the fix for this cell is one of them or the Pythian
+drift — his own aura, which the brain never uses to open distance — not a number in
+Susanoo's belt.

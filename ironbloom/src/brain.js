@@ -121,8 +121,36 @@ export class Brain {
         a.x = this.walk(self, Math.abs(gap) > stand ? Math.sign(gap) : 0);
         break;
       }
+      case 'draw': {
+        // THE SHEATHED WALK-IN. Susanoo's draw is the attack, so the approach is made
+        // with the hand empty and the cloud still sake-mist: he walks IN behind the
+        // mist to where the blade he is about to clear can reach. The direction
+        // control is both the feet and the iai angle, so a body that backs off to
+        // draw banks a cut aimed behind itself — the stick is held at the body
+        // instead, a rising cut through the chest, and only the feet stop when the
+        // steel is already inside its own reach.
+        if (this.iai_hold(self, foe)) {
+          // A CLOSE DRAW, NOT A SNIPE. Nukitsuke is a cut from the sheath at the
+          // body's own distance: drawing at 1.5 m put the cut's 1.75 m arc outside
+          // the other titan's guard, so the opening draw was free. He closes to
+          // inside the steel's reach before the hand goes to the sheath — which is
+          // what walking UP to the target means.
+          const reach = this.iai_reach(self);
+          a.x = this.walk(self, dist > reach ? toward : 0);
+          // NUKITSUKE, NOT A RISING CUT. The angle has to be non-zero for the hand to
+          // bank it at all, and a rising draw (y > 0.35) is the strongest bind in the
+          // game — aiming the draw there made every draw an exchange he could not
+          // lose (12–0 on the cell). A draw-cut is horizontal: 0.30 banks the angle
+          // and still reads as `mid`.
+          a.y = 0.30;
+          break;
+        }
+        // backing off to change weapons is a luxury of distance. In the clinch a
+        // body that walks backwards is a body being hit, so he stands and does it.
+        a.x = this.walk(self, dist > 1.6 ? -toward : 0);
+        break;
+      }
       case 'space':
-      case 'draw':
       case 'retool':
       case 'reload':
         // backing off to change weapons is a luxury of distance. In the clinch a
@@ -243,8 +271,14 @@ export class Brain {
       const main = self.slot ? WEAPONS[self.slot.id] : null;
       const arm_free = self.shield_slot >= 0 && self.hold[1].state === 'free'
         && !(main && main.two_hand);
-      if (self.hand_slot < 0) this.key('lh', 0.05);
-      else if (arm_free && self.draw_candidates(1).length) this.key('off_draw', 0.05);
+      // THE SHEATH WAITS FOR THE RANGE. An iai body does not clear steel at three
+      // metres: the hand goes to the sword when the draw-cut can reach the body in
+      // front of it, and until then he walks in with the cloud still mist. Pressing
+      // the draw on spawn made the walk-in a fiction — the sword was out before the
+      // bodies had closed and the whole approach was made in storm.
+      const iai_wait = this.iai_hold(self, foe) && dist > this.iai_reach(self);
+      if (self.hand_slot < 0 && !iai_wait) this.key('lh', 0.05);
+      else if (self.hand_slot >= 0 && arm_free && self.draw_candidates(1).length) this.key('off_draw', 0.05);
     }
 
     // The want is STATE, not a press. A 50 ms pulse is swallowed by a stun and
@@ -326,6 +360,10 @@ export class Brain {
     // is the one weapon he can use while the other two are committed
     // the dual-wield case, and only that: a wing answers a body that walks in
     // while the hands are already committed to something else
+    // the dual-wield case, and only that: a wing answers a body that walks in
+    // while the hands are already committed to something else. (This test cannot fire
+    // as written — `idle` already means `hands_idle`, so `idle && !hands_idle` is
+    // never true. Left as it was: the wing line is the next pass, not this one.)
     if (idle && self.wing_line && self.wing_line.phase === 'idle' && self.wing_cd <= 0
         && self.stun <= 0 && !self.hands_idle && dist <= WING.buffet.reach * 0.75) {
       this.key('wing', 0.05);
@@ -393,6 +431,31 @@ export class Brain {
     if (this.hold_foot === 1) a.rf = true;
 
     return a;
+  }
+
+  // The storm blade the iai draw is built around, and how close the body has to be
+  // before the hand may go to it. One reading, used by the feet and the press.
+  iai_blade(self) {
+    return self.cls.loadout
+      .map((id) => WEAPONS[id])
+      .filter((x) => x && x.storm && x.type === 'blade')
+      .sort((x, y) => y.reach - x.reach)[0];
+  }
+  iai_reach(self) {
+    const b = this.iai_blade(self);
+    return (b ? b.reach : 1.2) * 0.72;
+  }
+  // IS A SHEATHED WALK AVAILABLE AT ALL? Walking in with the hand empty is a
+  // decision, not a doctrine: the mist eats arrows and staggers a body inside it, but
+  // it does not shorten a 2.6 m whip. Against steel that outranges the sword, he
+  // draws at once and arrives armed; the empty-hand approach is for a foe whose own
+  // reach the sheath can cross.
+  iai_hold(self, foe) {
+    if (self.cls.ability.id !== 'iai' || self.hand_slot >= 0) return false;
+    const b = this.iai_blade(self);
+    const reach = b ? b.reach : 1.2;
+    const foe_reach = foe.weapon ? foe.weapon.reach : 0;
+    return foe_reach <= reach * 1.15;
   }
 
   ready_next(self) {

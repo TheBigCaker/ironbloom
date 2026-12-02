@@ -2628,14 +2628,18 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
   }
 }
 
-// ---- 30. THE MIST EATS THE SHAFT, AND THE STORM DOES NOT ------------------
+// ---- 30. THE CLOUD ANSWERS EVERY ARROW, IN TWO DIFFERENT CURRENCIES --------
 {
-  // An arrow into the sake-mist arrives at 55% power with half its root; the
-  // plague rides on. The same arrow into clear air — or into the storm, where the
-  // sword is out — lands whole. This is a rule about the CLOUD, not about arrows.
+  // An arrow into the sake-mist arrives at 55% power with half its root and no
+  // plague: the shaft is eaten. The SAME CLOUD with a sword out is storm, and it
+  // answers differently: the shaft lands whole and keeps its root, but the plague
+  // is burnt off the head and the charge earths back down the shaft into the
+  // archer. Draw the sword and the bow is still not free. This is a rule about the
+  // cloud, not about arrows.
   const arrow_at = (m, target) => {
     const shooter = target === m.a ? m.b : m.a;
     const shots0 = m.stats.ranged_hits;
+    const ev0 = m.events.length;
     m.shots.push({
       kind: 'arrow', owner: shooter, x: target.chest.x - 0.6, y: target.chest.y,
       vx: 30, vy: 0, power: 10, weapon: 'solar_bow', venom: WEAPONS.solar_bow.venom, life: 1,
@@ -2645,6 +2649,11 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
     return {
       power: hit ? +hit.power.toFixed(2) : null,
       misted: !!(hit && hit.misted),
+      stormed: !!(hit && hit.stormed),
+      returned: (() => {
+        const e = m.events.slice(ev0).filter((x) => x.type === 'storm_return').pop();
+        return e ? +e.power.toFixed(2) : 0;
+      })(),
       snare: +target.snare.toFixed(2),
       venom: !!target.venom,
     };
@@ -2671,8 +2680,13 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
     if (!STORM.mist_arrow.venom && mist.venom) fail('a soaked shaft still carries the plague');
     if (Math.abs(storm.power - 10) > 0.01) fail(`the storm is eating arrows too: ${storm.power}`);
     if (storm.misted) fail('a storm body reported itself as mist');
+    if (!storm.stormed) fail('a storm body did not report itself as storm');
     if (Math.abs(storm.snare - 1.6) > 0.02) fail(`the storm arrow's root is cut: ${storm.snare} s`);
-    if (!storm.venom) fail('an arrow that never entered the mist lost its plague');
+    if (storm.venom) fail('the storm left the plague on the head');
+    if (Math.abs(storm.returned - STORM.storm_arrow.shock) > 0.01) {
+      fail(`the storm did not earth through the shaft: ${storm.returned} not ${STORM.storm_arrow.shock}`);
+    }
+    if (archer.stormed || archer.returned) fail('a clean body earthed a charge it does not have');
     if (Math.abs(archer.power - 10) > 0.01) fail(`the archer is in a mist he does not have: ${archer.power}`);
   }
 }
