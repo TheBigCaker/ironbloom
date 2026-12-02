@@ -4,8 +4,8 @@
 // half the time and answers an incoming cut — a competent human, not an optimal
 // solver. If the reflex AI beats this nearly every time, it is unbeatable in
 // practice; if it wins about half, it is a fight.
-import { CLASSES } from '../crosscut/src/config.js';
-import { Match } from '../crosscut/src/match.js';
+import { CLASSES } from '../ironbloom/src/config.js';
+import { Match } from '../ironbloom/src/match.js';
 
 const blank = () => ({
   x: 0, y: 0, lh: false, rh: false, lf: false, rf: false,

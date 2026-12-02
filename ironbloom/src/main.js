@@ -226,7 +226,7 @@ last = performance.now();
 requestAnimationFrame(loop);
 
 // ---- test and demo hooks -------------------------------------------------
-window.__crosscut = {
+window.__ironbloom = {
   get font_ok() { return font_ok; },
   font_check() { return { check: document.fonts.check('700 34px "IBM Plex Mono"'), width: glyph_width() }; },
   state() {
@@ -307,7 +307,7 @@ window.__crosscut = {
       while (match.state !== 'done' && guard++ < 60000) match.step(WORLD.dt, zero_axes());
       if (match.match_over) scene = 'result';
     }
-    return window.__crosscut.state();
+    return window.__ironbloom.state();
   },
   // watch a match instead of playing it, and ask where the blades are on screen
   autoplay(level = 1) { if (match) match.autoplay(level); },

@@ -1,8 +1,8 @@
 // Where the damage actually goes: melee power landed, arrows landed, and how much
 // of a body's integrity each side took off the other.
-// node tools/crosscut-dmg.mjs apollo persephone
-import { CLASSES } from '../crosscut/src/config.js';
-import { Match } from '../crosscut/src/match.js';
+// node tools/ironbloom-dmg.mjs apollo persephone
+import { CLASSES } from '../ironbloom/src/config.js';
+import { Match } from '../ironbloom/src/match.js';
 
 function seed(s) {
   let x = s >>> 0;

@@ -1,13 +1,13 @@
 // Headless simulation test. The match engine has no DOM, so every match here is
 // played by the real rules at full speed: bodies, belts, arrows, cams, rounds.
 //
-// node tools/crosscut-sim.mjs
-import { CLASSES, WORLD, CAM, WEAPONS, STORM, HANDS, KEYS, UNARMED, CC, BRAMBLE, ANODOS, GRAPPLE, ROLL, roll_line, seed_tier_of } from '../crosscut/src/config.js';
-import { Fighter, resolve } from '../crosscut/src/body.js';
-import { Brain } from '../crosscut/src/brain.js';
-import { simulate, Match, cam_resolve } from '../crosscut/src/match.js';
-import { Tournament } from '../crosscut/src/tournament.js';
-import { wing_pose, wing_chain } from '../crosscut/src/wings.js';
+// node tools/ironbloom-sim.mjs
+import { CLASSES, WORLD, CAM, WEAPONS, STORM, HANDS, KEYS, UNARMED, CC, BRAMBLE, ANODOS, GRAPPLE, ROLL, roll_line, seed_tier_of } from '../ironbloom/src/config.js';
+import { Fighter, resolve } from '../ironbloom/src/body.js';
+import { Brain } from '../ironbloom/src/brain.js';
+import { simulate, Match, cam_resolve } from '../ironbloom/src/match.js';
+import { Tournament } from '../ironbloom/src/tournament.js';
+import { wing_pose, wing_chain } from '../ironbloom/src/wings.js';
 
 // Deterministic: the cam count is a statistic, and an unlucky seed must not be
 // able to fail the suite. Same seeds, same matches, every run.
@@ -1023,7 +1023,7 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
   let bound = 0;
   const prev = globalThis.addEventListener;
   globalThis.addEventListener = () => { bound++; };
-  const { Input } = await import('../crosscut/src/input.js');
+  const { Input } = await import('../ironbloom/src/input.js');
   // THE DIRECTION CONTROL AIMS THE HAND: the same stick that walks the body picks
   // the sheath. Leaning is the body's axis, and it is a different decision.
   const walker = new Input();

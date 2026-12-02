@@ -7,7 +7,7 @@ import puppeteer from 'puppeteer-core';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const BASE = process.env.BASE || 'http://127.0.0.1:3000';
-const SHOTS = process.argv[2] || '../crosscut';
+const SHOTS = process.argv[2] || '../ironbloom';
 
 const browser = await puppeteer.launch({
   args: [...chromium.args, '--no-sandbox', '--disable-setuid-sandbox', '--font-render-hinting=none'],
@@ -23,21 +23,21 @@ page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.
 page.on('requestfailed', (r) => errors.push(`request failed: ${r.url()} ${r.failure()?.errorText}`));
 
 await page.goto(`${BASE}/`, { waitUntil: 'load' });
-await page.waitForFunction('!!window.__crosscut', { timeout: 15000 }).catch(() => errors.push('no __crosscut hook'));
+await page.waitForFunction('!!window.__ironbloom', { timeout: 15000 }).catch(() => errors.push('no __ironbloom hook'));
 
-const state = () => page.evaluate(() => window.__crosscut.state());
-const press = (code) => page.evaluate((c) => window.__crosscut.press(c), code);
-const call = (fn, ...args) => page.evaluate((f, a) => window.__crosscut[f](...a), fn, args);
+const state = () => page.evaluate(() => window.__ironbloom.state());
+const press = (code) => page.evaluate((c) => window.__ironbloom.press(c), code);
+const call = (fn, ...args) => page.evaluate((f, a) => window.__ironbloom[f](...a), fn, args);
 const waitFor = (expr, timeout = 10000) => page.waitForFunction(expr, { timeout, polling: 24 });
 const out = {};
 const fail = (m) => { out.failures = (out.failures || []).concat(m); };
 
 // ---- 1. the title, with the bundled font actually loaded
-await waitFor('window.__crosscut.font_ok === true', 8000).catch(() => {});
+await waitFor('window.__ironbloom.font_ok === true', 8000).catch(() => {});
 const s0 = await state();
 out.boot = { scene: s0.scene, font_ok: s0.font_ok, draws: s0.draws };
 out.font = await page.evaluate(() => ({
-  ...window.__crosscut.font_check(),
+  ...window.__ironbloom.font_check(),
   files: [...document.fonts].filter((f) => f.family.includes('Plex')).map((f) => `${f.weight}:${f.status}`),
   system: (() => { const g = document.createElement('canvas').getContext('2d'); g.font = '700 40px monospace'; return g.measureText('SUSANOO').width; })(),
 }));
@@ -58,7 +58,7 @@ if (sel.scene !== 'select') fail(`pressing 3 left the menu without committing ($
 if (sel.pick !== 2) fail(`pressing 3 picked chassis ${sel.pick}`);
 
 await press('Enter');
-await waitFor('window.__crosscut.state.scene === "bracket"', 8000).catch(() => {});
+await waitFor('window.__ironbloom.state.scene === "bracket"', 8000).catch(() => {});
 const br0 = await state();
 out.bracket = { scene: br0.scene, alive: br0.tour?.alive.length, opponent: br0.tour?.opponent };
 if (br0.scene !== 'bracket') fail(`ENTER did not open the draw (${br0.scene})`);
@@ -66,9 +66,9 @@ if (br0.tour?.alive.length !== 4) fail(`draw has ${br0.tour?.alive.length} chass
 if (br0.tour?.opponent === null || br0.tour?.opponent === 2) fail('drew themselves in the first round');
 // ---- 2b. the mouse path: hovering picks, clicking launches
 await call('menu');
-await waitFor('window.__crosscut.state.scene === "select"', 6000).catch(() => {});
+await waitFor('window.__ironbloom.state.scene === "select"', 6000).catch(() => {});
 await sleep(300);
-const rect = await page.evaluate(() => window.__crosscut.hits().cards[1]);
+const rect = await page.evaluate(() => window.__ironbloom.hits().cards[1]);
 out.clickTarget = rect ? { x: Math.round(rect.x), y: Math.round(rect.y), w: Math.round(rect.w), h: Math.round(rect.h) } : null;
 if (!rect) fail('the selection cards are not hit-testable');
 else {
@@ -77,7 +77,7 @@ else {
   const hovered = await state();
   if (hovered.pick !== 1) fail(`hovering the second card left the pick at ${hovered.pick}`);
   await page.mouse.click(rect.x + rect.w / 2, rect.y + rect.h / 2);
-  await waitFor('window.__crosscut.state.scene === "bracket"', 6000).catch(() => {});
+  await waitFor('window.__ironbloom.state.scene === "bracket"', 6000).catch(() => {});
   const clicked = await state();
   out.clickSelect = { scene: clicked.scene, pick: clicked.pick };
   if (clicked.scene !== 'bracket') fail('clicking a chassis did not open the draw');
@@ -87,7 +87,7 @@ await page.screenshot({ path: `${SHOTS}/scene-bracket.png`, type: 'png' });
 
 // ---- 3. into the ring: two 3D chassis, and the renderer is actually drawing
 await press('Enter');
-await waitFor('window.__crosscut.state.match !== null', 8000).catch(() => {});
+await waitFor('window.__ironbloom.state.match !== null', 8000).catch(() => {});
 await call('idle_enemy', true);
 await call('lowfx');
 await sleep(500);
@@ -106,20 +106,20 @@ if (m0.match.player.slots.length < 3) fail('susanoo carries fewer than three bla
 const drawProbe = await page.evaluate(async () => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const start = performance.now();
-  const pre = window.__crosscut.state();
+  const pre = window.__ironbloom.state();
   // a keypress during hitstun is correctly ignored, so keep pressing until the
   // body is free rather than betting the whole probe on one Tab
-  window.__crosscut.press('Tab');
+  window.__ironbloom.press('Tab');
   let seen = null, cutWhileDrawing = false, done = null, lastPress = performance.now();
   while (performance.now() - start < 14000) {
-    const st = window.__crosscut.state().match;
+    const st = window.__ironbloom.state().match;
     if (!seen && st.state === 'fight' && performance.now() - lastPress > 500) {
-      window.__crosscut.press('Tab');
+      window.__ironbloom.press('Tab');
       lastPress = performance.now();
     }
     if (!seen && st.player.drawing) {
       seen = st.player.drawing;
-      window.__crosscut.press('KeyE');
+      window.__ironbloom.press('KeyE');
     }
     if (seen && st.player.drawing && st.player.phases.some((p) => p !== 'idle')) cutWhileDrawing = true;
     if (seen && !st.player.drawing && st.player.hand_slot >= 0) { done = performance.now() - start; break; }
@@ -173,7 +173,7 @@ out.aiMatch = {
 if (!(fast.match.strikes[0] + fast.match.strikes[1] > 0)) fail('the AI match produced no strikes at all');
 if (fast.match.state !== 'done') fail(`match did not finish in 90 s (state ${fast.match.state})`);
 
-await waitFor('window.__crosscut.state.scene === "result"', 10000).catch(() => {});
+await waitFor('window.__ironbloom.state.scene === "result"', 10000).catch(() => {});
 const res = await state();
 out.result = { scene: res.scene, wins: res.match?.wins };
 if (res.scene !== 'result') fail(`match end did not reach the result screen (${res.scene})`);

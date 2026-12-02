@@ -3,12 +3,12 @@
 // runs in plain Node with no FileReader/Blob shims.
 import fs from 'node:fs';
 import path from 'node:path';
-import * as THREE from '../crosscut/node_modules/three/build/three.module.js';
+import * as THREE from '../ironbloom/node_modules/three/build/three.module.js';
 import { loft, patch, weights, project_uv, bake_ao } from './asset/loft.mjs';
 import { PIECES } from './asset/pieces.mjs';
 
 const U = 2.35; // one body unit in metres (VIS)
-const OUT = path.resolve('crosscut/assets/armor');
+const OUT = path.resolve('ironbloom/assets/armor');
 
 export const PAL = {
   susanoo: { hull: '#dfe7f0', panel: '#2f6b70', frame: '#151a1f', trim: '#5fd0c4' },
@@ -142,7 +142,7 @@ export function glb(piece, name) {
   const bin = Buffer.concat(chunks);
   const pad4 = (n) => (4 - (n % 4)) % 4;
   const json = Buffer.from(JSON.stringify({
-    asset: { version: '2.0', generator: 'crosscut-armor-forge' },
+    asset: { version: '2.0', generator: 'ironbloom-armor-forge' },
     extensionsUsed: ['KHR_materials_emissive_strength'],
     scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0, name }],
     meshes: [{ name, primitives: prims }], materials, accessors, bufferViews: views,

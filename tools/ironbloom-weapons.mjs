@@ -1,6 +1,6 @@
 // What each hand is holding, measured. Steps a match with the AI on both sides
 // and records the drawn steel at every phase, for all four titans.
-// node tools/crosscut-weapons.mjs
+// node tools/ironbloom-weapons.mjs
 import chromium from '@sparticuz/chromium';
 import puppeteer from 'puppeteer-core';
 
@@ -19,19 +19,19 @@ const page = await browser.newPage();
 page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
 
 await page.goto('http://127.0.0.1:3000/', { waitUntil: 'load' });
-await page.waitForFunction('window.__crosscut?.font_ok === true', { timeout: 20000 });
+await page.waitForFunction('window.__ironbloom?.font_ok === true', { timeout: 20000 });
 
 const out = {};
 for (const titan of TITANS) {
   await page.evaluate((a, b) => {
-    window.__crosscut.duel(a, b);
-    window.__crosscut.autoplay(3);
-    window.__crosscut.pause(true);
+    window.__ironbloom.duel(a, b);
+    window.__ironbloom.autoplay(3);
+    window.__ironbloom.pause(true);
   }, titan, PARTNER[titan]);
   await sleep(150);
   // let the kit finish loading so nothing is measured against a bare chassis
   await page.waitForFunction((id) => {
-    const s = window.__crosscut.scene_debug();
+    const s = window.__ironbloom.scene_debug();
     return s && s.armour.some((a) => a.id === id && a.kit);
   }, { timeout: 15000 }, titan).catch(() => console.log('KIT_TIMEOUT', titan));
 
@@ -43,8 +43,8 @@ for (const titan of TITANS) {
       if (!prev || r.drawn_m < prev.drawn_m) seen.set(k, r);
     };
     for (let i = 0; i < frames; i++) {
-      window.__crosscut.step(1 / 60);
-      for (const r of window.__crosscut.weapon_debug()) keep(r);
+      window.__ironbloom.step(1 / 60);
+      for (const r of window.__ironbloom.weapon_debug()) keep(r);
     }
     return [...seen.values()];
   }, FRAMES);

@@ -4,7 +4,7 @@ import chromium from '@sparticuz/chromium';
 import puppeteer from 'puppeteer-core';
 
 const BASE = process.env.BASE || 'http://127.0.0.1:3000';
-const OUT = process.argv[2] || 'crosscut/scene-cam.png';
+const OUT = process.argv[2] || 'ironbloom/scene-cam.png';
 const A = Number(process.env.A ?? 0);
 const B = Number(process.env.B ?? 1);
 
@@ -20,10 +20,10 @@ page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 
 await page.goto(`${BASE}/`, { waitUntil: 'load' });
-await page.waitForFunction('!!window.__crosscut', { timeout: 15000 });
+await page.waitForFunction('!!window.__ironbloom', { timeout: 15000 });
 
 await page.evaluate((a, b) => {
-  const C = window.__crosscut;
+  const C = window.__ironbloom;
   C.select(a);
   C.fight();
   C.autoplay(1);
@@ -31,10 +31,10 @@ await page.evaluate((a, b) => {
   C.fast(0);              // the loop keeps drawing, the sim stops
   C.step(1 / 120);
 }, A, B);
-await page.waitForFunction('window.__crosscut.state().match !== null', { timeout: 15000 });
+await page.waitForFunction('window.__ironbloom.state().match !== null', { timeout: 15000 });
 
 const found = await page.evaluate(() => {
-  const C = window.__crosscut;
+  const C = window.__ironbloom;
   let steps = 0;
   // a single match can go the distance without a bind, so keep fighting until one
   for (let round_up = 0; round_up < 10; round_up++) {
@@ -63,7 +63,7 @@ await new Promise((r) => setTimeout(r, 400));   // let the frozen pose render
 await page.screenshot({ path: OUT, type: 'png' });
 
 // measure the drawn blades after the frozen pose has been rendered once
-const fresh = await page.evaluate(() => window.__crosscut.blade_screen());
+const fresh = await page.evaluate(() => window.__ironbloom.blade_screen());
 const gap = (() => {
   const [p, q] = fresh;
   if (!p || !q || !p.segs.length || !q.segs.length) return null;

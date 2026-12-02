@@ -1,4 +1,4 @@
-// CROSSCUT — four titan chassis, their armouries, and the physics they run on.
+// IRONBLOOM — four titan chassis, their armouries, and the physics they run on.
 //
 // There is no block. In this game a defence is an attack that owns the same air:
 // blades that meet resolve as a CAM, and the fighter whose line survives it keeps

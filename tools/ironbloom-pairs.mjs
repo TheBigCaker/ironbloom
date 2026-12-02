@@ -1,7 +1,7 @@
 // Every pairing, every seed, with enough detail to see WHY a titan loses.
-// node tools/crosscut-pairs.mjs [class]
-import { CLASSES } from '../crosscut/src/config.js';
-import { simulate } from '../crosscut/src/match.js';
+// node tools/ironbloom-pairs.mjs [class]
+import { CLASSES } from '../ironbloom/src/config.js';
+import { simulate } from '../ironbloom/src/match.js';
 
 function seed(s) {
   let x = s >>> 0;

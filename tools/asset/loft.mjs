@@ -8,7 +8,7 @@
 //
 // Everything here is plain BufferGeometry so the GLB writer in make-armor.mjs
 // can stay a hand-rolled container with no exporter.
-import * as THREE from '../../crosscut/node_modules/three/build/three.module.js';
+import * as THREE from '../../ironbloom/node_modules/three/build/three.module.js';
 
 const TAU = Math.PI * 2;
 

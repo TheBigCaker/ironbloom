@@ -1,4 +1,4 @@
-# Crosscut — design decisions
+# Ironbloom — design decisions
 
 Deferred decisions and lore direction. Nothing here is implemented yet; this file
 exists so the intent survives until the phase it belongs to.
@@ -753,7 +753,7 @@ wing guard 0.20 → 0.15 (no change), the golden sword's windup to 0.28 (no chan
 to Apollo, one win off Persephone), its reach 1.42 → 1.30 (no change), the Pythian
 drift 2.6 → 1.9 (Apollo to 5, but Persephone to 2), and the strike zone as a band
 of the target's own body instead of a fixed 1.45 m (Apollo stayed at 6, Susanoo
-and Persephone fell to 3). `crosscut-pairs` seeds once per three-seed block and
+and Persephone fell to 3). `ironbloom-pairs` seeds once per three-seed block and
 plays all six pairings off that stream, so every match after the first is coupled
 to the ones before it: 18 matches cannot separate those changes from noise.
 Apollo gets a rule change when there is a sample that can see one.
@@ -789,7 +789,7 @@ resource to wait out, and "goes back to the ground when it expires" was the seed
 refreshing itself for free — the reclaim was meant to be deliberate. Now a wall
 stands until her torch or somebody else's steel takes it down, and those are the only
 two ways it ends. **It buys her the fight, not the round.** Measured over 44 AI rounds at 80 hp
-(`node tools/crosscut-wall.mjs --bare`): the wall catches about 76 hp of his steel a
+(`node tools/ironbloom-wall.mjs --bare`): the wall catches about 76 hp of his steel a
 round, keeps him out of the wall for 3.3 s, heals her 6.4 hp, and costs her 8% of the
 round in planting, banking and burning. That exchange is a wash on rounds won — 43% with
 it, 44% without, six seeds — but it changes what a round *is*: rounds run 22.9 s instead
@@ -875,7 +875,7 @@ weapon any more, and that is the point of it: the torch is what takes her wall b
 
 ### The bramble's share of a round
 
-**`node tools/crosscut-wall.mjs`** measures it: nine AI matches of Persephone against
+**`node tools/ironbloom-wall.mjs`** measures it: nine AI matches of Persephone against
 the other three, three seeds. It prints wall life, the share of the round with a wall
 standing, the hp of incoming cuts and shots the wall spends in her place, how long a
 body is held out of it, how much of the round she spends at the bank, and what the
@@ -1035,7 +1035,7 @@ one live hit and hand her 4; a six-blow run carries three and no more — 12.12,
 to the three-blow case — while three 20-power blows hand her 30.3, past the 24 that used
 to be the ceiling; and a wall killed by her own seven cuts transfers nothing.
 
-Measured over 20 rounds in 9 AI matches (`node tools/crosscut-wall.mjs`): **5 strings
+Measured over 20 rounds in 9 AI matches (`node tools/ironbloom-wall.mjs`): **5 strings
 landed, 2.88 hp of chain a round**, 11.52 hp each on **1.6 hits a string**, and she
 healed **4.8 hp a round** (5.8 before the string had a price — the sample changed with
 the rule, so read that as a direction, not a delta).
@@ -1226,7 +1226,7 @@ a closed one.
 
 ### After tightening: the balance, measured
 
-`node tools/crosscut-wall.mjs --bare`, 42 rounds in 18 AI matches of Persephone against
+`node tools/ironbloom-wall.mjs --bare`, 42 rounds in 18 AI matches of Persephone against
 the other three, six seeds: **with the wall 69% (29/42), without it 61% (27/44)**. The
 wall's round is 22.8 s against 11.7; her swings 0.81 a second against 1.63, her output
 10.9 hp a second against 23.9, his 6.8 against 16.7. It stands 58% of the round at a
@@ -1276,7 +1276,7 @@ no stun, and rolls 0.90 m in the direction away from the throw.
 
 ### The balance before this pass (superseded)
 
-`node tools/crosscut-wall.mjs --bare`, 43 rounds: **with the wall 53%, without it 61%**
+`node tools/ironbloom-wall.mjs --bare`, 43 rounds: **with the wall 53%, without it 61%**
 (it was 46% before the kite bug was found), 24.0 s against 11.7, swings 0.65 against
 1.63, the wall standing 49% of the round at a mean life of 10.2 s, eating 91.6 hp of his
 attacks, with 36 cut down and 13 burned. It was a pace-changer that cost her rounds;
