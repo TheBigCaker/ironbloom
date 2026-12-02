@@ -1,0 +1,129 @@
+{
+ "out": [
+  {
+   "titan": "susanoo",
+   "weapon": "mizuchi",
+   "hand": 1,
+   "held": {
+    "weapon": "mizuchi",
+    "slot": 1,
+    "off": 2
+   },
+   "strike": null,
+   "view": {
+    "id": "susanoo",
+    "hand": 1,
+    "c": [
+     -2.78,
+     3.92,
+     0.05
+    ],
+    "size": [
+     1.4,
+     2.9,
+     0.77
+    ],
+    "r": 2.9
+   },
+   "file": "_hand-mizuchi.png",
+   "drawn_m": [
+    1.42
+   ]
+  },
+  {
+   "titan": "susanoo",
+   "weapon": "kusanagi",
+   "hand": 1,
+   "held": {
+    "weapon": "kusanagi",
+    "slot": 0,
+    "off": 2
+   },
+   "strike": null,
+   "view": {
+    "id": "susanoo",
+    "hand": 1,
+    "c": [
+     -2.73,
+     4.02,
+     0.07
+    ],
+    "size": [
+     1.32,
+     0.41,
+     0.61
+    ],
+    "r": 1.32
+   },
+   "file": "_hand-dual.png",
+   "drawn_m": [
+    1.42
+   ]
+  },
+  {
+   "titan": "persephone",
+   "weapon": "harvest",
+   "hand": 1,
+   "held": {
+    "weapon": "harvest",
+    "slot": 0,
+    "off": -1
+   },
+   "strike": {
+    "phase": "recover",
+    "weapon": "harvest",
+    "guard": 38
+   },
+   "view": {
+    "id": "persephone",
+    "hand": 1,
+    "c": [
+     -0.8,
+     6.12,
+     0.92
+    ],
+    "size": [
+     1.64,
+     1.71,
+     0.78
+    ],
+    "r": 1.71
+   },
+   "file": "_hand-harvest.png",
+   "drawn_m": [
+    2.32
+   ]
+  },
+  {
+   "titan": "persephone",
+   "weapon": "bloom",
+   "hand": 1,
+   "held": {
+    "weapon": "bloom",
+    "slot": 1,
+    "off": -1
+   },
+   "strike": null,
+   "view": {
+    "id": "persephone",
+    "hand": 1,
+    "c": [
+     -1.86,
+     4.28,
+     0.46
+    ],
+    "size": [
+     1.05,
+     1.12,
+     0.48
+    ],
+    "r": 1.12
+   },
+   "file": "_hand-bloom.png",
+   "drawn_m": [
+    1.42
+   ]
+  }
+ ],
+ "errors": []
+}

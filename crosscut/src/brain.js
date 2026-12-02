@@ -1,0 +1,653 @@
+// The opponent. It has the same body, the same belt, and the same footwork rules
+// the player has: to move it must dump weight onto one foot and pick up the other.
+// Everything it does goes through the same command object a keyboard produces.
+
+import { WORLD, WEAPONS, CUTS, WING, BRAMBLE } from './config.js';
+
+const REACT = [0.42, 0.24, 0.15];
+
+const blank = () => ({
+  x: 0, y: 0,
+  lh: false, rh: false, lf: false, rf: false,
+  lk: false, rk: false, le: false, re: false,
+  next: false, sheathe: false, reset: false,
+  lh_down: false, rh_down: false,
+  sx: 0, roll: false, dodge: false,
+  crown: false,
+});
+
+export class Brain {
+  constructor(level = 1, opts = {}) {
+    this.level = Math.max(0, Math.min(2, level));
+    // the camming reflex is an option so a balance test can run the same fighter
+    // with and without it
+    this.reflex = opts.reflex !== false;
+    this.pulse = {};
+    this.reset();
+  }
+
+  reset() {
+    this.t = 0;
+    this.think = 0;   // plan at the bell, not a quarter second into the round
+    this.pulse = {};
+    this.mode = 'close';
+    this.step = { phase: 'idle', t: 0 };
+    this.hold_foot = -1;
+    this.step_side = null;
+    this.want = null;
+    this.sticky = 0;
+    this.last_slot = null;
+    this.nova_sent = false;
+    this.thrown = false;
+    this.wait = 0;
+    this.aim = 'mid';
+    // a short weapon is a plan, not a handicap: it only works from inside the
+    // other body's dead zone
+    this.press = false;
+    this.wall_cd = 0;
+  }
+
+  key(name, dur = 0.07) { this.pulse[name] = this.t + dur; }
+  get reacting() { return REACT[this.level]; }
+
+  axes(self, foe, dt) {
+    this.t += dt;
+    if (this.wait > 0) this.wait -= dt;
+    if (this.sticky > 0) this.sticky -= dt;
+    if (self.hand_slot !== this.last_slot) {
+      this.last_slot = self.hand_slot;
+      // you drew it, now use it — but a bow is worth about three arrows, not the
+      // whole clinch: this used to hold the archer on the bow for 1.6 s of melee
+      if (self.weapon.type === 'bow') this.sticky = 0.8;
+    }
+
+    const d = foe.x - self.x;
+    const dist = Math.abs(d);
+    const toward = Math.sign(d) || self.facing;
+    const w = self.weapon;
+
+    this.think -= dt;
+    if (this.think <= 0) {
+      this.think = this.reacting + Math.random() * 0.08;
+      this.decide(self, foe, dist, toward);
+    }
+
+    const a = blank();
+
+    // ---- movement -------------------------------------------------------
+    switch (this.mode) {
+      case 'close': a.x = this.walk(self, toward); break;
+      case 'reclaim':
+      case 'harvest': {
+        // the bank is a place, not a button: she stands on the far side of her own
+        // bramble, so the cut she throws at him has to pass through it
+        const wx = self.wall_x;
+        if (wx == null) { a.x = this.walk(self, toward); break; }
+        const dir = Math.sign(foe.x - wx) || self.facing;
+        // a harvest is thrown with the longest reach in the belt; a torch is short, so
+        // the return has to be walked in to where the flame actually meets the bramble
+        const near = this.mode === 'reclaim'
+          ? Math.max(0.3, Math.min(BRAMBLE.stand, self.weapon.reach * 0.85))
+          : BRAMBLE.stand;
+        const stand = wx - dir * near;
+        const gap = stand - self.x;
+        a.x = this.walk(self, Math.abs(gap) > 0.12 ? Math.sign(gap) : 0);
+        break;
+      }
+      case 'space':
+      case 'draw':
+      case 'retool':
+      case 'reload':
+        // backing off to change weapons is a luxury of distance. In the clinch a
+        // body that walks backwards is a body being hit, so he stands and does it.
+        a.x = this.walk(self, dist > 1.6 ? -toward : 0); break;
+      case 'strike':
+      case 'strike_far': {
+        // Footwork, not a charge: every cut in this game needs a balanced body,
+        // and walking is what unbalances it. He steps while he is out of line, and
+        // STANDS while he cuts. The old rule walked through the swing, so a
+        // pressing fighter was unbalanced two thirds of the time and swung seven
+        // times in seventy seconds.
+        const inRange = dist <= w.reach * (this.press ? 0.95 : 1.15);
+        a.x = this.walk(self, inRange && self.balanced() ? 0 : toward);
+        break;
+      }
+      case 'shoot':
+        a.x = this.walk(self, self.charge > 0.1 ? 0 : -toward); break;
+      case 'nova':
+      case 'recover':
+        a.x = this.walk(self, 0); break;
+      case 'hurl': {
+        // A throw is a closing move, not a siege. This used to fall through to
+        // `default` and never move at all, so a hammer at the far wall threw at a
+        // bowman until the belt was empty and then had nothing left to walk in
+        // with. He throws on the way in, and the throw becomes a cut as soon as
+        // there is something within the arm's reach to cut.
+        a.x = this.walk(self, dist > w.reach * 1.15 ? toward : 0);
+        break;
+      }
+      default: break;
+    }
+
+    // ---- the reflex -----------------------------------------------------
+    // An incoming cut is answered with a cut, not a block. This is the whole
+    // combat thesis: you cam their line with your own. It runs every frame, not
+    // on the decision clock, because a cut lives about a tenth of a second.
+    this.reflex_cd = Math.max(0, (this.reflex_cd || 0) - dt);
+    if (this.reflex && this.reflex_cd <= 0 && self.hands_idle && !self.drawing && self.sheathe_t <= 0
+        && self.weapon.type === 'blade' && self.balanced()) {
+      const threat = foe.hands.find((h) => h.phase === 'windup' || h.phase === 'extend');
+      // only answer a cut that can actually reach us, and from a range where our
+      // own line can meet theirs: a binding is two blades in the same air
+      // OUR line, not the longest one in the ring: a cut that cannot reach the
+      // other blade cannot bind it either, so answering a polearm from outside a
+      // hammer's reach is a wasted swing and a free hit on the recovery
+      const bound = self.weapon.reach * 1.10;
+      // a reflex is still a decision: one roll per incoming cut, so the better
+      // the fighter the more often it sees the line — and it still misses some
+      if (threat && dist < bound) {
+        if (this.reflex_on !== threat) {
+          this.reflex_on = threat;
+          this.reflex_roll = Math.random() < [0.55, 0.9, 1][this.level];
+        }
+        if (this.reflex_roll) {
+          a.le = true;
+          // THE REFLEX ANSWERS WITH A LINE, NOT A COIN. Rolling which hand answers
+          // meant half the answers came from the back hand — which is holding the
+          // torch she drew into it — so a reflex was a torch cut that never bound
+          // anything. The roll decides whether he sees it; the steel decides which
+          // hand swings.
+          const sh = this.strike_hand(self);
+          this.key(sh === 1 ? 'rh' : 'lh', 0.05);
+          this.reflex_cd = 0.3 + Math.random() * 0.2;
+        }
+      } else {
+        this.reflex_on = null;
+      }
+    }
+
+    // ---- actions --------------------------------------------------------
+    const idle = self.hands_idle && !self.drawing && self.sheathe_t <= 0;
+
+    // only when the hand is actually empty: a stale mode must not cycle the belt
+    // The draw is the attack. A hand press draws *and* queues the cut that lands
+    // as the steel clears, so the bot gets the iai bonus and its draw puts a line
+    // in the air at the same moment yours does. Tab-drawing into a later swing
+    // gave it neither.
+    if (this.mode === 'draw' && idle) {
+      // THE FRONT HAND DRAWS FIRST. An empty back hand is not the hand that draws
+      // first: arming it before the main hand is how a body with a board ends up
+      // fighting one-handed behind it. The front hand takes its steel; if that
+      // steel is a haft the back hand then takes the shaft, and only a weapon that
+      // leaves the hand free is a reason to arm the back hand at all.
+      const main = self.slot ? WEAPONS[self.slot.id] : null;
+      const arm_free = self.shield_slot >= 0 && self.hold[1].state === 'free'
+        && !(main && main.two_hand);
+      if (self.hand_slot < 0) this.key('lh', 0.05);
+      else if (arm_free && self.draw_candidates(1).length) this.key('off_draw', 0.05);
+    }
+
+    // The want is STATE, not a press. A 50 ms pulse is swallowed by a stun and
+    // missed by a cut cycle longer than the decision clock, which is how a dry
+    // belt was fought with whatever was in the hand. The body reaches for this
+    // when it can, and clears it when it has.
+    if (this.mode === 'retool' && self.hand_slot !== this.want) {
+      self.want_slot = this.want;
+      this.key('next', 0.05);
+    }
+
+    if (this.mode === 'reload' && idle) {
+      // a dry blade is still steel: sheathing it to draw nothing is not a reload,
+      // and a body that puts its edge away mid-clinch has disarmed itself
+      if (this.ready_next(self)) this.key('next', 0.05);
+    }
+
+    if (this.mode === 'shoot' && !idle) {
+      // nothing to do, the bow needs the hand
+    } else if (this.mode === 'shoot' && self.weapon.type === 'bow') {
+      // HOLD THE DRAW UNTIL THE FEET ARE UNDER HIM. This used to let go the instant
+      // the charge passed 0.62 — mid-step — which is a half arrow, and a half
+      // arrow was the whole of Apollo's losing margin. The shot is loosed on the
+      // plant; off the ground, the hover IS the plant.
+      const braced = self.feet.every((f) => f.planted) || self.lift > 0.2;
+      a.lh_down = !(self.charge >= 0.62 && braced);
+      // the hover is his brace, so take it while the string is coming back
+      // the air is bought by the stroke: beat while the string is coming back,
+      // and take the top of the stroke as the brace
+      if (self.wings && self.flap_cd <= 0 && self.lift < 0.2 && self.wing_cd <= 0) {
+        this.key('lk', 0.06);
+        this.key('rk', 0.06);
+      }
+      // and if the air is not there yet, the laurel buys the steadiness the feet
+      // cannot: a shot fired off a moving stance is half an arrow
+      if (self.trinkets.laurel && !self.trinkets.laurel.spent && self.steadied <= 0
+          && self.charge > 0.35 && !self.feet.every((f) => f.planted) && self.lift < 0.2) {
+        this.key('laurel', 0.05);
+      }
+    }
+
+    // a weapon lying on the ground is worth one bird
+    if (idle && self.trinkets.eagle && !self.trinkets.eagle.spent && self.loose_count > 0) this.key('eagle', 0.05);
+
+    // THE POMEGRANATE. A wall is planted in the middle distance, where it is a
+    // barrier and the hand the whip is thrown from. One seed, spent in the
+    // planting: she does not replant what is already up.
+    this.wall_cd = Math.max(0, this.wall_cd - dt);
+    const seed = self.trinkets.pomegranate;
+    if (idle && seed && !seed.spent && !self.wall_lost && self.wall_x == null
+        && this.wall_cd <= 0 && dist > 1.5) {
+      this.key('lk', 0.06); this.key('lf', 0.06);
+      this.wall_cd = 2.5;
+    }
+
+    // THE CROWN is a break, and it is worth taking once the body has already been
+    // taken: pinned where something can reach it
+    if (self.trinkets.crown && !self.trinkets.crown.spent && !self.ko
+        && (self.stun > 0.10 || self.snare > 0.10) && dist < 2.2) {
+      this.key('crown', 0.05);
+    }
+
+    if (this.mode === 'hurl' && idle) {
+      // the flint is struck before the throw: a line in the air is the one line he
+      // can put a point on, and the hand it finds lets go of its steel
+      const flint = self.trinkets.silex;
+      if (flint && !flint.spent && !self.silex_armed && this.level >= 1) this.key('silex', 0.05);
+      this.key('rh', 0.05);
+    }
+
+    // the oracle is spent where a bind is coming: inside the other weapon's reach
+    if (idle && self.trinkets.delphi && !self.trinkets.delphi.spent && self.foresaw <= 0
+        && self.weapon.type === 'blade' && this.level >= 1
+        && dist <= (foe.weapon ? foe.weapon.reach : 1.0) + 0.30) {
+      this.key('delphi', 0.05);
+    }
+
+    // the wings answer what walks inside the bow: a buffet needs no hand, so it
+    // is the one weapon he can use while the other two are committed
+    // the dual-wield case, and only that: a wing answers a body that walks in
+    // while the hands are already committed to something else
+    if (idle && self.wing_line && self.wing_line.phase === 'idle' && self.wing_cd <= 0
+        && self.stun <= 0 && !self.hands_idle && dist <= WING.buffet.reach * 0.75) {
+      this.key('wing', 0.05);
+    }
+
+    // A HARVEST LINE. The cut that crosses her bramble is the one that pays her:
+    // the wall stops it, so it is a cut spent on her own body instead of his.
+    if (this.mode === 'harvest' && idle && self.balanced()
+        && self.weapon.harvest > 0 && self.wall_x != null
+        && Math.abs(self.x - self.wall_x) <= self.weapon.reach * 0.95) {
+      // never the last of it: a cut that empties the wall kills the seed with it
+      const take = Math.min(self.wall_hp, self.weapon.harvest * BRAMBLE.drain);
+      if (self.wall_hp - take >= BRAMBLE.keep) {
+        const hand = this.strike_hand(self);
+        if (hand !== null) this.key(hand === 0 ? 'lh' : 'rh', 0.05);
+      }
+    }
+
+    // THE RETURN. The torch is the only way a seed comes home, so the last cut she
+    // throws at her own bramble is a burning one — and the whole gamble is that she
+    // gets the flame to it before his steel takes the last of it.
+    if (this.mode === 'reclaim' && idle && self.balanced()
+        && self.weapon.burn && self.wall_x != null
+        && Math.abs(self.x - self.wall_x) <= self.weapon.reach * 0.95) {
+      const hand = this.strike_hand(self);
+      if (hand !== null) this.key(hand === 0 ? 'lh' : 'rh', 0.05);
+    }
+
+    if ((this.mode === 'strike' || this.mode === 'strike_far') && idle && self.balanced()) {
+      const w2 = self.weapon;
+      const cut = CUTS[this.aim] || CUTS.mid;
+      const reach = w2.reach * cut.reach;
+      if (dist <= reach + 0.28) {
+        if (this.aim === 'thrust') a.le = true;
+        if (this.aim === 'overhead') a.rk = true;
+        if (this.aim === 'low') a.y = -1;
+        if (this.aim === 'rising') a.y = 1;
+        // THE ATTACKING PRESS BELONGS TO STEEL. A board is a line you raise — it
+        // answers an incoming cut in the reflex and it guards — but a plan of
+        // attack that ends in a 9 power shield is not a plan. This is where two
+        // thirds of the anvil's cuts were coming from: every other press picked
+        // the hand that happened to be holding his own board.
+        const hand = this.strike_hand(self);
+        if (hand !== null) this.key(hand === 0 ? 'lh' : 'rh', 0.05);
+      }
+    }
+
+    if (this.mode === 'nova') {
+      a.le = true;
+      a.re = true;
+      if (!this.nova_sent && self.elbows[0] > 0.6 && self.elbows[1] > 0.6) {
+        this.key('rh', 0.05);
+        this.nova_sent = true;
+      }
+    }
+
+    // ---- pulses + held feet --------------------------------------------
+    for (const k in this.pulse) {
+      if (this.t < this.pulse[k]) a[k] = true;
+      else delete this.pulse[k];
+    }
+    if (this.hold_foot === 0) a.lf = true;
+    if (this.hold_foot === 1) a.rf = true;
+
+    return a;
+  }
+
+  ready_next(self) {
+    return self.slots.some((s, i) => i !== self.hand_slot && !s.spent && s.joules >= WEAPONS[s.id].cut
+      && !self.holstered(i));
+  }
+
+  // What should be in this hand, given the range this fight is actually at.
+  retool(self, dist) {
+    // The WANT is a decision and can be made mid-swing; only the reach is gated on
+    // the hands being idle (start_draw refuses while a cut is travelling). Waiting
+    // for idle here meant a fighter swinging every 0.28 s never found the gap in a
+    // 0.24 s decision clock, and fought a dry belt with whatever was in her hand.
+    if (self.drawing || self.hand_slot < 0) return null;
+    // A DRY BLADE IS STILL STEEL — for her. Requiring `joules >= cut` here meant
+    // a sheath that was merely out of charge counted as no weapon at all, so a
+    // belt with nothing left but the torch in it "had nothing to draw" and fought
+    // with the torch. `begin_cut` does not agree: dry steel cuts at 45% power and
+    // 1.35× the time, which is still a cut. It is scoped to her because the rule
+    // moved Susanoo v Jupiter (one match, +15 hp for Susanoo): the other three
+    // titans keep the old filter until their own belts are measured.
+    const usable = self.slots
+      .map((s, i) => ({ s, i, w: WEAPONS[s.id] }))
+      .filter((x) => !x.s.spent && !self.holstered(x.i)
+        && (self.cls.id === 'persephone' || x.s.joules >= x.w.cut));
+    if (!usable.length) return null;
+
+    const cur = self.weapon;
+    // A board in the front hand is a last resort, not a plan. The moment a blade
+    // is back on its charge the hand goes back to it: a shield that is spent is
+    // still a shield, and a fighter who keeps swinging it is not fighting.
+    if (cur.shield) {
+      const steel = usable.filter((x) => !x.w.shield && x.i !== self.hand_slot)
+        .sort((x, y) => y.w.power - x.w.power)[0];
+      return steel ? steel.i : null;
+    }
+    // PERSEPHONE'S RANGE IS HER KIT'S, NOT ONE WEAPON'S. The whip is what she has
+    // at distance — and while the bramble stands it is thrown from the bramble. The
+    // hook is what she has inside it. The scepter is the middle, and the one line
+    // the wall does not stop. The torch is not a sword: a hand holding it when
+    // something closes has made a mistake, and the first thing it does is correct
+    // it. Wide bands, because a draw costs her the beat it buys.
+    if (self.cls.id === 'persephone' && self.hand_slot >= 0) {
+      const pick = (id) => usable.find((x) => x.s.id === id && x.i !== self.hand_slot);
+      const id = self.weapon_id;
+      const wall = self.wall_x != null;
+      // the torch does one thing, and fighting with it is not that thing
+      if (id === 'torch') {
+        const next = pick('sickle') || pick('key_scepter') || pick('whip');
+        if (next) return next.i;
+      }
+      // the hook inside, the scepter in the middle: her two steel answers
+      if (id === 'sickle' && dist > 1.40) { const sc = pick('key_scepter'); if (sc) return sc.i; }
+      if (id === 'key_scepter' && dist < 1.15) { const s = pick('sickle'); if (s) return s.i; }
+      // the whip is the bramble's arm: no wall, no lash. Beyond the scepter's reach
+      // a 6-power lash is not damage, it is a way of staying in touch.
+      if (id === 'whip' && (dist < 1.9 || !wall)) { const sc = pick('key_scepter') || pick('sickle'); if (sc) return sc.i; }
+      if (id !== 'whip' && wall && dist > 2.15) { const wq = pick('whip'); if (wq) return wq.i; }
+    }
+    if (cur.type === 'bow' && this.sticky > 0) return null;
+    if (cur.type === 'bow' && dist < 1.15) {
+      const blade = usable.filter((x) => x.w.type === 'blade' && x.i !== self.hand_slot)
+        .sort((x, y) => y.w.reach - x.w.reach)[0];
+      return blade ? blade.i : null;
+    }
+    // the bow is a mid-range weapon in this ring, not a sniper rifle
+    if (cur.type === 'blade' && dist > 1.70) {
+      const bow = usable.find((x) => x.w.type === 'bow');
+      if (bow) return bow.i;
+    }
+    if (self.slot && cur.cut && self.slot.joules < cur.cut) {
+      const best = usable.filter((x) => x.i !== self.hand_slot)
+        .sort((x, y) => y.w.power - x.w.power)[0];
+      return best ? best.i : null;
+    }
+    return null;
+  }
+
+  decide(self, foe, dist, toward) {
+    const w = self.weapon;
+    const prev = this.mode;
+
+    // being hit is not a reason to walk backwards: hold your ground and reset
+    if (self.stun > 0 || self.ko) { this.mode = 'recover'; return; }
+
+    // THE BLOOD BANK, ASKED FOR. Eating her own bramble is a decision with a
+    // price and a window, so it is a mode of its own rather than something that
+    // happens when a cut wanders through the wall.
+    // taking the seed back comes first: a wall with nothing left to eat is a seed one
+    // enemy cut from being gone, and the torch is the only thing that saves it
+    if (this.reclaim_want(self, foe, dist)) {
+      const slot = this.reclaim_slot(self);
+      if (slot !== null && slot !== self.hand_slot) { this.want = slot; this.mode = 'retool'; return; }
+      this.mode = 'reclaim';
+      return;
+    }
+
+    if (this.bank_want(self, foe, dist)) {
+      const slot = this.bank_slot(self);
+      if (slot !== null && slot !== self.hand_slot) { this.want = slot; this.mode = 'retool'; return; }
+      this.mode = 'harvest';
+      return;
+    }
+
+    const swap = this.retool(self, dist);
+    if (swap !== null && swap !== self.hand_slot) {
+      this.want = swap;
+      this.mode = 'retool';
+      return;
+    }
+
+    // a body in draw is a body that cannot answer
+    const punish = foe.drawing || foe.sheathe_t > 0 || foe.stun > 0.1;
+
+    if (self.drawing || self.hand_slot < 0) { this.mode = 'draw'; }
+    // A bow inside its own range is not a bow: the archer has to put it away and
+    // fight. This used to fall into 'draw', which with the bow already drawn meant
+    // the hand pressed nothing and the fighter stood in the clinch doing nothing.
+    else if (w.type === 'bow') { this.mode = dist > 1.15 ? 'shoot' : 'retool'; }
+    else if (w.type === 'throw') { this.mode = dist < 5.0 ? 'hurl' : 'close'; }
+    else if (this.can_hurl(self, dist)) { this.mode = 'hurl'; }
+    else if (self.nova_ready && dist < 2.8 && this.level >= 1 && (punish || this.level === 2)) { this.mode = 'nova'; }
+    else if (self.slot && self.slot.joules < w.cut) { this.mode = 'reload'; }
+    else {
+      const nominal = w.reach * 1.05;
+      // A tank with a short weapon does not fight at its own maximum: that is the
+      // distance the other weapon was made for. He fights from inside it, and he
+      // swings on the way in.
+      this.press = foe.weapon.reach > w.reach * 1.12;
+      const want = this.level === 0 ? 0.92 : 1.02;
+      this.aim = this.pick_aim(self, foe, dist, nominal);
+      const reach = nominal;
+      if (dist <= reach * (this.press ? 1.15 : want) || (punish && dist < reach * 1.35)) {
+        this.mode = this.press || dist <= reach * 1.15 ? 'strike' : 'strike_far';
+      } else this.mode = 'close';
+    }
+
+    if (this.mode === 'nova' && prev !== 'nova') this.nova_sent = false;
+
+    // a clumsy fighter hesitates — but not a body walking through a polearm, and
+    // not without something to hesitate about
+    if (this.level === 0 && !this.press && Math.random() < 0.18) this.wait = 0.25;
+    if (this.wait > 0 && !this.press) this.mode = 'space';
+  }
+
+  // THE BLOOD BANK, AS A TACTIC. A wall is her hp in a second body, and the
+  // exchange is exact — one wall point is one hundredth of her bar — so eating it
+  // never *makes* hp. It moves hp out of a body the enemy can hit into the body
+  // she fights with, and that is only a good trade when she is hurt (below
+  // `BRAMBLE.hurt`) and he is not close enough to punish her for standing still.
+  //
+  // What it does NOT do is spend the wall while whole (`BRAMBLE.whole`): at a full
+  // bar the harvest heals nothing and the wall is worth more standing in front of
+  // her. And it never spends the last of it (`BRAMBLE.keep`): a wall cut to nothing
+  // is a dead seed, not a reclaim.
+  //
+  // The numbers are balance, so they live in the config with the wall's hp.
+  bank_want(self, foe, dist) {
+    const whp = self.wall_hp;
+    if (whp == null || whp <= 0.5 || self.wall_x == null || self.wall_lost) return false;
+    if (self.drawing || self.sheathe_t > 0 || self.ko) return false;
+    const bar = self.hp / (self.hp_max || 100);
+    if (bar >= BRAMBLE.whole) return false;
+    if (bar > BRAMBLE.hurt) return false;
+    // nothing left she can take without taking the seed with it
+    if (!this.can_eat(self)) return false;
+    // he has to be far enough that two cuts are worth taking, and the wall has to
+    // have a side she can stand on: a man standing in her bramble is a man her
+    // next line has to answer, not a man to turn her back on
+    const room = (foe.weapon ? foe.weapon.reach : 1.0) + BRAMBLE.quiet;
+    if (dist < room && foe.stun <= 0 && foe.snare <= 0) return false;
+    if (Math.abs(foe.x - self.wall_x) < 0.5) return false;
+    return true;
+  }
+
+  // Can she take one more cut and still leave the bramble standing? This is the
+  // whole of the risk in the bank, computed rather than guessed at.
+  can_eat(self) {
+    const whp = self.wall_hp;
+    if (whp == null) return false;
+    return self.slots.some((s, i) => {
+      const w = WEAPONS[s.id];
+      if (!w || !w.harvest || s.spent || self.holstered(i)) return false;
+      return whp - Math.min(whp, w.harvest * BRAMBLE.drain) >= BRAMBLE.keep;
+    });
+  }
+
+  // THE RETURN, ASKED FOR. The seed only comes back off a wall that is still alive
+  // and burning, so there are three moments to draw the torch:
+  //
+  //   1. the wall has nothing left she can eat without killing it;
+  //   2. it is thin (`BRAMBLE.thin`) and he is close — she cannot stand and cut, so the
+  //      choice is the seed now or neither in a second;
+  //   3. it is thin, she is whole, and there is room: nothing to eat, but a wall he
+  //      will finish, so take the seed and grow a whole one instead.
+  reclaim_want(self, foe, dist) {
+    if (self.wall_x == null || self.wall_hp == null || self.wall_lost) return false;
+    if (self.ko || self.drawing || self.sheathe_t > 0) return false;
+    if (this.reclaim_slot(self) === null) return false;
+    if (!this.can_eat(self)) return true;
+    if (self.wall_hp > BRAMBLE.thin) return false;
+    const bar = self.hp / (self.hp_max || 100);
+    const room = (foe.weapon ? foe.weapon.reach : 1.0) + BRAMBLE.quiet;
+    if (dist < room && foe.stun <= 0 && foe.snare <= 0) return true;
+    // burning it costs her the wall until she can plant again, so she only does it
+    // with somewhere to put a new one
+    return bar >= BRAMBLE.whole && dist > 1.5;
+  }
+
+  // The torch is the only thing that turns a bramble back into a seed.
+  reclaim_slot(self) {
+    let found = null;
+    self.slots.forEach((s, i) => {
+      const w = WEAPONS[s.id];
+      if (found !== null || !w || !w.burn || s.spent || self.holstered(i)) return;
+      found = i;
+    });
+    return found;
+  }
+
+  // What to cut it with: the highest harvest in the belt. The sickle is the
+  // harvester's hook and the scepter is the rod she can swing through her own
+  // wall; the whip's 30 is a way of staying in touch, not a bank.
+  bank_slot(self) {
+    let best = null;
+    self.slots.forEach((s, i) => {
+      const w = WEAPONS[s.id];
+      if (!w || !w.harvest || s.spent || self.holstered(i)) return;
+      if (!best || w.harvest > best.h) best = { i, h: w.harvest };
+    });
+    return best ? best.i : null;
+  }
+
+  // Throwing is a range, not a tactic for its own sake: he throws when the foe is
+  // outside the steel, and only while something is left on the belt to hold after
+  // the steel leaves his hand.
+  can_hurl(self, dist) {
+    if (!self.cls.can_throw) return false;
+    const w = self.weapon;
+    if (!w || w.type !== 'blade' || w.shield) return false;
+    // outside his own steel, which is a shorter distance than it sounds: a hammer
+    // reaches 1.30 m, so a throw starts as soon as the foe is past the swing — and
+    // a polearm's reach is exactly where he cannot answer it at all
+    if (dist < w.reach * 1.05) return false;
+    // AND NEVER THE LAST BLADE. The board is not an offense: a fighter who throws
+    // the belt empty has nothing left but 9 power of shield, which is exactly the
+    // clinch the anvil used to spend swinging his own board. Keep one steel edge
+    // in reserve and the board goes back to being what it is.
+    return self.spare_steel(self.hand_slot);
+  }
+
+  // Which hand makes an attacking cut: steel. A board is a line you raise, not a
+  // line you swing — it answers a cut in the reflex and it guards — so the attack
+  // goes to the hand with an edge in it, and to the board only when the board is
+  // the only thing left.
+  strike_hand(self) {
+    const w0 = self.weapon;
+    if (!w0.shield) return 0;
+    const off = self.off_slot >= 0 ? WEAPONS[self.slots[self.off_slot].id] : null;
+    return off && !off.shield ? 1 : null;
+  }
+
+  pick_aim(self, foe, dist, reach) {
+    const w = self.weapon;
+    // a thrust owns the inside of a bind, so it is also the answer to a committed foe
+    if (foe.hands.some((h) => h.phase === 'windup' || h.phase === 'extend')) return 'thrust';
+    // the plate's point is for the seam at arm's length: inside that, a hammer
+    // comes down on the body rather than poking at it with the contact a thrust has
+    if (dist < reach * 0.55) return 'overhead';
+    if (self.cls.ability.id === 'plate') return 'thrust';
+    if (w.reach > 1.6) return 'thrust';
+    return 'mid';
+  }
+
+  // The same QWOP gate the player has: weight first, then the foot, then the stick.
+  walk(self, dir) {
+    if (self.stun > 0) { this.hold_foot = -1; this.step = { phase: 'idle', t: 0 }; return 0; }
+    // which foot is actually in front is a fact about the stance, not about facing
+    const reach0 = (self.feet[0].x - self.x) * self.facing;
+    const reach1 = (self.feet[1].x - self.x) * self.facing;
+    const front = reach1 >= reach0 ? 1 : 0;
+    const rear = 1 - front;
+
+    if (this.step.phase === 'idle') {
+      if (dir === 0) { this.hold_foot = -1; return 0; }
+      if (this.step_side === null) this.step_side = rear;
+      this.step = { phase: 'shift', t: 0 };
+    }
+    this.step.t += WORLD.dt;
+
+    const foot = this.step_side === null ? rear : this.step_side;
+    // weight is world-side based: +1 loads feet[1] (side +1), −1 loads feet[0]
+    const stance = 1 - foot;
+    const shift_dir = stance === 1 ? 1 : -1;
+
+    if (this.step.phase === 'shift') {
+      this.hold_foot = -1;
+      if (self.load(self.feet[foot]) < 0.32 || this.step.t > 0.5) { this.step.phase = 'lift'; this.step.t = 0; }
+      return shift_dir;
+    }
+    if (this.step.phase === 'lift') {
+      this.hold_foot = foot;
+      if (!self.feet[foot].planted) { this.step.phase = 'swing'; this.step.t = 0; }
+      else if (this.step.t > 0.45) { this.step.phase = 'idle'; this.hold_foot = -1; }
+      return 0;
+    }
+    if (this.step.phase === 'swing') {
+      this.hold_foot = foot;
+      if (this.step.t > 0.26) this.step.phase = 'plant';
+      return dir;
+    }
+    if (this.step.phase === 'plant') {
+      this.step = { phase: 'idle', t: 0 };
+      this.hold_foot = -1;
+      this.step_side = foot === rear ? front : rear;
+      return 0;
+    }
+    return 0;
+  }
+}

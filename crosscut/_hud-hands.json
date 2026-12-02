@@ -1,0 +1,169 @@
+{
+ "out": [
+  {
+   "file": "_hud-spark.png",
+   "hands": {
+    "hold": [
+     {
+      "slot": -1,
+      "state": "free"
+     },
+     {
+      "slot": -1,
+      "state": "free"
+     }
+    ],
+    "main": -1,
+    "off": -1,
+    "aura": "spark",
+    "guarding": 0,
+    "grip": {
+     "power": 1,
+     "slow": 1,
+     "both": false,
+     "hands": 0
+    },
+    "tax": 0,
+    "no_grip": false
+   }
+  },
+  {
+   "file": "_hud-wheel.png",
+   "hands": {
+    "hold": [
+     {
+      "slot": -1,
+      "state": "free"
+     },
+     {
+      "slot": -1,
+      "state": "free"
+     }
+    ],
+    "main": -1,
+    "off": -1,
+    "aura": "spark",
+    "guarding": 0,
+    "grip": {
+     "power": 1,
+     "slow": 1,
+     "both": false,
+     "hands": 0
+    },
+    "tax": 0,
+    "no_grip": false
+   }
+  },
+  {
+   "file": "_hud-wheel-back.png",
+   "hands": {
+    "hold": [
+     {
+      "slot": -1,
+      "state": "free"
+     },
+     {
+      "slot": -1,
+      "state": "free"
+     }
+    ],
+    "main": -1,
+    "off": -1,
+    "aura": "spark",
+    "guarding": 0,
+    "grip": {
+     "power": 1,
+     "slow": 1,
+     "both": false,
+     "hands": 0
+    },
+    "tax": 0,
+    "no_grip": false
+   }
+  },
+  {
+   "file": "_hud-tags-board.png",
+   "hands": {
+    "hold": [
+     {
+      "slot": 3,
+      "state": "held"
+     },
+     {
+      "slot": 2,
+      "state": "held"
+     }
+    ],
+    "main": 3,
+    "off": 2,
+    "aura": "none",
+    "guarding": 0,
+    "grip": {
+     "power": 1,
+     "slow": 1,
+     "both": false,
+     "hands": 1
+    },
+    "tax": 0.103,
+    "no_grip": false
+   }
+  },
+  {
+   "file": "_hud-tags-two.png",
+   "hands": {
+    "hold": [
+     {
+      "slot": 0,
+      "state": "held"
+     },
+     {
+      "slot": 3,
+      "state": "held"
+     }
+    ],
+    "main": 0,
+    "off": 3,
+    "aura": "none",
+    "guarding": 0,
+    "grip": {
+     "power": 0.39555559906349336,
+     "slow": 1.14,
+     "both": false,
+     "hands": 1,
+     "power_hand": false
+    },
+    "tax": 0.13,
+    "no_grip": false
+   }
+  },
+  {
+   "file": "_hud-one-hand.png",
+   "hands": {
+    "hold": [
+     {
+      "slot": 0,
+      "state": "held"
+     },
+     {
+      "slot": -1,
+      "state": "free"
+     }
+    ],
+    "main": 0,
+    "off": -1,
+    "aura": "none",
+    "guarding": 0,
+    "grip": {
+     "power": 0.39555559906349336,
+     "slow": 1.14,
+     "both": false,
+     "hands": 1,
+     "power_hand": false
+    },
+    "tax": 0,
+    "no_grip": true
+   }
+  }
+ ],
+ "errors": []
+}
