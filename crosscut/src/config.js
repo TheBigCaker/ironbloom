@@ -59,6 +59,10 @@ export const STORM = {
   shock: 3.4,           // the discharge down the line that lost the bind
   mirror_window: 0.6,   // how long the mirror is held open
   snare: 1.5,           // the necklace's root — a root, not a stun
+  // THE MIST EATS THE SHAFT. An arrow that comes into the cloud is already in bad
+  // air: half its head is gone and the root goes with it. The plague is not the
+  // shaft, so it rides on regardless. Read in update_shots().
+  mist_arrow: { power: 0.55, snare: 0.5, venom: false },
 };
 
 // THE HANDS. There are two, and they are not interchangeable. The front hand
