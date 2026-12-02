@@ -155,6 +155,13 @@ export class Match {
       // weapon in her own hands. She is never a target of her own bramble, and a
       // grapple is the one place the vines stay out of.
       const foe = w.owner === this.a ? this.b : this.a;
+      // THE HEDGE SCALES WITH ITS LIFE. All of a bramble's numbers are read off its
+      // own bar: a whole wall lashes soonest, furthest and hardest; every point it
+      // has lost makes the lash a little later, a little shorter and a little weaker.
+      const life = w.max > 0 ? Math.max(0, Math.min(1, w.hp / w.max)) : 0;
+      const v_reach = BRAMBLE.vine.reach_low + (BRAMBLE.vine.reach - BRAMBLE.vine.reach_low) * life;
+      const v_every = BRAMBLE.vine.every_low + (BRAMBLE.vine.every - BRAMBLE.vine.every_low) * life;
+      const v_power = BRAMBLE.vine.power_low + (BRAMBLE.vine.power - BRAMBLE.vine.power_low) * life;
       const at_wall = w.hp > 0 && !foe.ko && !foe.grapple && !foe.grappled_by
         && Math.abs(foe.x - w.x) <= BRAMBLE.vine.reach && foe.lane_gap(w.owner) < 0.6;
       if (at_wall) {
@@ -164,15 +171,16 @@ export class Match {
           w.vine_wind -= dt;
           if (w.vine_wind <= 0) {
             w.vine_wind = 0;
-            const still = !foe.ko && Math.abs(foe.x - w.x) <= BRAMBLE.vine.reach
+            const still = !foe.ko && Math.abs(foe.x - w.x) <= v_reach
               && foe.lane_gap(w.owner) < 0.6 && foe.cc_free <= 0;
             if (still) {
               const landed = foe.take_hit({
-                power: BRAMBLE.vine.power, dir: Math.sign(foe.x - w.x) || 1,
+                power: v_power, dir: Math.sign(foe.x - w.x) || 1,
                 stun: BRAMBLE.vine.stun, cut: 'mid', cc: 'vine', from: w.owner, chain: false,
               });
-              w.vine_cd = BRAMBLE.vine.every;
-              this.events.push({ type: 'wall_vine', wall: w, hit: landed, power: BRAMBLE.vine.power });
+              w.vine_cd = v_every;
+              w.vine_reach = v_reach;
+              this.events.push({ type: 'wall_vine', wall: w, hit: landed, power: v_power, reach: v_reach });
             } else w.vine_cd = 0.35;   // the body stepped out of the growth
           }
         }
@@ -409,7 +417,8 @@ export class Match {
   // THE SLAM. A hold that filled is a body taken off its feet: the heavier the body
   // throwing, the more of its own mass arrives with the ground.
   throw_grapple(lead, lag) {
-    const dir = Math.sign(lead.x - lag.x) || lead.facing;
+    // the throw sends the body AWAY from the body throwing it
+    const dir = Math.sign(lag.x - lead.x) || -lead.facing;
     const mass = Math.max(0.8, Math.min(1.4, lead.body.mass / BODY.mass));
     const power = GRAPPLE.throw.power * mass;
     lag.take_hit({
@@ -417,6 +426,10 @@ export class Match {
       from: lead, cc: 'grapple',
     });
     lag.stagger = Math.max(lag.stagger, GRAPPLE.throw.stagger);
+    // ROLLING AFTER BEING THROWN. The slam is followed by a roll the way a fall is,
+    // on the same maths as a throw at oneself: the stunned body keeps its feet and
+    // travels instead of lying in the stun.
+    if (!lag.ko) lag.roll_out(dir);
     // the thrower keeps the initiative the way a won bind does
     lead.reversal = CAM.reversal_window;
     this.stats.grapple_throws++;
@@ -482,8 +495,18 @@ export class Match {
   }
   bramble_cut(w, f, wd) {
     if (wd.burn) {
+      // THE SEED IS COLLECTED WITH WHAT THE WALL DID NOT SPEND. The lower the bramble's
+      // health when the torch reaches it, the more of her own bar comes back: the wall is
+      // a second pool, and burning it at the floor is how she gets the pool back. A
+      // bramble burned at full health returns nothing, because nothing was spent.
+      const life = w.max > 0 ? Math.max(0, Math.min(1, w.hp / w.max)) : 0;
+      const back = BRAMBLE.seed_heal * (1 - life);
       w.hp = 0; w.burned = true;
-      this.events.push({ type: 'wall_burn', wall: w });
+      if (back > 0) {
+        f.tissue.heal(back);
+        f.hp = f.tissue.hp();
+      }
+      this.events.push({ type: 'wall_burn', wall: w, healed: +back.toFixed(2) });
       return 'burn';
     }
     // ONLY THE HOOK TAKES ITS HEALTH. The rod passes through her own bramble and the

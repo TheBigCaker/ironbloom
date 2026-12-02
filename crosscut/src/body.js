@@ -5,7 +5,7 @@
 // Drawing costs the seconds a real arm needs. A bow needs a held hand, a pilum
 // leaves the hand for good, and neither is free.
 
-import { BODY, WEAPONS, CUTS, WORLD, UNARMED, CAM, TRAITS, STORM, HANDS, THROW, MAX_BELT, CC, PYTHIAN, WING, RAM, BRAMBLE, ANODOS, GRAPPLE, seed_tier_of } from './config.js';
+import { BODY, WEAPONS, CUTS, WORLD, UNARMED, CAM, TRAITS, STORM, HANDS, THROW, MAX_BELT, CC, PYTHIAN, WING, RAM, BRAMBLE, ANODOS, GRAPPLE, ROLL, roll_line, seed_tier_of } from './config.js';
 import { Anatomy } from './tissue.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -31,7 +31,6 @@ const STRAFE_SPEED = 1.45;
 // take the step, and the body is going that way until the foot lands. The lane is
 // the third axis — it is what takes a body out of the air a cut owns.
 const STRAFE_STEP = { time: 0.28, dist: 0.90, cd: 0.50 };
-const ROLL = { time: 0.42, dist: 0.95, cd: 0.30 };
 const LANE_REACH = 0.5;
 
 // The heavy thing goes slower and hurts more; the light thing is a blur and a
@@ -830,11 +829,28 @@ export class Fighter {
   start_roll(a) {
     if (this.roll || this.stun > 0 || this.clock < this.roll_cd) return false;
     const dir = a && Math.abs(a.x || 0) > 0.1 ? Math.sign(a.x) : this.facing;
-    this.roll = { t: 0, total: ROLL.time, dir, dist: ROLL.dist };
+    const line = roll_line(this);
+    this.roll = { t: 0, total: ROLL.time, dir, dist: line.dist };
     this.roll_cd = this.clock + ROLL.time + ROLL.cd;
     this.roll_travel = 0;
     this.vx = 0;
     this.last_ability = 'roll';
+    return true;
+  }
+
+  // A THROWN BODY ROLLS OUT OF IT. The movement that sent it lands it in a roll the
+  // way a fall does: not a lock to lie in, a floor to travel on. The same roll line
+  // as the body's own, with the direction the throw gave it.
+  roll_out(dir) {
+    const line = roll_line(this);
+    this.roll = { t: 0, total: ROLL.time, dir: dir || this.facing, dist: line.dist };
+    this.roll_travel = 0;
+    this.roll_cd = this.clock + ROLL.time + ROLL.cd;
+    this.stun = 0;
+    this.snare = 0;
+    this.stagger = Math.max(this.stagger, 0.10);
+    this.vx = 0;
+    this.last_ability = 'roll_out';
     return true;
   }
 

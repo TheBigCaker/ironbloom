@@ -99,6 +99,19 @@ export class Brain {
         a.x = this.walk(self, Math.abs(gap) > 0.12 ? Math.sign(gap) : 0);
         break;
       }
+      case 'kite': {
+        // A KITE IS HER PLAY. The wall is between them, so he has to come through it
+        // while its vines work on him; she stands on the far side, just outside his
+        // reach, and only the mode changes when his hands are busy — then she steps in.
+        const wx = self.wall_x;
+        if (wx == null) { a.x = this.walk(self, toward); break; }
+        const side = Math.sign(foe.x - wx) || self.facing;
+        const reach = (foe.weapon ? foe.weapon.reach : 1.0) + 0.35;
+        const stand = wx - side * Math.max(BRAMBLE.stand, reach);
+        const gap = stand - self.x;
+        a.x = this.walk(self, Math.abs(gap) > 0.12 ? Math.sign(gap) : 0);
+        break;
+      }
       case 'wall': {
         // a wall is a place, not a body: walk to where the steel crosses it and cut
         const wx = foe.wall_x;
@@ -472,6 +485,9 @@ export class Brain {
       return;
     }
 
+    // A KITE IS HER PLAY, NOT A RETREAT: see kite_want below.
+    if (this.kite_want(self, foe, dist)) { this.mode = 'kite'; return; }
+
     // A HAND ALREADY ON A BODY KEEPS IT: the hold is the plan until it resolves.
     if (self.grapple || self.grappled_by) { this.mode = 'grapple'; return; }
 
@@ -563,6 +579,38 @@ export class Brain {
     const punish = foe.drawing || foe.sheathe_t > 0 || foe.stun > 0.1 || foe.stagger > 0.15;
     const outranged = (foe.weapon ? foe.weapon.reach : 0) > (self.weapon.reach || 0) * 1.3;
     return !!self.cls.grapple_armed && (punish || outranged);
+  }
+
+  // WHEN TO KITE. A wall is worth more as a place than as a bar: with the hedge
+  // between them he has to stand at it, so its vines fight him while she waits on the
+  // far side, outside his reach. His hands busy — a cut travelling, a draw, a stun — is
+  // her one moment to step in, and her own line is banked by the wall if she cuts
+  // across it. On his side of the hedge she backs out again while his hands are idle.
+  kite_want(self, foe, dist) {
+    if (self.wall_x == null || self.wall_hp == null || self.wall_lost) return false;
+    if (self.wall_hp <= BRAMBLE.keep) return false;
+    // balance is what a CUT needs; footwork is how a body kites, and a walking body is
+    // never balanced. Requiring it here made the kite give up mid-step and back away.
+    if (self.ko || self.stun > 0 || self.drawing || self.sheathe_t > 0) return false;
+    // AN EMPTY HAND IS NOT A KITE, IT IS A RETREAT. She holds the hedge between them to
+    // set up her own steel, so the hand has to be armed before standing off is worth it.
+    if (self.hand_slot < 0) return false;
+    const busy = foe.hands.some((h) => h.phase === 'windup' || h.phase === 'extend')
+      || foe.stun > 0.1 || foe.snare > 0.1 || foe.drawing || foe.sheathe_t > 0;
+    if (busy) return false;
+    // HER hedge, not his. `wall_between` reads `foe.wall_x` — it is the siege test — so
+    // calling it here made every foe with no wall of his own read as "not between",
+    // and she kited for the whole round instead of ever swinging.
+    const wx = self.wall_x;
+    const between = (wx - self.x) * (foe.x - wx) > 0;
+    if (!between) return true;                        // get back behind her own hedge
+    if (Math.abs(foe.x - self.wall_x) > BRAMBLE.vine.reach) return false;
+    // HE IS ON THE HEDGE: THAT IS THE BEAT SHE SNEAKS IN. While he stands at its trunk
+    // his cut is going into the bramble, and this is the one moment worth walking
+    // around her own wall. Away from it, she keeps the hedge between them.
+    if (Math.abs(foe.x - self.wall_x) <= 0.60) return false;
+    const room = (foe.weapon ? foe.weapon.reach : 1.0) + 0.30;
+    return Math.abs(foe.x - self.x) > room;            // outside his reach, not on it
   }
 
   // THE BLOOD BANK, AS A TACTIC. A wall is her hp in a second body, and the

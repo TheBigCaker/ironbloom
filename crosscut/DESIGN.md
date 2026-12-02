@@ -882,6 +882,9 @@ body is held out of it, how much of the round she spends at the bank, and what t
 bank pays back. The numbers below are its last runs — if they drift, the tool is the
 truth, not this page.
 
+**These runs predate the hedge scaling, the seed payout and the kite; the numbers
+current to this pass are in the last section of this file.**
+
 #### With no policy (24 rounds): the wall is a shield that sometimes pays by accident
 
 - **It stands 62% of the round.** 1.25 walls per round (one seed, no replanting after
@@ -906,8 +909,9 @@ hundredth of her bar — so it never *makes* hp; it moves hp out of a body the e
 hit into the body she fights with. That is only a good trade at two moments, and the
 bot takes exactly those: **she is hurt** (below `BRAMBLE.hurt`, 72% of her bar) and he
 is not close enough to punish her for standing still (outside his reach +
-`BRAMBLE.quiet`), or **the wall is thin** (`BRAMBLE.thin`, 26 hp — one good cut from
-anybody) and she is not already whole (`BRAMBLE.whole`), in which case whatever is
+`BRAMBLE.quiet`), or **the wall is thin** (`BRAMBLE.thin`, now 34 hp — one good cut from
+anybody; it was 26, which was 0.4 hp under a hammer blow, so the window opened after the
+cut that killed it) and she is not already whole (`BRAMBLE.whole`), in which case whatever is
 left in it is about to be his and the seed with it. At a full bar it never spends the
 wall. It walks to the far side of its own bramble (`BRAMBLE.stand`, 0.85 m, wall
 between her and him) so the cut she throws at him has to pass through her wall, and
@@ -1132,3 +1136,119 @@ wall back 0.72 hp in half a second and summer grows it none; summer lands 12% he
 a full-moon hand, the night 10% lighter, and fall leaves `ANODOS.stagger` of steadiness;
 a brain with a live string at 2.6 m stays on the cut instead of swapping to the bow; and
 a 12 hp bramble is targeted and finished inside five seconds.
+
+## The hedge scales, the seed pays, and the roll (built, this pass)
+
+Four additions, one idea each. The wall's numbers are read off its own bar; the seed
+returns what the wall did not spend; she plays the hedge as a place to walk a body
+around; and a roll is the throw's maths pointed at its own body.
+
+### A wall is whole when it is whole (scale)
+
+Every lash is now computed from `w.hp / w.max` at the instant it grows, and nothing is
+stored: a wall at full life reaches **2.10 m** and lashes every **1.10 s** for **10**;
+a wall at nothing reaches **1.61 m**, every **1.90 s**, for **4**. The growth beat is
+`0.22 s` (was 0.32 — "faster whips"), the reach is up from 1.75 ("a little more
+reach"), and the cadence is up from 1.70.
+
+This is the same rule for the same reason as `ANODOS`: a defence whose strength is a
+number on a bar is a defence you can read, and one that keeps its full strength at 2 hp
+is a gate, not a hedge. It also puts her two pools on one curve — as the wall is cut
+the bank is worth less to eat *and* the hedge is worth less to hide behind, so the
+question "spend it or stand behind it" gets sharper with every hit it takes.
+
+`Section 29` pins it: in six seconds a whole bramble lashed 5 times for 26.8 hp at
+2.10 m, a wall at a quarter of its life 4 times for 17.7 hp at 1.61 m.
+
+### The seed pays what the wall did not spend
+
+Burning her wall with the torch returns the seed **and her bar**, and the payout is
+`BRAMBLE.seed_heal × (1 − hp/max)` at the instant the flame lands: **22 hp** from an
+empty bramble, **17.6** from one at a fifth, **0** from one burned whole.
+
+That is the point of collecting rather than just replanting: the wall is a second pool
+she spends into, and the seed collects whatever the wall never got to spend. A whole
+wall returns nothing because nothing was spent — burning it there is a *repair*, not a
+withdrawal. The measured line is in `Section 29`: 0 hp for the whole wall, 17.6 for the
+thin one, and the pomegranate unspent in both cases.
+
+The brain uses it the same way it uses the bank: `reclaim_want` now has a window it can
+actually reach (`BRAMBLE.thin` 34, above one hammer blow at 26.4), and burning mid-string
+is how a combo is denied. The tool now sees **13 burns in 43 rounds** and **5.68 hp a
+round** of seed payout, against 2 burns and 0.36 before this pass.
+
+### The kite: she plays around her own hedge
+
+`Brain.kite_want` is a mode of its own (`kite`), checked after the bank and before every
+other plan: with her hedge between them, steel already in her hand, and his hands idle,
+she stands on the far side of the wall, just outside his reach. Three things end it:
+
+- **He is at the hedge** (within 0.60 m of its trunk): his cut is going into the
+  bramble, so this is the beat she walks around her own wall and cuts him.
+- **His hands are committed** (windup, extend, draw, sheath, stun, snare): the same beat,
+  wherever he is standing.
+- **She is on his side of it** with his hands idle: she walks back behind the hedge.
+
+An empty hand is not a kite, it is a retreat — she has to be armed before standing off
+is worth anything, otherwise she would kite for a whole round without drawing and the
+wall would be the only thing fighting. `Brain.axes case 'kite'` keeps her at
+`foe.reach + 0.35` on the far side, and `wall_cut_intent` stays off for the mode, so her
+cuts still pass through her own bramble while she walks it.
+
+**The bug that hid the whole idea:** `kite_want` first asked `wall_between(self, foe)`,
+which reads `foe.wall_x` — it is the *siege* test. Against any titan with no wall of his
+own it returned false, which the kite read as "she is on his side", so she kited for the
+entire round and never swung: 0.61 swings a second, no bank, 46% of rounds. Reading her
+own `self.wall_x` fixed it (0.65 swings a second, 53%), and it is the sort of shared
+helper that has to be read before it is reused.
+
+`Section 29` pins the three ends and the footwork: idle → `kite`, he stands on the hedge
+→ not `kite`, his hands in a cut → not `kite`, and 90 frames of the mode walk her from
+2.71 m behind the hedge to 1.91 m, still on her own side of it.
+
+### The roll: a throw of yourself
+
+`ROLL` is the throw with the body as the projectile. A body that can throw a 1.6 kg
+pilum at 26 m/s can move itself, and the honest version of that is the *speed* a throw
+would give that mass, not a flat dash:
+
+```js
+export function roll_line(f) {
+  const mass = Math.max(BODY.mass_min, Math.min(BODY.mass_max, f.body.mass));
+  const speed = THROW.speed * Math.sqrt(THROW.mass_ref / mass) * ROLL.share;
+  return { speed, dist: speed * ROLL.time };
+}
+```
+
+0.42 s on the floor, 0.30 s cooldown, 0.55 of the throw's speed, `mass_ref` 78 kg:
+**Apollo 0.94 m, Susanoo 0.87 m, Jupiter 0.73 m** — the light body rolls further, on
+the same curve the throw already uses. The travel is eased across the whole window and
+cannot be steered; the chassis turns over its own feet in `world3d`.
+
+**And a body that is thrown rolls out of it.** `throw_grapple` sends the loser *away*
+from the throw (it used to push them into the thrower) and then calls `roll_out(dir)`:
+the slam lands, the stun the throw used to leave is cleared, and the body keeps its feet
+on the same line it would have rolled itself. A throw is not a lock to lie in, it is a
+floor to travel on — which is also why `Section 28`'s old "the throw shakes the body
+loose" check is now "the throw lands the body in a roll".
+
+`Section 29` pins it: the three masses roll 0.94/0.87/0.73 m at 2.23/2.07/1.74 m/s and
+the roll the body takes is the line to within 2 cm; a thrown body takes 13.1 hp, leaves
+no stun, and rolls 0.90 m in the direction away from the throw.
+
+### The balance, as it stands (not settled)
+
+`node tools/crosscut-wall.mjs --bare`, 43 rounds in 18 AI matches of Persephone against
+the other three, six seeds: **with the wall 53%, without it 61%** (it was 46% before the
+kite bug was found). Rounds 24.0 s against 11.7; the wall stands 49% of the round at a
+mean life of 10.2 s; it eats 91.6 hp of his attacks a round; 36 walls are cut down, 13
+are burned for the seed; 5.68 hp a round comes back in seed payout; her swings are 0.65 a
+second against 1.63 without a wall.
+
+So the wall is still a pace-changer that costs her rounds, and the trend is the same one
+this page has recorded since the first build: it makes a long, low-output fight that her
+seasons like and her win rate does not. The levers are named rather than pulled — the
+vine's cadence and power (the wall's own damage a round), `BRAMBLE.seed_heal`, and the
+kite's `foe.reach + 0.35` stand-off, which is the one that decides how much of the round
+she is out of the fight. Balancing further is the next pass's job, after the mechanics
+are agreed.

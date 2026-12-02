@@ -120,7 +120,9 @@ export const BRAMBLE = {
   // numbers, and a balance number belongs next to the thing it prices.
   hurt: 0.72,       // below this share of her bar she wants the bank at all
   whole: 0.97,      // at or above it a harvest heals nothing, so it never spends the wall
-  thin: 26,         // a wall this low is one good cut from gone: empty it before he does
+  thin: 34,         // a wall this low is one good cut from gone: empty it before he does
+                    // (it was 26 — a hammer blow is 26.4, so the window opened 0.4 hp
+                    // after the cut that killed it)
   quiet: 0.50,      // m outside his reach before she will stand still to eat
   stand: 0.85,      // m from the wall she stands to cut through it, on his far side
   keep: 13,         // the floor a harvest never takes the wall below: one cut's worth
@@ -129,13 +131,25 @@ export const BRAMBLE = {
   // standing at it on the wall's clock. No hand of hers is on this: that is the
   // dual wield — the hedge keeps the near body busy while she works with a weapon
   // in her own hands. She is never a target of her own bramble.
+  //
+  // AND THE HEDGE IS ALIVE. It lashes fastest and furthest while it is whole, and
+  // every number fades toward the low end as its health is cut away: a bramble at
+  // the floor of its bar is a slow, short, weak lash. The reach is longer than the
+  // sickle's (1.30), so a body outside the hook is still inside the hedge.
   vine: {
-    reach: 1.75,    // m from the wall
-    windup: 0.32,   // s of growth before the lash, so a body can step out of it
-    every: 1.70,    // s between lashes once the wall is in reach
-    power: 6,       // a vine is not steel: it rocks and stings
-    stun: 0.08,
+    reach: 2.10,     // m from the wall, at full life
+    reach_low: 1.45, // and at nothing left
+    windup: 0.22,    // s of growth before the lash — faster than the old 0.32
+    every: 1.10,     // s between lashes at full life — the whips are faster
+    every_low: 1.90, // and slower as the wall is cut down
+    power: 10,       // a vine is not steel, but it is a whole hedge's weight
+    power_low: 4,
+    stun: 0.10,
   },
+  // THE SEED COMES BACK WITH WHAT THE WALL DID NOT USE. Burning a bramble hands the
+  // pomegranate back, and the lower the wall's health was, the more of her own bar
+  // comes back with it: the health the wall gave up in the fight is hers again.
+  seed_heal: 22,     // hp at a wall burned at nothing left, 0 at a wall burned whole
   // WHAT A BROKEN WALL CONDUCTS. Enemy hits on a wall are a string: each hit within
   // chain_window of the one before it is the same run, and when a run takes the wall
   // down, the run lands on her. Her own cuts are never in the run.
@@ -279,6 +293,21 @@ export const THROW = {
   speed: 26,      // m/s for the reference mass
   mass_ref: 1.6,  // the pilum, which is what a throw is measured against
 };
+
+// THE ROLL IS A THROW OF YOURSELF. A body that can throw a 1.6 kg pilum at 26 m/s
+// throws its own 78 kg the same way: the heavier the body, the slower it goes and the
+// shorter the roll, and the distance is that speed times the time it is on the floor.
+// The maths is the throw's, aimed at oneself instead of at somebody else.
+export const ROLL = {
+  time: 0.42,     // s on the floor
+  cd: 0.30,       // s after it before another
+  share: 0.55,    // the share of your own throw speed a roll keeps
+};
+export function roll_line(f) {
+  const mass = (f && f.body && f.body.mass) || BODY.mass;
+  const speed = THROW.speed * Math.sqrt(THROW.mass_ref / mass) * ROLL.share;
+  return { speed, dist: speed * ROLL.time };
+}
 
 // The most hooks a belt will take. Jupiter steals: spolia go on the belt, one to
 // a fight, and never past this.
