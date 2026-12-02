@@ -1801,7 +1801,7 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
     const a = new Fighter({ cls: CLASSES[2], x: 0, facing: 1, driven: true });
     a.tissue.damage(160, { part: 'chest', side: 0 });
     a.hp = a.tissue.hp();
-    const w = { owner: a, x: 0.62, hp: 55, max: 55 };
+    const w = { owner: a, x: 0.62, hp: BRAMBLE.hp, max: BRAMBLE.hp };
     const was = a.hp;
     let cuts = 0;
     const mm = { bramble_cut: Match.prototype.bramble_cut.bind({ events: [] }) };

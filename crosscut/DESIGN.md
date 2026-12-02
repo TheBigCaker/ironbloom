@@ -732,8 +732,8 @@ are one object:
 
 - **a barrier** she walks through and nobody else does (`plant_wall`, the push-out);
 - **a blood bank** — her own harvest line into her own bramble takes its health and
-  puts it in her body (`bramble_cut`, `Anatomy.heal`: 9 wall hp per sickle cut,
-  55 hp in the wall, which is 55 hp of her bar if she drains the whole thing);
+  puts it in her body (`bramble_cut`, `Anatomy.heal`: 12.6 wall hp per sickle cut,
+  80 hp in the wall, which is 80 hp of her bar if she drains the whole thing);
 - **the hand the whip is thrown from** — while a wall of hers stands `tip_now`
   starts the lash at the wall, not the shoulder. That is her range; with no wall up
   the whip is a line from her own hand like anything else;
@@ -750,6 +750,16 @@ resource to wait out, and "goes back to the ground when it expires" was the seed
 refreshing itself for free — the reclaim was meant to be deliberate. Now a wall
 stands until her torch or somebody else's steel takes it down, and those are the only
 two ways it ends.
+
+**And its health was still priced for the old lifetime.** 55 hp is two and a bit
+hammer blows (26.4 each), which only made sense when the wall was going to expire in
+seven seconds anyway and had to be cheap. It does not expire now: it is a piece of the
+moveset, so it is **80** — the first number the heaviest steel in the game cannot open
+in three blows (3 × 26.4 = 79.2). The other three jobs are scaled with it rather than
+left behind: the sickle takes 12.6 a cut (`drain` 0.042 at 300 harvest) so the bank is
+still five cuts from full to the floor, `keep` is 13 so the floor is still one cut's
+worth, and spring refills 1.45 hp/s so it refills the same *share* of the pool in the
+same time.
 
 The **key scepter** carries `wall_pierce`: its line crosses a wall the way she walks
 through it.
@@ -819,8 +829,8 @@ truth, not this page.
 - **It holds a body out for 0.5 s a round** — 2.9% of the round, 1.1 pushes, 0.44 s
   each, longest 1.51 s. A body standing at the wall is a body inside her sickle, so the
   barrier rarely has to hold anyone: the wall's work is the 36.6 hp.
-- **The bank is 1:1 and almost unspent.** Seven sickle cuts drain the wall's 55 hp and
-  give back 55 hp of bar (section 26 pins it: 34.5 → 89.5). In AI rounds there were
+- **The bank is 1:1 and almost unspent.** Seven sickle cuts drain the wall's 80 hp and
+  give back 80 hp of bar, capped by her ceiling (section 26 pins it). In AI rounds there were
   0.83 harvest cuts a round and **4 of 20 of them paid anything** — the rest were spent
   at a full bar — for **0.13 hp a round** against 71.5 hp of damage taken. Those were
   her line passing through her own bramble on its way to him, not a battery.
@@ -837,7 +847,7 @@ anybody) and she is not already whole (`BRAMBLE.whole`), in which case whatever 
 left in it is about to be his and the seed with it. At a full bar it never spends the
 wall. It walks to the far side of its own bramble (`BRAMBLE.stand`, 0.85 m, wall
 between her and him) so the cut she throws at him has to pass through her wall, and
-cuts with the best harvest in the belt — the sickle, 300 → 9 wall hp a cut. It never
+cuts with the best harvest in the belt — the sickle, 300 → 12.6 wall hp a cut. It never
 takes a cut that would leave less than `BRAMBLE.keep` standing, because that cut would
 kill the seed with the wall. All six numbers are in `BRAMBLE` next to the wall's own
 health, because they are balance and that is where the wall's price is kept.
@@ -850,7 +860,7 @@ health, because they are balance and that is where the wall's price is kept.
   and the seed — is the one the bot usually loses.
 - **Eating costs the sponge.** Wall up falls 62% → 44% and mean life 9.0 → 6.9 s: the
   bank is not free, it is paid for in time standing still and in a wall that is no
-  longer 55 hp thick.
+  longer 80 hp thick.
 - **She gets the seed back, with the torch.** `Brain.reclaim_want` draws the torch when
   the wall has nothing left she can eat without killing it, when it is thin and he is
   close, or when it is thin and she is whole with room to replant. 7 walls burned for
@@ -858,13 +868,13 @@ health, because they are balance and that is where the wall's price is kept.
   guard, not a guarantee: a harvest is decided a beat before it lands, so a cut in
   flight can still meet a wall he has just cut down under it. That is exactly the race.
   Burning the husk and growing a whole wall again is a repair, not a reclaim of value:
-  10 hp of bramble becomes 55 for the price of a torch draw and the 2.5 s planting beat.
+  13 hp of bramble becomes 80 for the price of a torch draw and the 2.5 s planting beat.
 
 #### Is plant → eat → burn → replant an unbounded heal loop?
 
 **Yes, while nobody contests it — and the rule now makes the failure permanent.** The
-ring is: plant, eat five sickle cuts (55 → 10, 45 hp of bar), burn the husk for the
-seed, replant at 55. Nothing in it costs her a resource; it costs **time and the
+ring is: plant, eat five sickle cuts (80 → 17, 63 hp of bar), burn the husk for the
+seed, replant at 80. Nothing in it costs her a resource; it costs **time and the
 window**, which is exactly the trade the design is built on. What changed from the
 last pass is that the drain no longer *forgives*: a cut that empties the bramble kills
 the seed with it, so an overshoot or an enemy cut through the last 10 hp is not a
@@ -873,8 +883,8 @@ with `by: 'own'`, seed spent, no replant; a burn is `wall_gone`, seed home, repl
 allowed.
 
 The uncontested arithmetic: a sickle cut is 0.34 s (0.09 windup, 0.09 extend, 0.16
-recover) and takes 9 wall hp, so 45 hp of bar is five cuts, ~1.7 s, plus the walk in,
-the torch draw and the burn — **45 hp of bar per 3 s of work, and a fresh 55 hp wall
+recover) and takes 12.6 wall hp, so 63 hp of bar is five cuts, ~1.7 s, plus the walk in,
+the torch draw and the burn — **63 hp of bar per 3 s of work, and a fresh 80 hp wall
 for the trouble.** Over time that is a full heal from any deficit, and a wall that
 never runs out either. The brakes are her 100 hp ceiling (a harvest at a full bar heals
 nothing) and the enemy: in AI play 17 of 21 walls go to his steel and the measured
@@ -965,7 +975,7 @@ the rule, so read that as a direction, not a delta).
 The combo-aware rule converts far less often than it reads: **1 of her 4 burns was taken
 while a string was still live on the wall.** That is not the brain being slow, it is the
 arithmetic of the window — a torch draw is 0.30 s and his blows are 0.3 s apart, so a
-two-blow string takes a 55 hp bramble apart in less time than it takes to put the flame
+two-blow string takes an 80 hp bramble down in less time than it takes to put the flame
 in her hand. The string is therefore a threat she mostly cannot answer *once it has
 started*, which is precisely why it is a threat: it has to be read before the first blow,
 or the wall is lost. What the brain can do is decline to spend a wall he is already into
@@ -1054,7 +1064,7 @@ Every brain runs the same two things the bramble taught (`Brain.decide`):
 Section 27 pins all of it: the six bands read `1,1,1,2,3,4,5,6,6,6`; a body at half bar
 is summer and at a tenth is the longest night, and healing it is the full moon again; a
 full-moon body out-walks a hurt one and a winter body under-walks it; spring grows the
-wall back 0.5 hp in half a second and summer grows it none; summer lands 12% heavier than
+wall back 0.72 hp in half a second and summer grows it none; summer lands 12% heavier than
 a full-moon hand, the night 10% lighter, and fall leaves `ANODOS.stagger` of steadiness;
 a brain with a live string at 2.6 m stays on the cut instead of swapping to the bow; and
 a 12 hp bramble is targeted and finished inside five seconds.

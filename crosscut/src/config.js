@@ -100,9 +100,17 @@ export const RAM = { into: 0.25 };
 // her own torch. Lose it to somebody else's steel and the seed is gone for the
 // match — a wall is a decision, not a resource to farm.
 export const BRAMBLE = {
-  hp: 55,           // no clock: a wall stands until she burns it or somebody cuts it down
+  // 80 is the first number a heavy blade cannot open in three blows: a hammer's cut is
+  // 26.4 into a wall, so 3 × 26.4 = 79.2. It used to be 55, which was tuned when the
+  // bramble had a lifetime and had to be cheap because it was going to expire anyway —
+  // it does not expire now, it is a piece of the moveset, and it should take four
+  // direct hits from the heaviest steel in the game to put it down.
+  hp: 80,           // no clock: a wall stands until she burns it or somebody cuts it down
   reach: 0.62,      // where the seed goes: in front of her
-  drain: 0.030,     // a harvest line into her own wall: this × its harvest value, hers
+  // the bank is scaled WITH the wall, so the four jobs stay in proportion: the same
+  // five sickle cuts still take it from full to the floor (12.6 a cut at 300 harvest),
+  // and spring still refills its share of the pool in the same time.
+  drain: 0.042,     // a harvest line into her own wall: this × its harvest value, hers
   graft: 1.0,       // what a point of the wall's health is worth as tissue, once taken
   crown_free: 1.2,  // s the crown holds the body clear of stun and root
   // THE BANK AS A TACTIC. The brain's thresholds live here because they are balance
@@ -112,7 +120,7 @@ export const BRAMBLE = {
   thin: 26,         // a wall this low is one good cut from gone: empty it before he does
   quiet: 0.50,      // m outside his reach before she will stand still to eat
   stand: 0.85,      // m from the wall she stands to cut through it, on his far side
-  keep: 9,          // the floor a harvest never takes the wall below: one cut's worth
+  keep: 13,         // the floor a harvest never takes the wall below: one cut's worth
                     // of bramble stays standing, because a wall at nothing is a dead seed
   // WHAT A BROKEN WALL CONDUCTS. Enemy hits on a wall are a string: each hit within
   // chain_window of the one before it is the same run, and when a run takes the wall
@@ -135,7 +143,7 @@ export const ANODOS = {
   turn: 6,         // six bands of the bar, six seeds of the year
   seeds: ['full moon', 'spring', 'summer', 'fall', 'winter', 'no moon'],
   speed: 0.12,     // 1 · full moon: her stride, her weight shift, her side-step
-  regen: 1.0,      // 2 · spring: the bramble grows back this much health a second
+  regen: 1.45,     // 2 · spring: the bramble grows back this much health a second
   power: 0.12,     // 3 · summer: her lines land this much heavier
   stagger: 0.07,   // 4 · fall: every blow that lands on a body shakes this much loose
   slow: 0.12,      // 5 · winter: the body across from her walks this much slower
