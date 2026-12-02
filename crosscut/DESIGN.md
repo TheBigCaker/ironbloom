@@ -1180,31 +1180,69 @@ round** of seed payout, against 2 burns and 0.36 before this pass.
 ### The kite: she plays around her own hedge
 
 `Brain.kite_want` is a mode of its own (`kite`), checked after the bank and before every
-other plan: with her hedge between them, steel already in her hand, and his hands idle,
-she stands on the far side of the wall, just outside his reach. Three things end it:
+other plan. It is a **hold, not a distance**: with her hedge between them and steel in
+her hand, she walks to `BRAMBLE.stand` (0.85 m) behind it and trades across it — his cuts
+spend themselves on the wall while hers pass through it. It ends when his hands are
+committed (windup, extend, draw, sheath, stun, snare), when he leaves her hedge, or
+when she is on his side of it with his hands idle and walks back behind. An empty hand
+is not a kite, it is a retreat — she has to be armed first.
 
-- **He is at the hedge** (within 0.60 m of its trunk): his cut is going into the
-  bramble, so this is the beat she walks around her own wall and cuts him.
-- **His hands are committed** (windup, extend, draw, sheath, stun, snare): the same beat,
-  wherever he is standing.
-- **She is on his side of it** with his hands idle: she walks back behind the hedge.
-
-An empty hand is not a kite, it is a retreat — she has to be armed before standing off
-is worth anything, otherwise she would kite for a whole round without drawing and the
-wall would be the only thing fighting. `Brain.axes case 'kite'` keeps her at
-`foe.reach + 0.35` on the far side, and `wall_cut_intent` stays off for the mode, so her
-cuts still pass through her own bramble while she walks it.
+**The hold only runs while her own steel cannot reach him from there**
+(`dist <= reach × 1.05` → the mode is the cut, not the kite): a body that can cut
+from behind its hedge should be cutting, not holding. Split over two rounds of passivity,
+and both were structural: the first version stood at `foe.reach + 0.35`, outside every
+weapon she owns, so "kiting" meant "not swinging" — 0.61 swings a second, 46% of
+rounds, no bank; the second held behind the hedge but still swapped weapons whenever
+the doctrine's distance bands crossed, because she works the hedge exactly at those
+ranges. The fixes are the two rules under this section and the footwork note below.
 
 **The bug that hid the whole idea:** `kite_want` first asked `wall_between(self, foe)`,
 which reads `foe.wall_x` — it is the *siege* test. Against any titan with no wall of his
 own it returned false, which the kite read as "she is on his side", so she kited for the
-entire round and never swung: 0.61 swings a second, no bank, 46% of rounds. Reading her
-own `self.wall_x` fixed it (0.65 swings a second, 53%), and it is the sort of shared
-helper that has to be read before it is reused.
+entire round and never swung: 0.61 swings a second, no bank, 46% of rounds. It is now
+read once, in `Brain.her_hedge(self, foe)`, and used by the kite, the trade rule and the
+strike footwork — a geometry shared by four plans is a geometry with one name, because
+that is exactly how the siege test ended up standing in for it.
 
-`Section 29` pins the three ends and the footwork: idle → `kite`, he stands on the hedge
-→ not `kite`, his hands in a cut → not `kite`, and 90 frames of the mode walk her from
-2.71 m behind the hedge to 1.91 m, still on her own side of it.
+### Trading from the hedge (built)
+
+Two rules keep her swinging while the hedge is between them:
+
+- **The hedge holds the hand it has.** `decide` skips `retool` while her own bramble is
+  between them, the steel in her hand already reaches across it, and his body is at the
+  hedge. A swap is two sheaths of no steel for a line she can throw now. This was the
+  last of the passivity: with the wall she spent 18% of the round drawing and 11% in the
+  belt, against 10% and 3% with none, because she worked the hedge exactly at the range
+  where the doctrine wants to change weapons. With the rule the wall round went from
+  0.72 to 0.81 swings a second.
+- **The wall is not a place to walk into.** In `strike` footwork, if her own hedge is
+  less than 0.45 m ahead, an unbalanced body stands instead of walking into a step the
+  push-out cancels. It is not a fix for balance: standing does not finish a step, and
+  balance is still 46% of the round with a wall against 80% with none. Stepping away
+  from the hedge instead was tried and was worse — 61% of rounds and 0.78 swings against
+  69% and 0.81, so the step-away was reverted. What the footwork does buy is the push:
+  he is held out for 2.68 s a round in 5.2 pushes. The balance is an open problem, not
+a closed one.
+
+### After tightening: the balance, measured
+
+`node tools/crosscut-wall.mjs --bare`, 42 rounds in 18 AI matches of Persephone against
+the other three, six seeds: **with the wall 69% (29/42), without it 61% (27/44)**. The
+wall's round is 22.8 s against 11.7; her swings 0.81 a second against 1.63, her output
+10.9 hp a second against 23.9, his 6.8 against 16.7. It stands 58% of the round at a
+mean life of 12.11 s (longest 26.66), eats 79.4 hp of his steel, and 27 walls are cut
+down to 11 burned for the seed and 8 standing at the bell.
+
+The kite is 6% of her round and the bank 3%: neither is what makes the round long. The
+remaining long, slower fight is the wall itself — he spends his round on it (his output
+falls from 16.7 to 6.8 hp a second) and she fights from behind it, which is the trade
+the design asks for. The win share is now above the no-wall arm by 8 points and the
+swings are still below it by half; the lever that moved them is named above, and the
+numbers are the tool's, not a claim that this is the final balance.
+
+`Section 29` pins it: idle → `kite`, her own steel in reach behind the hedge → not
+`kite` (it trades instead), his hands in a cut → not `kite`, and 90 frames of the mode
+walk her from 2.71 m behind the hedge to 1.87 m, still on her own side of it.
 
 ### The roll: a throw of yourself
 
@@ -1214,7 +1252,7 @@ would give that mass, not a flat dash:
 
 ```js
 export function roll_line(f) {
-  const mass = Math.max(BODY.mass_min, Math.min(BODY.mass_max, f.body.mass));
+  const mass = (f && f.body && f.body.mass) || BODY.mass;
   const speed = THROW.speed * Math.sqrt(THROW.mass_ref / mass) * ROLL.share;
   return { speed, dist: speed * ROLL.time };
 }
@@ -1236,19 +1274,10 @@ loose" check is now "the throw lands the body in a roll".
 the roll the body takes is the line to within 2 cm; a thrown body takes 13.1 hp, leaves
 no stun, and rolls 0.90 m in the direction away from the throw.
 
-### The balance, as it stands (not settled)
+### The balance before this pass (superseded)
 
-`node tools/crosscut-wall.mjs --bare`, 43 rounds in 18 AI matches of Persephone against
-the other three, six seeds: **with the wall 53%, without it 61%** (it was 46% before the
-kite bug was found). Rounds 24.0 s against 11.7; the wall stands 49% of the round at a
-mean life of 10.2 s; it eats 91.6 hp of his attacks a round; 36 walls are cut down, 13
-are burned for the seed; 5.68 hp a round comes back in seed payout; her swings are 0.65 a
-second against 1.63 without a wall.
-
-So the wall is still a pace-changer that costs her rounds, and the trend is the same one
-this page has recorded since the first build: it makes a long, low-output fight that her
-seasons like and her win rate does not. The levers are named rather than pulled — the
-vine's cadence and power (the wall's own damage a round), `BRAMBLE.seed_heal`, and the
-kite's `foe.reach + 0.35` stand-off, which is the one that decides how much of the round
-she is out of the fight. Balancing further is the next pass's job, after the mechanics
-are agreed.
+`node tools/crosscut-wall.mjs --bare`, 43 rounds: **with the wall 53%, without it 61%**
+(it was 46% before the kite bug was found), 24.0 s against 11.7, swings 0.65 against
+1.63, the wall standing 49% of the round at a mean life of 10.2 s, eating 91.6 hp of his
+attacks, with 36 cut down and 13 burned. It was a pace-changer that cost her rounds;
+the rules above are what changed that.

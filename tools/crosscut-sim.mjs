@@ -2545,10 +2545,14 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
     for (const f of ka.feet) f.x = ka.x + f.side * 0.1;
     brain.decide(ka, kb, Math.abs(kb.x - ka.x), 1);
     const idle = brain.mode;
-    // HE IS ON THE HEDGE: his cut is going into the bramble, so this is her beat to step in
-    kb.x = w.x + 0.45;
-    brain.decide(ka, kb, Math.abs(kb.x - ka.x), 1);
-    const sneaking = brain.mode;
+    // BEHIND THE HEDGE AND IN REACH: the wall has done its job, so she trades from it
+    // instead of holding off — this is what stopped the kite being a passive round
+    ka.x = w.x - BRAMBLE.stand; kb.x = w.x + 0.45;
+    const armed = +Math.abs(kb.x - ka.x).toFixed(2);
+    const holding = brain.kite_want(ka, kb, armed);
+    brain.decide(ka, kb, armed, 1);
+    const trading = brain.mode;
+    ka.x = w.x - 1.8;
     // his hands are in a cut: the same beat, wherever he is standing
     kb.x = w.x + 1.2;
     kb.hands[0].phase = 'extend';
@@ -2560,15 +2564,16 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
     const x0 = ka.x;
     for (let i = 0; i < 90; i++) ka.update(brain.axes(ka, kb, dt), kb);
     return {
-      planted: true, idle, sneaking, busy, from: +x0.toFixed(2), to: +ka.x.toFixed(2),
-      wall: +w.x.toFixed(2), gap: +Math.abs(kb.x - ka.x).toFixed(2),
+      planted: true, idle, holding, armed, trading, busy, from: +x0.toFixed(2),
+      to: +ka.x.toFixed(2), wall: +w.x.toFixed(2), gap: +Math.abs(kb.x - ka.x).toFixed(2),
     };
   })();
   out.kite = kite;
   if (!kite.planted) fail('the seed did not plant a wall for the kite test');
   else {
     if (kite.idle !== 'kite') fail(`with his hands idle she did not kite (${kite.idle})`);
-    if (kite.sneaking === 'kite') fail('she kept kiting while he stood on the hedge: she never steps in');
+    if (kite.holding) fail('with her own steel in reach behind the hedge she still held off instead of trading');
+    if (kite.trading === 'kite') fail('with her own steel in reach behind the hedge she still kited');
     if (kite.busy === 'kite') fail('she kept kiting while his hands were committed: she never steps in');
     if (!(kite.to > kite.from + 0.05)) fail(`the kite did not move her toward the far side (${kite.from} → ${kite.to})`);
     if (!(kite.to < kite.wall)) fail('the kite walked her through her own hedge instead of holding the far side');

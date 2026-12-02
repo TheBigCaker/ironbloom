@@ -500,7 +500,7 @@ export class Match {
       // a second pool, and burning it at the floor is how she gets the pool back. A
       // bramble burned at full health returns nothing, because nothing was spent.
       const life = w.max > 0 ? Math.max(0, Math.min(1, w.hp / w.max)) : 0;
-      const back = BRAMBLE.seed_heal * (1 - life);
+      const back = Number.isFinite(life) ? BRAMBLE.seed_heal * (1 - life) : 0;
       w.hp = 0; w.burned = true;
       if (back > 0) {
         f.tissue.heal(back);
