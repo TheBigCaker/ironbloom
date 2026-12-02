@@ -16,6 +16,7 @@
 import { MUSCLE_LIBRARY, fibre_census, muscle_spec, sarcomere_force, SARCOMERE_REST } from './muscle.js';
 import { Organ, organ_specs } from './organs.js';
 import { frame_of } from './skeleton.js';
+import { Chem } from './chem.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -214,17 +215,25 @@ export class Muscle extends Tissue {
 export class Fascia extends Tissue {
   constructor(name, { compliance = 0.35 } = {}) {
     super(name, { kind: 'fascia', volume: 0.3 });
+    this.base_compliance = compliance;
     this.compliance = compliance;
+    // the 48-chem's hydrostatia, applied every frame by Anatomy.drive:
+    //   gain       resting fascial tonus (1 = untouched)
+    //   compliance is rewritten from base_compliance by the same reading
+    this.gain = 1;
     this.links = [];
   }
 
   tie(tissue, weight = 1) { this.links.push({ tissue, weight }); return this; }
 
-  // pull on every linked tissue, returning the tension each one feels
+  // pull on every linked tissue, returning the tension each one feels. A dry,
+  // cortisol-tight sheet transmits more of what the muscle puts into it; a
+  // hydrated one gives, which is the whole reason a relaxed body moves as a unit
+  // and a braced one moves a joint at a time.
   transmit(dt, tension) {
     const out = [];
     for (const l of this.links) {
-      const t = tension * l.weight * (1 - this.compliance * 0.5);
+      const t = tension * this.gain * l.weight * (1 - this.compliance * 0.5);
       l.tissue.strain(t * 0.4);
       out.push({ tissue: l.tissue.name, tension: +t.toFixed(3) });
     }
@@ -278,40 +287,71 @@ export class Vein extends Tissue {
     super(name, { kind: 'vein', volume: 0.6 });
     this.region = region;
     this.flow = flow;
+    // the 48-chem's answer to "is there blood to give": volume, pressure,
+    // ATP, nitric oxide down; cortisol, adenosine, cytokines up. 1 = baseline.
+    this.supply_bias = 1;
   }
 
   // how much a region can be supplied this frame, given its demand
   deliver(dt, demand) {
-    const supply = clamp((this.flow - demand * 0.35 + this.blood * 0.3) * (0.4 + 0.6 * this.integrity), 0.05, 1.2);
+    const supply = clamp((this.flow * this.supply_bias - demand * 0.35 + this.blood * 0.3) * (0.4 + 0.6 * this.integrity), 0.05, 1.2);
     this.blood = clamp(this.blood + (1 - this.blood) * dt * 0.6, 0.05, 1);
     return supply;
   }
 }
 
 // ---- endocrine -----------------------------------------------------------
-// The gland. It does not move anything; it changes what the tissues are willing
-// to do, and it decays.
+// THE GLAND IS A VIEW ONTO THE CHEMISTRY.
+//
+// It used to hold three floats that decayed on their own. Now the 48-species
+// kernel is the organ, and these three names are getters onto species C8, C9 and
+// C29. Nothing that consumed the old shape had to change: `tone`, `pain_gate`,
+// `Muscle.force(hormone)` and the HUD all read the same three names, and a bolus
+// is still a `pulse`. What changed is where the value comes from and that decay
+// is now the kernel's own golden-ratio rate instead of a hand-picked 0.42.
+const HORMONE_SPECIES = { adrenaline: 8, cortisol: 9, endorphin: 29 };
+const HORMONE_SPAN = { adrenaline: 3, cortisol: 4, endorphin: 3 };
+
 export class Endocrine extends Tissue {
-  constructor(name = 'adrenal') {
+  constructor(name = 'adrenal', chem = null) {
     super(name, { kind: 'endocrine', volume: 0.05 });
-    this.hormones = { adrenaline: 0, cortisol: 0, endorphin: 0.2 };
+    this.chem = chem;
+    // read-only view: baseline is 0 on every hormone, so a fresh body has exactly
+    // the tone and pain gate it had before this was wired. The getters close over
+    // the gland rather than using `this`, which inside an object literal is the
+    // hormones object and has no chemistry behind it.
+    const gland = this;
+    this.hormones = {
+      get adrenaline() { return view(gland, 'adrenaline'); },
+      get cortisol() { return view(gland, 'cortisol'); },
+      get endorphin() { return view(gland, 'endorphin'); },
+    };
   }
 
+  // a bolus into the species itself. The kernel decays it at its own rate, so the
+  // gland no longer needs a decay term of its own.
   pulse(kind, amount) {
-    this.hormones[kind] = clamp((this.hormones[kind] || 0) + amount, 0, 1);
+    const i = HORMONE_SPECIES[kind];
+    if (!i || !this.chem) return;
+    this.chem.C[i] = Math.min(6, this.chem.C[i] + amount * 1.6);
   }
 
   update(dt) {
-    for (const k of Object.keys(this.hormones)) {
-      if (k === 'endorphin') continue;
-      this.hormones[k] = Math.max(0, this.hormones[k] - dt * 0.42);
-    }
     this.perfuse(dt);
   }
 
   // adrenaline raises the ceiling on force; endorphins buy back some pain
   get tone() { return 1 + 0.2 * this.hormones.adrenaline; }
   get pain_gate() { return 1 - 0.3 * this.hormones.endorphin; }
+}
+
+// a species as 0..1 above its own baseline: 1.0 in the kernel reads as 0 here, so
+// wiring the chemistry in does not move a body that is at rest by one thousandth
+function view(gland, kind) {
+  const c = gland.chem;
+  if (!c) return 0;
+  const raw = c.C[HORMONE_SPECIES[kind]] - 1;
+  return clamp(raw / HORMONE_SPAN[kind], 0, 1);
 }
 
 // ---- shared children -----------------------------------------------------
@@ -486,7 +526,16 @@ export class Anatomy {
       this.fascia.brachial[i].tie(this.muscles.biceps[i], 0.7);
     }
 
-    this.endocrine = new Endocrine();
+    // ---- the 48-chem: the body's chemistry, on its own fixed clock ----------
+    // One kernel per body. It is stepped at CHEM_HZ from Anatomy.drive, never per
+    // frame, so the same fight at 144 fps and at 30 fps has the same chemistry.
+    this.chem = new Chem();
+    this.chem_dt = 0.05;          // 20 Hz
+    this.chem_acc = 0;
+    this.chem_steps = 0;
+    this.hyd = this.chem.hydro(); // hydrostatia reading: all 1.0 at baseline
+
+    this.endocrine = new Endocrine('adrenal', this.chem);
 
     // ---- shared children: every one of these has two or more parents
     this.tendons = {};
@@ -562,6 +611,34 @@ export class Anatomy {
   drive(fighter, a, dt) {
     this.clock = fighter.clock;
     const tension = Math.abs(a.x) * 0.5 + (a.y > 0.3 ? 0.2 : 0);
+
+    // ---- the chemistry, before the tissues ask anything of it ---------------
+    // Fixed-step, so effort spent at 30 fps and at 144 fps costs the same blood.
+    this.chem_acc += dt;
+    if (this.chem_acc >= this.chem_dt) {
+      const inputs = this.chem_inputs(a, tension);
+      while (this.chem_acc >= this.chem_dt) {
+        this.chem.step(this.chem_dt, inputs);
+        this.chem_acc -= this.chem_dt;
+        this.chem_steps++;
+      }
+    }
+    const hyd = this.hyd = this.chem.hydro();
+
+    // HYDROSTATIA. The fluid column is what the sheets are holding up and what the
+    // vessels have to give: a body that is dry, cortisol-tight and out of ATP sends
+    // more of every pull through its fascia and feeds less blood to the muscle that
+    // is pulling. Both numbers are 1.0 at baseline, so this is a drift, not a tax.
+    for (const f of [this.fascia.thoracolumbar, ...this.fascia.iliotibial,
+      ...this.fascia.brachial, ...this.fascia.plantar]) {
+      f.compliance = clamp(f.base_compliance * hyd.compliance, 0.02, 0.95);
+      // the resting tonus is the same reading: a taut sheet does not absorb, it
+      // transmits, and the joint answers instead of the column
+      f.gain = clamp(hyd.tension, 0.4, 2.0);
+    }
+    for (const v of [...this.veins.femoral, ...this.veins.brachial]) {
+      v.supply_bias = hyd.supply * clamp(0.85 + 0.15 * hyd.pressure, 0.5, 1.2);
+    }
 
     for (let i = 0; i < 2; i++) {
       const side = i;
@@ -686,6 +763,26 @@ export class Anatomy {
         this.release[1].knee > 0 && this.clock >= this.release[1].knee,
       ],
       hip: this.release.map((r) => (r.hip > 0 ? +(this.clock - r.hip).toFixed(3) : -1)),
+    };
+  }
+
+  // What the fight is putting through this body, in the 48's own vocabulary.
+  // Phase 2 stays inside the body: effort, pain, injury, breath. Threat, reward
+  // and novelty belong to the bot's affect and are wired in a later phase — this
+  // deliberately feeds the chemistry nothing it could not feel from inside.
+  chem_inputs(a, tension) {
+    let pain = 0;
+    for (const x of this.tissues()) if (x.pain > pain) pain = x.pain;
+    const injury = clamp(1 - this.hp() / 100, 0, 1);
+    const effort = clamp(Math.abs(a.x) * 0.6 + Math.abs(a.y) * 0.5 + ((a.lh || a.rh) ? 0.2 : 0), 0, 1.5);
+    return {
+      ActivityDemand: clamp(tension * 1.6 + effort * 0.6, 0, 1.5),
+      PainLoad: clamp(pain * 0.8 + injury * 0.6, 0, 1.2),
+      InflammatoryLoad: clamp(injury * 1.2, 0, 1),
+      BreathDrive: clamp(0.4 + effort * 0.9, 0.05, 1.3),
+      Threat: 0,
+      Reward: 0,
+      Novelty: 0,
     };
   }
 
