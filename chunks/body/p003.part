@@ -1,0 +1,106 @@
+    // this the stick could never unload the foot it is steering.
+    const air = this.feet.filter((f) => !f.planted);
+    if (air.length === 1) {
+      const stance = this.feet.find((f) => f.planted);
+      if (stance) this.weight = lerp(this.weight, stance.side, 0.30);
+    }
+
+    // Standing still, the chassis settles over the stance. While the stick is held
+    // there is no settle at all: the step is the movement, and recentring on the
+    // mean of the feet would walk the body backwards between steps.
+    const planted = this.feet.filter((f) => f.planted);
+    if (planted.length === 2 && this.stun <= 0 && Math.abs(go) < 0.2) {
+      const target = (planted[0].x + planted[1].x) / 2;
+      this.x += clamp(target - this.x, -2.4 * WORLD.dt, 2.4 * WORLD.dt);
+    }
+
+    // A WANTED SLOT IS NOT A CYCLE. `next` used to walk the belt even when the brain
+    // had already named the slot it wanted, so the hand drew whatever came after the
+    // want, found it unmet on arrival and cycled again: a body that never arrives,
+    // standing at her own wall with an empty hand for a whole round. The want wins;
+    // `next` is only for a hand that has no slot in mind.
+    if (a.next) {
+      if (this.want_slot >= 0 && this.want_slot !== this.hold[0].slot) this.start_draw(0, this.want_slot);
+      else if (!this.draw_want(0)) this.draw_next(0);
+    }
+    // the sheath the body was told to reach for, reached for when it can
+    if (this.want_slot >= 0 && this.want_slot !== this.hold[0].slot
+        && this.hands_idle && !this.drawing) {
+      this.start_draw(0, this.want_slot);
+    }
+    if (a.sheathe) this.start_sheathe(0);
+    if (a.mirror) this.raise_mirror();
+    if (a.beads) this.use_magatama();
+    if (a.silex) this.use_silex();
+    if (a.eagle) this.use_eagle();
+    if (a.laurel) this.use_laurel();
+    if (a.delphi) this.use_delphi();
+    if (a.wing) this.wing_beat();
+    if (a.crown) this.use_crown();
+
+    if (this.drawing) {
+      const d = this.drawing;
+      // THE WHEEL. A draw is not a menu: the hand is already travelling to the
+      // sheath, and for as long as it travels the direction control decides which
+      // sheath it arrives at. No aim means it goes where it went last. This is also
+      // where an iaijutsu hand banks its angle: the stick is the cut, and nothing on
+      // the body moves while the angle is being chosen.
+      if (d.t <= Math.min(d.retarget, d.total)) {
+        const yaw = a.yaw || 0;
+        if (Math.abs(yaw) > HANDS.wheel.dead) {
+          const pick = this.wheel_pick(d.hand, yaw);
+          if (pick >= 0 && pick !== d.slot) d.slot = pick;
+        }
+        if (this.cls.ability.id === 'iai' && (Math.abs(a.x || 0) > 0.2 || Math.abs(a.y || 0) > 0.2)) {
+          this.iai_pending[d.hand] = { x: a.x, y: a.y };
+        }
+      }
+      d.t += WORLD.dt;
+      if (d.t >= d.total) {
+        const hand = d.hand;
+        this.settle_draw();
+        // the draw was the wind-up: the queued cut lands as the steel clears, on
+        // the angle the hand chose while it was travelling, not the one it pressed
+        const qi = this.iai_pending[hand] ? hand : this.iai_pending[1 - hand] ? 1 - hand : -1;
+        const q = qi >= 0 ? this.iai_pending[qi] : null;
+        this.iai_pending = [null, null];
+        if (q && this.hold[hand].slot >= 0) {
+          const hq = this.hands[qi];
+          if (hq.phase === 'idle') {
+            // THE DRAW IS THE SAME CUT. `begin_cut` already pays the iai bonus for
+            // a cut begun inside 0.20 s of the steel clearing, and this line used to
+            // multiply another 1.2 on top of it: 1.62× on a 26-power sword, not the
+            // 35% the ability says. One draw, one bonus.
+            this.begin_cut(hq, q, qi);
+            this.last_ability = 'iai-draw';
+          }
+        }
+      }
+    }
+    if (this.sheathe_t > 0) {
+      this.sheathe_t -= WORLD.dt;
+      if (this.sheathe_t <= 0) {
+        this.sheathe_t = 0;
+        const hand = this.sheathe_hand ?? 0;
+        const other = 1 - hand;
+        if (this.hold[other].state === 'grip') { this.hold[other].slot = -1; this.hold[other].state = 'free'; }
+        if (this.hold[hand].slot >= 0) this.slots[this.hold[hand].slot].on = 'sheath';
+        this.hold[hand].slot = -1;
+        this.hold[hand].state = 'free';
+        this.sheathe_hand = -1;
+        this.draw_done_at = -99;
+      }
+    }
+    this.settle_grip();
+
+    const w = this.weapon;
+    if (w.type === 'bow') this.handle_bow(a, w);
+    else {
+      this.charge = 0;
+      if (a.lh) this.press_hand(0, a);
+      // F: the back hand off the haft, or back onto it. If there is no haft to
+      // leave, it reaches for its own steel instead.
+      if (a.off_draw) { if (!this.toggle_grip()) this.press_hand(1, a, { draw: true }); }
+      else if (a.rh) this.press_hand(1, a);
+    }
+  }
