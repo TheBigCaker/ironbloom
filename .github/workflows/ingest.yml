@@ -44,6 +44,7 @@ jobs:
         run: |
           set -e
           cp ironbloom/assets/armor/manifest.json /tmp/manifest.keep.json
+          mkdir -p ironbloom/vendor ironbloom/assets/fonts
           npm ci --prefix ironbloom
           cp ironbloom/node_modules/three/build/three.module.js ironbloom/vendor/three.module.js
           cp ironbloom/node_modules/three/build/three.core.js ironbloom/vendor/three.core.js
