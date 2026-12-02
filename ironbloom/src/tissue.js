@@ -633,8 +633,11 @@ export class Anatomy {
       ...this.fascia.brachial, ...this.fascia.plantar]) {
       f.compliance = clamp(f.base_compliance * hyd.compliance, 0.02, 0.95);
       // the resting tonus is the same reading: a taut sheet does not absorb, it
-      // transmits, and the joint answers instead of the column
-      f.gain = clamp(hyd.tension, 0.4, 2.0);
+      // transmits, and the joint answers instead of the column. The ceiling is
+      // 2.6, not 2.0: at 2.0 the gain sat pinned for the whole of an ordinary
+      // exchange, so the sheets read as "fully braced" from the first strike to
+      // the last and the number stopped carrying information.
+      f.gain = clamp(hyd.tension, 0.4, 2.6);
     }
     for (const v of [...this.veins.femoral, ...this.veins.brachial]) {
       v.supply_bias = hyd.supply * clamp(0.85 + 0.15 * hyd.pressure, 0.5, 1.2);
