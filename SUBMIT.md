@@ -38,7 +38,7 @@ The chemistry work, in order:
 
 `./finish.sh` no longer publishes anything. It is a read-only check that fetches `main`, prints
 its head and subject, and compares every file on `main` against the working copy by blob hash.
-On the last run it printed `122 files against main: 0 differ`.
+The last run reported `0 differ`.
 
 This note describes `main` as of `b02ccd9`; run the script for whatever the head is now.
 
