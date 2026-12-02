@@ -17,6 +17,7 @@ export function draw_hud(ctx, view, match, ui = {}) {
   ctx.fillStyle = PALETTE.ink_dim;
   ctx.font = `600 11px ${FONT}`;
   ctx.fillText(`ROUND ${match.round}`, w / 2, 64);
+  if (a.grapple || b.grapple || a.grappled_by || b.grappled_by) draw_grapple(ctx, w, a, b);
 
   ctx.textAlign = 'left';
   ctx.fillStyle = a.cls.accent;
@@ -69,7 +70,12 @@ export function draw_hud(ctx, view, match, ui = {}) {
     if (tax > 0) bits.push(`OFF HAND −${Math.round(tax * 100)}%`);
     hint = hint ? `${bits.join(' · ')} · ${hint}` : bits.join(' · ');
   }
-  if (a.drawing) draw_wheel(ctx, a, pad + 268, h - 82);
+  // THE WHEEL IS ON EVERY BODY. It is not a menu that appears after the press: it is
+  // the hand's own aim, drawn while that hand is empty or travelling, for both
+  // fighters. The direction control turns it; the marked sheath is the one a press
+  // would take.
+  if (a.drawing || a.hand_slot < 0) draw_wheel(ctx, a, pad + 268, h - 82, false);
+  if (b.drawing || b.hand_slot < 0) draw_wheel(ctx, b, w - pad, h - 82, true);
   if (hint) {
     ctx.fillStyle = wd.nova && a.nova_ready ? PALETTE.good : PALETTE.ink_dim;
     ctx.fillText(hint, pad + 268, h - 34);
@@ -100,23 +106,28 @@ export function draw_hud(ctx, view, match, ui = {}) {
   if (ui.help) draw_help(ctx, w, h);
 }
 
-// THE DRAW WHEEL. While a hand is on its way to a sheath, the belt it can reach
-// is laid out along the yaw: the hand is already travelling, this is which sheath
-// it arrives at. The bar under it is the draw — a quarter of a second of reach.
-function draw_wheel(ctx, f, x, y) {
-  const d = f.drawing;
-  const cand = f.draw_candidates(d.hand);
+// THE DRAW WHEEL. The belt a hand can reach is laid out along the direction
+// control: the hand is already travelling, and the marked sheath is where it will
+// arrive. It is drawn while the hand is empty (this is the aim a press would take)
+// and while it is in the air (this is the aim it is taking), for every body.
+function draw_wheel(ctx, f, x, y, right = false) {
+  const hand = f.drawing ? f.drawing.hand : 0;
+  const cand = f.draw_candidates(hand);
   if (!cand.length) return;
   const cw = 54, gap = 4;
   const total = cand.length * (cw + gap) - gap;
+  const x0 = right ? x - total : x;
+  const aimed = f.drawing ? f.drawing.slot
+    : (f.want_slot >= 0 && cand.includes(f.want_slot) ? f.want_slot
+      : f.wheel_pick(hand, f.wheel_yaw || 0));
   // a plate under it: the wheel is an overlay, and it sits over the floor
   ctx.fillStyle = 'rgba(6,8,11,0.78)';
-  ctx.fillRect(x - 8, y - 5, total + 74, 27);
+  ctx.fillRect(x0 - 8, y - 6, total + 16, 30);
   ctx.font = `600 8px ${FONT}`;
   ctx.textAlign = 'left';
   cand.forEach((k, i) => {
-    const bx = x + i * (cw + gap);
-    const on = k === d.slot;
+    const bx = x0 + i * (cw + gap);
+    const on = k === aimed;
     ctx.fillStyle = on ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.04)';
     ctx.fillRect(bx, y, cw, 15);
     ctx.strokeStyle = on ? f.cls.accent : 'rgba(255,255,255,0.14)';
@@ -124,10 +135,51 @@ function draw_wheel(ctx, f, x, y) {
     ctx.strokeRect(bx + 0.5, y + 0.5, cw - 1, 14);
     ctx.fillStyle = on ? PALETTE.ink : 'rgba(255,255,255,0.4)';
     ctx.fillText(WEAPONS[f.slots[k].id].label, bx + 4, y + 10.5);
+    if (on) {
+      // the aim marker: the sheath this hand is pointed at right now
+      ctx.beginPath();
+      ctx.moveTo(bx + cw / 2 - 4, y - 5);
+      ctx.lineTo(bx + cw / 2 + 4, y - 5);
+      ctx.lineTo(bx + cw / 2, y - 1);
+      ctx.closePath();
+      ctx.fillStyle = f.cls.accent;
+      ctx.fill();
+    }
   });
-  bar(ctx, x, y + 17, total, 2, d.t / d.total, PALETTE.warn);
   ctx.fillStyle = PALETTE.ink_dim;
-  ctx.fillText(d.hand === 1 ? 'BACK HAND' : 'FRONT HAND', x + total + 8, y + 11);
+  ctx.font = `600 8px ${FONT}`;
+  const label = f.drawing ? (f.drawing.hand === 1 ? 'BACK HAND' : 'FRONT HAND') : 'AIM';
+  if (right) {
+    ctx.textAlign = 'right';
+    ctx.fillText(label, x0 - 12, y + 11);
+    ctx.textAlign = 'left';
+  } else ctx.fillText(label, x0 + total + 8, y + 11);
+  if (f.drawing) {
+    bar(ctx, x0, y + 17, total, 2, f.drawing.t / f.drawing.total, PALETTE.warn);
+  }
+}
+
+// THE GRAPPLE. Two bodies with their hands on each other are one line being
+// pushed from both ends: the bar is the share of the hold each body owns, and the
+// side that fills it throws the other.
+function draw_grapple(ctx, w, a, b) {
+  const score = (f) => (f.grapple || f.grappled_by) ? f.grapple_score() : 0;
+  const sa = score(a), sb = score(b);
+  const share = sa + sb > 0 ? sa / (sa + sb) : 0.5;
+  const bw = 240, x = w / 2 - bw / 2, y = 90;
+  ctx.fillStyle = 'rgba(6,8,11,0.78)';
+  ctx.fillRect(x - 8, y - 6, bw + 16, 32);
+  ctx.fillStyle = 'rgba(255,255,255,0.10)';
+  ctx.fillRect(x, y, bw, 6);
+  ctx.fillStyle = a.cls.accent;
+  ctx.fillRect(x, y, bw * share, 6);
+  ctx.fillStyle = b.cls.accent;
+  ctx.fillRect(x + bw * share, y, bw * (1 - share), 6);
+  ctx.fillStyle = PALETTE.ink;
+  ctx.font = `700 9px ${FONT}`;
+  ctx.textAlign = 'center';
+  ctx.fillText('GRAPPLE — PUSH IN, OR BREAK THE HOLD', w / 2, y + 20);
+  ctx.textAlign = 'left';
 }
 
 // the regalia: two small boxes that go dark when they are spent
@@ -600,14 +652,18 @@ export function draw_help(ctx, w, h) {
     '',
     'A / D  shift weight.  W / S  rise / crouch.',
     '← / →  lean the lane.  V  commit a side-step out of the line a cut owns.',
-    ', / .  turn the draw wheel on its own axis — the lean is for the body, not the hand.',
+    'A / D (or the pad) aim the draw wheel;  , / . are the fine aim. The wheel is on',
+    'every body, empty hand or travelling: the marked sheath is what a press takes.',
     'Z / C  left / right foot.  1 / 3  knee — the knee lifts first, the foot follows.',
     'Q / E  front / back hand: one press, one cut, aimed by the stick.',
     '2 / 4  elbow (held) — turns a cut into a thrust, and the elbow leads it.',
     '',
     'Nothing drawn? A hand press IS the draw — and the cut lands as the steel clears.',
-    'The first fifth of a second, the wheel (, / . or a pad stick — NOT the lean) picks',
-    'which sheath the hand arrives at. No turn means it goes where that hand last went.  G sheathes.',
+    'The direction control keeps aiming the hand for the whole reach. No aim means it',
+    'goes where that hand last went.  G sheathes.',
+    'R  reaches for the BODY instead of the belt: a grapple. Empty hands always can;',
+    'Susanoo and Jupiter can with steel in hand, at a worse grip. Push into the hold',
+    'with the direction control, lean away to resist. A hold that fills throws them.',
     'A two-hander takes the other hand with it.  F  takes the back hand off the haft',
     'and keeps it off (press again to take it back); E with a free hand draws that hand.',
     'A second weapon costs the front one damage and time.',
@@ -624,10 +680,10 @@ export function draw_help(ctx, w, h) {
     'A wing takes 20% off a cut while the hands are committed (a board takes 45%).',
     'Every arrow carries the plague: a struck body keeps paying for three seconds.',
     'Persephone: 1+2 plants the pomegranate — the wall IS the seed, one per match.',
-    'She walks through it; cut it with her own steel and its health is hers; burn it',
-    'with the torch and the seed comes back. An enemy who cuts it down takes it for good.',
-    'While the wall stands her whip is thrown FROM it: that is her range, not her arm.',
-    'Her scepter swings through her own wall the way she walks through it.',
+    'She walks through it. Only her SICKLE harvests it; the torch burns it back to a',
+    'seed; the scepter swings through it. An enemy who cuts it down takes it for good.',
+    'A standing wall grows its own vines and lashes whoever stands at it — so the hedge',
+    'fights while she keeps a weapon in her hands.',
     'THERE IS NO BLOCK. When two cuts meet, the better line — thrust over rising,',
     'rising over mid, anything over an overhead — owns the air. The other is turned,',
     'and the winner has a reversal: their next cut is heavier and faster.',

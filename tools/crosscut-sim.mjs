@@ -27,7 +27,7 @@ const dt = WORLD.dt;
 
 const zero = () => ({
   x: 0, y: 0, yaw: 0, lh: false, rh: false, lf: false, rf: false, lk: false, rk: false,
-  le: false, re: false, next: false, sheathe: false, reset: false,
+  le: false, re: false, next: false, sheathe: false, reset: false, grab: false,
   lh_down: false, rh_down: false,
 });
 
@@ -1024,8 +1024,13 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
   const prev = globalThis.addEventListener;
   globalThis.addEventListener = () => { bound++; };
   const { Input } = await import('../crosscut/src/input.js');
+  // THE DIRECTION CONTROL AIMS THE HAND: the same stick that walks the body picks
+  // the sheath. Leaning is the body's axis, and it is a different decision.
+  const walker = new Input();
+  walker.down.add(KEYS.right);
+  const walkYaw = walker.axes().yaw;
   const leaner = new Input();
-  leaner.down.add(KEYS.right);
+  leaner.down.add(KEYS.strafe_l);
   const leanYaw = leaner.axes().yaw;
   const turner = new Input();
   turner.down.add(KEYS.yaw_r);
@@ -1038,8 +1043,9 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
   both.down.add(KEYS.right);
   const lean = both.axes();
   globalThis.addEventListener = prev;
-  out.wheel_axis = { lean_yaw: leanYaw, turn: turnYaw, back: backYaw, lean_x: lean.x, listeners: bound };
-  if (leanYaw !== 0) fail('leaning the lane still turns the draw wheel: the hand and the hips share an axis');
+  out.wheel_axis = { walk_yaw: walkYaw, lean_yaw: leanYaw, turn: turnYaw, back: backYaw, lean_x: lean.x, listeners: bound };
+  if (walkYaw !== 1) fail('the direction control does not aim the draw wheel: the hand does not follow the stick');
+  if (leanYaw !== 0) fail('leaning the lane still turns the draw wheel: the lean is for the body, not the hand');
   if (turnYaw !== 1 || backYaw !== -1) fail('the wheel keys do not turn the wheel');
   if (lean.x !== 1) fail('the lean stopped leaning when the wheel got its own axis');
 
@@ -1715,9 +1721,9 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
 
 // ---- 26. the pomegranate: one seed, four jobs -------------------------------
 // The wall is not an aura and not a stance. It is the pomegranate, planted: a
-// barrier she walks through, a blood bank her own steel can harvest, the hand the
-// whip is thrown from, and a seed she gets back by burning it herself. An enemy
-// who cuts it down takes it for the rest of the round.
+// barrier she walks through, a blood bank only her sickle can harvest, a hedge that
+// grows its own vines and fights for her, and a seed she gets back by burning it
+// herself. An enemy who cuts it down takes it for the rest of the round.
 {
   const kit = CLASSES[2];
   out.bramble = { belt: kit.loadout.join(','), regalia: kit.trinkets.join(',') };
@@ -1739,47 +1745,50 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
   if (m.plant_wall(p) !== false) fail('the pomegranate planted twice');
   if (m.walls.length !== 1) fail('a second wall grew while one was standing');
 
-  // THE WHIP IS THROWN FROM THE WALL. She steps back: the lash still starts at the
-  // bramble, because the bramble is the hand.
-  const wh = { weapon: 'whip', phase: 'extend', t: 0.02, cut: 'mid', nova: false, hasHit: false, dir: { x: 1, y: 0 }, side: 0, slot: -1 };
-  p.target = m.b;
-  p.x = wall.x - 2.0;
-  p.wall_x = wall.x;
-  const from_wall = p.tip_now(wh);
-  p.wall_x = null;
-  const from_hand = p.tip_now(wh);
-  out.bramble.whip = { wall: +wall.x.toFixed(2), from_wall: +from_wall.x.toFixed(2), from_hand: +from_hand.x.toFixed(2) };
-  if (!(from_wall.x > from_hand.x + 1.0)) fail('the whip is not thrown from the standing bramble');
-
-  // PAST HER OWN BRAMBLE THE LASH COMES FROM HER OWN HAND. A wall she has walked
-  // past is behind her, and a line that starts back there is a lash thrown
-  // backwards: no air between her and the body is ever owned by it.
-  const lash = (wall_x) => {
-    const a = new Fighter({ cls: CLASSES[2], x: 0, facing: 1, driven: true });
-    const b = new Fighter({ cls: CLASSES[3], x: 2.4, facing: -1, driven: true });
-    a.target = b;
-    a.wall_x = wall_x;                // where the standing bramble is, or null
-    const k = a.slots.findIndex((s) => s.id === 'whip');
-    a.slots.forEach((s, i) => { if (i !== k) s.spent = true; });
-    a.hand_slot = k;
-    a.hold[0] = { slot: k, state: 'held' };
-    a.hold[1] = { slot: -1, state: 'free' };
-    a.slots[k].on = 'hand';
-    const h = a.hands[0];
-    const w = WEAPONS.whip;
-    Object.assign(h, { phase: 'extend', t: w.extend * 0.8, cut: 'mid', nova: false, throw: false, hasHit: false, weapon: 'whip', slot: k, power: 1, dir: { x: 1, y: 0 } });
-    h.prev_tip = a.tip_now(h);
-    h.t = w.extend * 0.95;
-    return resolve(a, b);
-  };
-  const behind = lash(-1.5);          // she has walked 1.5 m past her own bramble
-  out.bramble.past_wall = { landed: !!behind, tip: behind ? +behind.tip.x.toFixed(2) : null };
-  if (!behind) fail('a lash from her hand could not land because her wall was behind her');
-  if (!(behind.tip.x > 2.0)) fail('the lash from her hand never reached the body it was aimed at');
-  // and with no wall at all it is the same hand, the same line
-  const bare = lash(null);
-  out.bramble.bare_wall = { landed: !!bare };
-  if (!bare) fail('the whip did not land with no wall up at all');
+  // THE BRAMBLE GROWS ITS OWN LINE. A standing wall lashes the body at it on the
+  // wall's own clock, with no hand of hers: that is the dual wield — the hedge fights
+  // while she keeps a weapon. She is never a target of her own bramble.
+  const vines = (() => {
+    const vm = new Match(CLASSES[2], CLASSES[1], null, { level: 1, player_side: 0 });
+    const vp = vm.a, vj = vm.b;
+    vm.brains[1] = { axes: () => hold({}), reset() {} };
+    const scep = vp.slots.findIndex((s) => s.id === 'key_scepter');
+    vp.hand_slot = scep;
+    vp.hold[0] = { slot: scep, state: 'held' };
+    vp.hold[1] = { slot: -1, state: 'free' };
+    vp.slots[scep].on = 'hand';
+    vp.want_wall = true;
+    vm.step(dt, hold({}));
+    const w = vm.walls.find((x) => x.owner === vp);
+    if (!w) return { planted: false };
+    // he stands at the bramble, on the far side from her, inside the vines' reach
+    vj.x = w.x + 0.9;
+    vj.facing = -1;
+    const his_hp = vj.hp;
+    const her_hp = vp.hp;
+    let t = 0, ev = null;
+    while (t < 5 && !ev) {
+      vm.step(dt, hold({}));
+      t += dt;
+      ev = vm.events.find((e) => e.type === 'wall_vine' && e.hit);
+    }
+    return {
+      planted: true,
+      hand: vp.weapon_id,
+      his_hp: +(his_hp - vj.hp).toFixed(2),
+      her_hp: +(her_hp - vp.hp).toFixed(2),
+      landed: !!ev,
+      seconds: +t.toFixed(2),
+    };
+  })();
+  out.bramble.vines = vines;
+  if (!vines.planted) fail('the seed did not plant a wall for the vine test');
+  else {
+    if (!vines.landed) fail('a body standing at the wall for five seconds was never lashed');
+    if (!(vines.his_hp > 0.2)) fail(`the vines took ${vines.his_hp} hp off the body at the wall`);
+    if (vines.hand !== 'key_scepter') fail(`her hand left the scepter while the wall fought (${vines.hand})`);
+    if (!(vines.her_hp <= 0.01)) fail(`her own bramble lashed her for ${vines.her_hp} hp`);
+  }
 
   // THE BLOOD BANK. She has to be carrying the wound the wall can pay for.
   p.tissue.damage(60, { part: 'chest', side: 0 });
@@ -1793,6 +1802,35 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
   };
   if (!(take > 0)) fail('the sickle took nothing from her own wall');
   if (!(p.hp > hurt)) fail('harvesting the wall gave her body nothing');
+
+  // ONLY THE HOOK HARVESTS. The whip is her own arm and the rod passes through the
+  // hedge; if either could take its health, the bank was never the sickle's alone.
+  const bank_hands = (() => {
+    const bm = new Match(CLASSES[2], CLASSES[2], null, { level: 1, player_side: 1 });
+    bm.a.want_wall = true;
+    bm.step(dt, hold({}));
+    const w = bm.walls.find((x) => x.owner === bm.a);
+    if (!w) return { planted: false };
+    bm.a.tissue.damage(60, { part: 'chest', side: 0 });
+    bm.a.hp = bm.a.tissue.hp();
+    const before = +w.hp.toFixed(2);
+    const whip = bm.bramble_cut(w, bm.a, WEAPONS.whip);
+    const scepter = bm.bramble_cut(w, bm.a, WEAPONS.key_scepter);
+    const after = +w.hp.toFixed(2);
+    const sickle = bm.bramble_cut(w, bm.a, WEAPONS.sickle);
+    return {
+      planted: true, whip: whip === null, scepter: scepter === null,
+      unchanged: Math.abs(after - before) < 0.01, sickle: +(sickle || 0).toFixed(2),
+    };
+  })();
+  out.bramble.bank_hands = bank_hands;
+  if (!bank_hands.planted) fail('the seed did not plant a wall for the bank-hands test');
+  else {
+    if (!bank_hands.whip) fail('the whip took health out of the bramble');
+    if (!bank_hands.scepter) fail('the key scepter took health out of the bramble');
+    if (!bank_hands.unchanged) fail('a hand that is not the sickle still moved the wall\'s health');
+    if (!(bank_hands.sickle > 0)) fail('the sickle no longer harvests the bramble');
+  }
 
   // AND THE WHOLE BANK, DRAINED. A wall's health is hers point for point, so a
   // body that is actually hurt gets the wall's 55 hp back in bar — provided she
@@ -2255,6 +2293,156 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
     if (siege.blows.whip !== 2) fail(`a whip read as ${siege.blows.whip} blows in one string`);
     if (!siege.gone) fail(`nobody finished a 12 hp bramble in five seconds (${siege.after} left)`);
   }
+}
+
+// ---- 28. the wheel on every body, the grapple, and the hedge's vines ---------
+// The direction control aims a hand for the whole reach; a grab is the same reach
+// turned onto a body instead of the belt; and a standing wall grows its own line.
+{
+  // THE WHEEL IS ON EVERY BODY. Every belt lays out along the direction control
+  // from one end to the other, and the yaw spans it.
+  const wheels = CLASSES.map((cls) => {
+    const f = new Fighter({ cls, x: 0, facing: 1, driven: true });
+    const cand = f.draw_candidates(0);
+    return {
+      id: cls.id, cand: cand.length,
+      lo: f.wheel_pick(0, -1), hi: f.wheel_pick(0, 1),
+      first: cand[0], last: cand[cand.length - 1],
+    };
+  });
+  out.wheel = { belts: wheels };
+  for (const w of wheels) {
+    if (w.cand < 2) fail(`${w.id} has ${w.cand} sheaths a hand can reach: no wheel to turn`);
+    if (w.lo !== w.first || w.hi !== w.last) fail(`${w.id}'s direction control does not span its belt`);
+  }
+
+  // THE HAND KEEPS AIMING FOR THE WHOLE REACH. A board takes 0.50 s to draw; the
+  // direction control pointed the other way at 0.30 s still changes the sheath,
+  // which is the whole difference between a wheel and a one-frame menu.
+  const aim = (() => {
+    const f = new Fighter({ cls: CLASSES[1], x: 0, facing: 1, driven: true });
+    const k = f.slots.findIndex((s) => s.id === 'aegis');
+    f.start_draw(0, k);
+    if (!f.drawing) return { started: false };
+    const before = f.drawing.slot;
+    let steps = 0;
+    while (f.drawing && steps < Math.round(0.30 / dt)) { f.update(hold({ yaw: -1 })); steps++; }
+    return {
+      started: true, before, after: f.drawing ? f.drawing.slot : null,
+      still: !!f.drawing, yaw: f.wheel_yaw, steps,
+    };
+  })();
+  out.wheel.aim = aim;
+  if (!aim.started) fail('the wheel-aim test never began a draw');
+  else {
+    if (!aim.still) fail(`the draw finished inside the aim window (${aim.steps} steps)`);
+    if (aim.after === aim.before) fail('the direction control could not change the sheath mid-reach');
+    if (aim.yaw !== -1) fail(`the body did not read the direction control (${aim.yaw})`);
+  }
+
+  // THE GRAPPLE IS UNIVERSAL WHEN UNARMED, AND TWO CHASSIS CAN TAKE HOLD WITH
+  // STEEL IN THE FIST at a worse grip. A hand on a haft is not a free hand.
+  const grabby = ['susanoo', 'jupiter', 'persephone', 'apollo'].map((id) => {
+    const cls = CLASSES.find((c) => c.id === id);
+    const bare = new Fighter({ cls, x: 0, facing: 1, driven: true });
+    const armed = new Fighter({ cls, x: 0, facing: 1, driven: true });
+    const k = armed.slots.findIndex((s) => !WEAPONS[s.id].wing && WEAPONS[s.id].type !== 'bow');
+    armed.hand_slot = k;
+    return { id, bare: bare.grapple_hand(0), armed: armed.grapple_hand(0) };
+  });
+  out.grapple = { hands: grabby };
+  for (const g of grabby) {
+    if (!g.bare) fail(`${g.id} cannot reach for a body with an empty hand`);
+    const trained = g.id === 'susanoo' || g.id === 'jupiter';
+    if (g.armed !== trained) fail(`${g.id} reads ${g.armed} with steel in the hand, trained is ${trained}`);
+  }
+
+  // WHAT A HOLD IS WORTH. A heavy chassis is more leverage; a hand full of steel
+  // cannot close as hard; and the direction control is weight, not will: leaning
+  // into the hold loads it, leaning away gives it up.
+  const score = (id, armed, push) => {
+    const cls = CLASSES.find((c) => c.id === id);
+    const f = new Fighter({ cls, x: 0, facing: 1, driven: true });
+    if (armed) {
+      const k = f.slots.findIndex((s) => !WEAPONS[s.id].wing && WEAPONS[s.id].type !== 'bow');
+      f.hand_slot = k;
+    }
+    f.grapple = { hand: 0, phase: 'grip', t: 0, total: 0, armed, push, gain: 0, held: null };
+    return +f.grapple_score().toFixed(2);
+  };
+  const hold_score = {
+    jupiter: score('jupiter', false, 0), persephone: score('persephone', false, 0),
+    jupiter_armed: score('jupiter', true, 0),
+    push_in: score('persephone', false, 1), lean_away: score('persephone', false, -1),
+  };
+  out.grapple.score = hold_score;
+  if (!(hold_score.jupiter > hold_score.persephone)) fail('the heavier chassis did not win the hold on leverage');
+  if (!(hold_score.jupiter_armed < hold_score.jupiter)) fail('a fist full of steel closed as hard as an empty one');
+  if (!(hold_score.push_in > hold_score.lean_away)) fail('the direction control does not load the hold');
+
+  // THE BETTER GRAPPLE WINS. Two bodies with their hands on each other are one
+  // line pushed from both ends: the hold fills and the weaker is thrown.
+  const gp = (() => {
+    const gm = new Match(CLASSES[1], CLASSES[2], null, { level: 1, player_side: 0 });
+    const ga = gm.a, gb = gm.b;
+    gm.brains[1] = { axes: () => hold({}), reset() {} };
+    ga.x = -0.25; gb.x = 0.25;
+    for (const f of ga.feet) f.x = ga.x + f.side * 0.1;
+    for (const f of gb.feet) f.x = gb.x + f.side * 0.1;
+    const began = ga.begin_grapple(0);
+    const was = gb.hp;
+    let t = 0, threw = null, held = null;
+    while (t < 6 && !threw) {
+      gm.step(dt, hold({ x: 1 }));
+      t += dt;
+      held = held || gm.events.find((e) => e.type === 'grapple');
+      threw = gm.events.find((e) => e.type === 'grapple_throw');
+    }
+    return {
+      began, held: !!held, threw: !!threw, dmg: +(was - gb.hp).toFixed(2),
+      stun: +gb.stun.toFixed(2), let_go: !ga.grapple && !gb.grappled_by,
+      seconds: +t.toFixed(2), throws: gm.stats.grapple_throws, grapples: gm.stats.grapples,
+    };
+  })();
+  out.grapple.throw = gp;
+  if (!gp.began) fail('the grabber could not begin a grapple');
+  if (!gp.held) fail('a hand that closed inside the arm never took hold');
+  if (!gp.threw) fail(`a filled hold never threw in six seconds (dmg ${gp.dmg})`);
+  else {
+    if (!(gp.dmg > 1)) fail(`the throw landed ${gp.dmg} hp on the body it held`);
+    if (!(gp.stun > 0.1)) fail(`the throw did not shake the body loose (${gp.stun})`);
+    if (!gp.let_go) fail('the hold was still on after the throw');
+  }
+
+  // TWO EQUAL BODIES ARE A DEADLOCK. The hold loads nothing and both let go.
+  const dl = (() => {
+    const dm = new Match(CLASSES[2], CLASSES[2], null, { level: 1, player_side: 0 });
+    const da = dm.a, db = dm.b;
+    dm.brains[1] = { axes: () => hold({}), reset() {} };
+    da.x = -0.3; db.x = 0.3;
+    for (const f of da.feet) f.x = da.x + f.side * 0.1;
+    for (const f of db.feet) f.x = db.x + f.side * 0.1;
+    da.grapple = { hand: 0, phase: 'grip', t: 0, total: 0, armed: false, push: 0, gain: 0, held: db };
+    db.grapple = { hand: 0, phase: 'grip', t: 0, total: 0, armed: false, push: 0, gain: 0, held: da };
+    da.grappled_by = db; db.grappled_by = da;
+    const was = [da.hp, db.hp];
+    let t = 0, brk = null, threw = null;
+    while (t < 3.4 && !brk) {
+      dm.step(dt, hold({}));
+      t += dt;
+      brk = dm.events.find((e) => e.type === 'grapple_break');
+      threw = dm.events.find((e) => e.type === 'grapple_throw');
+    }
+    return {
+      broke: !!brk, threw: !!threw, released: !da.grapple && !db.grapple,
+      dmg: +((was[0] - da.hp) + (was[1] - db.hp)).toFixed(2), seconds: +t.toFixed(2),
+    };
+  })();
+  out.grapple.deadlock = dl;
+  if (!dl.broke) fail(`two equal bodies held each other for ${dl.seconds}s without letting go`);
+  if (dl.threw) fail('an even hold threw a body it could not out-push');
+  if (!dl.released) fail('a broken hold left a hand on the body');
+  if (!(dl.dmg <= 0.01)) fail(`a deadlock hurt the two bodies for ${dl.dmg} hp`);
 }
 
 out.failures = failures;

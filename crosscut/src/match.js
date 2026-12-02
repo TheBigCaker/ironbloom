@@ -2,7 +2,7 @@
 // It owns the rounds, the clock, thrown things in the air, and the record of what
 // happened. It knows nothing about pixels.
 
-import { RULES, WORLD, WEAPONS, CLASSES, CAM, UNARMED, STORM, BRAMBLE, ANODOS } from './config.js';
+import { RULES, WORLD, WEAPONS, CLASSES, CAM, UNARMED, STORM, BRAMBLE, ANODOS, GRAPPLE, BODY } from './config.js';
 import { Fighter, resolve, seg_dist } from './body.js';
 import { Brain } from './brain.js';
 
@@ -28,7 +28,8 @@ export class Match {
     this.winner = null;
     this.events = [];
     this.loose = [];   // steel on the ground: thrown, or struck out of a hand
-    this.stats = { strikes: [0, 0], cams: 0, reversals: 0, shots: 0, ranged_hits: 0, novas: 0, throws: 0 };
+    this.stats = { strikes: [0, 0], cams: 0, reversals: 0, shots: 0, ranged_hits: 0, novas: 0, throws: 0, grapples: 0, grapple_throws: 0 };
+    this.grapple_t = 0;   // how long the current hold has lasted
 
     this.setup_round();
   }
@@ -44,6 +45,7 @@ export class Match {
     this.state = 'fight';
     this.end_t = 0;
     this.last_hit = null;
+    this.grapple_t = 0;
     for (const b of this.brains) if (b) b.reset();
   }
 
@@ -83,6 +85,11 @@ export class Match {
       if (f.want_wall) { f.want_wall = false; this.plant_wall(f); }
     }
 
+    // THE HAND ON THE BODY. The same physics a cut runs on — a reach, a line, a
+    // bind — but the line it wins is leverage rather than tissue: the stronger hold
+    // walks the other body off its base, and a hold that fills throws it.
+    this.grapple_step(dt);
+
     // where a wall stands, and whose it is. The whip reads this: while the bramble
     // is up the lash is thrown from it, not from the shoulder.
     for (const f of this.fighters) { f.wall_x = null; f.wall_hp = null; f.wall_max = null; f.wall_chain = 0; }
@@ -118,13 +125,13 @@ export class Match {
           if (!mine && wd.wall_pierce) continue;
           const tip = f.tip_now(h);
           if (Math.abs(tip.x - w.x) >= 0.28) continue;
-          // HER OWN BRAMBLE ONLY TAKES A CUT SHE MEANT. A hedge grows at an arm's
-          // length from the body that planted it, so every line she threw at an enemy
-          // beyond it used to be eaten by her own wall: the bramble absorbed her
-          // offence exactly when she was fighting over it. The bank and the torch are
-          // the two cuts that are meant for it; everything else she throws passes
-          // through, because she walks through it too.
-          if (mine && !wd.burn && !f.wall_cut_intent) continue;
+          // HER OWN BRAMBLE ONLY TAKES A CUT SHE MEANT, AND ONLY FROM THE TWO HANDS
+          // THAT HAVE BUSINESS WITH IT. A hedge grows at an arm's length from the body
+          // that planted it, so every line she threw at an enemy beyond it used to be
+          // eaten by her own wall. The sickle is the bank and the torch is the fire;
+          // the rod passes through, the whip is her own arm, and everything else she
+          // throws passes through because she walks through it too.
+          if (mine && !wd.burn && !(f.wall_cut_intent && wd.wall_bank)) continue;
           h.hasHit = true;
           if (!mine) {
             const raw = (wd.power || 0) * (h.power || 1) * 0.8;
@@ -141,6 +148,35 @@ export class Match {
           f.x = w.x + side * 0.34;
         }
       }
+
+      // THE BRAMBLE'S OWN LINE. A standing wall grows vines, and they lash the body
+      // standing at it on the wall's own clock. No hand of hers is on this: that is
+      // the dual wield — the hedge keeps the near body busy while she works with a
+      // weapon in her own hands. She is never a target of her own bramble, and a
+      // grapple is the one place the vines stay out of.
+      const foe = w.owner === this.a ? this.b : this.a;
+      const at_wall = w.hp > 0 && !foe.ko && !foe.grapple && !foe.grappled_by
+        && Math.abs(foe.x - w.x) <= BRAMBLE.vine.reach && foe.lane_gap(w.owner) < 0.6;
+      if (at_wall) {
+        w.vine_cd = Math.max(0, (w.vine_cd || 0) - dt);
+        if (!(w.vine_wind > 0) && w.vine_cd <= 0) w.vine_wind = BRAMBLE.vine.windup;
+        if (w.vine_wind > 0) {
+          w.vine_wind -= dt;
+          if (w.vine_wind <= 0) {
+            w.vine_wind = 0;
+            const still = !foe.ko && Math.abs(foe.x - w.x) <= BRAMBLE.vine.reach
+              && foe.lane_gap(w.owner) < 0.6 && foe.cc_free <= 0;
+            if (still) {
+              const landed = foe.take_hit({
+                power: BRAMBLE.vine.power, dir: Math.sign(foe.x - w.x) || 1,
+                stun: BRAMBLE.vine.stun, cut: 'mid', cc: 'vine', from: w.owner, chain: false,
+              });
+              w.vine_cd = BRAMBLE.vine.every;
+              this.events.push({ type: 'wall_vine', wall: w, hit: landed, power: BRAMBLE.vine.power });
+            } else w.vine_cd = 0.35;   // the body stepped out of the growth
+          }
+        }
+      } else w.vine_wind = 0;
     }
     // A WALL DOES NOT EXPIRE, AND THERE IS EXACTLY ONE WAY BACK. It stands until it
     // is taken down; the torch is the only thing that turns it back into a seed.
@@ -282,6 +318,113 @@ export class Match {
     else if (this.timer <= 0) this.end_round();
   }
 
+  // ---------- the grapple -----------------------------------------------------
+  // The same math as a cut, aimed at a body instead of at its tissue: a reach that
+  // commits one hand, a score built out of mass, footing, the hand's stability and
+  // the weight the direction control is putting in, and a bind that one side wins.
+  // The winner's pressure walks the loser's stance toward it; when the pressure
+  // fills, the loser goes down. Two equal bodies cannot load each other and simply
+  // let go, which is the deadlock the quote describes.
+  release_grapple(f) {
+    const g = f.grapple;
+    if (g && g.held && g.held.grappled_by === f) g.held.grappled_by = null;
+    f.grapple = null;
+    if (f.grappled_by) {
+      const h = f.grappled_by;
+      if (h.grapple && h.grapple.held === f) h.grapple = null;
+      f.grappled_by = null;
+    }
+  }
+  grapple_step(dt) {
+    for (const f of this.fighters) {
+      if (f.grapple_broken) { this.release_grapple(f); f.grapple_broken = false; }
+      if (f.grapple && (f.ko || f.stun > 0)) this.release_grapple(f);
+    }
+    // a reach that arrives finds a body, or finds air
+    for (const f of this.fighters) {
+      const g = f.grapple;
+      if (!g || g.phase !== 'reach') continue;
+      g.t += dt;
+      if (g.t < g.total) continue;
+      const other = f === this.a ? this.b : this.a;
+      if (!other.ko && Math.abs(other.x - f.x) <= GRAPPLE.reach + 0.25) {
+        g.phase = 'grip'; g.t = 0; g.held = other; other.grappled_by = f;
+        this.stats.grapples++;
+        this.events.push({ type: 'grapple', a: f.cls.id, b: other.cls.id });
+      } else {
+        f.grapple = null;
+        f.stagger = Math.max(f.stagger, 0.10);   // a hand that closes on air
+        this.events.push({ type: 'grapple_miss', a: f.cls.id });
+      }
+    }
+
+    const a = this.a, b = this.b;
+    const ga = a.grapple && a.grapple.phase === 'grip';
+    const gb = b.grapple && b.grapple.phase === 'grip';
+    if (!ga && !gb) { this.grapple_t = 0; return; }
+    // a hold that is no longer inside the arm is not a hold
+    if (Math.abs(b.x - a.x) > GRAPPLE.reach + 0.45) {
+      this.release_grapple(a); this.release_grapple(b); this.grapple_t = 0;
+      return;
+    }
+    this.grapple_t += dt;
+    const score = (f) => (f.grapple && f.grapple.phase === 'grip')
+      ? f.grapple_score()
+      : (f.grappled_by ? f.grapple_score() * GRAPPLE.held : 0);
+    const d = score(a) - score(b);
+    const lead = d >= 0 ? a : b;
+    const lag = d >= 0 ? b : a;
+    // the pressure is the DIFFERENCE between two bodies, not either one alone: two
+    // equal grapplers load nothing, and the better grapple wins by the margin
+    const load = Math.abs(d) / GRAPPLE.power;
+    if (lead.grapple) lead.grapple.gain = (lead.grapple.gain || 0) + load * GRAPPLE.gain * dt;
+    // THE STANCE GOES WHERE THE WEIGHT GOES. The losing body is walked, not warped:
+    // its feet are dragged with it, because a body pulled off its base has to catch
+    // itself with the foot that is still under it.
+    if (load > 0.05 && lag.grappled_by) {
+      const dir = Math.sign(lead.x - lag.x) || 1;
+      const step = Math.min(GRAPPLE.slip * dt * Math.min(1, load), Math.abs(lead.x - lag.x) * 0.25);
+      lag.x += dir * step;
+      for (const f of lag.feet) f.x += dir * step;
+      lag.weight = Math.max(-1, Math.min(1, lag.weight + dir * 0.8 * dt));
+    }
+    if (lead.grapple && lead.grapple.gain >= 1) {
+      this.throw_grapple(lead, lag);
+      this.grapple_t = 0;
+      return;
+    }
+    // A DEADLOCK IS A BROKEN HOLD. Two even bodies, or a held body out-pushing the
+    // hand on it, cannot be thrown by it: the grip lets go rather than hanging on.
+    const even = Math.abs(d) < GRAPPLE.even;
+    const defended = !lead.grapple;
+    if ((even || defended) && this.grapple_t >= (defended ? GRAPPLE.defend_break : GRAPPLE.break_after)) {
+      a.stagger = Math.max(a.stagger, 0.18);
+      b.stagger = Math.max(b.stagger, 0.18);
+      this.events.push({ type: 'grapple_break', a: a.cls.id, b: b.cls.id });
+      this.release_grapple(a); this.release_grapple(b);
+      this.grapple_t = 0;
+    }
+  }
+
+  // THE SLAM. A hold that filled is a body taken off its feet: the heavier the body
+  // throwing, the more of its own mass arrives with the ground.
+  throw_grapple(lead, lag) {
+    const dir = Math.sign(lead.x - lag.x) || lead.facing;
+    const mass = Math.max(0.8, Math.min(1.4, lead.body.mass / BODY.mass));
+    const power = GRAPPLE.throw.power * mass;
+    lag.take_hit({
+      power, dir, stun: GRAPPLE.throw.stun, cut: 'grapple',
+      from: lead, cc: 'grapple',
+    });
+    lag.stagger = Math.max(lag.stagger, GRAPPLE.throw.stagger);
+    // the thrower keeps the initiative the way a won bind does
+    lead.reversal = CAM.reversal_window;
+    this.stats.grapple_throws++;
+    this.events.push({ type: 'grapple_throw', by: lead.cls.id, on: lag.cls.id, power });
+    this.release_grapple(lead);
+    this.release_grapple(lag);
+  }
+
   // The necklace, resolved here because the field is not about him: everyone else
   // is rooted where they stand. A mirror already held catches it like any other
   // line and puts the root back on the body that sent it.
@@ -343,7 +486,10 @@ export class Match {
       this.events.push({ type: 'wall_burn', wall: w });
       return 'burn';
     }
-    if (!wd.harvest) return null;
+    // ONLY THE HOOK TAKES ITS HEALTH. The rod passes through her own bramble and the
+    // whip is her own arm; the sickle is the hand that harvests, and without this the
+    // 150 harvest on the scepter quietly made it a second bank.
+    if (!wd.wall_bank) return null;
     const take = Math.min(w.hp, wd.harvest * BRAMBLE.drain);
     w.hp -= take;
     // Her own cut can end the wall too, and that is not a reclaim: a bramble spent to
@@ -366,7 +512,10 @@ export class Match {
     if (this.walls.some((w) => w.owner === f)) return false;
     seed.spent = true;
     const x = f.x + f.facing * BRAMBLE.reach;
-    this.walls.push({ owner: f, x, hp: BRAMBLE.hp, max: BRAMBLE.hp });
+    this.walls.push({
+      owner: f, x, hp: BRAMBLE.hp, max: BRAMBLE.hp, t: 0,
+      vine_cd: 0, vine_wind: 0,   // the hedge's own line: its clock, and its growth
+    });
     this.events.push({ type: 'wall', x, owner: f });
     return true;
   }

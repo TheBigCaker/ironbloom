@@ -90,7 +90,7 @@ function begin_fight() {
 }
 
 function zero_axes() {
-  return { x: 0, y: 0, sx: 0, yaw: 0, pad: false, roll: false, dodge: false, lh: false, rh: false, lh_down: false, rh_down: false, lf: false, rf: false, lk: false, rk: false, le: false, re: false, next: false, sheathe: false, off_draw: false, strafe: false, mirror: false, beads: false, crown: false };
+  return { x: 0, y: 0, sx: 0, yaw: 0, pad: false, roll: false, dodge: false, lh: false, rh: false, lh_down: false, rh_down: false, lf: false, rf: false, lk: false, rk: false, le: false, re: false, next: false, sheathe: false, off_draw: false, strafe: false, mirror: false, beads: false, crown: false, grab: false };
 }
 
 function scene_keys() {
