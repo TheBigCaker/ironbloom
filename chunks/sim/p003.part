@@ -1,0 +1,400 @@
+  if (!out.hands_split || out.hands_split.hand !== 1) fail('the back hand did not leave the haft for its own draw');
+  if (out.hands_split.slot !== 'aegis') fail(`the back hand drew ${out.hands_split.slot}, not the board`);
+  for (let k = 0; k < 220 && !(d1.hands_idle && !d1.drawing); k++) d1.update(hold({}));
+  // and now the deliberate alternative: the gladius in the back hand
+  if (!d1.start_draw(1, idx(d1, 'gladius'))) fail('the back hand would not reach for the gladius');
+  for (let k = 0; k < 160 && d1.drawing; k++) d1.update(hold({}));
+  out.hands_split.off = d1.off_slot >= 0 ? d1.slots[d1.off_slot].id : null;
+  out.hands_split.hands_on = d1.hands_on(d1.hand_slot);
+  out.hands_split.tax = +d1.off_tax(d1.hand_slot).toFixed(3);
+  if (out.hands_split.off !== 'gladius') fail(`the back hand drew ${out.hands_split.off}, not the gladius`);
+  if (d1.hands_on(d1.hand_slot) !== 1) fail('the hammer was still two-handed after the back hand left it');
+  if (!(out.hands_split.tax > 0)) fail('a gladius in the back hand cost the hammer nothing');
+
+  // the strapped board: draw the board into the back hand, then a two-hander in
+  // front. The hand goes back onto the haft and the board stays on the arm.
+  const ds = mk(1);
+  ds.start_draw(1, idx(ds, 'aegis'));
+  for (let k = 0; k < 160 && ds.drawing; k++) ds.update(hold({}));
+  const board_in = ds.off_slot >= 0 && ds.slots[ds.off_slot].id === 'aegis';
+  ds.start_draw(0, idx(ds, 'longsword'));
+  for (let k = 0; k < 160 && ds.drawing; k++) ds.update(hold({}));
+  out.hands_strap = {
+    board_in, hands_on: ds.hands_on(ds.hand_slot), off: ds.off_slot,
+    on: ds.slots[ds.shield_slot].on, grip: ds.grip_of(ds.hand_slot),
+  };
+  if (!board_in) fail('the board would not draw into the back hand');
+  if (ds.hands_on(ds.hand_slot) !== 2) fail('the hand did not go back onto the two-hander behind the strapped board');
+  if (ds.slots[ds.shield_slot].on !== 'arm') fail('the board did not end up on the arm');
+  if (!(out.hands_strap.grip.power < 1)) fail('a strapped board cost the two-handed cut nothing');
+
+  // (3) the grip is a number off the hands, not a class rule
+  const cutPower = (f, i) => {
+    f.elbows[i] = 1;
+    f.begin_cut(f.hands[i], { x: 1, y: 0 }, i);
+    return f.hands[i].power;
+  };
+  const both = (() => {
+    const f = mk(1);
+    f.hand_slot = idx(f, 'longsword');
+    f.hold[1] = { slot: f.hand_slot, state: 'grip' };
+    return cutPower(f, 1);
+  })();
+  const powerOnly = (() => {
+    const f = mk(1);
+    f.off_slot = idx(f, 'longsword');
+    return cutPower(f, 1);
+  })();
+  const guideOnly = (() => {
+    const f = mk(1);
+    f.hand_slot = idx(f, 'longsword');
+    return cutPower(f, 1);
+  })();
+  out.hands_grip = { both: +both.toFixed(3), power_only: +powerOnly.toFixed(3), guide_only: +guideOnly.toFixed(3) };
+  if (!(out.hands_grip.both > out.hands_grip.power_only)) fail('the back hand on the haft added nothing');
+  if (!(out.hands_grip.power_only > out.hands_grip.guide_only)) fail('the steering hand cut as well as the driving hand');
+
+  // (4) the tax is computed from the other weapon, and it reaches the cut
+  const measured = (offId) => {
+    const f = mk(1);
+    f.hand_slot = idx(f, 'longsword');
+    if (offId) f.off_slot = idx(f, offId);
+    return { tax: +f.off_tax(f.hand_slot).toFixed(4), cut: +cutPower(f, 0).toFixed(3) };
+  };
+  const noTax = measured(null);
+  const glad = measured('gladius');
+  const board = measured('aegis');
+  const ham = measured('hammer');
+  out.hands_tax = { none: noTax, gladius: glad, aegis: board, hammer: ham };
+  if (noTax.tax !== 0) fail('an empty back hand was charged for a second weapon');
+  if (!(glad.tax > 0.05 && glad.tax <= HANDS.tax.cap)) fail(`the off-hand tax is ${glad.tax}`);
+  // both hands have steel in the taxed case, so the braced front hand is in this
+  // cut as well as the tax
+  const wantCut = (1 - glad.tax) * HANDS.lead.power;
+  if (Math.abs(glad.cut / noTax.cut - wantCut) > 0.02) {
+    fail(`the tax did not reach the cut: ${glad.cut} against ${noTax.cut} at ${glad.tax}`);
+  }
+  if (!(glad.tax < board.tax)) fail('a gladius in the back hand costs as much as the board');
+  if (!(board.tax < ham.tax)) fail('a hammer in the back hand is not the heaviest tax');
+
+  // (5) the wheel: a full yaw during the reach changes the sheath the hand lands in
+  const wheel = mk(1);
+  wheel.start_draw(0);
+  const natural = wheel.drawing.slot;
+  wheel.update(hold({ yaw: 1 }));
+  const turned = wheel.drawing.slot;
+  out.hands_wheel = { natural: wheel.slots[natural].id, turned: wheel.slots[turned].id };
+  if (natural === turned) fail('a full yaw during the reach did not change the sheath the hand was going to');
+  if (wheel.slots[turned].id !== 'aegis') fail(`a full-right yaw picked ${wheel.slots[turned].id}`);
+  for (let k = 0; k < 160 && wheel.drawing; k++) wheel.update(hold({}));
+  if (wheel.hand_slot !== turned) fail('the hand did not arrive at the sheath the yaw chose');
+
+  // (6) an iaijutsu hand banks the angle while the steel is still travelling: the
+  // cut it lands is the one the hand turned to, not the one it pressed with
+  const iw = mk(0);
+  iw.press_hand(0, hold({ lh: true, x: 0.2, y: 0.1 }));
+  const began = iw.drawing ? iw.slots[iw.drawing.slot].id : null;
+  iw.update(hold({ x: -0.6, y: 0.5 }));
+  out.hands_iai = { began, banked: iw.iai_pending[0], pressed: { x: 0.2, y: 0.1 } };
+  if (!began) fail('an empty front hand did not reach for the belt');
+  if (!out.hands_iai.banked || Math.abs(out.hands_iai.banked.x + 0.6) > 1e-6) {
+    fail('an iaijutsu draw did not bank the turning angle');
+  }
+  for (let k = 0; k < 160 && iw.hands[0].phase === 'idle'; k++) iw.update(hold({}));
+  out.hands_iai.cut = { weapon: iw.hands[0].weapon, aim: iw.hands[0].aim };
+  if (iw.hands[0].weapon === 'empty') fail('the banked cut never landed: no steel came out');
+  if (!iw.hands[0].aim || Math.abs(iw.hands[0].aim.x + 0.6) > 1e-6) {
+    fail(`the cut was thrown on ${JSON.stringify(iw.hands[0].aim)}, not the angle the hand chose`);
+  }
+}
+
+// ---- 17. WEIGHT, THE PAIR, THE ONE-HAND LOCK, THE SIDE-STEP ----------------
+{
+  const mk = (i = 0) => new Fighter({ cls: CLASSES[i], x: 0, facing: 1, driven: true });
+  const idx = (f, id) => f.slots.findIndex((s) => s.id === id);
+  const cutP = (f, i) => {
+    f.elbows[i] = 1;
+    f.begin_cut(f.hands[i], { x: 1, y: 0 }, i);
+    return f.hands[i].power;
+  };
+
+  // every weapon carries a real mass and a balance point, and the heft they imply
+  // is the ladder the armoury is actually built on
+  const heft = {};
+  for (const [id, w] of Object.entries(WEAPONS)) {
+    if (!w.mass || w.pob == null) fail(`${id} has no mass or no point of balance`);
+    heft[id] = +mk(0).heft_of_weapon(w).toFixed(2);
+  }
+  out.heft = heft;
+  const ladder = ['tanto', 'wakizashi', 'gladius', 'longsword', 'kusanagi', 'sakahoko', 'hammer'];
+  for (let i = 1; i < ladder.length; i++) {
+    const a = heft[ladder[i - 1]], b = heft[ladder[i]];
+    if (!(a < b)) fail(`the heft ladder is out of order: ${ladder[i - 1]} ${a} vs ${ladder[i]} ${b}`);
+  }
+  if (Math.abs(heft.kusanagi - 1) > 0.02) fail(`the heft scale is not normalised to the kusanagi: ${heft.kusanagi}`);
+
+  // a head-heavy weapon loses more than a balanced one when the back hand leaves
+  const oneHand = (id) => {
+    const f = mk(1);
+    f.hand_slot = idx(f, id);
+    return f.grip_of(f.hand_slot).power;
+  };
+  out.one_hand_cost = { longsword: +oneHand('longsword').toFixed(3), hammer: +oneHand('hammer').toFixed(3) };
+  if (!(oneHand('hammer') < oneHand('longsword'))) fail('a hammer is as easy to use one-handed as a long sword');
+
+  // the pair: the weight in the back hand is felt by the front one
+  const pairTax = (id) => {
+    const f = mk(1);
+    f.hand_slot = idx(f, 'gladius');
+    f.off_slot = idx(f, id);
+    return +f.off_tax(f.hand_slot).toFixed(3);
+  };
+  out.pair_tax = { longsword: pairTax('longsword'), aegis: pairTax('aegis'), hammer: pairTax('hammer') };
+  if (!(pairTax('longsword') < pairTax('aegis'))) fail('a long sword in the back hand loads less than a board, but the numbers disagree');
+  if (!(pairTax('aegis') < pairTax('hammer'))) fail('the pair tax does not order the back-hand load');
+
+  // the lead hand is braced, the rear hand is loose: the same blade in each hand
+  // is not the same cut
+  const soloTotsuka = (() => { const f = mk(0); f.hand_slot = idx(f, 'totsuka'); return cutP(f, 1); })();
+  const rearTotsuka = (() => {
+    const f = mk(0); f.hand_slot = idx(f, 'kusanagi'); f.off_slot = idx(f, 'totsuka'); return cutP(f, 1);
+  })();
+  const leadTotsuka = (() => {
+    const f = mk(0); f.hand_slot = idx(f, 'totsuka'); f.off_slot = idx(f, 'kusanagi'); return cutP(f, 0);
+  })();
+  const leadTax = (() => {
+    const f = mk(0); f.hand_slot = idx(f, 'totsuka'); f.off_slot = idx(f, 'kusanagi');
+    return f.off_tax(f.hand_slot);
+  })();
+  out.lead_rear = {
+    solo: +soloTotsuka.toFixed(3), rear: +rearTotsuka.toFixed(3), lead: +leadTotsuka.toFixed(3),
+    rear_ratio: +(rearTotsuka / soloTotsuka).toFixed(3),
+    lead_ratio: +(leadTotsuka / soloTotsuka).toFixed(3), lead_tax: +leadTax.toFixed(3),
+  };
+  if (Math.abs(rearTotsuka / soloTotsuka - HANDS.off.power) > 0.01) {
+    fail(`the rear hand cut at ${(rearTotsuka / soloTotsuka).toFixed(3)}× the solo cut, not ${HANDS.off.power}×`);
+  }
+  const wantLead = HANDS.lead.power * (1 - leadTax);
+  if (Math.abs(leadTotsuka / soloTotsuka - wantLead) > 0.01) {
+    fail(`the lead hand cut at ${(leadTotsuka / soloTotsuka).toFixed(3)}×, not ${wantLead.toFixed(3)}×`);
+  }
+  // the lead case also carries the kusanagi on the back hand, so it cannot simply
+  // out-hit the rear case: what matters is that the braced hand added its 5% on
+  // top of the load it was carrying
+  if (!(leadTotsuka / soloTotsuka > 1 - leadTax)) fail('the braced front hand added nothing over the tax');
+
+  // the deliberate one-hand lock: the back hand comes off the haft and STAYS off
+  const g = mk(1);
+  g.hand_slot = idx(g, 'longsword');
+  g.hold[1] = { slot: g.hand_slot, state: 'grip' };
+  const twoHand = g.grip_of(g.hand_slot).power;
+  const released = g.toggle_grip();
+  const oneHandP = g.grip_of(g.hand_slot).power;
+  for (let k = 0; k < 40; k++) g.update(hold({}));
+  const stayedOff = g.hands_on(g.hand_slot);
+  const backOn = g.toggle_grip();
+  const regripped = g.grip_of(g.hand_slot).power;
+  out.one_hand_lock = {
+    released, two: +twoHand.toFixed(3), one: +oneHandP.toFixed(3),
+    stayed_off: stayedOff, back_on: backOn, regripped: +regripped.toFixed(3), no_grip: g.no_grip,
+  };
+  if (!released) fail('the back hand would not leave the haft');
+  if (!(oneHandP < twoHand)) fail('the one-hand grip cut as well as the two-hand grip');
+  if (stayedOff !== 1) fail('a back hand told to stay off the haft climbed back onto it');
+  if (!backOn) fail('the back hand would not take the haft back');
+  if (!(regripped > oneHandP)) fail('taking the haft back did not restore the two-hand grip');
+
+  // the committed side-step: the lane is the third axis, and the step owns it
+  const s = mk(0);
+  const lane0 = s.lane;
+  const started = s.start_strafe(1);
+  for (let k = 0; k < 40; k++) s.update(hold({}));
+  const laneGain = +(s.lane - lane0).toFixed(2);
+  const spam = s.start_strafe(-1);
+  out.strafe = { started, lane_gain: laneGain, spam_refused: !spam };
+  if (!started) fail('the side-step would not start');
+  if (!(laneGain > 0.5)) fail(`a committed side-step moved the lane ${laneGain}`);
+  if (spam) fail('a side-step can be spammed: the second one started inside the cooldown');
+}
+
+// ---- 18. THE WHEEL'S OWN AXIS, AND A BOW INSIDE ITS OWN RANGE ---------------
+{
+  // the real Input class without a DOM: the constructor only binds listeners
+  let bound = 0;
+  const prev = globalThis.addEventListener;
+  globalThis.addEventListener = () => { bound++; };
+  const { Input } = await import('../ironbloom/src/input.js');
+  // THE DIRECTION CONTROL AIMS THE HAND: the same stick that walks the body picks
+  // the sheath. Leaning is the body's axis, and it is a different decision.
+  const walker = new Input();
+  walker.down.add(KEYS.right);
+  const walkYaw = walker.axes().yaw;
+  const leaner = new Input();
+  leaner.down.add(KEYS.strafe_l);
+  const leanYaw = leaner.axes().yaw;
+  const turner = new Input();
+  turner.down.add(KEYS.yaw_r);
+  const turnYaw = turner.axes().yaw;
+  const backer = new Input();
+  backer.down.add(KEYS.yaw_l);
+  const backYaw = backer.axes().yaw;
+  const both = new Input();
+  both.down.add(KEYS.up);
+  both.down.add(KEYS.right);
+  const lean = both.axes();
+  globalThis.addEventListener = prev;
+  out.wheel_axis = { walk_yaw: walkYaw, lean_yaw: leanYaw, turn: turnYaw, back: backYaw, lean_x: lean.x, listeners: bound };
+  if (walkYaw !== 1) fail('the direction control does not aim the draw wheel: the hand does not follow the stick');
+  if (leanYaw !== 0) fail('leaning the lane still turns the draw wheel: the lean is for the body, not the hand');
+  if (turnYaw !== 1 || backYaw !== -1) fail('the wheel keys do not turn the wheel');
+  if (lean.x !== 1) fail('the lean stopped leaning when the wheel got its own axis');
+
+  // a bow inside its own range is not a bow: the archer puts it away and fights
+  const archer = new Fighter({ cls: CLASSES[3], x: 0, facing: 1 });
+  const mark = new Fighter({ cls: CLASSES[1], x: 1.4, facing: -1 });
+  archer.hand_slot = archer.slots.findIndex((s) => s.id === 'solar_bow');
+  const brain = new Brain(CLASSES[3], 1);
+  brain.sticky = 0;
+  brain.decide(archer, mark, 0.85, 1);
+  const closeMode = brain.mode;
+  brain.sticky = 0;
+  brain.decide(archer, mark, 2.6, 1);
+  const farMode = brain.mode;
+  out.bow_range = { close: closeMode, far: farMode };
+  if (closeMode === 'draw') fail('an archer with the bow out and a body in his face stood in draw mode doing nothing');
+  if (farMode !== 'shoot') fail(`the archer does not shoot at 2.6 m: ${farMode}`);
+}
+
+// ---- 19. JUPITER'S RANGE: THE THROW, THE FLINT, THE BIRD, THE BASH --------
+// He carried no ranged weapon at all, so "no range" was not a balance problem,
+// it was an empty belt slot. A hammer thrown by a 108 kg frame is his range.
+{
+  const at = (f, id) => f.slots.findIndex((s) => s.id === id);
+  const idle = { axes: () => zero(), reset() {} };
+
+  // what a thrown blade is worth: the pilum keeps its own numbers, everything
+  // else comes off mass — heavy goes slower and hits harder
+  const hammer_line = (() => {
+    const f = new Fighter({ cls: CLASSES[1], x: 0, facing: 1 });
+    return { mass: WEAPONS.hammer.mass };
+  })();
+
+  // 19a. he throws the hammer, and the hammer is on the ground afterwards
+  const jm = new Match(CLASSES[1], CLASSES[2], null, { level: 1, player_side: 0, time: 30 });
+  jm.brains[0] = idle;
+  jm.brains[1] = idle;
+  jm.a.hand_slot = at(jm.a, 'hammer');
+  jm.a.hold[0] = { slot: jm.a.hand_slot, state: 'held' };
+  jm.a.hands[0].weapon = 'hammer';
+  for (let k = 0; k < 60; k++) jm.step(dt, zero());     // the arm settles into the guard
+  jm.a.begin_throw(jm.a.hands[0], 0);
+  let g = 0;
+  while (jm.stats.throws === 0 && g++ < 240) jm.step(dt, zero());
+  const thrown = jm.shots.find((p) => p.kind === 'blade');
+  const spentAfterThrow = jm.a.slots[at(jm.a, 'hammer')].spent;
+  let g2 = 0;
+  while (jm.loose.length === 0 && g2++ < 400) jm.step(dt, zero());
+  out.jup_throw = {
+    kind: thrown ? thrown.kind : null, speed: thrown ? +Math.hypot(thrown.vx, thrown.vy).toFixed(1) : null,
+    power: thrown ? +thrown.power.toFixed(1) : null, mass: hammer_line.mass,
+    spent: spentAfterThrow, loose: jm.loose.length,
+  };
+  if (!thrown) fail('jupiter cannot throw a hammer: the belt has no throw weapon, so he has no range');
+  if (!spentAfterThrow) fail('a thrown hammer stayed on the belt');
+  if (jm.loose.length === 0) fail('a thrown weapon never landed on the ground');
+
+  // 19b. the bird fetches it back to the hook it came off, once
+  const eagle1 = jm.a.use_eagle();
+  jm.step(dt, zero());
+  const returned = !jm.a.slots[at(jm.a, 'hammer')].spent;
+  const eagleSpent = !!(jm.a.trinkets.eagle && jm.a.trinkets.eagle.spent);
+  const eagle2 = jm.a.use_eagle();
+  out.jup_eagle = { used: eagle1, returned, spent: eagleSpent, second: eagle2, belt: jm.a.slots.length };
+  if (!eagle1) fail('the eagle would not fly');
+  if (!returned) fail('the eagle did not put the thrown weapon back on its hook');
+  if (!eagleSpent) fail('the eagle flew twice');
+  if (eagle2) fail('a spent eagle still answered');
+
+  // 19c. the flint: the next line is a point, and the hand it finds lets go
+  const sm = new Match(CLASSES[1], CLASSES[2], null, { level: 1, player_side: 0, time: 30 });
+  sm.brains[0] = idle;
+  sm.brains[1] = idle;
+  sm.a.hand_slot = at(sm.a, 'hammer');
+  sm.a.hold[0] = { slot: sm.a.hand_slot, state: 'held' };
+  sm.b.hand_slot = at(sm.b, 'sickle');
+  sm.a.x = -0.35; sm.b.x = 0.35;
+  for (const f of [sm.a, sm.b]) { f.feet[0].x = f.x - f.facing * 0.14; f.feet[1].x = f.x + f.facing * 0.32; }
+  for (let k = 0; k < 90; k++) sm.step(dt, zero());
+  const flintArmed = sm.a.use_silex();
+  sm.a.begin_cut(sm.a.hands[0], { x: 1, y: 0 }, 0);
+  let hit = null;
+  let g3 = 0;
+  while (!hit && g3++ < 300) { sm.step(dt, zero()); if (sm.last_hit && sm.last_hit.attacker === sm.a) hit = sm.last_hit; }
+  sm.step(dt, zero());
+  out.jup_silex = {
+    armed: flintArmed, landed: !!hit, cut: hit ? hit.cut : null, flint: !!(hit && hit.flint),
+    their_spent: sm.b.slots[at(sm.b, 'sickle')].spent, loose: sm.loose.length,
+    spent: !!(sm.a.trinkets.silex && sm.a.trinkets.silex.spent),
+  };
+  if (!flintArmed) fail('the flint would not strike');
+  if (!hit) fail('the flint line never landed');
+  if (hit && hit.cut !== 'thrust') fail(`the flint landed as a ${hit.cut}, not a point`);
+  if (!sm.b.slots[at(sm.b, 'sickle')].spent) fail('the flint line did not take the weapon out of the hand it found');
+
+  // 19d. the bash: a ram that was not turned aside steals the weapon
+  const bm2 = new Match(CLASSES[1], CLASSES[2], null, { level: 1, player_side: 0, time: 30 });
+  bm2.brains[0] = idle;
+  bm2.brains[1] = idle;
+  bm2.a.hand_slot = at(bm2.a, 'aegis');
+  bm2.a.hold[0] = { slot: bm2.a.hand_slot, state: 'held' };
+  bm2.b.hand_slot = at(bm2.b, 'sickle');
+  bm2.a.x = -0.3; bm2.b.x = 0.3;
+  for (const f of [bm2.a, bm2.b]) { f.feet[0].x = f.x - f.facing * 0.14; f.feet[1].x = f.x + f.facing * 0.32; }
+  for (let k = 0; k < 90; k++) bm2.step(dt, zero());
+  bm2.a.move = bm2.a.cls.moves.find((m) => m.id === 'aegis_ram');
+  bm2.a.begin_cut(bm2.a.hands[0], { x: 1, y: 0 }, 0);
+  let ram = null;
+  let g4 = 0;
+  while (!ram && g4++ < 300) { bm2.step(dt, zero()); if (bm2.last_hit && bm2.last_hit.attacker === bm2.a) ram = bm2.last_hit; }
+  bm2.step(dt, zero());
+  out.jup_bash = {
+    landed: !!ram, move: ram ? ram.move : null, their_spent: bm2.b.slots[at(bm2.b, 'sickle')].spent,
+    belt: bm2.a.slots.length, stolen: bm2.a.slots.length > 4 ? bm2.a.slots[bm2.a.slots.length - 1].id : null,
+    loose: bm2.loose.length,
+  };
+  if (!ram) fail('the aegis ram never landed');
+  if (ram && ram.move !== 'aegis_ram') fail(`the bash was not tagged: ${ram && ram.move}`);
+  if (!bm2.b.slots[at(bm2.b, 'sickle')].spent) fail('a landed bash did not knock the weapon out of their hand');
+  if (bm2.a.slots.length < 5) fail('the bash knocked a weapon loose and jupiter did not take it');
+
+  // 19e. the spark: an empty hand with the charge is longer than a fist
+  const sp = new Fighter({ cls: CLASSES[1], x: 0, facing: 1 });
+  sp.hand_slot = -1;
+  sp.begin_cut(sp.hands[0], { x: 1, y: 0 }, 0);
+  const ar = new Fighter({ cls: CLASSES[3], x: 0, facing: 1 });
+  ar.hand_slot = -1;
+  ar.begin_cut(ar.hands[0], { x: 1, y: 0 }, 0);
+  out.jup_spark = {
+    aura: sp.aura, weapon: sp.hands[0].weapon,     reach: WEAPONS.spark.reach, fist: UNARMED.reach,
+    archer_weapon: ar.hands[0].weapon,
+  };
+  if (sp.aura !== 'spark') fail(`an empty-handed jupiter is not carrying the charge: ${sp.aura}`);
+  if (sp.hands[0].weapon !== 'spark') fail(`an empty-handed jupiter cut with ${sp.hands[0].weapon}`);
+  if (ar.hands[0].weapon !== 'empty') fail('the spark leaked onto a chassis that does not carry it');
+
+  // 19f. the bot throws when the foe is outside the steel
+  const jb = new Brain(CLASSES[1], 1);
+  const jf = new Fighter({ cls: CLASSES[1], x: 0, facing: 1 });
+  jf.hand_slot = at(jf, 'hammer');
+  const pf = new Fighter({ cls: CLASSES[2], x: 2.4, facing: -1 });
+  jb.decide(jf, pf, 2.4, 1);
+  const closeBrain = new Brain(CLASSES[1], 1);
+  closeBrain.decide(jf, pf, 0.9, 1);
+  out.jup_brain = { far: jb.mode, close: closeBrain.mode };
+  if (jb.mode !== 'hurl') fail(`jupiter does not throw at 2.4 m: ${jb.mode}`);
+
+  // 19g. the plate is applied once, not twice (it was in resolve and in take_hit)
+  const p1 = new Fighter({ cls: CLASSES[1], x: 0, facing: 1 });
+  const p2 = new Fighter({ cls: CLASSES[1], x: 0, facing: 1 });
+  p1.take_hit({ power: 10, dir: 1, stun: 0, cut: 'mid', from: null });
+  p2.take_hit({ power: 10, dir: 1, stun: 0, cut: 'thrust', from: null });
