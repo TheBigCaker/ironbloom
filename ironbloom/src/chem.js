@@ -360,6 +360,58 @@ export class Chem {
     return i ? this.C[i] : NaN;
   }
 
+  // ---- hydrostatia -------------------------------------------------------
+  // What the fluid column is doing, read straight off the species. Every value is
+  // 1.0 at the kernel's own baseline, so a body at rest is untouched by this being
+  // wired in; what moves it is hydration, osmolality, cortisol and ATP.
+  //
+  //   pressure    the hydrostatic head the fascia is holding up (water x osmolality)
+  //   compliance  how much the sheets give: hydrated and mineralised gives, a
+  //               cortisol-tight or magnesium-starved one does not
+  //   tension     resting fascial tonus: sympathetic drive up, GABA and Mg down
+  //   supply      what the vessel beds can deliver: ATP, NO, oxygen and ADH up,
+  //               cortisol, adenosine and cytokines down
+  //
+  // Every term is a DEVIATION FROM BASELINE IN THE DIRECTION THAT MEANS SOMETHING,
+  // which is why a body at rest reads exactly 1.0/1.0/1.0/1.0 and a walk costs
+  // nothing: ATP above baseline is not extra blood, and adenosine below baseline is
+  // not a bonus. Only deficits bite. (Falling adenosine scored as a supply gain in
+  // the first cut of this, and a plain walk lost two per cent of its documented
+  // speed to the arithmetic rather than to any physiology.)
+  hydro() {
+    const c = this.C;
+    const w = c[4] / 70.0;        // 1.0 at baseline
+    const osmol = 0.75 * (c[39] / 140.0) + 0.25 * (c[40] / 4.5);
+    const pressure = w * (0.7 * osmol + 0.3);
+
+    const dry = Math.max(0, 1 - w);
+    const mg_low = Math.max(0, 1 - c[42]);
+    const cortisol = Math.max(0, c[9] - 1);
+
+    // a hydrated, magnesium-replete sheet gives; a dry or cortisol-tight one does not
+    const compliance = 1 - 0.60 * cortisol - 0.50 * mg_low - 0.40 * dry;
+
+    // resting tone climbs with the sympathetic species and falls when GABA does
+    const tension =
+      1 + 0.35 * Math.max(0, c[8] - 1) + 0.25 * Math.max(0, c[22] - 1) +
+      0.20 * Math.max(0, c[28] - 1) - 0.25 * Math.max(0, 1 - c[14]);
+
+    // what the beds can deliver: out of ATP, out of oxygen, short of pressure,
+    // inflamed, or shut down by cortisol and adenosine
+    const supply =
+      1 - 0.50 * Math.max(0, 1 - c[19]) - 0.30 * Math.max(0, 1 - c[5]) -
+      0.30 * Math.max(0, 1 - pressure) - 0.25 * cortisol -
+      0.20 * Math.max(0, c[34] - 1) - 0.15 * Math.max(0, c[38] - 1);
+
+    return {
+      volume: clamp(w, 0.4, 1.5),
+      pressure: clamp(pressure, 0.35, 1.8),
+      compliance: clamp(compliance, 0.15, 1.0),
+      tension: clamp(tension, 0.35, 2.0),
+      supply: clamp(supply, 0.35, 1.2),
+    };
+  }
+
   // the 48 as a plain object, for diagnostics only (never per frame)
   dump() {
     const out = {};
