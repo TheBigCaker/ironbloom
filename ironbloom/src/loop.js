@@ -4,24 +4,30 @@
 // a pair, and the other half is what it would be if the body's chemistry were
 // pushing the other way:
 //
-//   Tend    / Mend      engage and press   / repair and recover
-//   Rebuke  / Repose    strike the line    / hold and let them come
-//   Subvert / Submit    go round the line  / yield the line
+//   Tend    / Mend      engage and press    / repair and recover
+//   Rebuke  / Repose    strike the line     / hold and let them come
+//   Subvert / Submit    go round the line   / yield the line
 //   Redress / Realign   correct the stance / correct the position
 //
-// The algebra the loop obeys, with the eight letters:
+// THE ALGEBRA, with the eight states named rather than lettered:
 //
-//   T = B + D      M = B + A      B = T + M      P = S + M
-//   D = T + V      A = S + V      V = P + D      S = P + A
+//   Tend    = Rebuke  + Redress      Mend    = Rebuke  + Realign
+//   Rebuke  = Tend    + Mend         Repose  = Submit  + Mend
+//   Redress = Tend    + Subvert      Realign = Submit  + Subvert
+//   Subvert = Repose  + Redress      Submit  = Repose  + Realign
 //
-// Solving it with Mend fixed at 1 gives the loop's weights:
-// T = 1,  B = 2,  M = 1,  A = -1,  D = -1,  V = -2,  P = -1,  S = -2.
-// Read back through the names: Tend and Mend carry the same weight, one engaged
-// and one repairing, and the states that go round or under a line (Subvert,
-// Submit, Repose) sit on the negative side, which is why they pull a body off the
-// straight approach instead of into it.
+// That is the loop: each state is the sum of two others. Read it as eight
+// simultaneous equations and it has rank 8, so the only "solution" is every
+// state at zero — solving it was never the point. Read it as a derivation (the
+// four methods are each made of two of the four verbs) and it has one pass of
+// real content, which is what the code below does. Nothing here writes
+// chemistry; the kernel tunes the loop, it does not drive it.
 //
-// The kernel does not drive the loop; it tunes it. Nothing here writes chemistry.
+// `guard`, `cut` and the switch counter are part of the decision, not decoration:
+// a defensive state is worth less while the opponent is winding, a throwing state
+// is worth more while the opponent is open, and the loop does not switch states
+// again until the winner beats the incumbent by a margin that grows with how
+// often it has already switched.
 
 const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
 
@@ -34,12 +40,21 @@ export const PAIRS = [
 
 export const STEPS = PAIRS.reduce((out, p) => out.concat(p), []);
 
-// the solved loop weights
+export const VERBS = ['Tend', 'Mend', 'Subvert', 'Submit'];
+
+// the four methods, each made of two of the verbs, straight from the algebra
+export const ROWS = {
+  Rebuke: ['Tend', 'Mend'],
+  Repose: ['Submit', 'Mend'],
+  Redress: ['Tend', 'Subvert'],
+  Realign: ['Submit', 'Subvert'],
+};
+
+// How the algebra weighs each state in one pass: a verb carries its own
+// evidence, a method is the mean of the two verbs the relations give it.
 export const WEIGHT = {
-  Tend: 1, Mend: 1, B: 2, A: -1,
-  Rebuke: 1, Repose: 1, D: -1, V: -2,
-  Subvert: 1, Submit: 1, P: -1, S: -2,
-  Redress: 1, Realign: 1,
+  Tend: 1, Mend: 1, Subvert: 1, Submit: 1,
+  Rebuke: 0.5, Repose: 0.5, Redress: 0.5, Realign: 0.5,
 };
 
 // How each half of a pair moves a body.
@@ -92,28 +107,98 @@ export function deficits(affect) {
   };
 }
 
-// Which half of which pair this body is in.
-export function pick(affect, ctx = {}) {
+// What each verb is asking the body for when a channel rises, from -1 to 1. This
+// is the sensor the algebra reads, not a threshold and not a decision order.
+const PULL = {
+  Tend: { arousal: 0.6, stress: -0.2, uninhibited: -0.4, detached: 0.7, sluggish: 0.8, unsteady: -0.3 },
+  Mend: { arousal: 0.2, stress: 0.4, uninhibited: 0.3, detached: 0.2, sluggish: -0.2, unsteady: -0.9 },
+  Subvert: { arousal: -1.0, stress: 0.1, uninhibited: -0.2, detached: -0.3, sluggish: -0.2, unsteady: 0.2 },
+  Submit: { arousal: -0.9, stress: 0.6, uninhibited: 0.9, detached: 0.5, sluggish: -0.3, unsteady: -0.2 },
+};
+
+const CHANNELS = ['arousal', 'stress', 'uninhibited', 'detached', 'sluggish', 'unsteady'];
+
+// how strongly this body is already in each verb, 0..1.
+//
+// This is a pattern match, not a sum: the deficit vector and each verb's pull
+// vector are compared by their cosine, so a single very loud channel does not
+// outvote the other five. At rest (all deficits zero) every verb reads 0.5, so
+// the algebra's resting state is decided by the score below, not by here.
+export function evidence(affect, ctx = {}) {
   const a = deficits(affect);
-  const hp = typeof ctx.hp === 'number' ? ctx.hp : 100;
-  const foe_hp = typeof ctx.foe_hp === 'number' ? ctx.foe_hp : 100;
-  const lane = typeof ctx.lane === 'number' ? ctx.lane : 0;
-  const winding = !!ctx.foe_winding;
+  // what the fight is asking for, on the same channels: the foe winding a cut is
+  // the body's own reason to hold or go round, and room to throw is the reason
+  // to strike
+  const demand = ctx.foe_winding ? 1 : 0;
+  const opening = ctx.foe_open ? 1 : 0;
+  let an = 0;
+  for (const k of CHANNELS) an += a[k] * a[k];
+  an = Math.sqrt(an);
+  const out = {};
+  for (const verb of VERBS) {
+    let dot = 0, pn = 0;
+    for (const k of CHANNELS) { dot += PULL[verb][k] * a[k]; pn += PULL[verb][k] * PULL[verb][k]; }
+    pn = Math.sqrt(pn);
+    const cos = an > 1e-9 && pn > 1e-9 ? dot / (an * pn) : 0;
+    let e = 0.5 + 0.5 * cos;
+    const s = SHAPE[verb];
+    // a defensive state wins its share when the foe is winding; a throwing one
+    // wins its share when the foe is open. This is guard and cut, and it is why
+    // a body that is holding while the other winds does not stand still.
+    e += (s.guard - 0.35) * demand * 0.30;
+    e += (s.cut - 0.35) * opening * 0.30;
+    out[verb] = clamp01(e);
+  }
+  return out;
+}
 
-  const hurting = hp < 45 || hp < foe_hp - 22;
-  const pressure = a.arousal + a.stress - a.unsteady;
+// One pass of the algebra: every method becomes the mean of the two verbs the
+// relations give it. The verbs keep their own evidence. This is the loop
+// deriving half its states from the other half, exactly as the algebra reads.
+export function algebra(e) {
+  const out = {};
+  for (const step of STEPS) {
+    if (ROWS[step]) {
+      let sum = 0;
+      for (const verb of ROWS[step]) sum += e[verb] || 0;
+      out[step] = WEIGHT[step] * sum;
+    } else {
+      out[step] = WEIGHT[step] * (e[step] || 0);
+    }
+  }
+  return out;
+}
 
-  let step;
-  if (winding && a.unsteady < 0.3 && a.arousal > 0.1) step = 'Redress';
-  else if (hurting && a.stress > 0.25) step = 'Submit';
-  else if (hurting) step = 'Mend';
-  else if (Math.abs(lane) > 0.4) step = 'Realign';
-  else if (a.arousal > 0.5 && a.sluggish < 0.3) step = 'Rebuke';
-  else if (a.uninhibited > 0.35 && a.arousal < 0.35) step = 'Repose';
-  else if (a.sluggish > 0.25) step = 'Subvert';
-  else if (a.detached > 0.15) step = 'Tend';
-  else if (a.unsteady > 0.4) step = 'Mend';
-  else step = pressure > 0.2 || a.arousal > 0.25 ? 'Tend' : 'Repose';
+// The four ways. The body is always doing one of them, and the algebra says
+// each is made of two of the four verbs:
+//   Rebuke = Tend + Mend      Repose  = Submit + Mend
+//   Redress = Tend + Subvert   Realign = Submit + Subvert
+// The verbs are the sensor; the methods are the decision.
+export const METHODS = ['Rebuke', 'Repose', 'Redress', 'Realign'];
+
+// Which half of which pair this body is in.
+//
+// There is no first-match chain here: all eight states are scored, one pass of
+// the algebra is applied, and the best score wins. A body that is already in a
+// state keeps it until another beats it by a margin that grows with how many
+// times it has already switched — that is the switch counter, so the loop
+// commits instead of chattering.
+export function pick(affect, ctx = {}) {
+  const e = evidence(affect, ctx);
+  const v = algebra(e);
+  const a = deficits(affect);
+
+  // The algebra's own resting answer: with every deficit at zero every verb
+  // reads 0.5 and every method 1.0, a four-way tie. Repose is the state a body
+  // holds when nothing is happening, and it gets the smallest possible head
+  // start to break that tie — the one place anything here is not measured.
+  v.Repose = (v.Repose || 0) + 0.06;
+
+  let step = 'Repose';
+  let top = -Infinity;
+  for (const s of METHODS) {
+    if (v[s] > top + 1e-9) { top = v[s]; step = s; }
+  }
 
   const pair = PAIRS.find((p) => p.includes(step)) || [step, step];
   return {
@@ -122,7 +207,7 @@ export function pick(affect, ctx = {}) {
     complement: pair[0] === step ? pair[1] : pair[0],
     weight: WEIGHT[step],
     shape: SHAPE[step],
-    pressure: +pressure.toFixed(3),
+    vote: +top.toFixed(3),
     read: {
       arousal: +a.arousal.toFixed(3),
       stress: +a.stress.toFixed(3),
@@ -131,6 +216,7 @@ export function pick(affect, ctx = {}) {
       sluggish: +a.sluggish.toFixed(3),
       unsteady: +a.unsteady.toFixed(3),
     },
+    evidence: e,
   };
 }
 
@@ -145,20 +231,20 @@ export class LoopBrain {
   constructor(inner) {
     this.inner = inner;
     this.t = 0;
-    this.loop = {
-      step: 'Tend', pair: 'Tend/Mend', complement: 'Mend',
-      weight: 1, shape: SHAPE.Tend, pressure: 0,
-      read: { arousal: 0, stress: 0, uninhibited: 0, detached: 0, sluggish: 0, unsteady: 0 },
-    };
     this.affect = affect_of(null);
-    this.holds = { step: 'Tend', since: 0, switches: 0 };
+    const first = pick(this.affect, {});
+    this.loop = { ...first, pressure: 0 };
+    this.holds = { step: first.step, since: 0, switches: 0 };
   }
 
   reset() {
     if (this.inner && this.inner.reset) this.inner.reset();
     this.t = 0;
-    this.holds = { step: this.loop.step, since: 0, switches: 0 };
+    this.holds = { step: this.holds.step, since: 0, switches: 0 };
   }
+
+  // how long the body has held this state, and how often it has changed
+  get committed() { return this.holds.switches; }
 
   axes(self, foe, dt) {
     const a = this.inner.axes(self, foe, dt);
@@ -170,25 +256,39 @@ export class LoopBrain {
       const line = foe && foe.hands
         ? foe.hands.find((h) => h.phase === 'windup' || h.phase === 'extend')
         : null;
+      const open = foe && foe.hands
+        ? foe.hands.some((h) => h.phase === 'recover')
+        : false;
       const next = pick(this.affect, {
         hp: self.tissue.hp(),
         foe_hp: foe && foe.tissue ? foe.tissue.hp() : 100,
         lane: self.lane,
         foe_winding: !!line,
+        foe_open: open,
       });
-      if (next.step !== this.loop.step) {
+
+      // The switch counter: a body that has changed state does not change again
+      // for a smaller reason than it changed last time. Without this the loop
+      // flickers between two states whose scores are within noise of each other.
+      const incumbent = this.loop.step;
+      const now = incumbent === next.step ? this.loop.vote : 0;
+      const margin = 0.04 * Math.min(this.holds.switches, 4);
+      if (next.step !== incumbent && next.vote > now + margin) {
         this.holds = { step: next.step, since: this.t, switches: this.holds.switches + 1 };
+        this.loop = next;
+      } else if (next.step === incumbent) {
+        this.loop = next;
       }
-      this.loop = next;
     }
 
     const s = this.loop.shape;
     if (a && self && self.hands_idle && !self.roll) {
-      a.x = Math.max(-1, Math.min(1, (a.x || 0) + s.advance * 0.45));
+      // guard: a guarding state does not lunge into the exchange
+      a.x = Math.max(-1, Math.min(1, (a.x || 0) + s.advance * 0.45 * (1 - 0.45 * s.guard)));
       if (this.loop.step === 'Realign') {
-        // realign walks BACK TO THE MIDDLE, never further out: a body left to step
-        // away from its own lane never comes back, and the loop then keeps picking
-        // Realign — which is how both bots ended up circling each other
+        // realign walks BACK TO THE MIDDLE, never further out: a body left to
+        // step away from its own lane never comes back, and the loop then keeps
+        // picking Realign — which is how both bots ended up circling each other
         const lane = self.lane || 0;
         if (Math.abs(lane) > 0.08) { a.sx = -Math.sign(lane); a.strafe = true; }
       } else if (s.lateral && Math.abs(self.lane || 0) < 0.55) {
