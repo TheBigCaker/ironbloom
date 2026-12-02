@@ -45,6 +45,7 @@ export class Brain {
     // other body's dead zone
     this.press = false;
     this.wall_cd = 0;
+    this.swap_hold = 0;          // s before the belt may be redrawn again
   }
 
   key(name, dur = 0.07) { this.pulse[name] = this.t + dur; }
@@ -52,6 +53,10 @@ export class Brain {
 
   axes(self, foe, dt) {
     this.t += dt;
+    this.swap_hold = Math.max(0, this.swap_hold - dt);
+    // her own bramble takes her steel only when the bank or the torch asked for it:
+    // the match reads this to let every other cut pass through her own hedge
+    self.wall_cut_intent = this.mode === 'harvest' || this.mode === 'reclaim';
     if (this.wait > 0) this.wait -= dt;
     if (this.sticky > 0) this.sticky -= dt;
     if (self.hand_slot !== this.last_slot) {
@@ -393,13 +398,25 @@ export class Brain {
         const next = pick('sickle') || pick('key_scepter') || pick('whip');
         if (next) return next.i;
       }
+      // THE BANDS HAVE A DEADBAND. These used to switch at one distance each, so a
+      // fight that sits on 1.40 m or 2.15 m swapped weapons on every decision: 11.7
+      // draws a round and a hand empty for a quarter of it, against 2.9 draws with no
+      // wall at all. A band edge is now a band *width* — the swap has to clear the
+      // edge by HUG before it is worth the draw, so the hand stays where it is while
+      // the fight hovers.
+      const HUG = 0.20;
       // the hook inside, the scepter in the middle: her two steel answers
-      if (id === 'sickle' && dist > 1.40) { const sc = pick('key_scepter'); if (sc) return sc.i; }
-      if (id === 'key_scepter' && dist < 1.15) { const s = pick('sickle'); if (s) return s.i; }
-      // the whip is the bramble's arm: no wall, no lash. Beyond the scepter's reach
-      // a 6-power lash is not damage, it is a way of staying in touch.
-      if (id === 'whip' && (dist < 1.9 || !wall)) { const sc = pick('key_scepter') || pick('sickle'); if (sc) return sc.i; }
-      if (id !== 'whip' && wall && dist > 2.15) { const wq = pick('whip'); if (wq) return wq.i; }
+      if (id === 'sickle' && dist > 1.40 + HUG) { const sc = pick('key_scepter'); if (sc) return sc.i; }
+      if (id === 'key_scepter' && dist < 1.15 - HUG) { const s = pick('sickle'); if (s) return s.i; }
+      // THE WHIP IS A FAR WEAPON, NOT A WALL WEAPON. It used to come out the moment a
+      // bramble stood and the fight was past 2.15 m, which is every fight with a wall
+      // up — so she spent the round lashing from behind her own bramble with the 6-power
+      // arm of her kit, landing 14.8 hp a cut against 17.1 with steel, and every round
+      // with a wall ran twice as long for it. She walks through her own hedge: the wall
+      // is a screen she fights from, not a place to stand at arm's length. The whip only
+      // answers a target she genuinely cannot close on.
+      if (id === 'whip' && (dist < 2.45 - HUG || !wall)) { const sc = pick('key_scepter') || pick('sickle'); if (sc) return sc.i; }
+      if (id !== 'whip' && wall && dist > 2.7 + HUG) { const wq = pick('whip'); if (wq) return wq.i; }
     }
     if (cur.type === 'bow' && this.sticky > 0) return null;
     if (cur.type === 'bow' && dist < 1.15) {
@@ -463,9 +480,18 @@ export class Brain {
       }
     }
 
-    const swap = this.retool(self, dist);
+    // A BODY DOES NOT REDRAW THE BELT ON A DRIFTING DISTANCE. The weapon in her hand
+    // sets how close she wants to stand, and standing closer crosses the same band
+    // edge that asked for the swap: retool, approach, retool. With a wall up that was
+    // 8.1 draws a round against 1.6 without one, and a hand empty for a fifth of the
+    // fight. A swap now holds for RETOOL_HOLD seconds unless the steel in the hand
+    // cannot reach the fight at all.
+    const RETOOL_HOLD = 0.9;
+    const stranded = dist > (self.weapon.reach || 0) * 1.35;
+    const swap = (this.swap_hold > 0 && !stranded) ? null : this.retool(self, dist);
     if (swap !== null && swap !== self.hand_slot) {
       this.want = swap;
+      this.swap_hold = RETOOL_HOLD;
       this.mode = 'retool';
       return;
     }
@@ -623,21 +649,30 @@ export class Brain {
     return Math.max(1, Math.min(BRAMBLE.chain_len, 1 + Math.floor(BRAMBLE.chain_window / cycle)));
   }
 
-  // A WALL HE CAN FINISH IS HER SEED. What the wall actually holds is weighed against
-  // what his string actually carries — the blows the window allows, each one 1% heavier
-  // than the last — so a full 55 hp bramble is nobody's three-hit job and a wall he can
-  // really end is the target. A body inside the steel still comes first.
+  // IS THE WALL ACTUALLY BETWEEN US? A bramble at her back is not in the way, and a
+  // body that cuts a wall its target is standing in front of has turned its own fight
+  // into gardening. The wall's x and her x have to be on opposite sides of him.
+  wall_between(self, foe) {
+    const wx = foe.wall_x;
+    if (wx == null) return false;
+    return (wx - self.x) * (foe.x - wx) > 0;
+  }
+
+  // THE WALL IN THE LANE IS A DOOR, AND IT IS A TARGET. This used to be "a wall he can
+  // finish", measured as the whole wall falling inside one string: 26.4 a blow for the
+  // hammer, three blows in a window at most, so 80 hp was nobody's job and NOTHING in
+  // the ring ever attacked a wall. A body that could not pass one therefore stood
+  // against it, walking, unbalanced, unable to swing, for the rest of the round — and
+  // the bramble healed while it did. A wall between the two bodies is the only way
+  // through, so it is worth the swing whether or not one string ends it; what it costs
+  // him is the time she spends hitting him while he does it.
   siege_want(self, foe, dist) {
     if (foe.wall_x == null || foe.wall_hp == null || foe.wall_lost) return false;
     if (self.drawing || self.sheathe_t > 0 || self.ko || self.hand_slot < 0) return false;
     const w = self.weapon;
     if (!w || w.type !== 'blade' || !w.cut) return false;
-    const blows = this.string_blows(w);
-    const blow = w.power * 0.8;
-    let carried = 0;
-    for (let i = 0; i < blows; i++) carried += blow * (1 + BRAMBLE.chain_power * i);
-    if (foe.wall_hp > carried) return false;
-    return Math.abs(foe.wall_x - self.x) <= dist + 0.6;
+    if (!this.wall_between(self, foe)) return false;
+    return Math.abs(foe.wall_x - self.x) <= w.reach * 1.05;
   }
 
   // Throwing is a range, not a tactic for its own sake: he throws when the foe is

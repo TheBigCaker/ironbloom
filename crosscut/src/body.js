@@ -90,6 +90,7 @@ export class Fighter {
     this.want_slot = -1;         // the sheath the last `next` actually asked for
     this.guarding = 0;           // how much of a blow the board is taking, 0..1
     this.no_grip = false;        // the back hand has been told to stay off the haft
+    this.wall_cut_intent = false; // this frame, is her steel aimed at her own bramble?
     this.strafe_move = null;     // a committed side-step, while it lasts
     this.strafe_cd = 0;
     // Every titan opens sheathed. The draw is the first beat of the round.
@@ -958,7 +959,15 @@ export class Fighter {
       this.x += clamp(target - this.x, -2.4 * WORLD.dt, 2.4 * WORLD.dt);
     }
 
-    if (a.next) { if (!this.draw_want(0)) this.draw_next(0); }
+    // A WANTED SLOT IS NOT A CYCLE. `next` used to walk the belt even when the brain
+    // had already named the slot it wanted, so the hand drew whatever came after the
+    // want, found it unmet on arrival and cycled again: a body that never arrives,
+    // standing at her own wall with an empty hand for a whole round. The want wins;
+    // `next` is only for a hand that has no slot in mind.
+    if (a.next) {
+      if (this.want_slot >= 0 && this.want_slot !== this.hold[0].slot) this.start_draw(0, this.want_slot);
+      else if (!this.draw_want(0)) this.draw_next(0);
+    }
     // the sheath the body was told to reach for, reached for when it can
     if (this.want_slot >= 0 && this.want_slot !== this.hold[0].slot
         && this.hands_idle && !this.drawing) {
