@@ -1372,3 +1372,41 @@ so a defender's line can now take his throw.
 The honest shape of the cell: the archer wins it at the clinch. With the belt fixed he
 still fights it at 0.55–1.16 m against a 1.42 m golden sword and a 1.35 m wing buffet
 that needs no hand, and the arrow only has to steal one round of three.
+
+### Scope review: what the four kits actually do (and what never fires)
+
+72 AI matches, both seats, six seeds. Time per brain mode, time per weapon in hand, hits
+by weapon, and gear use, per titan.
+
+| | mode time | weapon time | hits a match |
+|---|---|---|---|
+| Susanoo | strike 30, **shoot 23**, draw 15, retool 9, recover 8, wall 6, close 4, grapple 3 | Kusanagi 39, **Mizuchi 25**, sheathed 19, Sakahoko 13, Totsuka 3 | Kusanagi 12.2, Totsuka 1.6, Sakahoko 0.8 |
+| Jupiter | hurl 25, strike 20, **grapple 20**, recover 12, draw 11 | Gladius 39, Hammer 23, Longsword 16, sheathed 16, Aegis 2 | Gladius 15.8, Longsword 1.8, **Hammer 0.3** |
+| Persephone | strike 52, draw 12, close 12, retool 8, recover 6, kite 5, reclaim 3 | **Whip 44**, Sickle 25, sheathed 15, Scepter 12, Torch 4 | Whip 15, Sickle 13.7, Scepter 4.1, Torch 0.1 |
+| Apollo | strike 30, recover 22, **wall 20**, shoot 13, draw 10 | **Golden sword 65**, Bow 20, sheathed 14 | Golden sword 14.7, bow-in-hand 0.3, **wing 0.1** |
+
+Gear that did fire, per match: Jupiter's eagle 1.0 and flint 1.0, Apollo's Delphi 1.0,
+Persephone's crown 0.5 and ~3.3 wall plants. Gear that never fired: **Susanoo's Yata mirror
+and Magatama beads (0.0)** — the brain's command object has no `mirror`/`beads` press at
+all, so those two are player-only — and **Apollo's laurel (0.0)**, whose condition needs a
+charge, unplanted feet and no lift at once. **No grapple ever starts**: Jupiter spends 20%
+of his round in `grapple` mode and 72 matches produce zero holds.
+
+**The wings.** A wing is a limb (`limbs` includes `wing_line`), so it can cam a blade or
+a shot and can be turned by one — but it has **no hp and no tissue**: `resolve()` maps the
+landing to head/chest/legs by tip height and `side = min(hand, 1)`, so every blow, wing
+included, is paid by the body. `knock_loose` only disarms hands. The only wing-specific
+cost is `wing_cd`, the fold after a buffet. And the buffet itself is nearly unreachable:
+the brain's condition is `idle && self.wing_line ... && !self.hands_idle`, and `idle`
+already requires `hands_idle`, so **the wing strike can never fire** — 0.1 hits a match,
+not the free pressure it was described as. That also corrects the earlier note that the
+archer's 1.35 m buffet out-trades a body in the clinch: the golden sword is the whole of it.
+
+Two larger mismatches the table shows: Susanoo spends a quarter of his round on a bow
+that looses about one arrow, and Jupiter spends nearly a quarter of his on a 33-power
+hammer that lands 0.3 times a match while his 13-power gladius lands 15.8.
+
+And the interaction worth carrying into the clinch work: drawing the Kusanagi (storm)
+takes him out of the mist, so the arrow rule that was eating shafts stops applying for the
+26.5 s a match he spends in storm. The two fixes fight each other; the storm needs its own
+answer to the arrow.
