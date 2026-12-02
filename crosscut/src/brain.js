@@ -101,13 +101,13 @@ export class Brain {
       }
       case 'kite': {
         // A KITE IS HER PLAY. The wall is between them, so he has to come through it
-        // while its vines work on him; she stands on the far side, just outside his
-        // reach, and only the mode changes when his hands are busy — then she steps in.
+        // while its vines work on him; she holds the far side of her own hedge, within
+        // her own steel's reach of him, and cuts across it. Only the footwork is this
+        // mode; the cuts come from the strike modes once she is in reach.
         const wx = self.wall_x;
         if (wx == null) { a.x = this.walk(self, toward); break; }
         const side = Math.sign(foe.x - wx) || self.facing;
-        const reach = (foe.weapon ? foe.weapon.reach : 1.0) + 0.35;
-        const stand = wx - side * Math.max(BRAMBLE.stand, reach);
+        const stand = wx - side * BRAMBLE.stand;
         const gap = stand - self.x;
         a.x = this.walk(self, Math.abs(gap) > 0.12 ? Math.sign(gap) : 0);
         break;
@@ -139,7 +139,15 @@ export class Brain {
         // pressing fighter was unbalanced two thirds of the time and swung seven
         // times in seventy seconds.
         const inRange = dist <= w.reach * (this.press ? 0.95 : 1.15);
-        a.x = this.walk(self, inRange && self.balanced() ? 0 : toward);
+        // THE WALL IS NOT A PLACE TO WALK INTO. Her own hedge is a body's width ahead,
+        // so a step taken toward him is a step the push-out cancels — and a step that
+        // never lands never plants the foot. Standing does not finish a step either: a
+        // step AWAY from the hedge was tried and was worse (61% of rounds against 69%),
+        // so with the hedge in the way the body stands and lets the foot plant, and
+        // the balance it buys is still the thing this does not fix.
+        const hedged = this.her_hedge(self, foe)
+          && Math.abs(self.wall_x - self.x) < 0.45;
+        a.x = this.walk(self, inRange && (self.balanced() || hedged) ? 0 : toward);
         break;
       }
       case 'shoot':
@@ -514,9 +522,21 @@ export class Brain {
     // 8.1 draws a round against 1.6 without one, and a hand empty for a fifth of the
     // fight. A swap now holds for RETOOL_HOLD seconds unless the steel in the hand
     // cannot reach the fight at all.
+    // 1.5 s was tried and it cost the bare arm a third of its swings: the swap is a
+    // commitment, but a longer one traps the body in the band it wanted to leave.
     const RETOOL_HOLD = 0.9;
     const stranded = dist > (self.weapon.reach || 0) * 1.35;
-    const swap = (this.swap_hold > 0 && !stranded) ? null : this.retool(self, dist);
+    // THE HEDGE HOLDS THE HAND IT HAS. While her own bramble is between them and the
+    // steel in her hand already reaches him across it, the belt is not the answer: a
+    // swap is two sheaths of no steel for a line she can throw now. This was a third
+    // of a wall round spent drawing and swapping — 18% and 11% against 10% and 3%
+    // with no wall — because she works the hedge at the range where the doctrine
+    // wants to change weapons.
+    const hedge_own = self.hand_slot >= 0 && this.her_hedge(self, foe)
+      && Math.abs(foe.x - self.wall_x) <= BRAMBLE.vine.reach
+      && dist <= (self.weapon.reach || 0) * 1.05
+      && !self.drawing && self.sheathe_t <= 0;
+    const swap = hedge_own ? null : ((this.swap_hold > 0 && !stranded) ? null : this.retool(self, dist));
     if (swap !== null && swap !== self.hand_slot) {
       this.want = swap;
       this.swap_hold = RETOOL_HOLD;
@@ -581,6 +601,16 @@ export class Brain {
     return !!self.cls.grapple_armed && (punish || outranged);
   }
 
+  // IS HER OWN HEDGE BETWEEN THEM? The geometry is read in the kite, the trade-from-
+  // the-hedge rule and the strike footwork, and reading it in several places is exactly
+  // how `wall_between` — the siege's test, on the FOE's wall — ended up standing in
+  // for it and made her kite a whole round. One reading, one name.
+  her_hedge(self, foe) {
+    const wx = self.wall_x;
+    if (wx == null || self.wall_lost) return false;
+    return (wx - self.x) * (foe.x - wx) > 0;
+  }
+
   // WHEN TO KITE. A wall is worth more as a place than as a bar: with the hedge
   // between them he has to stand at it, so its vines fight him while she waits on the
   // far side, outside his reach. His hands busy — a cut travelling, a draw, a stun — is
@@ -598,19 +628,18 @@ export class Brain {
     const busy = foe.hands.some((h) => h.phase === 'windup' || h.phase === 'extend')
       || foe.stun > 0.1 || foe.snare > 0.1 || foe.drawing || foe.sheathe_t > 0;
     if (busy) return false;
-    // HER hedge, not his. `wall_between` reads `foe.wall_x` — it is the siege test — so
-    // calling it here made every foe with no wall of his own read as "not between",
-    // and she kited for the whole round instead of ever swinging.
-    const wx = self.wall_x;
-    const between = (wx - self.x) * (foe.x - wx) > 0;
-    if (!between) return true;                        // get back behind her own hedge
+    if (!this.her_hedge(self, foe)) return true;      // get back behind her own hedge
     if (Math.abs(foe.x - self.wall_x) > BRAMBLE.vine.reach) return false;
-    // HE IS ON THE HEDGE: THAT IS THE BEAT SHE SNEAKS IN. While he stands at its trunk
-    // his cut is going into the bramble, and this is the one moment worth walking
-    // around her own wall. Away from it, she keeps the hedge between them.
-    if (Math.abs(foe.x - self.wall_x) <= 0.60) return false;
-    const room = (foe.weapon ? foe.weapon.reach : 1.0) + 0.30;
-    return Math.abs(foe.x - self.x) > room;            // outside his reach, not on it
+    // THE HEDGE IS A PLACE TO TRADE FROM, NOT A PLACE TO WAIT. If her own steel
+    // already reaches him from behind the wall, the wall has done its job — his cuts
+    // spend themselves on it while hers cross it — and holding off would be a round
+    // with no cuts in it. This was the passivity: standing at his reach + 0.35 put her
+    // outside every weapon she owns. The hold is only for the range she cannot answer
+    // from: walk to the hedge, do not walk at him.
+    const steel = self.weapon;
+    if (dist <= (steel ? steel.reach : 0) * 1.05) return false;
+    // he has to be at the hedge for its vines to be the thing he is fighting
+    return Math.abs(foe.x - self.wall_x) <= BRAMBLE.vine.reach;
   }
 
   // THE BLOOD BANK, AS A TACTIC. A wall is her hp in a second body, and the

@@ -842,6 +842,9 @@ export class Fighter {
   // way a fall does: not a lock to lie in, a floor to travel on. The same roll line
   // as the body's own, with the direction the throw gave it.
   roll_out(dir) {
+    // a body already on the floor is on the floor: two throws cannot stack two rolls,
+    // and the second would overwrite the first's clock and travel mid-tumble
+    if (this.ko || this.roll) return false;
     const line = roll_line(this);
     this.roll = { t: 0, total: ROLL.time, dir: dir || this.facing, dist: line.dist };
     this.roll_travel = 0;
