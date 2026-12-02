@@ -749,7 +749,17 @@ had a seven-second life, which was wrong twice over: a wall is a decision, not a
 resource to wait out, and "goes back to the ground when it expires" was the seed
 refreshing itself for free — the reclaim was meant to be deliberate. Now a wall
 stands until her torch or somebody else's steel takes it down, and those are the only
-two ways it ends. **The bell is the third:** a bramble standing when the round ends goes
+two ways it ends. **It buys her the fight, not the round.** Measured over 44 AI rounds at 80 hp
+(`node tools/crosscut-wall.mjs --bare`): the wall catches about 76 hp of his steel a
+round, keeps him out of the wall for 3.3 s, heals her 6.4 hp, and costs her 8% of the
+round in planting, banking and burning. That exchange is a wash on rounds won — 43% with
+it, 44% without, six seeds — but it changes what a round *is*: rounds run 22.9 s instead
+of 12.5, her damage a second halves while his falls 42%, her swings a second drop 39%,
+and she spends 80% of the round at a whole bar instead of 61% — the bottom of the
+calendar, where ANODOS pays her speed and regen and nothing at all in damage. The wall
+is not too strong and not too weak; it is a pace-changer that her own seasons fight.
+
+**The bell is the third:** a bramble standing when the round ends goes
 back to the seed, because the pomegranate is a per-round trinket — losing it to his
 steel costs her the rest of *that* round, not the match, and the next round plants again
 from a full seed and a full bar.
