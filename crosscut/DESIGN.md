@@ -1336,3 +1336,39 @@ what happens when a body is cornered at ±3.2 m.
 `Section 30` pins the mist: 10 power into the mist lands at 5.5 with a 0.8 s root and
 no plague; the same arrow into a body in `storm`, or into the archer, lands at 10 with
 1.6 s and the plague, and reports `misted: false`.
+
+### The polearm is the approach; an arrow is answered by a line
+
+Two strategy rules, not tuning, after the archer cell was measured.
+
+**The Sakahoko is how he arrives, not what he holds once he is there.** In `retool`,
+a storm chassis holding the polearm inside 1.75 m now draws the storm blade instead.
+The belt had been keeping the 2.15 m naginata out at every distance because it is the
+longest blade he owns — 25.4 s of a 33.3 s round — and at 0.55–1.16 m its length buys
+nothing while it costs the faster cut and the iai draw. After the rule, in the same
+12-match cell: **Sakahoko 1.8 s, Kusanagi 26.5 s, Mizuchi 2.7 s, sheathed 6.3 s**. His
+strikes go 18.3 → 18.6 in that cell and 11.6 → 14.5 across the round robin.
+
+**A weapon takes the arrow, not the other way around.** `cam_resolve`'s shot branch
+used to hand the bind to the shooter: a cut that met a shaft was turned, and the bowman
+kept the initiative, so swinging at an arrow was strictly worse than letting it land.
+The bind now belongs to the line that meets the shot — the arrow is spent and the body
+that cut it gets the reversal. This is the same cam test every weapon already used
+against steel; nothing is class-specific. `Match.step` also publishes the nearest
+hostile shot as `f.incoming`, and every brain now cuts at one that will arrive inside
+its steel's air (the intent was the missing half of "any weapon can cam").
+
+The rule bites, but only at range: **2.5 shot cams a match** across the round robin.
+In the Susanoo–Apollo cell it is **0**, because Apollo looses at 2.4 m — an arrow at
+46 m/s covers that in 50 ms, and no cut is forward in 50 ms. A bowman inside his own
+volley distance cannot be parried, which is the geometry doing the work, not a rule.
+
+Round robin after both (72 matches, both seats, 6 seeds): **Persephone 69% (25/36),
+Susanoo 56% (20/36), Jupiter 42% (15/36), Apollo 33% (12/36)**. Susanoo–Apollo is
+**1/12** — no longer a shutout, still a lean. The cost is elsewhere: Susanoo is now
+12–0 against Jupiter, and Jupiter gives up 5 points because his pilum is a shot too,
+so a defender's line can now take his throw.
+
+The honest shape of the cell: the archer wins it at the clinch. With the belt fixed he
+still fights it at 0.55–1.16 m against a 1.42 m golden sword and a 1.35 m wing buffet
+that needs no hand, and the arrow only has to steal one round of three.

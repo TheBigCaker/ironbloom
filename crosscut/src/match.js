@@ -73,6 +73,24 @@ export class Match {
 
     this.timer = Math.max(0, this.timer - dt);
 
+    // AN ARROW IS A LINE YOU CAN SEE COMING. The cam rules already let any weapon take
+    // a shot — a slung arrow that arrives inside a blade's air is cut and the shooter
+    // loses the initiative — but a brain can only take a line it knows about. The
+    // nearest hostile shot still closing is published on the body, and the reflex in
+    // brain.js is what chooses to answer it.
+    for (const f of this.fighters) {
+      let nearest = null;
+      for (const p of this.shots) {
+        if (!p || p.life <= 0 || p.owner === f) continue;
+        const gap = Math.abs(p.x - f.x);
+        const closing = Math.sign(p.vx) === Math.sign(f.x - p.x) || gap < 0.3;
+        if (!closing) continue;
+        const t = gap / (Math.abs(p.vx) || 30);
+        if (!nearest || t < nearest.t) nearest = { t, x: p.x, y: p.y, lane: p.lane || 0 };
+      }
+      f.incoming = nearest;
+    }
+
     const aa = this.player_side === 0 && player_axes ? player_axes : this.brains[0].axes(this.a, this.b, dt);
     const ab = this.player_side === 1 && player_axes ? player_axes : this.brains[1].axes(this.b, this.a, dt);
 
@@ -691,9 +709,11 @@ function forward(h) {
   return false;
 }
 
-// A loosed arrow or a thrown pilum is a line too. If it arrives inside a blade's
-// air, the blade turns it aside and the cut that tried to own that air is turned
-// with it: the shooter keeps the initiative. This is how a bowman cams.
+// A loosed arrow or a thrown pilum is a line too, and a line is answered by a line.
+// A weapon that meets a shaft takes it: the shot is spent on the bind and the body
+// that cut it owns the initiative, exactly as it would against a blade. Any weapon
+// can do it — this is the same cam test, not a shield and not a class trick — and it
+// is why a bowman cannot farm a body that is already swinging at him.
 export const SHOT_LINE = 0.34;
 
 // The storm discharges down the line that lost the bind, through the steel, into
@@ -727,14 +747,19 @@ export function cam_resolve(a, b, shots = []) {
       h.t = 0;
       h.hasHit = true;
       defender.cammed = 1;
-      defender.stagger = Math.max(defender.stagger, 0.10);
-      shooter.reversal = CAM.reversal_window;
-      shooter.cams++;
-      shooter.last_ability = 'cam';
+      // THE WEAPON TAKES THE ARROW, NOT THE OTHER WAY AROUND. This used to hand the
+      // cam to the shooter — a cut that met a shaft was turned and the bowman kept the
+      // initiative — which made cutting at an arrow strictly worse than letting it
+      // land. The bind is the bind: the line that meets the shot owns it, the arrow is
+      // spent, and the body that spent its cut on the air gets the reversal for it.
+      const shock = storm_shock(defender, shooter);
+      defender.reversal = CAM.reversal_window;
+      defender.cams++;
+      defender.last_ability = 'cam';
+      shooter.stagger = Math.max(shooter.stagger, 0.08);
       cam_stats.binds++;
-      const shock = storm_shock(shooter, defender);
       return {
-        winner: shooter, loser: defender, at: { x: p.x, y: p.y },
+        winner: defender, loser: shooter, at: { x: p.x, y: p.y },
         cut: 'shot', turned: h.cut, shot: p, kind: p.kind, shock,
       };
     }

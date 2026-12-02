@@ -204,6 +204,22 @@ export class Brain {
       }
     }
 
+    // AN ARROW IS ANSWERED WITH A LINE, NOT A SHIELD. Every weapon in the game can
+    // already cam a shot — the shot loop in cam_resolve() is the same bind as blade on
+    // blade, and an arrow that meets a line is spent on it — but nothing ever tried.
+    // A shot that will arrive inside the steel's own air is met with a cut through its
+    // path; the bind is what the cut is for, and the reversal is the prize for taking it.
+    const arrow = self.incoming;
+    if (this.reflex && this.reflex_cd <= 0 && arrow && arrow.t < 0.20
+        && self.hands_idle && !self.drawing && self.sheathe_t <= 0
+        && self.weapon && self.weapon.type !== 'bow' && self.balanced()) {
+      const hand = this.strike_hand(self);
+      if (hand !== null) {
+        this.key(hand === 0 ? 'lh' : 'rh', 0.05);
+        this.reflex_cd = 0.16;
+      }
+    }
+
     // ---- actions --------------------------------------------------------
     const idle = self.hands_idle && !self.drawing && self.sheathe_t <= 0;
 
@@ -447,6 +463,17 @@ export class Brain {
       // answers a target she genuinely cannot close on.
       if (id === 'whip' && (dist < 2.45 - HUG || !wall)) { const sc = pick('key_scepter') || pick('sickle'); if (sc) return sc.i; }
       if (id !== 'whip' && wall && dist > 2.7 + HUG) { const wq = pick('whip'); if (wq) return wq.i; }
+    }
+    // THE POLEARM IS THE APPROACH, NOT THE ANSWER. Susanoo walks a fight in behind 2.15 m
+    // of borrowed naginata — the mist is up while it is out, and its reach is what makes
+    // an archer or a board come to him — and then the belt kept it out at every distance:
+    // 25.4 s of a 33 s round, because it is the longest blade he owns. But the storm is
+    // on the Kusanagi: inside the naginata's own reach the extra length buys nothing and
+    // costs the faster cut and the iai draw. Measured on the Apollo cell, the bot stood
+    // at 0.55-1.16 m holding the 2.15 m weapon while the golden sword out-traded it.
+    if (self.cls.storm && self.hand_slot >= 0) {
+      const storm = usable.find((x) => x.w.storm && x.i !== self.hand_slot);
+      if (self.weapon_id === 'sakahoko' && storm && dist < 1.75) return storm.i;
     }
     if (cur.type === 'bow' && this.sticky > 0) return null;
     if (cur.type === 'bow' && dist < 1.15) {
