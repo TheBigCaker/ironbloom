@@ -1,0 +1,568 @@
+// A match: two bodies, the same rules, best of three rounds.
+// It owns the rounds, the clock, thrown things in the air, and the record of what
+// happened. It knows nothing about pixels.
+
+import { RULES, WORLD, WEAPONS, CLASSES, CAM, UNARMED, STORM, BRAMBLE } from './config.js';
+import { Fighter, resolve, seg_dist } from './body.js';
+import { Brain } from './brain.js';
+
+export class Match {
+  constructor(clsA, clsB, stage, { level = 1, player_side = 0, rounds = RULES.rounds_to_win, time = RULES.round_time } = {}) {
+    this.clsA = clsA;
+    this.clsB = clsB;
+    this.stage = stage;
+    this.level = level;
+    this.player_side = player_side;   // −1 for a headless AI-vs-AI match
+    this.rounds_to_win = rounds;
+    this.round_time = time;
+
+    this.brains = [new Brain(level), new Brain(level)];
+    if (player_side === 0) this.brains[0] = null;
+    if (player_side === 1) this.brains[1] = null;
+
+    this.wins = [0, 0];
+    this.round = 1;
+    this.state = 'fight';
+    this.end_t = 0;
+    this.match_over = false;
+    this.winner = null;
+    this.events = [];
+    this.loose = [];   // steel on the ground: thrown, or struck out of a hand
+    this.stats = { strikes: [0, 0], cams: 0, reversals: 0, shots: 0, ranged_hits: 0, novas: 0, throws: 0 };
+
+    this.setup_round();
+  }
+
+  setup_round() {
+    // far enough apart that the opening decision is a real one: archers need
+    // distance they have not been given yet
+    this.a = new Fighter({ cls: this.clsA, x: -1.55, facing: 1, driven: true });
+    this.b = new Fighter({ cls: this.clsB, x: 1.55, facing: -1, driven: true });
+    this.shots = [];
+    this.walls = [];
+    this.timer = this.round_time;
+    this.state = 'fight';
+    this.end_t = 0;
+    this.last_hit = null;
+    for (const b of this.brains) if (b) b.reset();
+  }
+
+  get fighters() { return [this.a, this.b]; }
+
+  // demo / test only: hand side 0 to a brain so a match can be watched end to end
+  autoplay(level = this.level) {
+    this.player_side = -1;
+    this.brains[0] = new Brain(level);
+    if (!this.brains[1]) this.brains[1] = new Brain(level);
+    for (const b of this.brains) if (b) b.reset();
+  }
+
+  step(dt, player_axes = null) {
+    if (this.state === 'done') return;
+
+    if (this.state === 'round_end') {
+      this.end_t -= dt;
+      if (this.end_t <= 0) {
+        if (this.match_over) this.state = 'done';
+        else { this.round++; this.setup_round(); }
+      }
+      return;
+    }
+
+    this.timer = Math.max(0, this.timer - dt);
+
+    const aa = this.player_side === 0 && player_axes ? player_axes : this.brains[0].axes(this.a, this.b, dt);
+    const ab = this.player_side === 1 && player_axes ? player_axes : this.brains[1].axes(this.b, this.a, dt);
+
+    this.a.update(aa, this.b);
+    this.b.update(ab, this.a);
+
+    // Persephone plants the pomegranate: a wall she is not carrying, which she
+    // walks through and everyone else has to cut down
+    for (const f of this.fighters) {
+      if (f.want_wall) { f.want_wall = false; this.plant_wall(f); }
+    }
+
+    // where a wall stands, and whose it is. The whip reads this: while the bramble
+    // is up the lash is thrown from it, not from the shoulder.
+    for (const f of this.fighters) { f.wall_x = null; f.wall_hp = null; f.wall_max = null; }
+    for (const w of this.walls) {
+      w.owner.wall_x = w.x;
+      w.owner.wall_hp = w.hp;
+      w.owner.wall_max = w.max;
+      w.t = (w.t || 0) + dt;           // the wall's own clock: the chain window reads it
+    }
+
+    for (const w of this.walls) {
+      for (const f of this.fighters) {
+        const mine = w.owner === f;
+        for (let i = 0; i < 2; i++) {
+          const h = f.hands[i];
+          if (h.phase !== 'extend' || h.hasHit) continue;
+          const wd = WEAPONS[h.weapon] || UNARMED;
+          // her scepter swings through her wall the way she walks through it
+          if (!mine && wd.wall_pierce) continue;
+          const tip = f.tip_now(h);
+          if (Math.abs(tip.x - w.x) >= 0.28) continue;
+          h.hasHit = true;
+          if (!mine) {
+            const dmg = (wd.power || 0) * (h.power || 1) * 0.8;
+            w.hp -= dmg;
+            this.wall_struck(w, f, dmg);
+          } else {
+            this.bramble_cut(w, f, wd);
+          }
+        }
+        // a wall is between two bodies, and it is only in the way of one of them
+        if (!mine && Math.abs(f.x - w.x) < 0.34) {
+          const side = Math.sign(f.x - w.x) || 1;
+          f.x = w.x + side * 0.34;
+        }
+      }
+    }
+    // A WALL DOES NOT EXPIRE, AND THERE IS EXACTLY ONE WAY BACK. It stands until it
+    // is taken down; the torch is the only thing that turns it back into a seed.
+    // Everything else that takes a wall to nothing — somebody's steel, or her own
+    // sickle spending it drop by drop — kills it for good, and the pomegranate goes
+    // with it. That is the whole risk of the bank: the wall is food until the cut
+    // that ends it, and the difference between eating it down and drawing a torch
+    // on time is the difference between a wall she still owns and one she does not.
+    this.walls = this.walls.filter((w) => {
+      if (w.hp > 0) return true;
+      const seed = w.owner.trinkets.pomegranate;
+      if (w.burned) {
+        if (seed) seed.spent = false;      // the torch: the seed is hers again
+        this.events.push({ type: 'wall_gone', wall: w });
+      } else {
+        w.owner.wall_lost = true;          // dead: the pomegranate is gone for the match
+        if (seed) seed.spent = true;
+        this.events.push({ type: 'wall_down', wall: w, by: w.drained ? 'own' : 'foe' });
+        // THE CHAIN COMES HOME. A wall he cut down was holding a run of his blows, and
+        // the last of that run is what took it: the broken bramble conducts the string
+        // onto her. Her own hand killing it is already paid for with the seed, so a
+        // drain transfers nothing.
+        if (!w.drained && !w.owner.ko && w.chain && w.chain.hits > 0) {
+          const dmg = Math.min(w.chain.dmg, BRAMBLE.chain_cap) * BRAMBLE.chain_share;
+          if (dmg > 0.5) {
+            const dir = Math.sign(w.owner.x - w.chain.from.x) || 1;
+            w.owner.take_hit({ power: dmg, dir, stun: 0, cut: 'mid', from: w.chain.from });
+            this.events.push({ type: 'wall_chain', wall: w, dmg, hits: w.chain.hits });
+          }
+        }
+      }
+      return false;
+    });
+
+    // the necklace's field, asked for this frame
+    for (const f of this.fighters) {
+      if (!f.want_storm) continue;
+      f.want_storm = false;
+      this.expand_storm(f);
+    }
+
+    // steel on the ground, and the bird that fetches it. A weapon that left a hand
+    // is not destroyed: it is lying where it fell, and it can be picked back up by
+    // the body that threw it or by anybody else.
+    for (const f of this.fighters) {
+      if (f.dropped.length) { for (const d of f.dropped) this.loose.push(d); f.dropped.length = 0; }
+      f.loose_count = this.loose.length;
+    }
+    for (const f of this.fighters) {
+      if (!f.want_eagle) continue;
+      f.want_eagle = false;
+      if (!this.loose.length) continue;
+      const item = this.loose[0];
+      const how = f.take_loose(item.id);
+      if (!how) continue;
+      this.loose.shift();
+      if (f.trinkets.eagle) f.trinkets.eagle.spent = true;
+      this.events.push({ type: 'eagle', who: f.cls.id, weapon: item.id, how });
+    }
+
+    // the sake-mist: standing inside it is a fight for the feet, nothing more. It
+    // is a stagger, so it costs travel and arm speed and never the hand itself.
+    for (const f of this.fighters) {
+      if (f.aura !== 'mist') continue;
+      const other = f === this.a ? this.b : this.a;
+      if (other.ko) continue;
+      if (Math.abs(other.x - f.x) <= STORM.mist_reach && other.lane_gap(f) < 0.6) {
+        other.stagger = Math.max(other.stagger, STORM.mist_stagger);
+      }
+    }
+
+    for (let i = 0; i < 2; i++) {
+      const f = this.fighters[i];
+      if (f.pending.length) {
+        for (const p of f.pending) {
+          this.shots.push(p);
+          if (p.kind === 'pilum' || p.kind === 'blade') this.stats.throws++;
+          else this.stats.shots++;
+        }
+        f.pending.length = 0;
+      }
+    }
+
+    // attack and defence are the same movement: two committed lines that meet
+    // resolve as a cam before either can land
+    const cam = cam_resolve(this.a, this.b, this.shots);
+    if (cam) {
+      this.stats.cams++;
+      this.stats.reversals++;
+      // a shot that met a line is spent on the bind, not still flying
+      if (cam.shot) cam.shot.life = 0;
+      this.events.push({ type: 'cam', cam });
+    }
+
+    const hitA = resolve(this.a, this.b);
+    const hitB = resolve(this.b, this.a);
+    const hit = hitA || hitB;
+    if (hit) {
+      this.last_hit = hit;
+      const idx = hit.attacker === this.a ? 0 : 1;
+      this.stats.strikes[idx]++;
+      if (hit.nova) this.stats.novas++;
+      this.events.push({ type: 'hit', hit });
+    }
+
+    this.update_shots(dt);
+
+    const gap = Math.abs(this.b.x - this.a.x);
+    if (gap < 0.55) {
+      const push = (0.55 - gap) * 0.5;
+      const sgn = Math.sign(this.b.x - this.a.x || 1);
+      // The shove moves the STANCE, not just the pelvis. Pushing the body alone
+      // left the feet where they were, so the centre of mass sat outside its own
+      // support and both bodies stood permanently off balance — unable to cut,
+      // unable to fall, leaning on each other forever. Two bodies in contact
+      // shuffle their feet; that is what contact is.
+      //
+      // AND IT CARRIES MASS. The separation is shared the way momentum is: the
+      // light body gives ground and the heavy one keeps his, and a body that is
+      // already off its base cannot brace at all, so it gives still more. A fixed
+      // half-and-half shove made a 72 kg frame and a 108 kg frame lean on each
+      // other like equals, which is the one thing a heavy chassis is supposed to
+      // be for.
+      const give = (f) => 1 / f.body.mass;
+      const ga = give(this.a), gb = give(this.b);
+      const sa = (ga / (ga + gb)) * 2 * push;
+      const sb = (gb / (ga + gb)) * 2 * push;
+      this.a.x -= sa * sgn;
+      this.b.x += sb * sgn;
+      for (const f of this.a.feet) f.x -= sa * sgn;
+      for (const f of this.b.feet) f.x += sb * sgn;
+    }
+    this.a.x = Math.max(-3.2, Math.min(3.2, this.a.x));
+    this.b.x = Math.max(-3.2, Math.min(3.2, this.b.x));
+
+    if (this.a.ko || this.b.ko) this.end_round();
+    else if (this.timer <= 0) this.end_round();
+  }
+
+  // The necklace, resolved here because the field is not about him: everyone else
+  // is rooted where they stand. A mirror already held catches it like any other
+  // line and puts the root back on the body that sent it.
+  expand_storm(caster) {
+    const out = [];
+    for (const f of this.fighters) {
+      if (f === caster || f.ko) continue;
+      if (f.reflect > 0) {
+        f.reflect = 0;
+        if (f.trinkets.yata) f.trinkets.yata.spent = true;
+        if (caster.cc_free <= 0) caster.snare = Math.max(caster.snare, STORM.snare);
+        out.push({ target: f.cls.id, reflected: true });
+        continue;
+      }
+      if (f.cc_free <= 0) f.snare = Math.max(f.snare, STORM.snare);
+      out.push({ target: f.cls.id, reflected: false });
+    }
+    this.events.push({ type: 'storm', caster: caster.cls.id, out });
+    return out;
+  }
+
+  // HER OWN STEEL IN HER OWN BRAMBLE. A harvest line takes the wall's health and
+  // puts it in the body that grew it; the torch takes the whole wall and puts the
+  // seed back in her hand. Both are her hand, and neither is an accident.
+  // WHAT THE BRAMBLE EATS, IT PASSES ON — but only when his steel is what took it.
+  // Enemy hits on one wall are a *string*: every hit landing within
+  // `BRAMBLE.chain_window` of the one before it is the same run, so a three-cut combo
+  // is one string and three pokes a second and a half apart are three. The run is
+  // what the removal rule hands her; nothing else about the wall's health matters to
+  // the transfer, only the blows that ended it.
+  wall_struck(w, f, dmg) {
+    const at = w.t || 0;
+    if (!w.chain || at - w.chain.at > BRAMBLE.chain_window) {
+      w.chain = { at, dmg: 0, hits: 0, from: f };
+    }
+    w.chain.at = at;
+    w.chain.dmg += dmg;
+    w.chain.hits++;
+    w.chain.from = f;
+    this.events.push({ type: 'wall_hit', wall: w, dmg });
+  }
+  bramble_cut(w, f, wd) {
+    if (wd.burn) {
+      w.hp = 0; w.burned = true;
+      this.events.push({ type: 'wall_burn', wall: w });
+      return 'burn';
+    }
+    if (!wd.harvest) return null;
+    const take = Math.min(w.hp, wd.harvest * BRAMBLE.drain);
+    w.hp -= take;
+    // Her own cut can end the wall too, and that is not a reclaim: a bramble spent to
+    // nothing is dead, exactly as if he had cut the last of it, and the seed dies with
+    // it. Only the torch takes a wall back. The brain's floor (`BRAMBLE.keep`) is what
+    // keeps a harvest from ever reaching this.
+    if (w.hp <= 0) w.drained = true;
+    f.tissue.heal(take * BRAMBLE.graft);
+    f.hp = f.tissue.hp();
+    this.events.push({ type: 'wall_harvest', wall: w, take });
+    return take;
+  }
+
+  // ONE SEED, ONE WALL. The pomegranate is spent in the planting and comes back
+  // only when she takes the bramble down herself. A wall an enemy cut down is gone
+  // for the match (wall_lost), so planting is a decision and not a rhythm.
+  plant_wall(f) {
+    const seed = f.trinkets.pomegranate;
+    if (!seed || seed.spent || f.wall_lost) return false;
+    if (this.walls.some((w) => w.owner === f)) return false;
+    seed.spent = true;
+    const x = f.x + f.facing * BRAMBLE.reach;
+    this.walls.push({ owner: f, x, hp: BRAMBLE.hp, max: BRAMBLE.hp });
+    this.events.push({ type: 'wall', x, owner: f });
+    return true;
+  }
+
+  update_shots(dt) {
+    const keep = [];
+    for (const p of this.shots) {
+      const prev = { x: p.x, y: p.y };
+      p.vy -= 9.81 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt;
+
+      // a shot that meets a wall stops there, which is what a wall is for
+      const wall = this.walls.find((w) => w.owner !== p.owner && Math.abs(p.x - w.x) < 0.22);
+      if (wall) {
+        const dmg = 14;
+        wall.hp -= dmg;
+        this.events.push({ type: 'wall_stop', wall, dmg });
+        continue;
+      }
+
+      const target = p.owner === this.a ? this.b : this.a;
+      const d = Math.min(
+        seg_dist(target.chest, prev, p) - 0.18,
+        seg_dist(target.head, prev, p) - 0.12,
+      );
+      const travelling = Math.sign(p.vx) === Math.sign(target.x - p.x) || Math.abs(target.x - p.x) < 0.2;
+
+      if (p.life > 0 && d < 0.12 && travelling) {
+        // nothing in this game blocks. A projectile is a line you either cam
+        // with your own attack or do not.
+        const power = p.power;
+        // an arrow is a flinch, not a stagger: it must not lock a body out of footwork
+        // a projectile is its own kind of line: arrows do not eat the diminishing
+        // returns of the thrusts that came before them, and vice versa
+        const landed = target.take_hit({ power, dir: Math.sign(p.vx) || 1, stun: 0.05 + power * 0.004, cut: 'thrust', cc: p.kind, from: p.owner });
+        // the bow's real payload is the root. A snare takes the feet and leaves the
+        // hands: he can still cut you while he is pinned, he just cannot walk out.
+        const snare = (WEAPONS[p.weapon] || {}).snare;
+        if (landed && snare && !target.ko && target.cc_free <= 0) target.snare = Math.max(target.snare, snare);
+        // the plague goes in with the point and stays after it comes out
+        if (landed && p.venom && !target.ko) target.apply_venom(p.venom);
+        this.stats.ranged_hits++;
+        // a blade that has been thrown is on the ground when it stops
+        if (p.kind !== 'arrow') this.loose.push({ id: p.weapon, x: p.x, y: 0, owner: p.owner });
+        this.events.push({ type: 'shot_hit', shot: p, target, power });
+        this.last_hit = { attacker: p.owner, defender: target, power, cut: 'thrust', tip: { x: p.x, y: p.y }, weapon: p.weapon, ranged: true, kind: p.kind };
+        continue;
+      }
+      if (p.y <= 0.02 || p.life <= 0 || Math.abs(p.x) > 8) {
+        if (p.kind !== 'arrow') this.loose.push({ id: p.weapon, x: p.x, y: 0, owner: p.owner });
+        this.events.push({ type: 'shot_miss', shot: p });
+        continue;
+      }
+      keep.push(p);
+    }
+    this.shots = keep;
+  }
+
+  end_round() {
+    const a_dead = this.a.ko, b_dead = this.b.ko;
+    let winner;
+    if (a_dead && !b_dead) winner = 1;
+    else if (b_dead && !a_dead) winner = 0;
+    else winner = this.a.hp >= this.b.hp ? 0 : 1;
+
+    this.wins[winner]++;
+    this.state = 'round_end';
+    this.end_t = RULES.round_pause;
+    this.events.push({ type: 'round', winner, wins: [...this.wins], ko: a_dead || b_dead });
+
+    if (this.wins[winner] >= this.rounds_to_win) {
+      this.match_over = true;
+      this.winner = winner;
+      this.events.push({ type: 'match', winner, wins: [...this.wins], stats: this.stats });
+    }
+  }
+}
+
+// Instrumentation for tuning: how often are two blades in the same air at all,
+// and how often do the lines actually come close enough to bind.
+export const cam_stats = {
+  checks: 0, near: 0, binds: 0, gaps: [],
+  reset() { this.checks = 0; this.near = 0; this.binds = 0; this.gaps = []; },
+};
+
+// The blade a player actually sees is the drawn one: it runs from about a third
+// of the way down the arm to the tip. Binding the full chest-to-tip line let cams
+// fire with the blades metres apart on screen, which is a lie the eye catches.
+export const BIND_GAP = 0.16;
+function drawn(a, tip) {
+  return { x: a.chest.x + (tip.x - a.chest.x) * 0.34, y: a.chest.y + (tip.y - a.chest.y) * 0.34 };
+}
+
+// Closest approach between the two blade lines, sampled along the first.
+function blade_gap(a0, a1, b0, b1) {
+  let best = Infinity;
+  for (let k = 0; k <= 8; k++) {
+    const t = k / 8;
+    const p = { x: a0.x + (a1.x - a0.x) * t, y: a0.y + (a1.y - a0.y) * t };
+    best = Math.min(best, seg_dist(p, b0, b1));
+  }
+  return best;
+}
+
+// Two attacking lines in the same air. The one with the better line owns it; the
+// other is turned away and its movement becomes the other's reversal.
+// A hand is on a line for most of its swing: committed to the windup, in the cut,
+// or still travelling through its recovery. Both fighters are judged the same way
+// — a bind is two lines in the same air, not a timing puzzle.
+function on_line(h) {
+  if (h.hasHit) return false;
+  const w = WEAPONS[h.weapon] || UNARMED;
+  if (h.phase === 'extend' || h.phase === 'recover') return true;
+  if (h.phase === 'windup') return h.t > (w.windup || 0.1) * 0.25;
+  return false;
+}
+
+// A blade is "forward" once it is past the body: a windup points the tip behind
+// its owner, and two windups are not a bind.
+function forward(h) {
+  if (h.phase === 'extend') return true;
+  if (h.phase === 'recover') return h.t < 0.14;
+  return false;
+}
+
+// A loosed arrow or a thrown pilum is a line too. If it arrives inside a blade's
+// air, the blade turns it aside and the cut that tried to own that air is turned
+// with it: the shooter keeps the initiative. This is how a bowman cams.
+export const SHOT_LINE = 0.34;
+
+// The storm discharges down the line that lost the bind, through the steel, into
+// the tissue: a small dose and a flinch, never a stun. It is his own cloud, so it
+// never bites the body it leaves from — losing a bind in the storm costs him
+// nothing extra, which is the price of having a worse cam to begin with.
+function storm_shock(winner, loser) {
+  if (!winner || !loser || loser.ko) return null;
+  if (winner.aura !== 'storm') return null;
+  const dir = Math.sign(loser.x - winner.x) || winner.facing;
+  loser.take_hit({ power: STORM.shock, dir, stun: 0.02, cut: 'shock', from: winner });
+  return STORM.shock;
+}
+
+export function cam_resolve(a, b, shots = []) {
+  // Two bodies in different lanes, or one already rolling under the line, are not
+  // in the same air: nothing binds, and a shot goes past a body that left.
+  if (a.rolling || b.rolling) return null;
+  if (a.lane_gap(b) > 0.5) return null;
+  for (const p of shots) {
+    if (!p || p.life <= 0) continue;
+    const shooter = p.owner;
+    const defender = shooter === a ? b : a;
+    if (!shooter || !defender) continue;
+    for (const h of defender.limbs) {
+      if (!on_line(h) || !forward(h)) continue;
+      const tip = defender.tip_now(h);
+      const gap = Math.min(seg_dist(p, defender.chest, tip), seg_dist(p, defender.head, tip));
+      if (gap > SHOT_LINE) continue;
+      h.phase = 'recover';
+      h.t = 0;
+      h.hasHit = true;
+      defender.cammed = 1;
+      defender.stagger = Math.max(defender.stagger, 0.10);
+      shooter.reversal = CAM.reversal_window;
+      shooter.cams++;
+      shooter.last_ability = 'cam';
+      cam_stats.binds++;
+      const shock = storm_shock(shooter, defender);
+      return {
+        winner: shooter, loser: defender, at: { x: p.x, y: p.y },
+        cut: 'shot', turned: h.cut, shot: p, kind: p.kind, shock,
+      };
+    }
+  }
+
+  for (const ha of a.limbs) {
+    if (!on_line(ha)) continue;
+    for (const hb of b.limbs) {
+      if (!on_line(hb)) continue;
+      if (!forward(ha) && !forward(hb)) continue;
+      const ta = a.tip_now(ha);
+      const tb = b.tip_now(hb);
+      // two blades meet if the drawn steel crosses, not if the tips happen to touch
+      const gap = blade_gap(drawn(a, ta), ta, drawn(b, tb), tb);
+      cam_stats.checks++;
+      if (cam_stats.gaps.length < 400) cam_stats.gaps.push(+gap.toFixed(3));
+      if (gap > BIND_GAP) { cam_stats.near++; continue; }
+
+      const sa = a.cam_score(ha);
+      const sb = b.cam_score(hb);
+      let a_wins = sa >= sb;
+      // THE ORACLE AT DELPHI. He has already seen this line: the bind he called is
+      // the bind he wins, whichever steel is better on the day. Spent on the bind;
+      // two oracles on the same air cancel and the steel decides again.
+      if (a.foresaw > 0 && b.foresaw > 0) { a.foresaw = 0; b.foresaw = 0; }
+      else if (a.foresaw > 0) { a.foresaw = 0; a_wins = true; }
+      else if (b.foresaw > 0) { b.foresaw = 0; a_wins = false; }
+      const win_h = a_wins ? ha : hb;
+      const lose_h = a_wins ? hb : ha;
+      const winner = a_wins ? a : b;
+      const loser = a_wins ? b : a;
+
+      lose_h.phase = 'recover';
+      lose_h.t = 0;
+      lose_h.hasHit = true;        // a turned blade cannot also land
+      loser.cammed = 1;
+      loser.stagger = Math.max(loser.stagger, 0.10);
+      winner.reversal = CAM.reversal_window;
+      winner.cams++;
+      winner.last_ability = 'cam';
+      cam_stats.binds++;
+      const shock = storm_shock(winner, loser);
+      return { winner, loser, at: { x: (ta.x + tb.x) / 2, y: (ta.y + tb.y) / 2 }, sa, sb, cut: win_h.cut, turned: lose_h.cut, shock };
+    }
+  }
+  return null;
+}
+
+// Headless resolution for bracket matches the player is not in.
+export function simulate(clsA, clsB, level = 1, max_seconds = 60) {
+  const m = new Match(CLASSES[clsA], CLASSES[clsB], null, { level, player_side: -1 });
+  const dt = WORLD.dt;
+  let t = 0;
+  while (m.state !== 'done' && t < max_seconds) { m.step(dt); t += dt; }
+  let side = m.winner;
+  if (side === null) side = m.a.hp >= m.b.hp ? 0 : 1;
+  // the bracket wants to know which class won, not which side of the ring
+  return {
+    winner: side === 0 ? clsA : clsB,
+    side,
+    hp: [+m.a.hp.toFixed(1), +m.b.hp.toFixed(1)],
+    rounds: m.round,
+    seconds: +t.toFixed(1),
+    stats: m.stats,
+  };
+}

@@ -1,0 +1,14 @@
+{
+  "name": "crosscut",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A world tournament of weapon cultures, played by bodies with weight and a belt.",
+  "scripts": {
+    "serve": "python3 -m http.server 3000 --bind 0.0.0.0"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "three": "^0.187.0"
+  }
+}

@@ -1,0 +1,944 @@
+# Crosscut — design decisions
+
+Deferred decisions and lore direction. Nothing here is implemented yet; this file
+exists so the intent survives until the phase it belongs to.
+
+## Armour (deferred — after the tissue layers)
+
+Direction given for the per-titan armour sets:
+
+- **Jupiter — Roman legionnaire in full plate.** Not a gladiator, and not a
+  fantasy knight either: the silhouette is Imperial Guard from Elder Scrolls.
+  Layered plate over mail, heavy segmented bands, broad shoulders, crested helm,
+  his aegis board reading as a scutum. He is the Roman god, so the source is
+  Roman, not Greek-glabiator: *lorica segmentata* banding rendered as solid
+  plate, *galea* with a transverse crest, *manica* on the sword arm, *balteus*
+  across the waist. His stout frame is the one that can carry that much metal.
+- **Mythology as the reference set, not generic fantasy.** Pull from traditional
+  Roman/Greek depictions for Jupiter, Persephone and Apollo rather than inventing
+  a house style — attributes carried as armour motifs (Jupiter's eagle and
+  thunderbolt, Persephone's pomegranate and wheat, Apollo's laurel and sun disc).
+
+Still open from earlier: the four sets stay distinct (samurai / gladiator /
+gardener / messenger-archer were the working identities), and the hips armour
+must keep following each titan's own pelvis width and depth.
+
+Wiring, as the code actually resolves it: the board is a *slot*, not a hand.
+`shield_slot: 3` only says where the aegis sits in the belt; it is drawn like
+anything else, it can be carried in either hand, and `strap: true` lets it go onto
+the arm so the hand can take a haft. `take_hit` reads the hand the board is
+easily in (or the arm it is strapped to), so a board in the belt guards nothing.
+Neither titan has a fixed off-hand any more: `off_slot` is whatever the back hand
+actually drew.
+
+## Weapon model (agreed, not yet implemented)
+
+- **Jupiter** — four weapons, no ranged: hammer, longsword, gladius, aegis.
+  Either hand can draw any of them, but the back hand is limited to the gladius
+  and the board (`off_pick`), and its natural reach is the board (`off_first`).
+  The prime set is board in the front hand and gladius in the back — the control
+  weapon leading, the fast blade in the power hand. The board is a *mobile*
+  guard: 45% in a hand that is not committed, 25% strapped to the arm while both
+  hands are on a haft, nothing at all from the belt.
+- **Two-handed weapons** (`two_hand`) want the back hand and take it when it is
+  free. Used one-handed they cut at their own `one_hand` factor (hammer 0.62,
+  longsword 0.72, kusanagi 0.86 — a two-sword blade is not a two-hand form
+  missing an arm) or, with only the steering hand on them, 0.82 of that.
+- **Persephone** — her wall is the opposite trade: planting roots her for the
+  grow, so her protection costs movement, where Jupiter's costs a hand.
+- **Susanoo** — real dual wield (Totsuka in the back hand), no shield. The
+  second line of steel is paid for twice: the kusanagi drops to one hand, and
+  `cam_mult: 0.88` for the second line. He can also two-hand either blade by
+  leaving the back hand on the haft.
+- **Apollo** — bow and one melee; range is his defence.
+
+## The organ layer (from the Sol-Mech manifestos)
+
+Source: `Sol-Mech-R-D/Somynence` — `Sol_Mech_Manifesto.txt`, Volume II Doc 2
+(Anatomy & Engineering Audit), and the same document per titan in Volumes III–V.
+Every organ is a real subsystem carrying a biological name, and the four titans
+run *different* metabolisms — this is the body plan the tissue layer is missing,
+and it is per-titan, not generic.
+
+**Susanoo (00-E, the storm) — biomass.** Cranium: Upper Room (habitation),
+Pineal Gland (diamond-optical black box), Sensorium (Oni mask). Neck: Maw
+(omni-intake shredder), Esophagus (kiln/torrefaction), Throat (gasifier, called
+*Stomach 1*), Cecum (termite mound, silent H₂). Thorax: Eden Core (three-tier
+farm), Thymus (Krypton compute blades — the AI governor), Cistern (*the Heart* —
+pilot cockpit). Abdomen: Gizzard (*Stomach 2*, sorter), Liver (BSFL refinery),
+Spleen (wire-arc foundry), Omentum (chiller), Pancreas (Hourglass sand battery).
+Kidneys (aluminium hydrolysis). Pentarchy drive: sacrum flywheel + two shoulder
+and two hip gyros. Vascular: the 9-Ply Immortal Artery. Sode condensers.
+
+**Jupiter (00-W, the stone) — geology.** Upper Room, The Spike (geothermal
+harvester), Crucible (*stomach* — plasma arc furnace), Separator (*liver* —
+centrifugal density sorter), Foundry (*spleen* — continuous caster), Fixer
+(*kidney* — nitrogen arc reactor), The Slab (*skin*), Templar Suite.
+
+**Persephone (00-S, the flesh) — microbial.** Upper Room, The Womb (cryo-genetic
+bank), Mulcher (*gut* — anaerobic digester), Vats (*blood* — microbial synthesis
+array), Loom Arm (manufacturing), plus Sequoia / Gaia Tiller / Wain trailers.
+
+**Apollo (00-N, the light) — air.** Envelope (hull), Wings (solar array),
+**Lungs (cloud harvester)**, Oracle (*brain* — stratospheric server), Omentum
+(chiller), The Beam (power transmitter), landing gear, Academy Suite, Hermes
+skiff.
+
+Mapping onto the tissue stack: these become the viscera layer under the existing
+`LAYER_ORDER`, each organ an object with volume, perfusion and a nerve/vessel
+supply, attached to the bone group it sits in. The gut and cardiac nerve clusters
+finally have something to wrap. Do not invent organs outside this list — the
+manifesto is the canon, and it makes the four titans structurally different
+rather than reskins.
+
+**Weapon belts (settled).** Four slots each, at least one ranged, at least one
+thing that needs both hands. Susanoo = Kusanagi + Totsuka in the two hands, the
+Sakahoko naginata on his back, the Mizuchi bow over it. Persephone = The Harvest
++ The Bloom. Jupiter = hammer / longsword / gladius / aegis, no ranged weapon.
+Apollo = solar bow, saber, mace. **Every titan opens sheathed**: the draw is the
+first beat of the round and iai is a real opening rather than a gimmick.
+Susanoo's second blade costs him the 0.88 cam multiplier. The older longsword /
+staff / scythe / dory / katar / tanto / nagamaki forgings stay in the armoury
+table and out of the belts. The Bloom is still the better source for her planted
+wall than a generic vine.
+
+## Weapon provenance
+
+Three labels. Every entry in `config.js` carries one as a `// PROVENANCE:` line
+above the weapon, so the table and the code cannot drift.
+
+- **attested** — the named object is in the primary text or the archaeological
+  record.
+- **later tradition** — the name is real; the form or role we use is a later
+  overlay.
+- **house** — ours, at most built on an attested category. Not canon.
+
+| weapon | label | note |
+| --- | --- | --- |
+| `kusanagi` | attested | Kusanagi-no-Tsurugi, from the Orochi's fourth tail (Kojiki, Nihon Shoki); the odachi form is ours |
+| `totsuka` | attested | the ten-fist sword that took the Orochi's heads before the tail gave up the Kusanagi (Kojiki) |
+| `sakahoko` | attested object, house form | Ame-no-Sakahoko, the spear Izanagi and Izanami stirred the sea with; the naginata form and the loan to the son are ours |
+| `mizuchi` | house, on an attested basis | no mythic bow named Mizuchi is sourced; built on the hama-yumi / hamaya below |
+| `nagamaki` | house (attested class) | a real Japanese polearm; this one is ours |
+| `wakizashi` | house (attested class) | the short half of the daishō |
+| `tanto` | house (attested class) | Heian-era dagger |
+| `aegis` | attested object, later-tradition form | the aegis is Zeus's in Homer and is not a carried shield |
+| `hammer` | house, no basis | Roman Jupiter has no hammer; "Earth-Shaker" is Poseidon's epithet |
+| `staff` | house | armoury only |
+| `pilum` | attested | the Roman legionary javelin |
+| `gladius` | attested | the Roman short sword, Numantia type |
+| `longsword` | house (mediaeval class) | nothing Roman about it |
+| `harvest` | house | the naginata form is attested; the mono-filament edge is not |
+| `bloom` | house | the war fan (*tessen*) is an attested class |
+| `scythe` | house, no basis as a weapon | a farm tool |
+| `spear` (DORY) | house (attested class) | the Greek hoplite spear; its leftover Persephone tag is ours |
+| `katar` | house (attested class) | Indian punching dagger |
+| `solar_bow` | attested attribute, house object | Homer's Apollo is the far-shooter; the named bow is ours |
+| `saber` | house (attested class) | |
+| `mace` | house (attested class) | |
+
+**The Mizuchi bow.** No mythic bow called Mizuchi could be sourced, and the "from
+Rai" attribution has no source in the project or in the texts we can check, so it
+is not labelled attested — that was the mistake the earlier "canon" paragraph
+made. It stands on the **hama-yumi / hamaya**: the demon-breaking bow and arrow
+given at a boy's first New Year and stood at the *kimon* to turn misfortune
+away (Encyclopedia of Shinto, Kokugakuin; the *hama* word is older than the 破魔
+reading, per the Nihon Kokugo Daijiten). A bow that faces a direction rather than
+hunting is the right basis for a bow whose real payload is a root. Mizuchi as a
+water-dragon is attested; the name on the bow is his.
+
+## The storm (implemented)
+
+One cloud, two states, read off the hand (`Fighter.aura`) so it can never be set
+by a key or left stale by a swap:
+
+- **sake-mist** — a sheath, the naginata or the bow. Anything standing inside
+  `STORM.mist_reach` takes a stagger, refreshed while it stands there. The reach
+  is set to the Sakahoko's own reach (2.15), so the mist covers exactly what his
+  polearm covers and no more: inside melee distance a body is slower to the cut
+  than he is. That stagger *is* his timing edge — there is no separate stat for
+  it. It also means open-hand boxing favours him: fists happen inside the mist.
+- **storm** — a sword out. The same cloud, electric: the line that loses a cam
+  takes `STORM.shock` through the steel and into the tissue. It is his own cloud,
+  so a bind he loses costs him nothing extra; the storm is paid for by
+  `cam_mult: 0.88` instead. Blade-to-blade and blade-to-arrow binds both discharge.
+
+**stagger, snare and stun are three different things**, and the code keeps them
+apart: a `stun` takes the command loop; a `snare` takes the feet, the lane and
+the roll and leaves the hands free; a `stagger` is weight that has not caught up
+and only costs speed. Nothing roots a body the way `stun` does.
+
+## The regalia (implemented)
+
+Both are one use per fight, on their own keys, and neither is a block.
+
+- **Yata mirror** (`X`) — a 0.6 s window of pure reflect. Whatever finds him
+  arrives on the body that threw it, whole; the mirror is spent on the first
+  thing it catches, and the bounce carries no attacker so it cannot be reflected
+  again.
+- **Yasakani magatama** (`B`) — the cloud leaves the body and crosses the ring
+  once: everyone else is snared, not stunned. A mirror already held catches the
+  field like any other line and puts the root back on the caster.
+
+## The hands (implemented)
+
+A fighter does not own "a weapon in hand": each hand has its own state.
+`hold[0]` and `hold[1]` are `{ slot, state }` with `free` / `held` / `grip`.
+`hand_slot` is still the front hand's draw; `off_slot` is what the back hand
+actually drew, and is −1 unless it holds something. `grip` means the hand is on
+the *other* hand's weapon — the back hand on the haft. A free hand goes to the
+haft on its own (`settle_grip`), and lets go when the steel leaves the other hand.
+
+**The hands are not equal.** The front hand guides a cut; the back hand is the
+power hand. `grip_of()` reads the number of hands on the weapon at the moment of
+the cut: both = 1.00, driving hand only = the weapon's `one_hand`, steering hand
+only = 0.82 × that. A board strapped to the back arm while both hands are on the
+haft is 0.88/1.10 — the driving hand is doing its job with 3.4 kg on its forearm.
+
+**The off-hand tax.** Any weapon in the back hand is weight the front hand's swing
+is carrying: `load = mass × clamp(reach/1.2, 0.5, 1.6)`, `tax = min(0.22, 0.06 +
+0.05√load)`, applied as `power × (1 − tax)` and `slow × (1 + 0.6·tax)`. One
+formula, not a rule per pair: the gladius costs 9.9%, the board 13.4%, a hammer in
+the back hand 17.2%. No tax when both hands are on the weapon being cut with.
+
+`locks_off` now only belongs to hafts and bows — a shaft needs the second hand, so
+it is not also a weapon. Swords and hammers keep the hand free and pay for it.
+
+**The empty grip is a weapon.** With nothing left to draw, the hand press is a cut
+with `UNARMED`, a real line on the same cam rules as steel.
+
+**The draw wheel.** A draw belongs to a hand (`start_draw(hand, index)`). Press an
+empty hand and it reaches for its natural pick — the last thing that hand drew,
+else the first thing its side of the belt allows. For the first 0.18 s the hand is
+still travelling, and the yaw (`a.yaw`: pad right stick, or ← / →) chooses which
+sheath it arrives at; no yaw means it goes where it went last. The wheel is shown
+while the hand is in the air. The back hand's own reach is `F`; a cut press while
+it is on the haft is a cut, delivered by the driving hand.
+
+**Iaijutsu angles.** A hand with the `iai` ability banks the stick angle all the
+way through the draw, so the cut is thrown on the angle the hand turned to while
+the steel was still travelling, not the one it pressed with. Nothing on the body
+moves while the angle is being chosen.
+
+## The hook (implemented)
+
+The Sakahoko's thrust does not let go: a landed thrust sets a `drag` on the body
+it found and pulls it toward him over 0.28 s, resisted by mass
+(`BODY.mass / target.mass`, capped at 1.4), with a stagger on the way. It fires
+only on a `thrust`; a cut from the same blade is just a cut.
+
+Still open from this pass: the regalia have no meshes and no aura visuals, and the
+samurai armour is a silhouette job.
+
+## Jupiter's aura and trinkets (agreed, not implemented)
+
+- **Spark** — with no weapon in hand, Jupiter's punches throw a short arc of
+  lightning in front of him (Zeus's bolt, small). `Fighter.aura` already returns
+  `spark` for an empty-handed Jupiter, and the HUD prints it; the arc itself is
+  not in `resolve` yet. Steel grounds the charge: any weapon in the front hand
+  turns it off. Throwing a weapon — and any weapon can be thrown by him — is his
+  other range.
+- **Eagle** — a trinket, one use: the eagle takes one weapon that is on the
+  ground or spent and returns it. Free recovery, once a fight.
+- **Second trinket** — open.
+
+## Weight, the pair, and the two hands (implemented)
+
+Every weapon carries `mass` in real kilograms and `pob` — the point of balance, as
+a fraction of `reach` out from the hand. Heft is the moment of inertia about the
+hand, `mass × (pob × reach)²`, normalised so the Kusanagi is 1.00 and compressed
+by a fourth root. The raw range is roughly 40:1 (a knife against a hammer head),
+which is true and unusable as a coefficient; the fourth root keeps the ordering
+and makes the hammer playable.
+
+| weapon | kg | pob | heft |
+|---|---|---|---|
+| tanto | 0.35 | 0.10 | 0.36 |
+| wakizashi | 0.65 | 0.12 | 0.55 |
+| gladius | 1.25 | 0.14 | 0.66 |
+| longsword | 1.45 | 0.14 | 0.80 |
+| kusanagi | 1.60 | 0.16 | 1.00 |
+| mizuchi (bow) | 0.75 | 0.45 | 1.10 |
+| aegis (board) | 3.40 | 0.30 | 1.15 |
+| mace | 1.40 | 0.70 | 1.44 |
+| spear / dory | 1.40 | 0.38 | 1.59 |
+| sakahoko | 1.90 | 0.36 | 1.80 |
+| hammer | 2.60 | 0.78 | 2.23 |
+
+Masses and balance points are the historical ranges: katana 0.95–1.25 kg
+(swordis.com), longsword 1.3–1.5 kg with its point of balance about 136 mm up a
+956 mm blade (A&A Milanese, Ensis Sub Caelo), gladius 1.2–1.6 kg (Wikipedia),
+zweihänder 2.5–4 kg. A haft balances near its middle, a hammer at the head.
+
+Three things read the heft:
+
+- **One hand on a two-hander.** The `one_hand` factor is scaled by
+  `1 − 0.18 (heft − 1)`: the longsword drops to 0.75, the hammer to 0.48.
+- **The pair.** The off-hand tax load is `mass × clamp(reach/1.2) × (0.70 +
+  0.60·pob)`, so the back-hand ladder is gladius 10.3% → board 13.0% → hammer
+  15.1% on a front gladius.
+- **The cam.** `1 + 0.05 (1 − heft)`, clamped: a handy weapon arrives on the
+  inside sooner and wins the bind more often.
+
+**The hands are not equal.** With steel in both hands the front hand is braced —
+`power × 1.05, slow × 1.06` — and the back hand is loose and quick — `× 0.95` and
+`× 0.93`. This is the lead/rear split of every two-handed discipline (and of
+boxing: the lead hand is the fast one, the rear the power one), and it only
+applies when each hand has its own weapon: on one weapon, both hands are on one
+lever. Measured on the same Totsuka: 0.95× the solo cut from the rear hand, and
+1.05 × (1 − tax) from the braced front hand.
+
+**Holding a two-hander in one hand on purpose.** `F` takes the back hand off the
+haft and keeps it there (`no_grip`), and `F` again puts it back. E with a free back
+hand draws that hand's own steel. With the haft held one-handed the cut is at the
+weapon's `one_hand` factor times the heft penalty — the hammer is 40%.
+
+## The side-step (implemented)
+
+The lane is the third axis, and leaning is not going. `V` commits a side-step:
+0.90 of the lane over 0.28 s, eased, with a 0.50 s cooldown, direction from the
+lean (`←` / `→`) and the lead foot when there is no lean. A committed step owns
+the body — forward input is ignored until the foot lands — and it is what takes a
+body out of the lane a cut is in, because `resolve` already misses anything more
+than `LANE_REACH` out of line.
+
+**The wheel has its own axis.** `,` and `.` (or a pad's right stick) turn the draw
+wheel; `←` / `→` only lean. These were one axis until now, which meant that
+leaning to set up a side-step silently changed which sheath the hand reached for.
+The body's lean and the hand's choice are two decisions and they get two axes.
+
+## The kits: four weapons to a titan
+
+Every chassis carries four weapons, two trinkets and one aura. What is canon and
+what is house fill:
+
+| Titan | Belt | Canon | House fill |
+|---|---|---|---|
+| **Jupiter** | hammer, longsword, gladius, aegis | all four | — |
+| **Susanoo** | kusanagi, totsuka, sakahoko, mizuchi | all four | — |
+| **Persephone** | torch, sickle, whip, key scepter | the torch (Eleusinian), the scepter (in her hand) | the sickle, the whip, the keys |
+| **Apollo** | solar bow, saber, mace, hunting spear | the bow, the saber, the mace | the spear |
+
+The spear was tagged Persephone, which was ours and was never canon: the dory is
+attested Greek, and it is the far-shooter who wants something to hold between the
+bow and the clinch. The Harvest, The Bloom, the scythe and the katar are no longer
+hers (see the pomegranate, below); they stay in the armoury as the old house fill.
+
+**Trinkets.** Susanoo has both (the mirror, the beads). Jupiter has both now: the
+eagle and the flint, with spolia opima folded into the eagle — it fetches loose
+steel, and loose steel that is not his hangs on his belt.
+
+## Why the archer lost, and what it cost
+
+Apollo went 0/18 after the weight pass. It was not the heft model. Three
+mechanical faults, found by accounting for damage per side rather than per match:
+
+1. **A bow inside its own range read as "draw".** `decide` sent the archer to
+   `draw` when the foe was under 1.15 m; with the bow already in hand, `draw`
+   pressed nothing. He stood in the clinch. He lands 0 melee strikes, not a few.
+2. **A 1.6 s sticky.** Having drawn the bow he refused to put it away for 1.6 s,
+   which is the whole clinch. Now 0.8 s.
+3. **A planted shot was halved for balance.** The support triangle is a *walking*
+   rule, and halving a shot because a tall titan's centre of mass sits high taxed
+   him for his own silhouette. A planted archer is braced by the ground.
+
+He now goes 3/18. The cost is real and it is Jupiter's: Apollo's three wins are
+all against Jupiter, whose reach (1.25 longsword, 1.30 hammer) loses to 1.85–2.05
+poles, and whose aegis plate turns cuts to 72% but a *point* to 135% — which is
+what an arrow is. Jupiter fell 4/18 → 0/18.
+
+That is the shape of the current table: the pairings are deterministic (the same
+winner on every seed), so a change does not soften a matchup, it flips it whole,
+and the bottom slot simply moves to whoever the change did not help. Persephone is
+now the outlier at 9/9, mostly in 23–40 s with two 2 m poles and the reap economy.
+Real balance has to come from the two open questions — does the carried aegis stop
+an arrow, and does the plate blunt a point — not from tuning one body's numbers.
+
+## Jupiter's range (implemented)
+
+He had no ranged weapon, no throw, and no way to answer a polearm. The armoury had
+a pilum tagged for him and he could not lift it off the belt, because `begin_throw`
+was gated on the weapon's `type: 'throw'` and every blade on his belt was `blade`.
+
+**Any weapon in his hand is a throw.** `can_throw` is a class flag, not a weapon
+stat: the hammer, the longsword, the gladius leave the hand. The board does not —
+a shield in the air is not a shield. What leaves is `throw_line(w)`: a pilum keeps
+its own speed and power; anything else is a mass an arm let go of, so
+`speed = 26·√(1.6/m)` and `power = 4 + 6m`. The hammer goes 20.4 m/s at 19.6;
+the gladius 29.4 m/s at 11.5. Heavy is slower and hurts more, and no weapon needs
+a second stat line. The hook it came off is spent and the thing lands on the
+ground, where it is a real object: `match.loose`.
+
+**The flint** (`T`, once) — Jupiter Lapis, the stone the oath was sworn on and the
+oldest thing he was ever pictured holding. Struck, it stays lit until a line
+lands: that line is a **point** (thrust, ×1.25) and the hand it finds lets go of
+its steel. `knock_loose` spends the target's slot and drops the weapon on the
+ground — it is not destroyed, it is lying there.
+
+**The eagle** (`Y`, once) — one flight, and it fetches loose steel. His own goes
+back to the spent hook it came off; anybody else's hangs on his belt as spolia,
+which is the spolia opima fused into the bird rather than kept as a third trinket.
+A belt takes five hooks, no more.
+
+**The bash** — a landed `AEGIS RAM` that was not turned aside knocks the weapon
+out of the hand it hit, and if his other hand is open he takes it at once. A cam
+turns the ram before it lands, so "not cammed" needs no extra rule.
+
+**The spark** — an empty hand is a `spark` line, reach 0.96 m against the fist's
+0.55, at power 9 against 3. Steel grounds the charge, so this only exists while
+the hand is empty, and it is not a weapon on the belt.
+
+**The plate was applied twice.** `resolve` multiplied the hit for `plate` and then
+`take_hit` multiplied it again, so cuts landed at 0.72² = 52% and points at
+1.35² = 182% — not the 72/135 the ability text promises. Removed from `resolve`;
+the plate is now applied once, in `take_hit`, where arrows and steel both arrive.
+This makes him *softer* than the 0/18 baseline, which was hiding behind the bug.
+
+Measured after the range pass, before the tactics pass below: Jupiter 0/18 →
+1/18 (one seed against Susanoo), Susanoo 6, Persephone 8, Apollo 3, cams 83 over
+three seeds, suite green. The gain is
+small because range was not the whole fault. Against Persephone he lands 7–12
+strikes to her 54–83: he is not out-ranged, he is out-exchanged. His 1.30 m hammer
+has to cross her 2.05 m Harvest, and arriving costs him the cut. The levers that
+are left are all rules questions, not stat lines: what the board does about an
+arrow, and whether a point is blunted by plate — or whether his plate should make
+him *win* the bind rather than soak the damage.
+
+## Why the bot could not play (implemented)
+
+The tactics were the complaint and the tactics were guilty — but three of the four
+faults were in the body, not the plan. All of them were measured before they were
+believed:
+
+1. **It answered a polearm from outside its own reach.** The camming reflex fired
+   while `dist < max(my reach, theirs) * 1.02`, so a 1.30 m hammer swung at 2.09 m
+   — a line that cannot reach cannot bind, so every one of those cuts was a free
+   hit on its own recovery. Now `self.weapon.reach * 1.10`: you answer a line with
+   a line you can actually put in the air.
+2. **It fought at its own maximum range.** `want = 1.02 × reach` parks a short
+   weapon exactly where the long one was built to work. `press` now reads the
+   reach difference: a body whose weapon is shorter than the other's fights from
+   *inside* — it swings on the way in and keeps walking until it is closer than
+   its own steel.
+3. **It walked through its own swings.** Every cut needs `balanced()`, and walking
+   is what unbalances a body, so the press was unbalanced 69% of the time and
+   swung **7 times in 70 seconds**. Footwork is now step-plant-cut-step: it stands
+   while it cuts, walks while it does not.
+4. **Stun was a lock.** Stun scaled with power and stacked with itself: a fast
+   weapon landing twice a second held a heavy body in `recover` for **79% of a
+   fight**. Crowd control now has **diminishing returns** (`CC`): the same kind of
+   line repeated inside a 3 s window lands 0.62× each time, down to a floor of
+   0.30, and no single line stuns past 0.65 s. Repeats of the *same* line pay;
+   a different line, or the same one after the window, lands whole. Volume is
+   damage, not a turn-denial engine.
+5. **A flinch restarted the draw.** `command()` returned early while stunned, so
+   the draw timer froze; combined with (4), the hand never arrived. A draw already
+travelling now keeps travelling — a stun stops new commands, not committed
+movement.
+
+After (1)–(3) the spread was Susanoo 5, Persephone 7, Apollo 5, Jupiter 1 — the
+brain changes helped everybody, and Jupiter least, because he was still stunned
+64% of the fight. After (4) and (5), with the same bodies and the same weapons:
+
+| | before this pass | after |
+|---|---|---|
+| Susanoo | 6 | 6 |
+| Persephone | 8 | 5 |
+| Apollo | 3 | 3 |
+| **Jupiter** | **0** | **4** |
+
+The two stun rules were measured against each other with everything else held
+fixed. Under the hard 0.32 s cap: Susanoo 6, Persephone 5, Jupiter 4, Apollo 3,
+cams 132. Under diminishing returns: Susanoo 7, Persephone 4, Jupiter 3, Apollo 4,
+cams 114. The cap flatters whoever swings fastest (a fixed ceiling is a subsidy
+for volume); the returns flatter whoever varies their line. Neither is "right" —
+the returns version is the one that says volume is damage rather than turn denial.
+
+Suite green either way, and Jupiter's cuts went from 7 per fight to 22. He
+now beats Persephone on two of three seeds in about 40 s. Apollo is the bottom of
+the table again (3/18, all three wins against Jupiter), which is the treadmill this
+bracket has: pairings are deterministic, so nothing gets softened, the bottom slot
+just moves.
+
+What this says about the AI as a balance instrument: for three passes the bot was
+read as "bad tactics" when it was actually prevented from acting — first by a
+reflex at the wrong range, then by its own footwork, then by a stunlock, then by a
+draw that could not finish. Tuning a body against a brain that cannot express the
+intent measures the lock, not the body.
+
+## Apollo's 3/18: a weakness, not a lock (measured)
+
+Same instrument, and a different answer. Against Susanoo he is **not** prevented
+from acting: stun coverage 13% (the earlier 57% was a measurement artifact — the
+match builds new bodies per round, so a stale reference was counting dead rounds),
+balance 69–80%, and he lands **24–25 arrows a round**. He is not locked out; he is
+out-damaged, narrowly.
+
+Per round against Susanoo: Apollo deals **~77** (24 arrows, ~3.2 damage each, on a
+66 kg frame that dies to **3** kusanagi connects at ~33). The round ends 100–23 in
+Susanoo's favour, twice. The margin is one weapon's worth of output, not a
+rules fault.
+
+Where that margin goes: `loose()` halves an arrow loosed from a moving body, and
+while the archer's *planted* shots are full arrows, his balance percentage in that
+matchup is 17–28%. The brain looses as soon as the charge passes 0.62 and the feet
+are not planted, instead of **holding the draw until he has planted**. Against
+Persephone he is balanced 75–80% and wins 3/3 with the same bow and the same
+arrows — which is the control experiment that says the bow is fine.
+
+So: Apollo needed a footwork/charge fix (one line in the shoot branch), not more
+damage — applied below.
+
+## The archer's brace (implemented)
+
+Two changes, one principle: **steadiness is a fact about the body, not about the
+key press.**
+
+1. **Hold the draw until planted, loose on the plant.** The brain used to let go
+the instant the charge passed 0.62, mid-step, which is a half arrow. It now holds
+the string through the step and releases when the feet are under him. Off the
+ground the brace is the hover (`lift > 0.2`), not the feet.
+2. **The hover is a better brace than the ground.** `loose()` reads one
+`braced` state: planted-and-balanced, or holding the air. A braced shot takes the
+volley's 1.35; a hovering shot takes 1.35 × 1.10, because the air is a rest and
+not a stagger. A shot loosed mid-step is still half an arrow — walking keeps its
+penalty, exactly as asked. Measured through the same shot path: **stepping 7.0,
+planted 18.9, hovering 20.79**. The brain also spends the hover (both knees) while
+the string is coming back, so the bonus exists in simulation and not just on paper.
+
+Spread after it: Susanoo 7, **Apollo 5**, Persephone 3, Jupiter 3, cams 122 (from
+Susanoo 7, Apollo 4, Persephone 4, Jupiter 3).
+
+## Apollo's seven slots (agreed and built)
+
+A titan chassis is four weapons, two trinkets, one aura. Apollo is now **seven of
+seven**:
+
+| Slot | Apollo | State |
+|---|---|---|
+| weapons | solar bow (plague arrows), golden sword, wing L, wing R | rebuilt: the wings are worn, not drawn |
+| trinkets | laurel (the wreath strung on the lyre), Delphi | built |
+| aura | pythian — the raystride | built |
+
+Susanoo is complete (cloud aura, mirror, beads). Jupiter is complete (spark aura,
+eagle, flint). Persephone is four of seven: no trinkets, no aura, and `wall` is
+her trait. Remaining armoury work: Persephone's two trinkets and one aura.
+
+## The Pythian light, the laurel, and Delphi
+
+Apollo's aura is not a stance he takes, like the storm or the spark: it is what he
+is. **Pythian** — flying like a ray — means the air does not stop him. Off the
+ground he keeps travelling along his own sight (`PYTHIAN.drift`, 2.6 m/s) and the
+feet come with him, because the raystride is a glide and not a step; the hover
+itself is a flight, not a hop (1.4 s aloft, 2.2 s before he can take the air
+again, against the old 1.0/3.0). Being planted is still the better shot than
+being on one foot, exactly as before. Measured: **0.70 m of ground covered in a
+quarter second of lift**, and the hover reads 1.4 s aloft.
+
+- **Laurel, strung on the lyre** — one regalia, because they were never two
+  separate things: the wreath that steadied him and the instrument that steadied
+  everyone else. `U`, once: two seconds in which the body is over its feet
+  whatever the feet are doing, and a shot loosed inside it is a braced shot.
+  Measured through the same shot path: a moving shot is 7.0, the laurel makes the
+  same moving shot 18.9 — the planted number.
+- **Delphi** — `I`, once: the oracle does not say what will happen, it says what
+  the next line is. The bind he has called is the bind he wins, whatever the steel
+  says. Measured: his saber overhead (0.918) loses to the grass-cutter's thrust
+  (0.992) — and with Delphi armed the same bind goes to him, and the oracle is
+  spent on it.
+
+Spread after all three: **Susanoo 5, Jupiter 6, Apollo 4, Persephone 3** of 18
+(from 7/5/3/3). Suite green, sections 19–22.
+
+## The wings, the golden sword, and the plague arrow
+
+Apollo's belt was rebuilt as four slots with no house ash in it:
+
+- **Solar bow, with the plague in the arrow.** Homer's arrows of Smintheus are a
+  pestilence, not a projectile: a landed arrow leaves venom in the body (2.2 hp/s
+  for 3 s, one stack, refreshed by the next arrow). The arrow does not have to
+  out-hit a blade, it has to keep working while the blade swings. Measured: a
+  single arrow's plague takes 1.16 hp in the first second, about 3.5 over its
+  three, and the arrow's own hit lands on top of that.
+- **Golden sword.** Apollo is *chrysaoros*, "of the golden sword" (Iliad 5.509,
+  15.256) — the one blade the myth gives him. Two-handed and `locks_off`: a 1.42 m
+  greatsword that commits the body, which is exactly why the wing has to hold the
+  other side of him.
+- **The wings — two belt slots, one line.** Wings are worn, never drawn, so they
+  are metal or feather on the body in every state; the belt reads WING L / WING R
+  and never spends them. They are a third and fourth limb: `Fighter.limbs` is the
+  hands plus the wings, and the cam and hit resolution iterate it. A wingbeat is
+  symmetric, so the pair beats as one line (the near wing leads).
+
+**Flight.** A downstroke (`1+3`, or both knees) climbs him at 2.2 units/s to a
+peak of 0.6 — half a chassis, over the low line, not in orbit. At the top of the
+stroke the Pythian aura hangs him for **1.55 s**, which is one 0.95 s draw plus a
+loose; then the air lets go of him at 0.35 units/s and he either rides it down or
+beats again (0.5 s between strokes). A buffet folds the wings and drops him at
+1.8 units/s, so a wing strike and a climb are never the same movement. Measured
+ladder: 0.18 → 0.37 → 0.55 → 0.60, hang 1.55 s, then a 0.18-unit descent in half
+a second.
+
+**Guard.** A wing takes 20% off an incoming cut while the hands are committed
+(11% in the air, where the wings are working); a board in the hand takes 45%.
+Measured through `take_hit`: wing 4.21 damage on a 10-power cut, no wing 5.26,
+aegis 2.08. The guard costs nothing because the wing is not a hand — that is the
+dual-wield: bow with both wings, or greatsword with one wing covering the opening
+the swing leaves.
+
+**Buffet.** `J` beats both wings: a 1.35 m, 12-power `flex` line that needs no
+hand, 0.34 s of windup and 0.55 s of recovery. It is what lets him answer a body
+that walks inside the bow while both hands are on the string. Pinned in section
+23, `wing_beat.weapon === 'wing_l'`.
+
+### The bug this pass found: contact moved the body, not the stance
+
+Two bodies inside 0.55 m were pushed apart by moving `x` and leaving the feet
+behind. The centre of mass left its own support triangle, so `balanced()` stayed
+false — and because every strike requires a balanced body, two fighters leaning on
+each other simply stopped fighting. It only showed up once Apollo had a greatsword
+and stopped shooting from range: a whole matchup settled on hit points after 70
+seconds of two bodies standing still. The shove now moves the stance with the
+body, which is what contact physically is.
+
+### Spread after the whole kit
+
+**Susanoo 4, Apollo 6, Jupiter 4, Persephone 4** of 18 (from 5/6/4/3, Apollo at 4).
+Apollo is up the ranks and nothing dominates. The deadlock fix also un-hid close
+range: Persephone's volume game and Apollo's greatsword both got real, Jupiter's
+slow board game lost the free stalemates it used to win on hit points. Jupiter is
+the one that now wants a pass. Suite green, sections 19–23.
+
+## The wings, drawn
+
+The lift jets are gone. Apollo used to hover on two additive plumes and a pool of
+light under his boots — a rocket with a bow — while the rules above flew him on a
+wingbeat. The wings are now real geometry: two wings worn on the back, each a
+two-bone arm and a fan of feathers, and every angle of them is read off the body's
+own clocks.
+
+`src/wings.js` is the whole solve, and it is pure: no three.js, so the renderer
+and the simulation use the same function and the mesh cannot drift out of step
+with the fight. `wing_pose(body, lead)` returns five numbers — how far out the
+wings are, where the stroke is in its drive, how far a buffet has swept them, and
+whether a committed body has brought one across the flank — plus the shoulder.
+`wing_chain(body, pose, side)` turns that into the elbow, the wrist, six primaries
+off the hand and three secondaries off the arm.
+
+- **Fold.** On the ground, idle: span 0.54, high on the back, wrist 0.37 above the
+  shoulder. A worn wing is a compact thing, not a span.
+- **Beat.** The stroke is 0.22 s of drive and the rest of the beat bringing the
+  wings back up; the far wing follows the near one by 35 ms. At the bottom of the
+  stroke the wrist is 0.37 below the shoulder and he has climbed 0.55 of the
+  0.60 peak.
+- **Buffet.** The same fold the rules use: the wings are drawn back, then thrown
+  forward and across the body — the wrist ends 0.30 in front of the shoulder,
+  which is a wing beat at a body, not a shield.
+- **Guard.** Both hands on a haft and the near wing curls in front of the flank,
+  which is where the 20% comes from. The span shortens by 28% when it does.
+
+Section 24 pins all four. The first still of this pass was a lattice of gold
+lines: the wings had been built with the chassis, and `armor.js` repaints every
+mesh in `rig.body` as the additive wireframe once the kit mounts. Feathers are
+group-only meshes now — a wing drawn as wire is a diagram of a wing.
+
+## Jupiter: the shove carries mass, and the throw walks in
+
+He was not losing the clinch to the shove. He was losing it to his own belt and to
+a bot that stood at the wall. What the numbers said, over three seeds against each
+titan:
+
+- **`hurl` never moved.** The movement switch had no case for it, so a body in
+  throw mode fell through to `default` and stood still. Against Susanoo that put
+  him at 4.5 m for seventy seconds, lobbing a hammer at a bowman: 0–11 cuts landed
+  in a whole match. He now walks the throw in, and it becomes a cut as soon as
+  there is something within the arm's reach to cut.
+- **The front hand was taking the board.** His main-hand swings were 30 aegis,
+  13 hammer against Persephone — 9 power of shield in place of the anvil. The
+  front hand now prefers steel over the board in `default_slot` (the board is the
+  other arm's business, or the last thing left), and `retool` swaps off it the
+  moment a blade is back on its charge.
+- **The shove was mass-blind.** Two bodies inside 0.55 m were separated by a fixed
+  half-and-half push, so 66 kg and 108 kg leaned on each other like equals. The
+  separation is now shared the way momentum is: `give = 1 / mass`. On a 0.15 m
+  overlap the 66 kg frame gives 0.115 m and the 108 kg frame 0.035 m; equal
+  masses still split it 0.071/0.079. Section 24 pins that too.
+
+What is still true, and is the next pass rather than this one: against a bowman
+who walks faster than a 108 kg frame he cannot close at all, and the throw needs a
+way back to his hand that is not one eagle a match. (The board he was fighting
+with when the belt ran dry is the next section.)
+
+### Spread after the wings and the Jupiter pass
+
+**Jupiter 5, Apollo 7, Susanoo 3, Persephone 3** of 18. Jupiter is up from 4 and
+from 0 in the first attempt at this pass; Apollo's 7 is the strongest of the four
+and nothing dominates. Suite green, sections 19–24.
+
+## The board stops being an offense
+
+The shield was not only in the front hand: it was the whole of his late clinch.
+Counted over three matches against each titan, 69% of Jupiter's cuts were the
+aegis — 100 board lines against 46 of steel — and the board was in his front hand
+for 56% of a match against Apollo. The last pass fixed which hand reached for it;
+two rules underneath were still leaking.
+
+- **He threw the belt empty.** `press_hand` throws whenever the front hand holds a
+  non-shield blade, so the mode gate in `can_hurl` never saw the press it was
+  supposed to be guarding. Hammer, longsword and gladius went down the lane inside
+  the first ten seconds and the board was the only thing left to hold.
+  `spare_steel` is the rule now: one steel edge always stays on the belt, so the
+  last blade cuts instead of leaving his hand. He throws two and fights with the
+  third.
+- **A shield's line cut like a blade.** A landed board line put 9 power into the
+  tissue, a hundred times a match. `RAM.into` is 0.25: the board owns air and
+  rocks a body — the stagger is still read off the whole line, 0.39 s against the
+  hammer's 0.47 — and only a quarter of it opens tissue. The same swing, measured:
+  1.82 power and 0.64 hp from the board, 14.1 and 4.96 from the hammer.
+- **The attacking press belongs to steel.** `strike_hand` sends every attack to
+  the hand with an edge in it. The board is still the line the reflex raises to
+  answer an incoming cut, which is what a shield is for.
+
+Against Apollo the board went from 56% of his front-hand time to 0–5%, and from
+69% of his cuts to 3% — one reflex bind in a whole match. Section 25 pins the
+rules: the reserve, the last press being a cut and not a throw, the ram's
+fraction of the line, the board's share of a real match, and that putting the
+steel away has a duration. That last one is a crash: `start_sheathe` read `.id`
+off a belt *index*, so the first body to press G — or to reload with nothing to
+reload — took the whole simulation down.
+
+### Spread after the board
+
+**Susanoo 4, Jupiter 4, Persephone 4, Apollo 6** of 18. The pack is the tightest
+it has been (it was 3/5/3/7), and Apollo is down from 7, but his two matchups are
+still a sweep: he beats Susanoo and Persephone 3–0 each in 26–29 s and loses the
+set to Jupiter. Five levers were tried and reverted on the same 18 matches: the
+wing guard 0.20 → 0.15 (no change), the golden sword's windup to 0.28 (no change
+to Apollo, one win off Persephone), its reach 1.42 → 1.30 (no change), the Pythian
+drift 2.6 → 1.9 (Apollo to 5, but Persephone to 2), and the strike zone as a band
+of the target's own body instead of a fixed 1.45 m (Apollo stayed at 6, Susanoo
+and Persephone fell to 3). `crosscut-pairs` seeds once per three-seed block and
+plays all six pairings off that stream, so every match after the first is coupled
+to the ones before it: 18 matches cannot separate those changes from noise.
+Apollo gets a rule change when there is a sample that can see one.
+
+## The pomegranate (built)
+
+Her belt is **torch, sickle, whip, key scepter**; her regalia are the **pomegranate**
+and the **crown**. The Harvest, The Bloom, the scythe and the katar stay in the
+armoury. The pomegranate is not an aura and not a stance: it is a trinket, and the
+wall it grows *is* the pomegranate. One seed, and it wears four hats because they
+are one object:
+
+- **a barrier** she walks through and nobody else does (`plant_wall`, the push-out);
+- **a blood bank** — her own harvest line into her own bramble takes its health and
+  puts it in her body (`bramble_cut`, `Anatomy.heal`: 9 wall hp per sickle cut,
+  55 hp in the wall, which is 55 hp of her bar if she drains the whole thing);
+- **the hand the whip is thrown from** — while a wall of hers stands `tip_now`
+  starts the lash at the wall, not the shoulder. That is her range; with no wall up
+  the whip is a line from her own hand like anything else;
+- **a seed she can take back** — burning her own wall with her torch takes it down
+  whole and unspends the pomegranate. The torch is the **only** way back.
+
+Anything else that takes a wall to nothing kills it for good: an **enemy's** steel, or
+her own sickle spending it cut by cut. Both set `wall_lost`, both leave the seed spent,
+and `plant_wall` refuses her for the rest of the match — a bramble cut to nothing is a
+dead seed, not a reclaim. That is the whole risk of the bank, and the reason the bot
+has a floor (`BRAMBLE.keep`) it will not cut past. **A wall does not time out.** It first
+had a seven-second life, which was wrong twice over: a wall is a decision, not a
+resource to wait out, and "goes back to the ground when it expires" was the seed
+refreshing itself for free — the reclaim was meant to be deliberate. Now a wall
+stands until her torch or somebody else's steel takes it down, and those are the only
+two ways it ends.
+
+The **key scepter** carries `wall_pierce`: its line crosses a wall the way she walks
+through it.
+
+The whip is thrown from the wall only while the wall is **ahead of her**, toward the
+body it is aimed at. Once she has walked past her own bramble the wall is behind her,
+and a lash that starts back there is a lash thrown backwards — it can never land, so
+`tip_now` falls back to her own hand. "From herself" is what a whip is with no wall
+on its side. Section 26 pins both the throw from the wall and the throw past it.
+
+The **crown** is a break in both senses: `O` clears stun, stagger and root and holds
+the body clear of new stun and new roots for 1.2 s. It is read *before* the stun
+early-return in `command`, because a break you cannot press while held is not a break.
+`take_hit` and both snare sites honour the window.
+
+**The walk is not a slot.** "Walk" was in the proposal as a trinket; it is not one.
+Walking through her own wall is a property of the wall — the same reason the wall is
+the barrier and the hand, not a separate regalia.
+
+**The AI had to be taught the kit, or it was one weapon with three passengers.** The
+first build of the belt had her swinging the torch 316 times against 13 lashes and 0
+scepters, because the front hand's default draw is the first sheath on the belt and
+nothing ever moved her off it. `main_first: 'key_scepter'` makes the rod her opening
+draw, and `Brain.retool` now has her doctrine: hook inside 1.40, scepter in the
+middle, the lash only while a wall stands and only past 2.15, and the torch is never
+a fighting weapon. Over 9 AI matches: 21 bramble plantings, 25 harvest cuts, 15 walls
+cut down by the enemy, and cuts by weapon — sickle 202, whip 258, scepter 125, torch
+4. The dry-blade retool rule is **scoped to her**: removing the `joules >= cut`
+condition for every class moved Susanoo v Jupiter by 15 hp in one match, so the other
+three keep the old filter until their own belts are measured. With the scope, the
+three non-Persephone pairings are byte-identical over three seeds.
+
+**The spread after the pomegranate: Susanoo 3, Persephone 3, Apollo 6, Jupiter 6** of
+18. The same 18 matches gave her 3, 5 and 5 under three earlier retool rules, so the
+harness cannot separate any of them and this is not a claim that the kit made her
+better or worse; it is the number the kit produced. What is pinned is the economy, in
+section 26: one
+seed one wall, the whip starting at the wall, the harvest paying her body, the torch
+returning the seed, an enemy taking it for good, the scepter crossing the bramble
+while the sickle does not, and the crown being pressed while held.
+
+**Where the torch cuts came from.** The first pass still had her swinging the torch
+at 6 power, and the count said 42 of 589 cuts. It was not a retool failure: three
+were, and the rest came from the **reflex**, which picked a hand by coin — half its
+answers came from the back hand, which was holding the torch she had drawn into it.
+The reflex now presses the hand with the line (`strike_hand`). The torch is at 4 cuts
+of 589, all of them her opening draw while the scepter is spent. It is not a fighting
+weapon any more, and that is the point of it: the torch is what takes her wall back.
+
+### The bramble's share of a round
+
+**`node tools/crosscut-wall.mjs`** measures it: nine AI matches of Persephone against
+the other three, three seeds. It prints wall life, the share of the round with a wall
+standing, the hp of incoming cuts and shots the wall spends in her place, how long a
+body is held out of it, how much of the round she spends at the bank, and what the
+bank pays back. The numbers below are its last runs — if they drift, the tool is the
+truth, not this page.
+
+#### With no policy (24 rounds): the wall is a shield that sometimes pays by accident
+
+- **It stands 62% of the round.** 1.25 walls per round (one seed, no replanting after
+  a loss), mean life 9.0 s, longest 31 s. 14 of 24 were cut down by the enemy, 6 were
+  still standing at the bell, none was burned — the reclaim is nobody's decision here.
+- **It eats 36.6 hp of attacks per round** — the cuts and arrows that spent themselves
+  on the bramble instead of on her. That is the bulk of what a wall is worth: a sponge
+  in front of her, not a fence.
+- **It holds a body out for 0.5 s a round** — 2.9% of the round, 1.1 pushes, 0.44 s
+  each, longest 1.51 s. A body standing at the wall is a body inside her sickle, so the
+  barrier rarely has to hold anyone: the wall's work is the 36.6 hp.
+- **The bank is 1:1 and almost unspent.** Seven sickle cuts drain the wall's 55 hp and
+  give back 55 hp of bar (section 26 pins it: 34.5 → 89.5). In AI rounds there were
+  0.83 harvest cuts a round and **4 of 20 of them paid anything** — the rest were spent
+  at a full bar — for **0.13 hp a round** against 71.5 hp of damage taken. Those were
+  her line passing through her own bramble on its way to him, not a battery.
+
+#### With the policy (19 rounds): she asks for it
+
+`Brain.bank_want` makes the bank a tactic. Eating is exact — one wall point is one
+hundredth of her bar — so it never *makes* hp; it moves hp out of a body the enemy can
+hit into the body she fights with. That is only a good trade at two moments, and the
+bot takes exactly those: **she is hurt** (below `BRAMBLE.hurt`, 72% of her bar) and he
+is not close enough to punish her for standing still (outside his reach +
+`BRAMBLE.quiet`), or **the wall is thin** (`BRAMBLE.thin`, 26 hp — one good cut from
+anybody) and she is not already whole (`BRAMBLE.whole`), in which case whatever is
+left in it is about to be his and the seed with it. At a full bar it never spends the
+wall. It walks to the far side of its own bramble (`BRAMBLE.stand`, 0.85 m, wall
+between her and him) so the cut she throws at him has to pass through her wall, and
+cuts with the best harvest in the belt — the sickle, 300 → 9 wall hp a cut. It never
+takes a cut that would leave less than `BRAMBLE.keep` standing, because that cut would
+kill the seed with the wall. All six numbers are in `BRAMBLE` next to the wall's own
+health, because they are balance and that is where the wall's price is kept.
+
+- **The bank goes from 0.13 to 6.77 hp a round** — 6.8% of her bar, 26 paid cuts,
+  **5.72 hp each**, against 87.5 hp taken: 7.7% of her damage, up from 0.2%. From 8.5%
+  of the round spent at the wall.
+- **Most of the wall still goes to his steel, not to her.** 16 of 24 walls were cut
+  down by the enemy. The race the pomegranate is about — eat it in time, or lose it
+  and the seed — is the one the bot usually loses.
+- **Eating costs the sponge.** Wall up falls 62% → 44% and mean life 9.0 → 6.9 s: the
+  bank is not free, it is paid for in time standing still and in a wall that is no
+  longer 55 hp thick.
+- **She gets the seed back, with the torch.** `Brain.reclaim_want` draws the torch when
+  the wall has nothing left she can eat without killing it, when it is thin and he is
+  close, or when it is thin and she is whole with room to replant. 7 walls burned for
+  the seed, and outlined against that **1 wall killed by her own hand** — the dot is a
+  guard, not a guarantee: a harvest is decided a beat before it lands, so a cut in
+  flight can still meet a wall he has just cut down under it. That is exactly the race.
+  Burning the husk and growing a whole wall again is a repair, not a reclaim of value:
+  10 hp of bramble becomes 55 for the price of a torch draw and the 2.5 s planting beat.
+
+#### Is plant → eat → burn → replant an unbounded heal loop?
+
+**Yes, while nobody contests it — and the rule now makes the failure permanent.** The
+ring is: plant, eat five sickle cuts (55 → 10, 45 hp of bar), burn the husk for the
+seed, replant at 55. Nothing in it costs her a resource; it costs **time and the
+window**, which is exactly the trade the design is built on. What changed from the
+last pass is that the drain no longer *forgives*: a cut that empties the bramble kills
+the seed with it, so an overshoot or an enemy cut through the last 10 hp is not a
+reclaim, it is the match. Section 26 pins both halves — a drain to zero is `wall_down`
+with `by: 'own'`, seed spent, no replant; a burn is `wall_gone`, seed home, replant
+allowed.
+
+The uncontested arithmetic: a sickle cut is 0.34 s (0.09 windup, 0.09 extend, 0.16
+recover) and takes 9 wall hp, so 45 hp of bar is five cuts, ~1.7 s, plus the walk in,
+the torch draw and the burn — **45 hp of bar per 3 s of work, and a fresh 55 hp wall
+for the trouble.** Over time that is a full heal from any deficit, and a wall that
+never runs out either. The brakes are her 100 hp ceiling (a harvest at a full bar heals
+nothing) and the enemy: in AI play 17 of 20 walls go to his steel and the measured
+yield is 5.8 hp a round, not 45.
+
+So a wall is a battery the moment she can disengage and a shield while she cannot, and
+the skill is entirely in the exit: read the string that is going to finish it, draw the
+torch, and take the seed back before it lands. That is the design as chosen — risk and
+window rather than a cost. **What it does not have yet is a price on the window.**
+
+#### The chain comes home
+
+A wall's death has a price: the **chain that killed it** is transferred to her. Enemy
+hits on one wall are a *string* — every hit landing within `BRAMBLE.chain_window` of
+the one before it is the same run (`Match.wall_struck`) — and when a run takes the wall
+down, the run arrives on her body as one blow through the broken bramble. The wall was
+holding it; now it is not.
+
+There is nothing about the size of the attacks, only about which ones killed it: an
+enemy who loads his best three into the wall right before it breaks is loading them
+into her. That is a combo chain with a payoff, which is the point — the attacker has a
+skill decision as well as she does, and it can be denied outright by burning the wall
+mid-string. So the moment the bank creates — a thin wall, one more cut worth eating —
+now costs more than the wall: it puts her chest behind it.
+
+The guardrail is that the wall must stay a wall. If every hit passed through, the
+barrier half of the trinket would be gone and the other three jobs with it, so only the
+killing string, only a share of it, and only up to a cap:
+
+```js
+// BRAMBLE
+chain_window: 0.6,  // s between consecutive enemy hits for them to be one string
+chain_share: 0.5,   // what share of the string's damage comes through the broken wall
+chain_cap: 24,      // hp: no string, however long, hands her more than this
+```
+
+**Her own cuts never transfer.** A drain that kills the wall is already paid for with
+the seed, and the transfer is only for steel that is not hers. Section 26 pins all of
+it: three of his cuts 0.3 s apart read as one string of 3 hits and hand her a 12 hp
+blow (24 capped, halved); three pokes a second apart read as one live hit and hand her
+4; a wall killed by her own seven cuts transfers nothing.
+
+Measured over 22 rounds: **4 strings landed, 2.18 hp of chain a round**, 12 hp each on
+**1.25 hits a string** — in AI play her walls mostly die to one heavy cut rather than a
+combo, so the toll is small. That is the rule working as specified rather than the rule
+being weak: a 24 hp single cut is already the whole cap, and a human who strings gets
+the other half of it. A 12 hp blow takes about 6 hp off her bar, because her hp is
+tissue, not a counter. And arrows do not join a string — only steel does; a wall is
+still a shield against the sky.
+
+This is the same shape as Jupiter's "range": it is not a weapon, it is a thing she owns
+standing in the way, and everything interesting about it — the bank, the lash thrown
+from it, the burn that takes the seed back, the chain it conducts when it breaks — is
+that the same object is doing it.
+
+The heal had to be rebuilt twice to get there. Healing "the chest" put the graft into
+whatever the wall had just kept whole, and a uniform spread over every tissue landed
+on that same full tissue: 0.3 hp a cut. It is now the honest inverse of a blow — a
+point of the wall is a hundredth of her bar, spent on the tissues that are short, in
+proportion to how short they are.
+
+**Provenance.** The torch is attested iconography, the form is ours. The scepter is
+attested in her hand in art; the **keys are Hekate's** (kleidophoros), so the key
+scepter is house on an attested basis. The **sickle is house and not hers** — the
+harvest tool is Kronos's weapon, nothing gives one to Persephone. The **whip has no
+basis at all**; it is the house answer to one problem, that a body can stand outside
+her steel and never come in.

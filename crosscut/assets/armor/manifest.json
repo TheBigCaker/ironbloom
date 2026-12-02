@@ -1,0 +1,133 @@
+{
+  "built": "2026-11-30T23:44:11.634Z",
+  "titans": {
+    "susanoo": {
+      "files": {
+        "helmet": "susanoo-helmet.glb",
+        "gorget": "susanoo-gorget.glb",
+        "chest": "susanoo-chest.glb",
+        "abdomen": "susanoo-abdomen.glb",
+        "hips": "susanoo-hips.glb",
+        "pack": "susanoo-pack.glb",
+        "shoulder": "susanoo-shoulder.glb",
+        "upperarm": "susanoo-upperarm.glb",
+        "forearm": "susanoo-forearm.glb",
+        "hand": "susanoo-hand.glb",
+        "thigh": "susanoo-thigh.glb",
+        "shin": "susanoo-shin.glb",
+        "foot": "susanoo-foot.glb"
+      },
+      "tris": {
+        "helmet": 2344,
+        "gorget": 2512,
+        "chest": 5464,
+        "abdomen": 1164,
+        "hips": 2200,
+        "pack": 1640,
+        "shoulder": 3264,
+        "upperarm": 2088,
+        "forearm": 2288,
+        "hand": 784,
+        "thigh": 2376,
+        "shin": 2328,
+        "foot": 952
+      }
+    },
+    "jupiter": {
+      "files": {
+        "helmet": "jupiter-helmet.glb",
+        "gorget": "jupiter-gorget.glb",
+        "chest": "jupiter-chest.glb",
+        "abdomen": "jupiter-abdomen.glb",
+        "hips": "jupiter-hips.glb",
+        "pack": "jupiter-pack.glb",
+        "shoulder": "jupiter-shoulder.glb",
+        "upperarm": "jupiter-upperarm.glb",
+        "forearm": "jupiter-forearm.glb",
+        "hand": "jupiter-hand.glb",
+        "thigh": "jupiter-thigh.glb",
+        "shin": "jupiter-shin.glb",
+        "foot": "jupiter-foot.glb"
+      },
+      "tris": {
+        "helmet": 2344,
+        "gorget": 2816,
+        "chest": 5824,
+        "abdomen": 1164,
+        "hips": 2200,
+        "pack": 1640,
+        "shoulder": 3264,
+        "upperarm": 2088,
+        "forearm": 2288,
+        "hand": 784,
+        "thigh": 2376,
+        "shin": 2328,
+        "foot": 952
+      }
+    },
+    "persephone": {
+      "files": {
+        "helmet": "persephone-helmet.glb",
+        "gorget": "persephone-gorget.glb",
+        "chest": "persephone-chest.glb",
+        "abdomen": "persephone-abdomen.glb",
+        "hips": "persephone-hips.glb",
+        "pack": "persephone-pack.glb",
+        "shoulder": "persephone-shoulder.glb",
+        "upperarm": "persephone-upperarm.glb",
+        "forearm": "persephone-forearm.glb",
+        "hand": "persephone-hand.glb",
+        "thigh": "persephone-thigh.glb",
+        "shin": "persephone-shin.glb",
+        "foot": "persephone-foot.glb"
+      },
+      "tris": {
+        "helmet": 2538,
+        "gorget": 2512,
+        "chest": 5494,
+        "abdomen": 1164,
+        "hips": 2200,
+        "pack": 1640,
+        "shoulder": 3264,
+        "upperarm": 2088,
+        "forearm": 2288,
+        "hand": 784,
+        "thigh": 2376,
+        "shin": 2328,
+        "foot": 952
+      }
+    },
+    "apollo": {
+      "files": {
+        "helmet": "apollo-helmet.glb",
+        "gorget": "apollo-gorget.glb",
+        "chest": "apollo-chest.glb",
+        "abdomen": "apollo-abdomen.glb",
+        "hips": "apollo-hips.glb",
+        "pack": "apollo-pack.glb",
+        "shoulder": "apollo-shoulder.glb",
+        "upperarm": "apollo-upperarm.glb",
+        "forearm": "apollo-forearm.glb",
+        "hand": "apollo-hand.glb",
+        "thigh": "apollo-thigh.glb",
+        "shin": "apollo-shin.glb",
+        "foot": "apollo-foot.glb"
+      },
+      "tris": {
+        "helmet": 2296,
+        "gorget": 2512,
+        "chest": 5464,
+        "abdomen": 1164,
+        "hips": 2200,
+        "pack": 1736,
+        "shoulder": 3264,
+        "upperarm": 2088,
+        "forearm": 2288,
+        "hand": 784,
+        "thigh": 2376,
+        "shin": 2328,
+        "foot": 952
+      }
+    }
+  }
+}

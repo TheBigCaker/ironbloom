@@ -1,0 +1,487 @@
+{
+ "out": {
+  "susanoo": {
+   "top": 4.71,
+   "floor": -0.19,
+   "height": 4.9
+  },
+  "persephone": {
+   "top": 4.75,
+   "floor": -0.19,
+   "height": 4.94
+  }
+ },
+ "fits": {
+  "susanoo": {
+   "frame": {
+    "id": "male_base",
+    "sex": "male",
+    "build": "base",
+    "label": "male · medium"
+   },
+   "hip": {
+    "w": 1,
+    "d": 1
+   },
+   "hips_piece": {
+    "w": 0.348,
+    "h": 0.276,
+    "d": 0.336,
+    "c": [
+     0.001,
+     0.933,
+     0.006
+    ]
+   },
+   "thigh_pieces": [
+    {
+     "c": [
+      -0.097,
+      0.722,
+      -0.103
+     ],
+     "w": 0.202
+    },
+    {
+     "c": [
+      0.155,
+      0.719,
+      0.135
+     ],
+     "w": 0.259
+    }
+   ]
+  },
+  "persephone": {
+   "frame": {
+    "id": "female_base",
+    "sex": "female",
+    "build": "base",
+    "label": "female · medium"
+   },
+   "hip": {
+    "w": 1.18,
+    "d": 1.06
+   },
+   "hips_piece": {
+    "w": 0.411,
+    "h": 0.276,
+    "d": 0.356,
+    "c": [
+     0.001,
+     0.953,
+     0.006
+    ]
+   },
+   "thigh_pieces": [
+    {
+     "c": [
+      -0.086,
+      0.736,
+      -0.103
+     ],
+     "w": 0.252
+    },
+    {
+     "c": [
+      -0.167,
+      0.727,
+      0.135
+     ],
+     "w": 0.804
+    }
+   ]
+  }
+ },
+ "stats": {
+  "skel": [
+   {
+    "fighter": "susanoo",
+    "tris": 61332,
+    "bones": 206,
+    "frame": {
+     "id": "male_base",
+     "sex": "male",
+     "build": "base",
+     "label": "male · medium"
+    }
+   },
+   {
+    "fighter": "persephone",
+    "tris": 61520,
+    "bones": 206,
+    "frame": {
+     "id": "female_base",
+     "sex": "female",
+     "build": "base",
+     "label": "female · medium"
+    }
+   }
+  ],
+  "muscle": [
+   {
+    "fighter": "susanoo",
+    "frame": {
+     "id": "male_base",
+     "sex": "male",
+     "build": "base",
+     "label": "male · medium"
+    },
+    "bellies": 247,
+    "tris": 34580,
+    "census": {
+     "groups": 86,
+     "bellies": 247,
+     "fascicles": 52710,
+     "fibres": 12651234,
+     "myofibrils": 11386110600,
+     "sarcomeres": 2936246327640000,
+     "mass": 13.91
+    },
+    "table": {
+     "total": 13.91,
+     "by_region": {
+      "head": 0.386,
+      "neck": 0.328,
+      "trunk": 4.06,
+      "shoulder": 0.9,
+      "arm": 0.84,
+      "forearm": 0.54,
+      "hand": 0.186,
+      "hip": 1.824,
+      "thigh": 2.8,
+      "shin": 1.85,
+      "foot": 0.194
+     }
+    },
+    "tissue": {
+     "muscles": 169,
+     "fascicles": 52710,
+     "fibres": 12651234,
+     "myofibrils": 11386110600,
+     "sarcomeres": 2936246327640000
+    },
+    "classes": [
+     {
+      "id": "bone",
+      "children": 21,
+      "drawn": 206
+     },
+     {
+      "id": "muscle",
+      "children": 169,
+      "drawn": 247
+     },
+     {
+      "id": "organ",
+      "children": 16,
+      "drawn": 0
+     },
+     {
+      "id": "vein",
+      "children": 4,
+      "drawn": 0
+     },
+     {
+      "id": "endocrine",
+      "children": 1,
+      "drawn": 0
+     },
+     {
+      "id": "nerve",
+      "children": 12,
+      "drawn": 0
+     },
+     {
+      "id": "fascia",
+      "children": 7,
+      "drawn": 0
+     },
+     {
+      "id": "shared",
+      "children": 24,
+      "drawn": 0
+     }
+    ],
+    "layer": {
+     "id": "muscle",
+     "label": "muscle",
+     "layer": 2,
+     "children": 169,
+     "drawn": 247,
+     "volume": 13.12,
+     "parts": [
+      "temporalis",
+      "masseter",
+      "pterygoid",
+      "occipitalis",
+      "frontalis",
+      "extraocular",
+      "oblique_oculi",
+      "orbicularis_oculi",
+      "orbicularis_oris",
+      "buccinator",
+      "zygomaticus",
+      "tongue",
+      "sternocleidomastoid",
+      "scalenes",
+      "splenius",
+      "platysma",
+      "suboccipital",
+      "longus_colli",
+      "trapezius",
+      "rhomboid",
+      "levator_scapulae",
+      "pectoralis",
+      "pectoralis_minor",
+      "latissimus",
+      "serratus",
+      "serratus_posterior",
+      "erector_spinae",
+      "multifidus",
+      "rectus_abdominis",
+      "obliques",
+      "transversus",
+      "quadratus_lumborum",
+      "diaphragm",
+      "intercostals",
+      "intercostals_deep",
+      "pelvic_floor",
+      "deltoid",
+      "supraspinatus",
+      "infraspinatus",
+      "teres_minor",
+      "teres_major",
+      "subscapularis",
+      "biceps",
+      "brachialis",
+      "triceps",
+      "coracobrachialis",
+      "brachioradialis",
+      "forearm_flexor",
+      "forearm_extensor",
+      "pronator_teres",
+      "supinator",
+      "thenar",
+      "hypothenar",
+      "intrinsic_hand",
+      "lumbricals",
+      "interossei",
+      "glute",
+      "gluteus_medius",
+      "gluteus_minimus",
+      "piriformis",
+      "iliopsoas",
+      "tfl",
+      "pectineus",
+      "obturator",
+      "gemelli",
+      "quadratus_femoris",
+      "quadriceps",
+      "hamstring",
+      "sartorius",
+      "gracilis",
+      "adductors",
+      "gastrocnemius",
+      "soleus",
+      "plantaris",
+      "tibialis",
+      "tibialis_posterior",
+      "peroneus",
+      "peroneus_brevis",
+      "extensor_digitorum",
+      "flexor_digitorum",
+      "popliteus",
+      "extensor_brevis",
+      "abductor_hallucis",
+      "flexor_brevis",
+      "quadratus_plantae",
+      "foot_interossei"
+     ]
+    }
+   },
+   {
+    "fighter": "persephone",
+    "frame": {
+     "id": "female_base",
+     "sex": "female",
+     "build": "base",
+     "label": "female · medium"
+    },
+    "bellies": 247,
+    "tris": 34580,
+    "census": {
+     "groups": 86,
+     "bellies": 247,
+     "fascicles": 39013,
+     "fibres": 9365824,
+     "myofibrils": 8429241600,
+     "sarcomeres": 2183749090200000,
+     "mass": 10.32
+    },
+    "table": {
+     "total": 10.32,
+     "by_region": {
+      "head": 0.332,
+      "neck": 0.266,
+      "trunk": 3.125,
+      "shoulder": 0.495,
+      "arm": 0.487,
+      "forearm": 0.324,
+      "hand": 0.13,
+      "hip": 1.532,
+      "thigh": 2.072,
+      "shin": 1.407,
+      "foot": 0.149
+     }
+    },
+    "tissue": {
+     "muscles": 169,
+     "fascicles": 39013,
+     "fibres": 9365824,
+     "myofibrils": 8429241600,
+     "sarcomeres": 2183749090200000
+    },
+    "classes": [
+     {
+      "id": "bone",
+      "children": 21,
+      "drawn": 206
+     },
+     {
+      "id": "muscle",
+      "children": 169,
+      "drawn": 247
+     },
+     {
+      "id": "organ",
+      "children": 18,
+      "drawn": 0
+     },
+     {
+      "id": "vein",
+      "children": 4,
+      "drawn": 0
+     },
+     {
+      "id": "endocrine",
+      "children": 1,
+      "drawn": 0
+     },
+     {
+      "id": "nerve",
+      "children": 12,
+      "drawn": 0
+     },
+     {
+      "id": "fascia",
+      "children": 7,
+      "drawn": 0
+     },
+     {
+      "id": "shared",
+      "children": 24,
+      "drawn": 0
+     }
+    ],
+    "layer": {
+     "id": "muscle",
+     "label": "muscle",
+     "layer": 2,
+     "children": 169,
+     "drawn": 247,
+     "volume": 9.74,
+     "parts": [
+      "temporalis",
+      "masseter",
+      "pterygoid",
+      "occipitalis",
+      "frontalis",
+      "extraocular",
+      "oblique_oculi",
+      "orbicularis_oculi",
+      "orbicularis_oris",
+      "buccinator",
+      "zygomaticus",
+      "tongue",
+      "sternocleidomastoid",
+      "scalenes",
+      "splenius",
+      "platysma",
+      "suboccipital",
+      "longus_colli",
+      "trapezius",
+      "rhomboid",
+      "levator_scapulae",
+      "pectoralis",
+      "pectoralis_minor",
+      "latissimus",
+      "serratus",
+      "serratus_posterior",
+      "erector_spinae",
+      "multifidus",
+      "rectus_abdominis",
+      "obliques",
+      "transversus",
+      "quadratus_lumborum",
+      "diaphragm",
+      "intercostals",
+      "intercostals_deep",
+      "pelvic_floor",
+      "deltoid",
+      "supraspinatus",
+      "infraspinatus",
+      "teres_minor",
+      "teres_major",
+      "subscapularis",
+      "biceps",
+      "brachialis",
+      "triceps",
+      "coracobrachialis",
+      "brachioradialis",
+      "forearm_flexor",
+      "forearm_extensor",
+      "pronator_teres",
+      "supinator",
+      "thenar",
+      "hypothenar",
+      "intrinsic_hand",
+      "lumbricals",
+      "interossei",
+      "glute",
+      "gluteus_medius",
+      "gluteus_minimus",
+      "piriformis",
+      "iliopsoas",
+      "tfl",
+      "pectineus",
+      "obturator",
+      "gemelli",
+      "quadratus_femoris",
+      "quadriceps",
+      "hamstring",
+      "sartorius",
+      "gracilis",
+      "adductors",
+      "gastrocnemius",
+      "soleus",
+      "plantaris",
+      "tibialis",
+      "tibialis_posterior",
+      "peroneus",
+      "peroneus_brevis",
+      "extensor_digitorum",
+      "flexor_digitorum",
+      "popliteus",
+      "extensor_brevis",
+      "abductor_hallucis",
+      "flexor_brevis",
+      "quadratus_plantae",
+      "foot_interossei"
+     ]
+    }
+   }
+  ]
+ },
+ "errors": []
+}
