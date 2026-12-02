@@ -169,8 +169,8 @@ believed:
    damage, not a turn-denial engine.
 5. **A flinch restarted the draw.** `command()` returned early while stunned, so
    the draw timer froze; combined with (4), the hand never arrived. A draw already
-   travelling now keeps travelling — a stun stops new commands, not committed
-   movement.
+travelling now keeps travelling — a stun stops new commands, not committed
+movement.
 
 After (1)–(3) the spread was Susanoo 5, Persephone 7, Apollo 5, Jupiter 1 — the
 brain changes helped everybody, and Jupiter least, because he was still stunned
