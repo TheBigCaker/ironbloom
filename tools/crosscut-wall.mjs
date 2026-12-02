@@ -15,7 +15,9 @@
 //
 // The wall's health is hers point for point (both sides of the exchange are in the
 // match: bramble_cut gives back `take × BRAMBLE.graft`, and section 26 of
-// crosscut-sim pins a full drain at 55 wall hp → 55 bar hp).
+// crosscut-sim pins a full drain at BRAMBLE.hp of wall → BRAMBLE.hp of bar, capped by
+// her ceiling). A wall standing at the bell goes back to the seed, so a life here is
+// never longer than the round it was planted in.
 import { CLASSES, WORLD, BRAMBLE } from '../crosscut/src/config.js';
 import { Match } from '../crosscut/src/match.js';
 import { Anatomy } from '../crosscut/src/tissue.js';
