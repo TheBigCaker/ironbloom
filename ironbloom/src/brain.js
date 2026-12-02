@@ -304,7 +304,14 @@ export class Brain {
       // arrow was the whole of Apollo's losing margin. The shot is loosed on the
       // plant; off the ground, the hover IS the plant.
       const braced = self.feet.every((f) => f.planted) || self.lift > 0.2;
-      a.lh_down = !(self.charge >= 0.62 && braced);
+      // BOW TIMING AGAINST A CHARGE. Waiting for a full draw and a plant is right at
+      // range and wrong against a body that is already crossing the gap: a 0.95 s
+      // charge is longer than 3 m of his approach, so the archer who insists on the
+      // full draw never looses at all. Inside 2.6 m a half-drawn arrow goes — it is
+      // half an arrow, and half an arrow at the right moment is the whole weapon.
+      const rush = dist < 2.6;
+      const ready = self.charge >= (rush ? 0.35 : 0.62) && (braced || rush);
+      a.lh_down = !ready;
       // the hover is his brace, so take it while the string is coming back
       // the air is bought by the stroke: beat while the string is coming back,
       // and take the top of the stroke as the brace
@@ -360,13 +367,29 @@ export class Brain {
     // is the one weapon he can use while the other two are committed
     // the dual-wield case, and only that: a wing answers a body that walks in
     // while the hands are already committed to something else
-    // the dual-wield case, and only that: a wing answers a body that walks in
-    // while the hands are already committed to something else. (This test cannot fire
-    // as written — `idle` already means `hands_idle`, so `idle && !hands_idle` is
-    // never true. Left as it was: the wing line is the next pass, not this one.)
-    if (idle && self.wing_line && self.wing_line.phase === 'idle' && self.wing_cd <= 0
-        && self.stun <= 0 && !self.hands_idle && dist <= WING.buffet.reach * 0.75) {
+    // THE THIRD LIMB ANSWERS THE CLINCH. This test could never fire: `idle` already
+    // means `hands_idle`, so `idle && !hands_idle` was a contradiction and Apollo's
+    // one no-hand line never existed (0.1 hits a match). A wing is a limb, not a
+    // hand — it beats whenever the wing is free and a body is inside the buffet,
+    // whatever the hands are doing. Against a body that walks him down that is the
+    // answer his kit was built to have: 1.35 m of line that costs no hand at all.
+    if (self.wing_line && self.wing_line.phase === 'idle' && self.wing_cd <= 0
+        && self.stun <= 0 && self.lift < 0.2 && !self.drawing
+        && dist <= WING.buffet.reach * 0.95) {
       this.key('wing', 0.05);
+    }
+
+    // THE BEAT OUT OF THE CLINCH. A body walking him down is not a body he has to
+    // meet on the ground: one downstroke carries him over the low line and out of a
+    // chest-height cut, and the Pythian light holds him at the top long enough to
+    // bend the bow. The wings were only ever used to brace a shot he had already
+    // decided to take; this is the other half of the aura — the archer refusing the
+    // clinch instead of standing in it with a greatsword.
+    if (self.cls.aura_id === 'pythian' && self.wings && self.lift < 0.2
+        && self.flap_cd <= 0 && self.stun <= 0 && !self.drawing
+        && dist < 2.0 && self.sheathe_t <= 0) {
+      this.key('lk', 0.06);
+      this.key('rk', 0.06);
     }
 
     // A HARVEST LINE. The cut that crosses her bramble is the one that pays her:
@@ -544,8 +567,14 @@ export class Brain {
         .sort((x, y) => y.w.reach - x.w.reach)[0];
       return blade ? blade.i : null;
     }
-    // the bow is a mid-range weapon in this ring, not a sniper rifle
-    if (cur.type === 'blade' && dist > 1.70) {
+    // the bow is a mid-range weapon in this ring, not a sniper rifle — except in
+    // the air, where the hover is the brace and nothing on the ground can reach the
+    // string. Up there the bow is the only weapon worth holding.
+    // AND NOT INTO A CHARGE. Drawing a bow at 1.8 m against a body already crossing
+    // the gap is a free hit: 0.45 s of draw with the string hand out of the fight.
+    // The bow comes out where there is room for it, or in the air where the hover is
+    // the brace — and inside 2.4 m on the ground the sword stays in the hand.
+    if (cur.type === 'blade' && (dist > 2.40 || self.lift > 0.2)) {
       const bow = usable.find((x) => x.w.type === 'bow');
       if (bow) return bow.i;
     }
@@ -650,7 +679,7 @@ export class Brain {
     // A bow inside its own range is not a bow: the archer has to put it away and
     // fight. This used to fall into 'draw', which with the bow already drawn meant
     // the hand pressed nothing and the fighter stood in the clinch doing nothing.
-    else if (w.type === 'bow') { this.mode = dist > 1.15 ? 'shoot' : 'retool'; }
+    else if (w.type === 'bow') { this.mode = (dist > 1.15 || self.lift > 0.2) ? 'shoot' : 'retool'; }
     else if (w.type === 'throw') { this.mode = dist < 5.0 ? 'hurl' : 'close'; }
     else if (this.can_hurl(self, dist)) { this.mode = 'hurl'; }
     else if (self.nova_ready && dist < 2.8 && this.level >= 1 && (punish || this.level === 2)) { this.mode = 'nova'; }

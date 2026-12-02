@@ -453,6 +453,12 @@ export class Fighter {
   }
 
   // ---------- derived frame -------------------------------------------------
+  // THE HIPS, WHICH A LIFTED BODY STILL HAS. A hoverer is not out of the world: the
+  // wings take the chest and head above a ground cut, but the legs hang at the height
+  // a blade already travels through, and that is what a body underneath him can cut.
+  get hip() {
+    return V(this.x, this.hip_h - this.crouch + this.lift);
+  }
   get chest() {
     const hip = V(this.x, this.hip_h - this.crouch + this.lift);
     // per-class proportions: a tall chassis has a longer torso than a stout one
@@ -1752,8 +1758,14 @@ export function resolve(a, b) {
     const tip = a.tip_now(h);
     const prev = h.prev_tip || tip;
     const w = WEAPONS[h.weapon] || UNARMED;
+    // IN THE AIR, THE LEGS ARE THE TARGET. Testing chest and head only made a hover
+    // an immunity: at the top of a beat the chest is two metres up and no blade in the
+    // armoury reaches it, so an archer could stand in the air over a body and shoot it
+    // for free. A lifted body is aimed at the hips instead — high enough that a low cut
+    // still passes under, low enough that the body underneath can cut the legs.
+    const body = b.lift > 0.2 ? b.hip : b.chest;
     const d = Math.min(
-      seg_dist(b.chest, prev, tip) - 0.19,
+      seg_dist(body, prev, tip) - 0.19,
       seg_dist(b.head, prev, tip) - 0.13,
     );
     // a hovering body is over the low line: a cut through the shins hits air

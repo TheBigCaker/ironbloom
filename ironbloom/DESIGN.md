@@ -1400,10 +1400,10 @@ of his round in `grapple` mode and 72 matches produce zero holds.
 a shot and can be turned by one — but it has **no hp and no tissue**: `resolve()` maps the
 landing to head/chest/legs by tip height and `side = min(hand, 1)`, so every blow, wing
 included, is paid by the body. `knock_loose` only disarms hands. The only wing-specific
-cost is `wing_cd`, the fold after a buffet. And the buffet itself is nearly unreachable:
-the brain's condition is `idle && self.wing_line ... && !self.hands_idle`, and `idle`
-already requires `hands_idle`, so **the wing strike can never fire** — 0.1 hits a match,
-not the free pressure it was described as. That also corrects the earlier note that the
+cost is `wing_cd`, the fold after a buffet. And the buffet itself was unreachable: the
+brain's condition was `idle && self.wing_line ... && !self.hands_idle`, and `idle` already
+requires `hands_idle`, so **the wing strike could never fire** — 0.1 hits a match, not the
+free pressure it was described as. (Fixed in the clinch pass at the end of this file.) That also corrects the earlier note that the
 archer's 1.35 m buffet out-trades a body in the clinch: the golden sword is the whole of it.
 
 Two larger mismatches the table shows: Susanoo spends a quarter of his round on a bow
@@ -1492,9 +1492,57 @@ sheathing the sword is a way to lose, which is why his cell against her fell 7/1
 is now strong exactly where his kit was designed to be strong, and the archer has no
 answer to being walked at.
 
-**What this pass did not touch:** Apollo's wing buffet still cannot fire (`idle &&
-!self.hands_idle` is a contradiction, see the scope review above), the wings still have no
-hp, and the laurel still needs a charge with unplanted feet and no lift at once. Apollo has
-three kit pieces that never act, and the fix for this cell is one of them or the Pythian
-drift — his own aura, which the brain never uses to open distance — not a number in
-Susanoo's belt.
+### Apollo's answer, out of his own three pieces
+
+The archer had no answer to being walked at, so the pass gave him three, all from kit he
+already owned:
+
+**The wing buffet works.** The condition was `idle && ... && !self.hands_idle`, a
+contradiction: the one no-hand line in his belt had never once fired. A wing is a limb, not
+a hand — it now beats whenever the wing is free and a body is inside 1.35 m, whatever the
+hands are doing.
+
+**He takes the air out of the clinch.** A downstroke when a body is inside 2.0 m carries him
+over the low line and out of a chest-height cut, and the Pythian light holds him there long
+enough to bend the bow; the bow is now drawn in the air (`lift > 0.2` counts as distance for
+the retool), because up there the hover is the brace and nothing on the ground can reach the
+string. The Pythian raystride was already implemented (`body.js`, `lift > 0.2 && pythian`)
+and is an approach, not a retreat — it carries him along his own sight, at the body — so it
+was not usable as a disengage and the beat is what he got instead.
+
+**Bow timing against a charge.** A 0.95 s charge is longer than 3 m of a walk-in, so an
+archer who insists on a full draw and a plant never looses at all. Inside 2.6 m he looses at
+0.35 charge: half an arrow, at the right moment. On the ground he also stops drawing the bow
+inside 2.4 m — reaching for it at 1.8 m against a closing body was 0.45 s with his string
+hand out of the fight.
+
+**And the air is not immunity.** Fixing the hover exposed why it had been: `resolve()` tested
+only chest and head, so at the top of a beat (chest two metres up) no blade in the armoury
+could reach him and a hovering archer was untouchable. A lifted body is now aimed at the
+**hips** — high enough that a low cut still passes under, low enough that the body
+underneath can cut the legs. Letting Jupiter throw at a lifted body as well was tried and
+reverted: it emptied his belt into the air and `Section 25` caught him swinging the board for
+a quarter of his cuts, and it won him nothing.
+
+Standings after all of it (72 matches, both seats, six seeds):
+
+| | Persephone | Susanoo | Jupiter | Apollo |
+|---|---|---|---|---|
+| before this pass | 25/36 (69%) | 20/36 (56%) | 15/36 (42%) | 12/36 (33%) |
+| after the clinch work | 30/36 (83%) | 24/36 (67%) | 17/36 (47%) | 1/36 (3%) |
+| after the archer's answer | **25/36 (69%)** | **24/36 (67%)** | **5/36 (14%)** | **18/36 (50%)** |
+
+**And the cell still does not move: Susanoo–Apollo is 12/0, now in 19.6 s.** That is the
+honest result and it is not a tuning miss. With the hips as the hurtbox, a 1.62 m greatsword
+reaches a hovering archer's legs — Susanoo cuts him out of the air in twenty seconds — and
+with the hips *not* as the hurtbox the air is a lie the eye catches. Inside 1.2 m the golden
+sword (17 power, 0.24 s windup) has no answer to the Kusanagi (26 power, 0.15 s windup, and
+an iai draw that lands 35% heavier). The three pieces Apollo owns are a bow, a greatsword and
+two wings; none of them answers a heavier, longer blade at contact. That is a kit question,
+not a number: the armoury already tags a `spear` as Apollo's and it is not one of his four,
+and the laurel and the Delphi bind are one-shot trinkets. It needs his owner's call.
+
+The cost is visible: **Jupiter is now the floor at 14%**, because the air beats the shortest
+reach in the game and his throw at it is one line against a bow. That is the next pass, and
+it is the same shape of problem — a titan whose kit has no answer to a body he cannot touch
+— not something to fix by moving Susanoo's numbers.
