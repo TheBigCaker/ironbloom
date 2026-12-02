@@ -213,10 +213,9 @@ function draw() {
   if (input.help && scene !== 'fight' && scene !== 'select') UI.draw_help(ctx, w, h);
 }
 
-// WHAT THE BODY IS DOING INSIDE. Six numbers per fighter, straight off the
-// kernel: the gland's three species, the two gates they drive, the hydrostatia
-// reading the fascia and vessels are working to, and the two tissue values that
-// reading actually lands on this frame.
+// WHICH HALF OF WHICH PAIR. The loop's own decision first, then the six numbers it
+// decided from — the deficit side of the affect vector, which is the only part of
+// it that moves before a body is broken.
 function loop_line(tag) {
   const b = match.brains[tag === 'A' ? 0 : 1];
   const L = b && b.loop;
@@ -686,6 +685,22 @@ window.__ironbloom = {
     if (id === 'apollo') { f.lift = 0.6; f.lift_hold = 1.6; return true; }
     return false;
   },
+  // Hold one weapon from a titan's belt in the main hand and settle the pose: the
+  // state a real draw leaves behind, so a still is the game's steel and not a prop.
+  wield(id, weapon) {
+    if (!match) return null;
+    const f = match.fighters.find((x) => x.cls.id === id);
+    if (!f) return null;
+    const slot = typeof weapon === 'number' ? weapon : f.slots.findIndex((s) => s.id === weapon);
+    if (slot < 0 || !f.slots[slot] || f.slots[slot].spent) return null;
+    f.hand_slot = slot;
+    f.drawing = null;
+    f.sheathe_t = 0;
+    f.charge = 0;
+    for (const h of f.hands) { h.phase = 'idle'; h.cut = null; h.nova = false; h.throw = false; }
+    for (let k = 0; k < 6; k++) f.update(zero_axes());
+    return { weapon: f.weapon_id, slot, off: f.off_slot };
+  },
   // what each hand is on, for a HUD layout check
   hands(id) {
     if (!match) return null;
@@ -698,8 +713,33 @@ window.__ironbloom = {
       tax: +f.off_tax(f.hand_slot).toFixed(3), no_grip: !!f.no_grip,
     };
   },
+  // put a weapon in the back hand without the draw, for a still
+  wield_off(id, weapon) {
+    if (!match) return null;
+    const f = match.fighters.find((x) => x.cls.id === id);
+    if (!f) return null;
+    const slot = typeof weapon === 'number' ? weapon : f.slots.findIndex((s) => s.id === weapon);
+    if (slot < 0 || !f.slots[slot] || f.slots[slot].spent) return null;
+    f.off_slot = slot;
+    for (let k = 0; k < 6; k++) f.update(zero_axes());
+    return { off: f.off_slot, hold: f.hold.map((h) => ({ ...h })) };
+  },
   // world-space bounds of the blade/shaft/bow in one hand, for framing a still
   weapon_view(id, hand = 1) { return world.weapon_view(id, hand); },
+  // Freeze a cut at full extension. A polearm held at rest lies along the forearm
+  // and hides its blade in the chest; the still has to catch it in the air.
+  swing(id, hand = 1, aim = { x: 0.6, y: 0.3 }) {
+    if (!match) return null;
+    const f = match.fighters.find((x) => x.cls.id === id);
+    if (!f || !f.parts || f.hand_slot < 0) return null;
+    const h = f.hands[hand];
+    if (h.phase !== 'idle') return null;
+    f.begin_cut(h, aim, hand);
+    let guard = 0;
+    // recover begins on the frame the extend finished: the tip is at full reach
+    while (h.phase !== 'recover' && guard++ < 180) f.update(zero_axes());
+    return { phase: h.phase, weapon: h.weapon, guard };
+  },
   // axes is a test-only override: the keyboard path is unchanged, but a check can
   // drive the same channels the player does
   step(dt = 1 / 60, axes) { if (match) match.step(dt, axes ? { ...zero_axes(), ...axes } : zero_axes()); },
