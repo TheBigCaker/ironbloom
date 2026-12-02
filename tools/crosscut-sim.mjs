@@ -2200,8 +2200,11 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
   if (combo.cold === 'strike_far') fail('the control decision was already a strike: the combo test proves nothing');
   if (combo.live !== 'strike_far') fail(`a live string did not keep the plan on the cut (${combo.live})`);
 
-  // EVERY BRAIN KNOWS WHAT A WALL IS WORTH. A bramble he can finish inside a string is
-  // her seed, not a shield, so the wall becomes the target — and the sample finishes it.
+  // EVERY BRAIN KNOWS WHAT A WALL IS WORTH. A bramble standing in the lane is the only
+  // way through, so it is the target whether or not one string can finish it — the old
+  // rule asked for the whole wall inside one string, which nothing in the ring can do
+  // at 80 hp, so no brain ever attacked a wall and a blocked body just stood on it. The
+  // test is both directions: in the lane it is the target, behind him it is not.
   const siege = (() => {
     const sm = new Match(CLASSES[2], CLASSES[1], null, { level: 1, player_side: -1 });
     const jup = sm.b;
@@ -2217,18 +2220,19 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
     sm.step(dt);
     const w = sm.walls.find((x) => x.owner === sm.a);
     if (!w) return { planted: false };
-    // A FULL BRAMBLE IS NOT THREE HAMMER BLOWS. The hammer's cycle is 0.73 s, so only
-    // one of its cuts lands inside a 0.6 s string, and one 26.4 power cut does not take
-    // 55 hp of bramble: the wall is not the target.
+    // IN THE LANE AND INSIDE THE HAMMER'S REACH: the door is the target, at full health
     hold_steel();
+    jup.x = w.x + 1.0;
     sm.brains[1].decide(jup, sm.a, Math.abs(sm.a.x - jup.x), Math.sign(sm.a.x - jup.x));
-    const full = sm.brains[1].mode;
-    // a bramble inside one blow of that hammer is his, and now the wall is the target
-    w.hp = 12;
-    sm.step(dt);                       // publish the wall's new health to the other side
-    hold_steel();
+    const blocked = sm.brains[1].mode;
+    // BEHIND HIM: a bramble her body is in front of is not in the way, and cutting it
+    // would be gardening. He fights her.
+    jup.x = w.x - 1.0;
     sm.brains[1].decide(jup, sm.a, Math.abs(sm.a.x - jup.x), Math.sign(sm.a.x - jup.x));
-    const mode = sm.brains[1].mode;
+    const free = sm.brains[1].mode;
+    // ...and the sample finishes what it committed to
+    jup.x = w.x + 1.0;
+    sm.step(dt);
     const hp0 = w.hp;
     let t = 0, gone = false;
     while (t < 5 && !gone) {
@@ -2237,7 +2241,7 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
       gone = !sm.walls.some((x) => x === w) || w.hp < hp0 - 4;
     }
     return {
-      planted: true, full, mode,
+      planted: true, blocked, free,
       blows: { hammer: sm.brains[1].string_blows(WEAPONS.hammer), whip: sm.brains[1].string_blows(WEAPONS.whip) },
       started: hp0, after: +w.hp.toFixed(1), gone, lost: sm.a.wall_lost, seconds: +t.toFixed(1),
     };
@@ -2245,10 +2249,10 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
   out.anodos.brain_wall = siege;
   if (!siege.planted) fail('the seed did not plant a wall for the siege test');
   else {
-    if (siege.full === 'wall') fail('a full 55 hp bramble was treated as a finishable wall');
+    if (siege.blocked !== 'wall') fail(`a bramble standing in the lane was not the target (${siege.blocked})`);
+    if (siege.free === 'wall') fail('a bramble behind the body was treated as the target');
     if (siege.blows.hammer !== 1) fail(`a hammer read as ${siege.blows.hammer} blows in one string`);
     if (siege.blows.whip !== 2) fail(`a whip read as ${siege.blows.whip} blows in one string`);
-    if (siege.mode !== 'wall') fail(`a finishable bramble did not become the target (${siege.mode})`);
     if (!siege.gone) fail(`nobody finished a 12 hp bramble in five seconds (${siege.after} left)`);
   }
 }

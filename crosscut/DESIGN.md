@@ -759,6 +759,18 @@ and she spends 80% of the round at a whole bar instead of 61% — the bottom of 
 calendar, where ANODOS pays her speed and regen and nothing at all in damage. The wall
 is not too strong and not too weak; it is a pace-changer that her own seasons fight.
 
+**Three things a wall must not do**, all of them found by watching it: it must not eat her
+own cuts (her steel passes through her own bramble now; only the bank and the torch are
+*
+aimed* at it, `wall_cut_intent`), it must not leave the enemy standing against it (a wall
+standing in the lane is a siege target for every brain, whether or not one string can
+finish it — the old "finishable" rule wanted 80 hp inside a 0.6 s window, which nothing in
+the ring can do, so no brain ever attacked a wall at all), and it must not get a body
+stuck drawing and sheathing forever (a named slot outranks `next`). The first two were
+worth 22.6 s of one round: a hammer pinned at 0.34 m from the bramble, idle and
+unbalanced, while the wall healed from 25 to 32 hp under him and she stood 2.3 m away
+with an empty hand.
+
 **The bell is the third:** a bramble standing when the round ends goes
 back to the seed, because the pomegranate is a per-round trinket — losing it to his
 steel costs her the rest of *that* round, not the match, and the next round plants again

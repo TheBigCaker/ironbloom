@@ -118,6 +118,13 @@ export class Match {
           if (!mine && wd.wall_pierce) continue;
           const tip = f.tip_now(h);
           if (Math.abs(tip.x - w.x) >= 0.28) continue;
+          // HER OWN BRAMBLE ONLY TAKES A CUT SHE MEANT. A hedge grows at an arm's
+          // length from the body that planted it, so every line she threw at an enemy
+          // beyond it used to be eaten by her own wall: the bramble absorbed her
+          // offence exactly when she was fighting over it. The bank and the torch are
+          // the two cuts that are meant for it; everything else she throws passes
+          // through, because she walks through it too.
+          if (mine && !wd.burn && !f.wall_cut_intent) continue;
           h.hasHit = true;
           if (!mine) {
             const raw = (wd.power || 0) * (h.power || 1) * 0.8;
