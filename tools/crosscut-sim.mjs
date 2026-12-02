@@ -1717,7 +1717,7 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
 // The wall is not an aura and not a stance. It is the pomegranate, planted: a
 // barrier she walks through, a blood bank her own steel can harvest, the hand the
 // whip is thrown from, and a seed she gets back by burning it herself. An enemy
-// who cuts it down takes it for the rest of the match.
+// who cuts it down takes it for the rest of the round.
 {
   const kit = CLASSES[2];
   out.bramble = { belt: kit.loadout.join(','), regalia: kit.trinkets.join(',') };
@@ -1859,7 +1859,7 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
     if (!(drained.hp_back > 20)) fail(`draining her own wall gave her back only ${drained.hp_back} hp`);
     if (drained.by !== 'own') fail(`her own cuts did not kill the wall (${drained.by})`);
     if (!drained.spent) fail('a wall she drained herself did not keep the seed spent');
-    if (!drained.lost) fail('a wall she drained herself did not count as lost for the match');
+    if (!drained.lost) fail('a wall she drained herself did not count as lost for the round');
     if (drained.replant) fail('a dead seed planted another wall');
     if (drained.chain) fail('her own cuts transferred a chain to her');
   }
@@ -1948,7 +1948,7 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
   wall2.hp = 0;
   m.step(dt);
   out.bramble.lost = { walls: m.walls.length, spent: p.trinkets.pomegranate.spent, lost: p.wall_lost };
-  if (!p.wall_lost) fail('an enemy-cut wall is not lost for the match');
+  if (!p.wall_lost) fail('an enemy-cut wall is not lost for the round');
   if (m.plant_wall(p) !== false) fail('a lost pomegranate planted another wall');
 
   // THE SCEPTER GOES THROUGH A WALL; THE SICKLE DOES NOT
@@ -2137,6 +2137,46 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
   });
   out.anodos.plain = plain;
   if (plain.some((p) => p.anodos !== 0 || p.move !== 1 || p.hit !== 1)) fail('a titan without the year has a season on it anyway');
+
+  // THE BELL TAKES THE WALL BACK TO A SEED. A bramble standing when the round ends is
+  // not carried over and does not stay spent: the next round starts with the seed in
+  // her hand and the year back at the full moon, whatever it cost her to lose it.
+  const bell = (() => {
+    const bm = new Match(CLASSES[2], CLASSES[3], null, { level: 1, player_side: 0 });
+    bm.a.want_wall = true;
+    bm.step(dt, hold({}));
+    const planted = bm.walls.length;
+    const spent = bm.a.trinkets.pomegranate.spent;
+    bm.a.hp = 1;
+    bm.end_round();
+    const after = {
+      walls: bm.walls.length,
+      spent: bm.a.trinkets.pomegranate.spent,
+      lost: bm.a.wall_lost,
+      tip: bm.a.wall_x,
+      events: bm.events.filter((e) => e.type === 'wall_seed').length,
+    };
+    bm.setup_round();
+    const next = {
+      walls: bm.walls.length,
+      spent: bm.a.trinkets.pomegranate.spent,
+      lost: bm.a.wall_lost,
+      tier: bm.a.seed_tier,
+      plants: bm.plant_wall(bm.a),
+    };
+    return { planted, spent, after, next };
+  })();
+  out.anodos.bell = bell;
+  if (bell.planted !== 1 || !bell.spent) fail('the bell test never planted a spent seed');
+  if (bell.after.walls !== 0) fail('a wall stood into the round break');
+  if (bell.after.spent) fail('the bell left the pomegranate spent');
+  if (bell.after.lost) fail('the bell left the wall marked lost for the match');
+  if (bell.after.tip !== null) fail('the bell left the wall on the body\'s own book-keeping');
+  if (bell.after.events !== 1) fail(`the bell logged ${bell.after.events} wall-to-seed events`);
+  if (bell.next.walls !== 0 || bell.next.spent) fail('the new round did not start with the seed in hand');
+  if (bell.next.lost) fail('a lost wall carried into the next round');
+  if (bell.next.tier !== 1) fail(`the new round started in seed ${bell.next.tier}`);
+  if (!bell.next.plants) fail('she could not plant in the round after losing the wall');
 
   // EVERY BRAIN RUNS THE STRING IT IS IN. Two landed blows and the third is worth more
   // than the second, so the plan is the cut — for any titan, and at a range where the

@@ -149,7 +149,7 @@ export class Match {
         if (seed) seed.spent = false;      // the torch: the seed is hers again
         this.events.push({ type: 'wall_gone', wall: w });
       } else {
-        w.owner.wall_lost = true;          // dead: the pomegranate is gone for the match
+        w.owner.wall_lost = true;          // dead: the seed is gone for the rest of the round
         if (seed) seed.spent = true;
         this.events.push({ type: 'wall_down', wall: w, by: w.drained ? 'own' : 'foe' });
         // THE CHAIN COMES HOME. A wall he cut down was holding a run of his blows, and
@@ -352,7 +352,7 @@ export class Match {
 
   // ONE SEED, ONE WALL. The pomegranate is spent in the planting and comes back
   // only when she takes the bramble down herself. A wall an enemy cut down is gone
-  // for the match (wall_lost), so planting is a decision and not a rhythm.
+  // for the rest of the round (wall_lost), so planting is a decision and not a rhythm.
   plant_wall(f) {
     const seed = f.trinkets.pomegranate;
     if (!seed || seed.spent || f.wall_lost) return false;
@@ -423,6 +423,23 @@ export class Match {
   }
 
   end_round() {
+    // THE BELL TAKES THE WALL BACK TO A SEED. A bramble standing when the round ends is
+    // not carried into the next one and does not stay spent: it goes back to the
+    // pomegranate exactly as the torch would have left it, and the next round plants
+    // again from a full seed. The pomegranate is a per-round trinket — losing the seed
+    // to his steel costs her the rest of THAT round, not the match.
+    for (const w of this.walls) {
+      const seed = w.owner.trinkets.pomegranate;
+      if (seed) seed.spent = false;
+      w.owner.wall_lost = false;
+      w.owner.wall_x = null;
+      w.owner.wall_hp = null;
+      w.owner.wall_max = null;
+      w.owner.wall_chain = 0;
+      this.events.push({ type: 'wall_seed', wall: w });
+    }
+    this.walls = [];
+
     const a_dead = this.a.ko, b_dead = this.b.ko;
     let winner;
     if (a_dead && !b_dead) winner = 1;

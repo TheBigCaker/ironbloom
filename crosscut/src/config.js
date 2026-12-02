@@ -660,7 +660,7 @@ export const CLASSES = [
     ],
     ability: {
       id: 'reap', label: 'REAP',
-      text: 'Every connecting cut returns double charge to the blade, and the bramble she grows is a blood bank: harvested with her own steel, what the wall holds is hers. Burn it with the torch and the seed comes back. Lose it to somebody else and it is gone for the match. Her economy is paid for by contact.',
+      text: 'Every connecting cut returns double charge to the blade, and the bramble she grows is a blood bank: harvested with her own steel, what the wall holds is hers. Burn it with the torch and the seed comes back. Lose it to somebody else and it is gone for the rest of the round. Her economy is paid for by contact.',
     },
   },
   {

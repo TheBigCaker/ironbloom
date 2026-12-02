@@ -132,7 +132,7 @@ export class Fighter {
     this.want_wall = false; // Persephone asks the match to plant
     // the bramble: where her standing wall is (the whip is thrown from it), and
     // whether the pomegranate has been lost — a wall an enemy takes down is not a
-    // wall she gets to grow again
+    // wall she gets to grow again this round
     this.wall_x = null;
     this.wall_hp = null;    // what the bank holds: read by the brain, drained by her steel
     this.wall_max = null;

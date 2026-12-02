@@ -742,14 +742,17 @@ are one object:
 
 Anything else that takes a wall to nothing kills it for good: an **enemy's** steel, or
 her own sickle spending it cut by cut. Both set `wall_lost`, both leave the seed spent,
-and `plant_wall` refuses her for the rest of the match — a bramble cut to nothing is a
+and `plant_wall` refuses her for the rest of the round — a bramble cut to nothing is a
 dead seed, not a reclaim. That is the whole risk of the bank, and the reason the bot
 has a floor (`BRAMBLE.keep`) it will not cut past. **A wall does not time out.** It first
 had a seven-second life, which was wrong twice over: a wall is a decision, not a
 resource to wait out, and "goes back to the ground when it expires" was the seed
 refreshing itself for free — the reclaim was meant to be deliberate. Now a wall
 stands until her torch or somebody else's steel takes it down, and those are the only
-two ways it ends.
+two ways it ends. **The bell is the third:** a bramble standing when the round ends goes
+back to the seed, because the pomegranate is a per-round trinket — losing it to his
+steel costs her the rest of *that* round, not the match, and the next round plants again
+from a full seed and a full bar.
 
 **And its health was still priced for the old lifetime.** 55 hp is two and a bit
 hammer blows (26.4 each), which only made sense when the wall was going to expire in
@@ -1058,7 +1061,7 @@ Every brain runs the same two things the bramble taught (`Brain.decide`):
 - **A wall he can finish is her seed.** `Brain.siege_want` turns a bramble into the target
   when a blade in the hand can end it inside three blows and the wall is the nearer thing.
   It has a mode of its own (`wall`): walk to where the steel crosses it, cut, and the seed
-  is gone for the match. The counterplay is unchanged and now has a name — burn it before
+  is gone for the round. The counterplay is unchanged and now has a name — burn it before
   he arrives.
 
 Section 27 pins all of it: the six bands read `1,1,1,2,3,4,5,6,6,6`; a body at half bar
