@@ -9,6 +9,7 @@ import { Tournament } from './tournament.js';
 import { Input } from './input.js';
 import { World3D } from './world3d.js';
 import { bench_matmul } from './spectral.js';
+import { LoopBrain } from './loop.js';
 import * as UI from './ui.js';
 
 const world_canvas = document.getElementById('world');
@@ -85,10 +86,18 @@ function begin_fight() {
   match = new Match(CLASSES[tour.player], CLASSES[foe], tour.stage, {
     level: tour.level_for_round(), player_side: 0,
   });
+  loop_brains();
   world.set_stage(tour.stage);
   scene = 'fight';
   acc = 0;
   input.drain();
+}
+
+// Every bot runs the dual loop over its own brain: the brain still chooses the
+// cut, the loop decides which half of which pair the body is in and bends the feet.
+function loop_brains() {
+  if (!match || !match.brains) return;
+  match.brains = match.brains.map((b) => (b && !(b instanceof LoopBrain) ? new LoopBrain(b) : b));
 }
 
 function zero_axes() {
@@ -208,6 +217,16 @@ function draw() {
 // kernel: the gland's three species, the two gates they drive, the hydrostatia
 // reading the fascia and vessels are working to, and the two tissue values that
 // reading actually lands on this frame.
+function loop_line(tag) {
+  const b = match.brains[tag === 'A' ? 0 : 1];
+  const L = b && b.loop;
+  if (!L) return '  loop: (no policy layer)';
+  const f = (x) => (Number.isFinite(x) ? x.toFixed(2) : '--');
+  const R = L.read || {};
+  return `  loop: ${L.step} of ${L.pair} (not ${L.complement})   adv ${f(L.shape.advance)}  pressure ${f(L.pressure)}\n` +
+    `  affect: arousal ${f(R.arousal)}  stress ${f(R.stress)}  uninhibited ${f(R.uninhibited)}  detached ${f(R.detached)}  sluggish ${f(R.sluggish)}  unsteady ${f(R.unsteady)}`;
+}
+
 function draw_chem(c, v) {
   if (!match) return;
   const lines = (f, tag) => {
@@ -219,6 +238,7 @@ function draw_chem(c, v) {
       `  tone ${n(e.tone)}   pain_gate ${n(e.pain_gate)}`,
       `  hydro: pressure ${n(h.pressure)}  compliance ${n(h.compliance)}  tension ${n(h.tension)}  supply ${n(h.supply)}`,
       `  fascia gain ${n(t.fascia.thoracolumbar.gain)}  compliance ${n(t.fascia.thoracolumbar.compliance)}  vein bias ${n(t.veins.femoral[0].supply_bias)}`,
+      loop_line(tag),
     ];
   };
   const rows = [...lines(match.a, 'A'), ...lines(match.b, 'B')];
@@ -227,7 +247,7 @@ function draw_chem(c, v) {
   c.textBaseline = 'top';
   const y0 = 112;
   c.fillStyle = 'rgba(0,0,0,0.72)';
-  c.fillRect(10, y0 - 8, 560, rows.length * 15 + 16);
+  c.fillRect(10, y0 - 8, 700, rows.length * 15 + 16);
   c.fillStyle = '#9ef0c0';
   rows.forEach((line, i) => c.fillText(line, 18, y0 + i * 15));
   c.restore();
@@ -312,8 +332,23 @@ window.__ironbloom = {
   // the same numbers the ?chem overlay draws, as JSON
   chem() {
     if (!match) return null;
+    const loop_of = (f) => {
+      const i = f === match.a ? 0 : 1;
+      const b = match.brains && match.brains[i];
+      const L = b && b.loop;
+      const A = (b && b.affect) || {};
+      return {
+        loop: L ? { step: L.step, pair: L.pair, complement: L.complement, pressure: L.pressure, read: L.read } : null,
+        affect: {
+          a_arous: +(A.a_arous || 0).toFixed(3), c_str: +(A.c_str || 0).toFixed(3),
+          g_inh: +(A.g_inh || 0).toFixed(3), o_bond: +(A.o_bond || 0).toFixed(3),
+          d_drv: +(A.d_drv || 0).toFixed(3), s_stab: +(A.s_stab || 0).toFixed(3),
+        },
+      };
+    };
     const one = (f) => {
       const t = f.tissue, h = t.hyd, e = t.endocrine;
+      const lp = loop_of(f);
       return {
         fighter: f.cls.id,
         hp: t.hp(),
@@ -331,6 +366,8 @@ window.__ironbloom = {
         fascia_compliance: +t.fascia.thoracolumbar.compliance.toFixed(4),
         vein_supply_bias: +t.veins.femoral[0].supply_bias.toFixed(4),
         x: +f.x.toFixed(3),
+        affect: lp.affect,
+        loop: lp.loop,
       };
     };
     return { a: one(match.a), b: one(match.b), scene, timer: +match.timer.toFixed(2) };
@@ -343,6 +380,7 @@ window.__ironbloom = {
     const ia = ix(a), ib = ix(b);
     if (ia < 0 || ib < 0) return false;
     match = new Match(CLASSES[ia], CLASSES[ib], tour?.stage, { level: 3, player_side: 0 });
+    loop_brains();
     if (tour?.stage) world.set_stage(tour.stage);
     scene = 'fight'; acc = 0; input.drain();
     return true;
@@ -371,7 +409,7 @@ window.__ironbloom = {
     return window.__ironbloom.state();
   },
   // watch a match instead of playing it, and ask where the blades are on screen
-  autoplay(level = 1) { if (match) match.autoplay(level); },
+  autoplay(level = 1) { if (match) { match.autoplay(level); loop_brains(); } },
   blade_screen() { return match ? world.weapon_screen(match) : null; },
   pose_debug() {
     if (!match) return null;
@@ -648,22 +686,6 @@ window.__ironbloom = {
     if (id === 'apollo') { f.lift = 0.6; f.lift_hold = 1.6; return true; }
     return false;
   },
-  // Hold one weapon from a titan's belt in the main hand and settle the pose: the
-  // state a real draw leaves behind, so a still is the game's steel and not a prop.
-  wield(id, weapon) {
-    if (!match) return null;
-    const f = match.fighters.find((x) => x.cls.id === id);
-    if (!f) return null;
-    const slot = typeof weapon === 'number' ? weapon : f.slots.findIndex((s) => s.id === weapon);
-    if (slot < 0 || !f.slots[slot] || f.slots[slot].spent) return null;
-    f.hand_slot = slot;
-    f.drawing = null;
-    f.sheathe_t = 0;
-    f.charge = 0;
-    for (const h of f.hands) { h.phase = 'idle'; h.cut = null; h.nova = false; h.throw = false; }
-    for (let k = 0; k < 6; k++) f.update(zero_axes());
-    return { weapon: f.weapon_id, slot, off: f.off_slot };
-  },
   // what each hand is on, for a HUD layout check
   hands(id) {
     if (!match) return null;
@@ -676,33 +698,8 @@ window.__ironbloom = {
       tax: +f.off_tax(f.hand_slot).toFixed(3), no_grip: !!f.no_grip,
     };
   },
-  // put a weapon in the back hand without the draw, for a still
-  wield_off(id, weapon) {
-    if (!match) return null;
-    const f = match.fighters.find((x) => x.cls.id === id);
-    if (!f) return null;
-    const slot = typeof weapon === 'number' ? weapon : f.slots.findIndex((s) => s.id === weapon);
-    if (slot < 0 || !f.slots[slot] || f.slots[slot].spent) return null;
-    f.off_slot = slot;
-    for (let k = 0; k < 6; k++) f.update(zero_axes());
-    return { off: f.off_slot, hold: f.hold.map((h) => ({ ...h })) };
-  },
   // world-space bounds of the blade/shaft/bow in one hand, for framing a still
   weapon_view(id, hand = 1) { return world.weapon_view(id, hand); },
-  // Freeze a cut at full extension. A polearm held at rest lies along the forearm
-  // and hides its blade in the chest; the still has to catch it in the air.
-  swing(id, hand = 1, aim = { x: 0.6, y: 0.3 }) {
-    if (!match) return null;
-    const f = match.fighters.find((x) => x.cls.id === id);
-    if (!f || !f.parts || f.hand_slot < 0) return null;
-    const h = f.hands[hand];
-    if (h.phase !== 'idle') return null;
-    f.begin_cut(h, aim, hand);
-    let guard = 0;
-    // recover begins on the frame the extend finished: the tip is at full reach
-    while (h.phase !== 'recover' && guard++ < 180) f.update(zero_axes());
-    return { phase: h.phase, weapon: h.weapon, guard };
-  },
   // axes is a test-only override: the keyboard path is unchanged, but a check can
   // drive the same channels the player does
   step(dt = 1 / 60, axes) { if (match) match.step(dt, axes ? { ...zero_axes(), ...axes } : zero_axes()); },
