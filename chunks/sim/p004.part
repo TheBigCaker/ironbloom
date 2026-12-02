@@ -1,0 +1,400 @@
+  const cutD = 100 - p1.hp, pointD = 100 - p2.hp;
+  out.plate_once = { cut: +cutD.toFixed(2), thrust: +pointD.toFixed(2), ratio: +(pointD / cutD).toFixed(2) };
+  if (!(pointD / cutD > 1.2 && pointD / cutD < 2.4)) {
+    fail(`the plate is not applied once: a point lands at ${(pointD / cutD).toFixed(2)}× a cut`);
+  }
+}
+
+// ---- 20. STUN IS A FLINCH, NOT A LOCK --------------------------------------
+// The AI could not be tactical because it could not act: stun scaled with power
+// and stacked with itself, and a stun cancelled a draw in flight. Both are pinned
+// here, because both looked like "the bot is bad" from the outside.
+{
+  const mk = (i = 1) => new Fighter({ cls: CLASSES[i], x: 0, facing: 1 });
+
+  // diminishing returns: the same line, repeated, buys less and less time
+  const rep = mk();
+  const doses = [];
+  for (let k = 0; k < 5; k++) {
+    rep.stun = 0;
+    rep.take_hit({ power: 40, dir: 1, stun: 0.5, cut: 'mid', from: null });
+    doses.push(+rep.stun.toFixed(3));
+  }
+  // a single line cannot stun past the ceiling, however heavy it is
+  const heavy = mk();
+  heavy.take_hit({ power: 90, dir: 1, stun: 5, cut: 'low', from: null });
+  // a different kind of line is not the same line: it lands whole
+  const mix = mk();
+  mix.take_hit({ power: 40, dir: 1, stun: 0.5, cut: 'mid', from: null });
+  mix.stun = 0;
+  mix.take_hit({ power: 40, dir: 1, stun: 0.5, cut: 'thrust', from: null });
+  // and a line forgotten for the length of the window is back to full weight
+  const forgotten = mk();
+  forgotten.take_hit({ power: 40, dir: 1, stun: 0.5, cut: 'mid', from: null });
+  forgotten.stun = 0;
+  forgotten.clock += CC.window + 0.1;
+  forgotten.take_hit({ power: 40, dir: 1, stun: 0.5, cut: 'mid', from: null });
+  out.cc_diminish = {
+    doses, ceiling: +heavy.stun.toFixed(3), other_kind: +mix.stun.toFixed(3),
+    after_window: +forgotten.stun.toFixed(3), window: CC.window,
+  };
+  if (!(doses[0] > doses[1] && doses[1] > doses[2] && doses[2] >= doses[3])) {
+    fail(`repeating the same line did not diminish: ${doses}`);
+  }
+  if (!(doses[0] <= CC.cap + 1e-9)) fail(`a single hit stunned past the ceiling: ${doses[0]}`);
+  if (!(heavy.stun <= CC.cap + 1e-9)) fail('a heavy single hit stunned past the ceiling');
+  if (!(mix.stun > doses[1])) fail('a different kind of line was punished for the previous one');
+  if (!(forgotten.stun > doses[1])) fail('a line forgotten for the whole window still paid the repeat price');
+
+  // a draw already travelling survives the stun that interrupts it
+  const d = mk();
+  d.start_draw(0);
+  const slot0 = d.drawing ? d.drawing.slot : -1;
+  const total = d.drawing ? d.drawing.total : 0;
+  d.stun = 1.4;                       // longer than the whole draw
+  for (let k = 0; k < Math.ceil((total + 0.1) / dt); k++) d.update(hold({}));
+  out.draw_through_stun = {
+    slot: slot0, held: d.hold[0].slot, state: d.hold[0].state,
+    still_stunned: +d.stun.toFixed(2), drawing: !!d.drawing,
+  };
+  if (d.drawing) fail('a draw stopped dead when the body was stunned: the hand cannot get its weapon out');
+  if (d.hold[0].state !== 'held') fail(`a draw overran by a flinch left the hand ${d.hold[0].state}`);
+  if (!(d.stun > 0)) fail('the stun ended before the draw did: this test no longer proves anything');
+
+  // a short weapon walks in and fights from inside, it does not trade at the pole's range
+  const tank = mk();
+  tank.hand_slot = tank.slots.findIndex((s) => s.id === 'hammer');
+  const pole = mk(2);
+  pole.hand_slot = pole.slots.findIndex((s) => s.id === 'whip');
+  // inside his own reach, where the decision is whether to stand and trade or
+  // walk through the pole; outside it, the throw is the answer and press is moot
+  const tb = new Brain(CLASSES[1], 1);
+  tb.decide(tank, pole, 1.0, 1);
+  const pressed = tb.press;
+  const pressMode = tb.mode;
+  const lb = new Brain(CLASSES[1], 1);
+  lb.decide(tank, pole, 2.6, 1);
+  out.press = { press: pressed, mode: pressMode, far_mode: lb.mode };
+  if (!pressed) fail('a hammer facing a naginata did not read as the shorter weapon');
+  if (pressMode !== 'strike') fail(`a pressing fighter at 1.0 m chose ${pressMode}, not the cut`);
+}
+
+// ---- 21. THE ARCHER'S BRACE: PLANT TO LOOSE, HOLD THE AIR TO SHOOT TRUEST -----
+{
+  const at = (f, id) => f.slots.findIndex((s) => s.id === id);
+  const foe = new Fighter({ cls: CLASSES[0], x: 3, facing: -1 });
+
+  // the brain holds a drawn bow through the step, and looses on the plant
+  const stepping = new Fighter({ cls: CLASSES[3], x: 0, facing: 1 });
+  stepping.hand_slot = at(stepping, 'solar_bow');
+  stepping.charge = 0.5;
+  stepping.feet[0].planted = false;
+  const sb = new Brain(CLASSES[3], 1);
+  sb.think = 999; sb.mode = 'shoot';
+  const hold = sb.axes(stepping, foe, dt);
+  stepping.feet[0].planted = true;
+  stepping.charge = 0.7;
+  const pb = new Brain(CLASSES[3], 1);
+  pb.think = 999; pb.mode = 'shoot';
+  const release = pb.axes(stepping, foe, dt);
+  out.bow_plant = { held_mid_step: !!hold.lh_down, loosed_on_plant: !release.lh_down };
+  if (!hold.lh_down) fail('the archer let the draw go mid-step: that is a half arrow');
+  if (release.lh_down) fail('the archer held a charged draw with the foot planted');
+
+  // and the three braces, measured through the same shot path
+  const shot = ({ lift = 0, moving = false } = {}) => {
+    const f = new Fighter({ cls: CLASSES[3], x: 0, facing: 1 });
+    f.hand_slot = at(f, 'solar_bow');
+    f.charge = 1;
+    f.target = foe;
+    if (lift) f.lift = lift;
+    if (moving) {
+      f.lean = 0.9;
+      f.feet[0].planted = false;
+      f.feet[1].x = f.x + 0.9;
+    }
+    f.loose(WEAPONS.solar_bow);
+    return f.pending.length ? +f.pending[0].power.toFixed(2) : 0;
+  };
+  const stepping_power = shot({ moving: true });
+  const planted_power = shot({});
+  const hover_power = shot({ lift: 0.3, moving: true });
+  out.shot_brace = { stepping: stepping_power, planted: planted_power, hovering: hover_power };
+  if (!(planted_power > stepping_power)) fail('a planted shot is no stronger than a moving one');
+  if (!(hover_power > planted_power)) fail('the hover is no better a brace than the ground');
+}
+
+// ---- 22. THE PYTHIAN AURA, THE LAUREL, AND DELPHI --------------------------
+{
+  // Jupiter's aura is the charge in an empty hand, and steel grounds it
+  const j = new Fighter({ cls: CLASSES[1], x: 0, facing: 1 });
+  const j_empty = j.aura;
+  j.hand_slot = j.slots.findIndex((s) => s.id === 'gladius');
+  const j_steel = j.aura;
+  out.jupiter_aura = { empty: j_empty, steel: j_steel };
+  if (j_empty !== 'spark') fail(`Jupiter's empty hand reads ${j_empty}, not the spark`);
+  if (j_steel !== 'none') fail('steel did not ground Jupiter\'s charge: the aura is still lit');
+
+  // Apollo's is the Pythian light, in the hand or out of it
+  const ap = new Fighter({ cls: CLASSES[3], x: 0, facing: 1 });
+  out.apollo_aura = ap.aura;
+  if (ap.aura !== 'pythian') fail(`Apollo's aura reads ${ap.aura}, not the Pythian light`);
+
+  // THE RAYSTRIDE: off the ground he keeps travelling, and the feet come with him
+  const dr = new Fighter({ cls: CLASSES[3], x: 0, facing: 1, driven: true });
+  dr.flap();
+  const x0 = dr.x;
+  for (let k = 0; k < 30; k++) dr.update(hold({}));
+  out.raystride = { climbed: +(dr.x - x0).toFixed(2), lift: +dr.lift.toFixed(2) };
+  if (!(dr.lift > 0.2)) fail('the hover never left the ground: the drift test proves nothing');
+  if (!(dr.x - x0 > 0.10)) fail(`a hovering archer did not travel like light: ${out.raystride.climbed} m`);
+
+  // THE LAUREL: a moving archer is a braced archer for its two seconds
+  const foe = new Fighter({ cls: CLASSES[0], x: 3, facing: -1 });
+  const shot_with = (steady) => {
+    const f = new Fighter({ cls: CLASSES[3], x: 0, facing: 1 });
+    f.hand_slot = f.slots.findIndex((s) => s.id === 'solar_bow');
+    f.charge = 1;
+    f.target = foe;
+    f.lean = 0.9;
+    f.feet[0].planted = false;
+    f.feet[1].x = f.x + 0.9;
+    const balanced_before = f.balanced();
+    const used = steady ? f.use_laurel() : false;
+    f.loose(WEAPONS.solar_bow);
+    return { power: +f.pending[0].power.toFixed(2), balanced_before, used, balanced_after: f.balanced() };
+  };
+  const plain = shot_with(false);
+  const laurel = shot_with(true);
+  out.laurel = { plain: plain.power, laurel: laurel.power, before: plain.balanced_before, after: laurel.balanced_after };
+  if (plain.balanced_before) fail('the moving archer was already balanced: the laurel test proves nothing');
+  if (!laurel.used) fail('the laurel would not strike');
+  if (!laurel.balanced_after) fail('the laurel did not hold the body over its feet');
+  if (!(laurel.power > plain.power)) fail('a laurel-steadied shot was no stronger than an unsteady one');
+
+  // DELPHI: the bind he has called is the bind he wins, even on the worse line
+  const bind = (oracle) => {
+    // the greatsword's overhead against the grass-cutter's thrust is a bind he
+    // loses on the steel (0.57 to 0.99): if the oracle cannot win this, it is
+    // nothing. Called on two bodies rather than a match so the geometry is the
+    // test's, not the footwork's.
+    const a = new Fighter({ cls: CLASSES[3], x: -0.45, facing: 1 });
+    const b = new Fighter({ cls: CLASSES[0], x: 0.45, facing: -1 });
+    a.hand_slot = a.slots.findIndex((s) => s.id === 'golden_sword');
+    b.hand_slot = b.slots.findIndex((s) => s.id === 'kusanagi');
+    for (const f of [a, b]) {
+      f.feet[0].x = f.x - f.facing * 0.14;
+      f.feet[1].x = f.x + f.facing * 0.32;
+    }
+    if (oracle) { a.trinkets.delphi.spent = true; a.foresaw = 3.0; }
+    a.knees[0] = 1;
+    a.begin_cut(a.hands[1], { x: 1, y: 0 }, 1);     // the overhead: the worst line
+    b.elbows[1] = 1;
+    b.begin_cut(b.hands[1], { x: -1, y: 0 }, 1);    // the thrust: the best one
+    let cam = null;
+    for (let k = 0; k < 200 && !cam; k++) {
+      a.update(hold({}), b);
+      b.update(hold({}), a);
+      cam = cam_resolve(a, b, []);
+    }
+    return { winner: cam ? cam.winner.cls.id : null, spent: a.foresaw };
+  };
+  const plain_bind = bind(false);
+  const oracle_bind = bind(true);
+  out.delphi = { plain: plain_bind.winner, oracle: oracle_bind.winner, left: +oracle_bind.spent.toFixed(2) };
+  if (plain_bind.winner !== 'susanoo') fail(`no bind, or the wrong winner, without the oracle (${plain_bind.winner})`);
+  if (oracle_bind.winner !== 'apollo') fail(`Delphi did not win a bind it had already seen (${oracle_bind.winner})`);
+  if (oracle_bind.spent > 0) fail('Delphi was not spent on the bind it won');
+}
+
+// ---- 23. THE WINGS: FLAP, HOLD, GUARD, BUFFET, AND THE PLAGUE ARROW ---------
+{
+  const ap = () => new Fighter({ cls: CLASSES[3], x: 0, facing: 1, driven: true });
+
+  // the wings are belt weapons that are never drawn: two slots, worn
+  const w = ap();
+  const wing_slots = w.slots.filter((s) => WEAPONS[s.id].wing).map((s) => s.id);
+  const reachable = [0, 1].flatMap((hand) => w.draw_candidates(hand)).map((k) => w.slots[k].id);
+  out.wings_worn = { slots: wing_slots, drawable: reachable };
+  if (wing_slots.length !== 2) fail(`Apollo carries ${wing_slots.length} wings, not two`);
+  if (reachable.some((id) => WEAPONS[id].wing)) fail('a wing showed up on the draw wheel: a wing is worn, not drawn');
+
+  // ONE STROKE, ONE HOLD, ONE SLOW DESCENT. He climbs on the beat, the aura hangs
+  // him at the top long enough to draw and loose, then the air lets him down.
+  const f = ap();
+  f.flap();
+  const second = f.flap();          // inside the same beat: refused
+  const climbed = [];
+  for (let k = 0; k < 40; k++) { f.update(hold({})); if (k % 10 === 9) climbed.push(+f.lift.toFixed(2)); }
+  // the top of the stroke, and how long the aura hangs him there
+  let held = 0;
+  while (f.lift < 0.59 && held < 3) { f.update(hold({})); held += WORLD.dt; }
+  const peak = f.lift;
+  let hang = 0;
+  while (f.lift_hold > 0 && hang < 5) { f.update(hold({})); hang += WORLD.dt; }
+  const top = f.lift;
+  for (let k = 0; k < 60; k++) f.update(hold({}));
+  out.wing_ladder = {
+    climb: climbed, peak: +peak.toFixed(2), hang: +hang.toFixed(2),
+    descended: +(top - f.lift).toFixed(2), still_airborne: f.lift > 0.2,
+  };
+  if (second) fail('a second downstroke was available inside the beat');
+  if (!(peak >= 0.58)) fail(`a stroke only lifted him to ${peak.toFixed(2)}`);
+  if (!(hang > 1.4)) fail(`the aura hung him at the top for ${hang.toFixed(2)}s — not enough to draw and loose`);
+  if (!(f.lift < top - 0.05)) fail('he never came down after the hold: that is a jet, not a wingbeat');
+
+  // THE WING AS A GUARD: it takes some of a cut, and less than a board does
+  const hit = (fighter, power = 10) => {
+    fighter.take_hit({ power, dir: 1, stun: 0.0, cut: 'mid' });
+    return +(100 - fighter.hp).toFixed(2);
+  };
+  // a wing covers the opening a committed cut leaves, so the guard test is a
+  // body with its hands in the air, not a body standing still
+  const winged_f = ap();
+  winged_f.hands[0].phase = 'extend';
+  const winged = hit(winged_f);
+  const folded = ap();
+  folded.hands[0].phase = 'extend';
+  folded.wing_beat();
+  const unguarded = hit(folded);
+  const board = new Fighter({ cls: CLASSES[1], x: 0, facing: 1 });
+  board.hand_slot = board.slots.findIndex((s) => s.id === 'aegis');
+  board.hold[0] = { slot: board.hand_slot, state: 'held' };
+  const shielded = hit(board);
+  out.wing_guard = { wing: winged, folded: unguarded, aegis: shielded };
+  if (!(winged < unguarded)) fail('a spread wing took nothing off the blow');
+  if (!(winged > shielded)) fail('a wing blocked as well as a board: it is supposed to let more through');
+
+  // THE BUFFET: a big unarmed line that needs no hand, so it works with the bow
+  const bf = ap();
+  bf.hand_slot = bf.slots.findIndex((s) => s.id === 'solar_bow');
+  bf.hold[0] = { slot: bf.hand_slot, state: 'held' };
+  const foe = new Fighter({ cls: CLASSES[0], x: 1.2, facing: -1 });
+  const swung = bf.wing_beat();
+  let wing_hit = null;
+  for (let k = 0; k < 60 && !wing_hit; k++) {
+    bf.update(hold({}), foe);
+    foe.update(hold({}), bf);
+    wing_hit = resolve(bf, foe);
+  }
+  out.wing_beat = { swung, bow_in_hand: !!bf.slot, hit: !!wing_hit, weapon: wing_hit ? wing_hit.weapon : null };
+  if (!swung) fail('the wings would not beat');
+  if (!wing_hit) fail('a wing buffet at 1.2 m landed nothing');
+  if (wing_hit && wing_hit.weapon !== 'wing_l') fail(`the buffet landed with ${wing_hit.weapon}, not a wing`);
+
+  // THE PLAGUE ARROW: the point is not the payload
+  const shooter = ap();
+  shooter.hand_slot = shooter.slots.findIndex((s) => s.id === 'solar_bow');
+  shooter.hold[0] = { slot: shooter.hand_slot, state: 'held' };
+  shooter.charge = 1;
+  shooter.target = new Fighter({ cls: CLASSES[0], x: 3, facing: -1 });
+  shooter.loose(WEAPONS.solar_bow);
+  const arrow = shooter.pending[0];
+  const victim = new Fighter({ cls: CLASSES[0], x: 0, facing: 1, driven: true });
+  victim.apply_venom(arrow.venom);
+  const before = victim.hp;
+  for (let k = 0; k < 120; k++) victim.update(hold({}));
+  const bled = +(before - victim.hp).toFixed(2);
+  const capped = victim.venom.stacks;
+  victim.apply_venom(arrow.venom);
+  victim.apply_venom(arrow.venom);
+  out.plague = { carried: !!arrow.venom, bled_in_1s: bled, stacks: capped, capped_at: victim.venom.stacks };
+  if (!arrow.venom) fail('the arrow left the bow without its venom');
+  if (!(bled > 1.0)) fail(`the plague took ${bled} hp in a second: it is not a payload`);
+  if (!(capped >= 1)) fail('the first arrow left no venom in the body');
+  if (victim.venom.stacks > arrow.venom.stacks) fail('the plague stacked past its own cap');
+
+  // THE GOLDEN SWORD IS A TWO-HANDER: the back hand is committed to it
+  const gs = ap();
+  const gk = gs.slots.findIndex((s) => s.id === 'golden_sword');
+  gs.hand_slot = gk;
+  gs.hold[0] = { slot: gk, state: 'held' };
+  gs.hold[1] = { slot: gk, state: 'grip' };
+  const two_hand = gs.grip_of(gk).power;
+  const one_hand = gs.grip_of(gk).hands;
+  out.golden = { two_hand_power: +two_hand.toFixed(2), hands: one_hand, locks_off: !!WEAPONS.golden_sword.locks_off };
+  if (one_hand !== 2) fail('the golden sword did not take the back hand');
+  if (!WEAPONS.golden_sword.locks_off) fail('a greatsword that leaves the back hand free is not a greatsword');
+}
+
+// ---- 24. THE WINGS AS GEOMETRY, AND THE SHOVE AS MASS ---------------------
+// There are no lift jets any more: the wing the rules fly on is solved in
+// wings.js, so a beat, a buffet and a guard can be checked without a browser.
+{
+  const ap = (x = 0) => {
+    const f = new Fighter({ cls: CLASSES[3], x, facing: 1, driven: true });
+    f.update(hold({}));
+    return f;
+  };
+  const pose_of = (f, side = -1, lead = 0) => {
+    const pose = wing_pose(f, lead);
+    return { pose, chain: wing_chain(f, pose, side) };
+  };
+
+  // folded on the ground: a worn pair of wings is a compact thing on the back
+  const rest = ap();
+  const f0 = pose_of(rest);
+  out.wings_folded = {
+    open: +f0.pose.open.toFixed(2), span: +f0.chain.span.toFixed(2),
+    wrist: [+(f0.chain.wrist.x - f0.pose.shoulder.x).toFixed(2), +(f0.chain.wrist.y - f0.pose.shoulder.y).toFixed(2)],
+  };
+  if (f0.pose.open > 0.05) fail('Apollo stands with his wings out: nothing folded them');
+  if (!(f0.chain.span < 0.75)) fail(`the folded wing spans ${f0.chain.span.toFixed(2)} m`);
+  if (!(f0.chain.wrist.y > f0.pose.shoulder.y)) fail('the folded wing hangs below the shoulder instead of over the back');
+
+  // the downstroke: the drive peaks, the wing goes below the shoulder, he climbs
+  const fl = ap();
+  const beat = fl.flap();
+  let peak = null, lowest = Infinity;
+  for (let k = 0; k < 30; k++) {
+    fl.update(hold({}));
+    const s = pose_of(fl);
+    lowest = Math.min(lowest, s.chain.wrist.y - s.pose.shoulder.y);
+    if (!peak || s.pose.drive > peak.pose.drive) peak = s;
+  }
+  out.wings_flap = {
+    beat, drive: +peak.pose.drive.toFixed(2), lift: +fl.lift.toFixed(2),
+    wrist_at_bottom: +(peak.chain.wrist.y - peak.pose.shoulder.y).toFixed(2),
+  };
+  if (!beat) fail('the wings would not beat');
+  if (!(peak.pose.drive > 0.6)) fail('a flap never drew a downstroke');
+  if (!(lowest < 0)) fail('the downstroke never took the wing below the shoulder');
+  if (!(fl.lift > 0.02)) fail('the downstroke lifted nothing');
+
+  // the buffet: both wings are thrown forward and across the body
+  const bf = ap();
+  const beaten = bf.wing_beat();
+  let swung = null;
+  for (let k = 0; k < 90; k++) {
+    bf.update(hold({}));
+    const s = pose_of(bf, 1);
+    if (!swung || s.pose.sweep > swung.pose.sweep) swung = s;
+  }
+  const ahead = swung.chain.wrist.x - swung.pose.shoulder.x;
+  out.wings_buffet = { beat: beaten, sweep: +swung.pose.sweep.toFixed(2), wrist_forward: +ahead.toFixed(2) };
+  if (!beaten) fail('the wings would not buffet');
+  if (!(swung.pose.sweep > 0.9)) fail('a buffet never finished its sweep');
+  if (!(ahead > 0.05)) fail('the buffet swept the wing backwards, not across the body');
+
+  // the guard: both hands on a haft, and the near wing covers the flank
+  const gd = ap();
+  gd.hands[0].phase = 'extend';
+  const g = pose_of(gd, 1);
+  out.wings_guard_pose = {
+    guard: g.pose.guard, span: +g.chain.span.toFixed(2),
+    forward: +(g.chain.wrist.x - g.pose.shoulder.x).toFixed(2),
+  };
+  if (g.pose.guard !== 1) fail('a wing did not come across a committed body');
+  if (!(g.chain.wrist.x > g.pose.shoulder.x)) fail('the guard wing sits behind the shoulder');
+
+  // THE SHOVE CARRIES MASS: the heavy chassis keeps his ground
+  const shove = (clsA, clsB) => {
+    const m = new Match(clsA, clsB, null, { level: 1, player_side: 0 });
+    m.brains[0] = { axes: () => zero(), reset() {} };
+    m.brains[1] = { axes: () => zero(), reset() {} };
+    m.a.x = -0.2; m.b.x = 0.2;
+    for (const f of [m.a, m.b]) {
+      f.feet[0].x = f.x - f.facing * 0.14;
+      f.feet[1].x = f.x + f.facing * 0.32;
+    }
+    const a0 = m.a.x, b0 = m.b.x;
