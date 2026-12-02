@@ -499,6 +499,12 @@ export class Fighter {
     // the drawing hand lets go of whatever it was on; a grip is a hand, so it
     // comes off the other blade as part of the reach
     const other = 1 - hand;
+    // IS THIS A DRAW FROM REST? The iai is one motion: an empty hand takes the
+    // sheath and the cut is already leaving it. A hand that swaps steel for steel is
+    // re-arming mid-fight, not drawing — and a belt swap must not pay the iai bonus,
+    // or the whole belt becomes a damage engine (8 rewarded draws a match, 12–0 on
+    // the Apollo cell).
+    const rested = !(this.hold[hand].state === 'held' && this.hold[hand].slot >= 0);
     // a hand that takes its own steel is no longer being told to stay off a haft
     if (hand === 1) this.no_grip = false;
     if (this.hold[other].state === 'grip') { this.hold[other].slot = -1; this.hold[other].state = 'free'; }
@@ -509,7 +515,7 @@ export class Fighter {
     this.hold[hand].state = 'free';
     this.charge = 0;
     this.drawing = {
-      hand, slot: chosen, t: 0,
+      hand, slot: chosen, t: 0, rested,
       total: w.draw * this.body.draw_speed,
       // the hand is still travelling for this long, so the yaw can still choose
       // which sheath it arrives at
@@ -613,7 +619,8 @@ export class Fighter {
       this.hold[other].slot = -1;
       this.hold[other].state = 'free';
     }
-    this.draw_done_at = this.clock;
+    // the iai window opens only for the draw that started from an empty hand
+    this.draw_done_at = d.rested ? this.clock : -99;
   }
 
   // A free hand goes to the haft, and a hand on a weapon that has left the other
@@ -1088,8 +1095,11 @@ export class Fighter {
         if (q && this.hold[hand].slot >= 0) {
           const hq = this.hands[qi];
           if (hq.phase === 'idle') {
+            // THE DRAW IS THE SAME CUT. `begin_cut` already pays the iai bonus for
+            // a cut begun inside 0.20 s of the steel clearing, and this line used to
+            // multiply another 1.2 on top of it: 1.62× on a 26-power sword, not the
+            // 35% the ability says. One draw, one bonus.
             this.begin_cut(hq, q, qi);
-            hq.power *= 1.2;
             this.last_ability = 'iai-draw';
           }
         }
