@@ -16,6 +16,8 @@ const ui_canvas = document.getElementById('ui');
 const boot = document.getElementById('boot');
 const ctx = ui_canvas.getContext('2d');
 const input = new Input();
+// the chemistry readout is a dev view: it is off unless the page is opened with ?chem
+const CHEM_ON = new URLSearchParams(location.search).has('chem');
 
 let world = null;
 let view = { w: 960, h: 540, dpr: 1 };
@@ -180,7 +182,10 @@ function draw() {
   if (scene === 'fight' || scene === 'result') {
     const mid = match ? (match.a.x + match.b.x) / 2 : 0;
     world.update(match, 1 / 60, mid);
-    if (scene === 'fight') UI.draw_hud(ctx, view, match, { help: input.help });
+    if (scene === 'fight') {
+      UI.draw_hud(ctx, view, match, { help: input.help });
+      if (CHEM_ON) draw_chem(ctx, view);
+    }
     else hits = UI.draw_result(ctx, view, match);
   } else if (scene === 'select') {
     world.renderer.setClearColor(0x07090c);
@@ -197,6 +202,35 @@ function draw() {
   }
 
   if (input.help && scene !== 'fight' && scene !== 'select') UI.draw_help(ctx, w, h);
+}
+
+// WHAT THE BODY IS DOING INSIDE. Six numbers per fighter, straight off the
+// kernel: the gland's three species, the two gates they drive, the hydrostatia
+// reading the fascia and vessels are working to, and the two tissue values that
+// reading actually lands on this frame.
+function draw_chem(c, v) {
+  if (!match) return;
+  const lines = (f, tag) => {
+    const t = f.tissue, h = t.hyd, e = t.endocrine;
+    const n = (x) => (Number.isFinite(x) ? x.toFixed(3) : '--');
+    return [
+      `${tag} ${String(f.cls.id).toUpperCase()}   hp ${t.hp().toFixed(1)}   chem steps ${t.chem_steps}`,
+      `  adrenaline ${n(e.hormones.adrenaline)}   cortisol ${n(e.hormones.cortisol)}   endorphin ${n(e.hormones.endorphin)}`,
+      `  tone ${n(e.tone)}   pain_gate ${n(e.pain_gate)}`,
+      `  hydro: pressure ${n(h.pressure)}  compliance ${n(h.compliance)}  tension ${n(h.tension)}  supply ${n(h.supply)}`,
+      `  fascia gain ${n(t.fascia.thoracolumbar.gain)}  compliance ${n(t.fascia.thoracolumbar.compliance)}  vein bias ${n(t.veins.femoral[0].supply_bias)}`,
+    ];
+  };
+  const rows = [...lines(match.a, 'A'), ...lines(match.b, 'B')];
+  c.save();
+  c.font = '12px "IBM Plex Mono", monospace';
+  c.textBaseline = 'top';
+  const y0 = 112;
+  c.fillStyle = 'rgba(0,0,0,0.72)';
+  c.fillRect(10, y0 - 8, 560, rows.length * 15 + 16);
+  c.fillStyle = '#9ef0c0';
+  rows.forEach((line, i) => c.fillText(line, 18, y0 + i * 15));
+  c.restore();
 }
 
 function loop(now) {
@@ -275,6 +309,33 @@ window.__ironbloom = {
     world.resize(view.w, view.h);
   },
   hits() { return hits; },
+  // the same numbers the ?chem overlay draws, as JSON
+  chem() {
+    if (!match) return null;
+    const one = (f) => {
+      const t = f.tissue, h = t.hyd, e = t.endocrine;
+      return {
+        fighter: f.cls.id,
+        hp: t.hp(),
+        chem_steps: t.chem_steps,
+        adrenaline: +e.hormones.adrenaline.toFixed(4),
+        cortisol: +e.hormones.cortisol.toFixed(4),
+        endorphin: +e.hormones.endorphin.toFixed(4),
+        tone: +e.tone.toFixed(4),
+        pain_gate: +e.pain_gate.toFixed(4),
+        pressure: +h.pressure.toFixed(4),
+        compliance: +h.compliance.toFixed(4),
+        tension: +h.tension.toFixed(4),
+        supply: +h.supply.toFixed(4),
+        fascia_gain: +t.fascia.thoracolumbar.gain.toFixed(4),
+        fascia_compliance: +t.fascia.thoracolumbar.compliance.toFixed(4),
+        vein_supply_bias: +t.veins.femoral[0].supply_bias.toFixed(4),
+        x: +f.x.toFixed(3),
+      };
+    };
+    return { a: one(match.a), b: one(match.b), scene, timer: +match.timer.toFixed(2) };
+  },
+  chem_on() { return CHEM_ON; },
   fight() { begin_fight(); },
   // direct pairing for visual checks: duel('persephone', 'apollo')
   duel(a, b) {
