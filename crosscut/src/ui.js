@@ -668,6 +668,8 @@ export function draw_help(ctx, w, h) {
     'and keeps it off (press again to take it back); E with a free hand draws that hand.',
     'A second weapon costs the front one damage and time.',
     'An iaijutsu hand can turn the cut while it travels, and nothing shows on the body.',
+    'His sake-mist eats the shaft: an arrow into the cloud lands at 55%, roots half',
+    'as long and carries no plague. He does not answer a bow with his own — walk in.',
     'X mirror, once: a pure reflect.  B beads, once: a root on the ring.  O crown, once:',
     'a break — stun, stagger and root all let go, and nothing new takes hold for 1.2 s.',
     'A snare pins the feet and leaves the hands; a stagger only costs you speed.',

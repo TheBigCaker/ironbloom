@@ -571,7 +571,11 @@ export class Match {
       if (p.life > 0 && d < 0.12 && travelling) {
         // nothing in this game blocks. A projectile is a line you either cam
         // with your own attack or do not.
-        const power = p.power;
+        // THE MIST EATS THE SHAFT. A body standing in its own cloud is not shot at
+        // the same arm's length as one in clear air: the arrow arrives with half a
+        // head and its root cut down. The plague is not the shaft and rides on.
+        const misted = p.kind === 'arrow' && target.aura === 'mist';
+        const power = misted ? p.power * STORM.mist_arrow.power : p.power;
         // an arrow is a flinch, not a stagger: it must not lock a body out of footwork
         // a projectile is its own kind of line: arrows do not eat the diminishing
         // returns of the thrusts that came before them, and vice versa
@@ -581,13 +585,15 @@ export class Match {
         // the bow's real payload is the root. A snare takes the feet and leaves the
         // hands: he can still cut you while he is pinned, he just cannot walk out.
         const snare = (WEAPONS[p.weapon] || {}).snare;
-        if (landed && snare && !target.ko && target.cc_free <= 0) target.snare = Math.max(target.snare, snare);
+        if (landed && snare && !target.ko && target.cc_free <= 0) {
+          target.snare = Math.max(target.snare, snare * (misted ? STORM.mist_arrow.snare : 1));
+        }
         // the plague goes in with the point and stays after it comes out
-        if (landed && p.venom && !target.ko) target.apply_venom(p.venom);
+        if (landed && p.venom && !target.ko && !(misted && !STORM.mist_arrow.venom)) target.apply_venom(p.venom);
         this.stats.ranged_hits++;
         // a blade that has been thrown is on the ground when it stops
         if (p.kind !== 'arrow') this.loose.push({ id: p.weapon, x: p.x, y: 0, owner: p.owner });
-        this.events.push({ type: 'shot_hit', shot: p, target, power });
+        this.events.push({ type: 'shot_hit', shot: p, target, power, misted });
         this.last_hit = { attacker: p.owner, defender: target, power, cut: 'thrust', tip: { x: p.x, y: p.y }, weapon: p.weapon, ranged: true, kind: p.kind };
         continue;
       }

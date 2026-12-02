@@ -1281,3 +1281,58 @@ no stun, and rolls 0.90 m in the direction away from the throw.
 1.63, the wall standing 49% of the round at a mean life of 10.2 s, eating 91.6 hp of his
 attacks, with 36 cut down and 13 burned. It was a pace-changer that cost her rounds;
 the rules above are what changed that.
+
+### Arrows into the cloud, and what actually locks the archer out
+
+The Susanoo–Apollo cell was 0/24 across both seats. Three arrow-side fixes were
+proposed and measured before one was kept.
+
+**The mist eats the shaft (kept).** `STORM.mist_arrow = { power: 0.55, snare: 0.5,
+venom: false }`, read in `update_shots`: an arrow landing on a body whose aura is
+`mist` arrives at 55% power, roots for half the bow's 1.6 s, and carries no plague.
+The mist is a stance, not a keypress — he is in it whenever the Kusanagi is away, and
+that is 25.6 s of his 26.8 s round (the sword is out 1.2 s), so the rule is on for
+almost every arrow. It costs nothing to the other matchups: Jupiter and Persephone
+never stand in a mist.
+
+**The half-arrow inside 2.2 m (not kept).** Apollo looses 8.5 arrows a round and 4.5
+of them inside 2.2 m, so halving those would be worth ~13 hp and the root on half the
+volleys. It reads well — an arrow at bad-breath range is the wrong tool — but it is a
+global nerf to the weakest titan (36% overall, already 0/12 against the shield), and
+it measured 0/12 on the cell that wanted it while the mist already handles the
+in-close volley.
+
+**Weapon-camming arrows (not kept).** Camming a shot already exists in
+`cam_resolve` (a committed line takes the arrow and wins the bind), but he is only in
+`storm` 1.2 s a round, and making it automatic would be a passive parry, which is the
+one thing the fight is built not to have.
+
+Measured, six seeds, both seats (`node tools/xc-mist-tune.tmp.mjs`, since removed):
+
+| arrows into the mist | Susanoo–Apollo | round length | his strikes |
+|---|---|---|---|
+| full arrow (before) | 0/12 | 26.5 s | 8.9 |
+| 0.55 power, half root, no plague | 0/12 | 32.6 s | 11.6 |
+| 0.35 power, no root, no plague | 0/12 | 32.7 s | — |
+| 0.15 power | 3/12 | 39.8 s | — |
+| arrow deleted entirely | 6/12 | 42.9 s | — |
+
+The mist softens the bow — his matches run 6 s longer, he lands nearly three more cuts a
+match (8.9 → 11.6), and Apollo finishes with 6.1 hp left instead of 16.9 — but it cannot break the
+lockout, because **the bow is not what beats him**. Instrumented damage into Susanoo
+in one round: 156.7 from the golden sword, 29 from arrows, 19 from the plague. With
+every arrow deleted he still only wins half his matches, and by 3 hp. The lockout is
+a melee problem: he is walked to the arena edge (x −3.2) in the opening exchange and
+fights the rest of the round at 0.55–1.16 m, where a 1.62 m sword and a 2.15 m
+naginata are the same length and Apollo's golden sword — 1.42 m, 17 power, backed by
+a 1.35 m buffet that needs no hand — out-trades him 17 cuts to 9.
+
+So the standings after this pass are unchanged: Persephone 72% (26/36), Jupiter 47%
+(17/36), Susanoo 44% (16/36), Apollo 36% (13/36), with the cycle intact and
+Susanoo–Apollo still 0/12 each way. The next lever is not the arrow, it is the
+opening exchange and the ground he gives: his belt policy, his closing distance, or
+what happens when a body is cornered at ±3.2 m.
+
+`Section 30` pins the mist: 10 power into the mist lands at 5.5 with a 0.8 s root and
+no plague; the same arrow into a body in `storm`, or into the archer, lands at 10 with
+1.6 s and the plague, and reports `misted: false`.

@@ -2628,6 +2628,55 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
   }
 }
 
+// ---- 30. THE MIST EATS THE SHAFT, AND THE STORM DOES NOT ------------------
+{
+  // An arrow into the sake-mist arrives at 55% power with half its root; the
+  // plague rides on. The same arrow into clear air — or into the storm, where the
+  // sword is out — lands whole. This is a rule about the CLOUD, not about arrows.
+  const arrow_at = (m, target) => {
+    const shooter = target === m.a ? m.b : m.a;
+    const shots0 = m.stats.ranged_hits;
+    m.shots.push({
+      kind: 'arrow', owner: shooter, x: target.chest.x - 0.6, y: target.chest.y,
+      vx: 30, vy: 0, power: 10, weapon: 'solar_bow', venom: WEAPONS.solar_bow.venom, life: 1,
+    });
+    for (let k = 0; k < 20 && m.stats.ranged_hits === shots0; k++) m.update_shots(dt);
+    const hit = m.events.filter((e) => e.type === 'shot_hit' && e.target === target).pop();
+    return {
+      power: hit ? +hit.power.toFixed(2) : null,
+      misted: !!(hit && hit.misted),
+      snare: +target.snare.toFixed(2),
+      venom: !!target.venom,
+    };
+  };
+
+  const mist_m = new Match(CLASSES[0], CLASSES[3], null, { level: 1, player_side: -1 });
+  mist_m.a.hand_slot = 2;              // the Sakahoko leaves the cloud a mist
+  const mist = arrow_at(mist_m, mist_m.a);
+
+  const clear_m = new Match(CLASSES[0], CLASSES[3], null, { level: 1, player_side: -1 });
+  clear_m.a.hand_slot = 0;             // the Kusanagi turns it to storm
+  const storm = arrow_at(clear_m, clear_m.a);
+  const archer = arrow_at(clear_m, clear_m.b);
+
+  out.mist_arrow = { mist, storm, archer };
+  if (mist.power === null || storm.power === null || archer.power === null) {
+    fail('the mist test arrow never landed');
+  } else {
+    const want = 10 * STORM.mist_arrow.power;
+    if (Math.abs(mist.power - want) > 0.01) fail(`the mist did not eat the arrow: ${mist.power} not ${want}`);
+    if (!mist.misted) fail('the misted arrow did not report the mist');
+    if (Math.abs(mist.snare - 1.6 * STORM.mist_arrow.snare) > 0.02) fail(`the mist did not take half the root: ${mist.snare} s`);
+    if (STORM.mist_arrow.venom && !mist.venom) fail('the mist took the plague as well as the shaft');
+    if (!STORM.mist_arrow.venom && mist.venom) fail('a soaked shaft still carries the plague');
+    if (Math.abs(storm.power - 10) > 0.01) fail(`the storm is eating arrows too: ${storm.power}`);
+    if (storm.misted) fail('a storm body reported itself as mist');
+    if (Math.abs(storm.snare - 1.6) > 0.02) fail(`the storm arrow's root is cut: ${storm.snare} s`);
+    if (!storm.venom) fail('an arrow that never entered the mist lost its plague');
+    if (Math.abs(archer.power - 10) > 0.01) fail(`the archer is in a mist he does not have: ${archer.power}`);
+  }
+}
+
 out.failures = failures;
 console.log(JSON.stringify(out, null, 2));
 process.exit(failures.length ? 1 : 0);
