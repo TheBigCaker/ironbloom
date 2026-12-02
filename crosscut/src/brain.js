@@ -94,6 +94,15 @@ export class Brain {
         a.x = this.walk(self, Math.abs(gap) > 0.12 ? Math.sign(gap) : 0);
         break;
       }
+      case 'wall': {
+        // a wall is a place, not a body: walk to where the steel crosses it and cut
+        const wx = foe.wall_x;
+        if (wx == null) { a.x = this.walk(self, toward); break; }
+        const stand = Math.max(0.35, w.reach * 0.78);
+        const gap = wx - self.x;
+        a.x = this.walk(self, Math.abs(gap) > stand ? Math.sign(gap) : 0);
+        break;
+      }
       case 'space':
       case 'draw':
       case 'retool':
@@ -294,11 +303,13 @@ export class Brain {
       if (hand !== null) this.key(hand === 0 ? 'lh' : 'rh', 0.05);
     }
 
-    if ((this.mode === 'strike' || this.mode === 'strike_far') && idle && self.balanced()) {
+    if ((this.mode === 'strike' || this.mode === 'strike_far' || this.mode === 'wall') && idle && self.balanced()) {
       const w2 = self.weapon;
       const cut = CUTS[this.aim] || CUTS.mid;
       const reach = w2.reach * cut.reach;
-      if (dist <= reach + 0.28) {
+      // a wall is cut from where the steel crosses it, not from where the body is
+      const gap = this.mode === 'wall' && foe.wall_x != null ? Math.abs(foe.wall_x - self.x) : dist;
+      if (gap <= reach + 0.28) {
         if (this.aim === 'thrust') a.le = true;
         if (this.aim === 'overhead') a.rk = true;
         if (this.aim === 'low') a.y = -1;
@@ -435,12 +446,35 @@ export class Brain {
       return;
     }
 
+    // A STRING IS NOT A PERSEPHONE RULE. A body that has already landed this beat of a
+    // run keeps the run: the next blow inside the window is worth more than the one
+    // before it, so the plan is the cut — not a swap, not a retreat, not a hesitation.
+    // Every titan runs this, and it is the same string the wall's chain counts.
+    const run = self.chain_on(foe);
+    if (run > 0 && run < BRAMBLE.chain_len) {
+      const w2 = self.weapon;
+      const live = w2 && w2.type === 'blade' && self.hand_slot >= 0 && !self.drawing
+        && (self.cls.id === 'persephone' || (self.slot && self.slot.joules >= w2.cut));
+      if (live) {
+        this.press = (foe.weapon ? foe.weapon.reach : 0) > w2.reach;
+        this.aim = this.pick_aim(self, foe, dist, w2.reach * 1.05);
+        this.mode = dist <= w2.reach * (this.press ? 1.15 : 1.02) ? 'strike' : 'strike_far';
+        return;
+      }
+    }
+
     const swap = this.retool(self, dist);
     if (swap !== null && swap !== self.hand_slot) {
       this.want = swap;
       this.mode = 'retool';
       return;
     }
+
+    // THE SEED IS THE TARGET. A bramble he can finish inside a string is not a shield,
+    // it is her seed: cut it down and she does not plant again this match. So it is
+    // worth more than the body behind it — for every titan, not only for her, and it
+    // is the same three-blow string that does the work.
+    if (this.siege_want(self, foe, dist)) { this.mode = 'wall'; return; }
 
     // a body in draw is a body that cannot answer
     const punish = foe.drawing || foe.sheathe_t > 0 || foe.stun > 0.1;
@@ -578,6 +612,19 @@ export class Brain {
       if (!best || w.harvest > best.h) best = { i, h: w.harvest };
     });
     return best ? best.i : null;
+  }
+
+  // A WALL HE CAN FINISH IS HER SEED. Any blade in the belt can string a bramble, and
+  // three blows is all a low one takes — so the wall is the target when it is inside
+  // that string and it is the nearer thing. A body inside the steel still comes first.
+  siege_want(self, foe, dist) {
+    if (foe.wall_x == null || foe.wall_hp == null || foe.wall_lost) return false;
+    if (self.drawing || self.sheathe_t > 0 || self.ko || self.hand_slot < 0) return false;
+    const w = self.weapon;
+    if (!w || w.type !== 'blade' || !w.cut) return false;
+    const blow = w.power * 0.8;
+    if (foe.wall_hp > blow * BRAMBLE.chain_len) return false;
+    return Math.abs(foe.wall_x - self.x) <= dist + 0.6;
   }
 
   // Throwing is a range, not a tactic for its own sake: he throws when the foe is

@@ -5,7 +5,7 @@
 // Drawing costs the seconds a real arm needs. A bow needs a held hand, a pilum
 // leaves the hand for good, and neither is free.
 
-import { BODY, WEAPONS, CUTS, WORLD, UNARMED, CAM, TRAITS, STORM, HANDS, THROW, MAX_BELT, CC, PYTHIAN, WING, RAM, BRAMBLE, ANODOS } from './config.js';
+import { BODY, WEAPONS, CUTS, WORLD, UNARMED, CAM, TRAITS, STORM, HANDS, THROW, MAX_BELT, CC, PYTHIAN, WING, RAM, BRAMBLE, ANODOS, seed_tier_of } from './config.js';
 import { Anatomy } from './tissue.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -138,11 +138,10 @@ export class Fighter {
     this.wall_max = null;
     this.wall_chain = 0;    // how deep into his string the standing wall is: the brain burns on it
     this.wall_lost = false;
-    // ANODOS: SHE IS THE SEASON. Six seeds are the year and the tier is which one
-    // is open — turned by the planting, wrapping at six. The other body's open seed
-    // is published by the match, because winter and the longest night are read off
-    // the body across the ring and not off her own.
-    this.seed_tier = 0;
+    // ANODOS: SHE IS THE SEASON. The six seeds are six bands of her own bar, so the
+    // tier is not a counter at all — it is where she is standing on her health. The
+    // other body's open seed is published by the match, because winter and the longest
+    // night are read off the body across the ring and not off her own.
     this.anodos_foe = 0;
     this.hit_chain = null;  // his run on her body: the same string a wall carries
     this.cc_free = 0;       // the crown's held window: no stun, no root
@@ -390,9 +389,11 @@ export class Fighter {
   }
 
   // ANODOS, THE ASCENT. She is the season: six seeds, one year, and the tier says
-  // which seed is open. Read off the body like every other aura and never set by a
-  // key. The first three seeds are hers (the full moon, spring, summer) and the last
-  // three are the weather she brings (fall, winter, no moon).
+  // which seed is open — and it is the bar that says it. Losing health descends the
+  // year toward the longest night; healing climbs back up it, so the bank is not only
+  // repair, it is a way back into spring. Read off the body like every other aura and
+  // never set by a key.
+  get seed_tier() { return seed_tier_of(this.hp / (this.hp_max || 100)); }
   get anodos() { return this.aura === 'anodos' ? this.seed_tier : 0; }
   // What her feet are worth this season: the full moon is a longer stride, winter is
   // a shorter one for whoever is standing across from her.
@@ -409,6 +410,14 @@ export class Fighter {
     if (this.anodos === 3) m += ANODOS.power;
     if (this.anodos_foe === 6) m -= ANODOS.weaken;
     return m;
+  }
+  // THE ATTACKER'S SIDE OF A STRING. The chain lives on the body carrying it, so a body
+  // reads its own count off the other one: no bookkeeping in two places, and a run that
+  // has gone stale reads as nothing by itself.
+  chain_on(foe) {
+    const c = foe && foe.hit_chain;
+    if (!c || c.from !== this || !c.hits) return 0;
+    return (foe.clock - c.at) <= BRAMBLE.chain_window ? c.hits : 0;
   }
 
   // The main hand is holding something that wants both hands on it — a polearm or
