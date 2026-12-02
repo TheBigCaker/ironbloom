@@ -401,7 +401,7 @@ export class Fighter {
     let m = 1;
     if (this.anodos === 1) m += ANODOS.speed;
     if (this.anodos_foe === 5) m -= ANODOS.slow;
-    return m;
+    return Math.max(0.4, m);
   }
   // What her hand is worth: summer lands heavier, and the longest night takes
   // something out of the arm that lands on her.
@@ -409,7 +409,7 @@ export class Fighter {
     let m = 1;
     if (this.anodos === 3) m += ANODOS.power;
     if (this.anodos_foe === 6) m -= ANODOS.weaken;
-    return m;
+    return Math.max(0.2, m);
   }
   // THE ATTACKER'S SIDE OF A STRING. The chain lives on the body carrying it, so a body
   // reads its own count off the other one: no bookkeeping in two places, and a run that

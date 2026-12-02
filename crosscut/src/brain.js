@@ -472,8 +472,7 @@ export class Brain {
 
     // THE SEED IS THE TARGET. A bramble he can finish inside a string is not a shield,
     // it is her seed: cut it down and she does not plant again this match. So it is
-    // worth more than the body behind it — for every titan, not only for her, and it
-    // is the same three-blow string that does the work.
+    // worth more than the body behind it — for every titan, not only for her.
     if (this.siege_want(self, foe, dist)) { this.mode = 'wall'; return; }
 
     // a body in draw is a body that cannot answer
@@ -614,16 +613,30 @@ export class Brain {
     return best ? best.i : null;
   }
 
-  // A WALL HE CAN FINISH IS HER SEED. Any blade in the belt can string a bramble, and
-  // three blows is all a low one takes — so the wall is the target when it is inside
-  // that string and it is the nearer thing. A body inside the steel still comes first.
+  // How many of a weapon's own blows actually fit inside one chain window. A string is
+  // three blows at most and as few as one, and the weapon's cycle says which: a whip
+  // (0.42 s a cut) puts two into 0.6 s, a hammer (0.73 s a cut) cannot put two in. This
+  // is why a hammer never had a three-blow string to spend on a wall in the first place.
+  string_blows(w) {
+    const cycle = (w.windup || 0) + (w.extend || 0) + (w.recover || 0);
+    if (!(cycle > 0)) return 1;
+    return Math.max(1, Math.min(BRAMBLE.chain_len, 1 + Math.floor(BRAMBLE.chain_window / cycle)));
+  }
+
+  // A WALL HE CAN FINISH IS HER SEED. What the wall actually holds is weighed against
+  // what his string actually carries — the blows the window allows, each one 1% heavier
+  // than the last — so a full 55 hp bramble is nobody's three-hit job and a wall he can
+  // really end is the target. A body inside the steel still comes first.
   siege_want(self, foe, dist) {
     if (foe.wall_x == null || foe.wall_hp == null || foe.wall_lost) return false;
     if (self.drawing || self.sheathe_t > 0 || self.ko || self.hand_slot < 0) return false;
     const w = self.weapon;
     if (!w || w.type !== 'blade' || !w.cut) return false;
+    const blows = this.string_blows(w);
     const blow = w.power * 0.8;
-    if (foe.wall_hp > blow * BRAMBLE.chain_len) return false;
+    let carried = 0;
+    for (let i = 0; i < blows; i++) carried += blow * (1 + BRAMBLE.chain_power * i);
+    if (foe.wall_hp > carried) return false;
     return Math.abs(foe.wall_x - self.x) <= dist + 0.6;
   }
 
