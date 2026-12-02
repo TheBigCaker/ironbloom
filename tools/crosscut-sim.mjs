@@ -1866,10 +1866,12 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
 
   // THE STRING THAT KILLS IT LANDS ON HER. Three of his cuts inside the chain window
   // are one run, and the run that takes the wall down comes through the broken bramble:
-  // half of it, capped. Three pokes spread past the window are not a string — only the
-  // last one is still loaded when the wall breaks — so only that one lands.
+  // half of it. Three pokes spread past the window are not a string — only the last one
+  // is still loaded when the wall breaks — so only that one lands. A string is three
+  // blows long and no longer, but there is no ceiling on what those three carry, and
+  // each blow in the run lands 1% heavier and costs her 1% of her steadiness.
   const chain = (() => {
-    const run = (gaps) => {
+    const run = (gaps, power = 8) => {
       const cm = new Match(CLASSES[2], CLASSES[2], null, { level: 1, player_side: 1 });
       cm.a.want_wall = true;
       cm.step(dt, hold({}));
@@ -1878,7 +1880,8 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
       const was = cm.a.hp;
       let t = 0;
       w.t = 0;
-      for (const gap of gaps) { t += gap; w.t = t; cm.wall_struck(w, cm.b, 8); }
+      for (const gap of gaps) { t += gap; w.t = t; cm.wall_struck(w, cm.b, power); }
+      const stagger = +cm.a.stagger.toFixed(3);
       w.hp = 0;
       const n0 = cm.events.length;
       cm.step(dt, hold({}));
@@ -1886,31 +1889,51 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
       return {
         hits: gaps.length,
         e: landed.length,
-        dmg: landed.length ? +landed[0].dmg.toFixed(1) : 0,
+        dmg: landed.length ? +landed[0].dmg.toFixed(2) : 0,
         counted: landed.length ? landed[0].hits : 0,
         lost_hp: +(was - cm.a.hp).toFixed(1),
+        stagger,
+        chain_hits: cm.a.wall_chain,
       };
     };
-    return { string: run([0.3, 0.3, 0.3]), scattered: run([1.0, 1.0, 1.0]) };
+    return {
+      string: run([0.3, 0.3, 0.3]),
+      scattered: run([1.0, 1.0, 1.0]),
+      long: run([0.2, 0.2, 0.2, 0.2, 0.2, 0.2]),
+      heavy: run([0.3, 0.3, 0.3], 20),
+    };
   })();
   out.bramble.chain = chain;
   if (!chain.string || !chain.scattered) fail('the seed did not plant a wall for the chain test');
   else {
     if (chain.string.e !== 1) fail('a string that broke the wall did not land on her');
     if (chain.string.counted !== 3) fail(`only ${chain.string.counted} hits were read as one string`);
-    if (!(chain.string.dmg > 8 && chain.string.dmg <= 12.01)) fail(`the string handed her ${chain.string.dmg} hp`);
+    // 8 + 8.08 + 8.16 = 24.24, halved: 12.12. No cap, so the run's own size is the toll.
+    if (!(chain.string.dmg > 11.9 && chain.string.dmg < 12.3)) fail(`the string handed her ${chain.string.dmg} hp`);
     if (!(chain.string.lost_hp > 5)) fail('the string landed but took nothing off her bar');
+    if (!(chain.string.stagger >= 0.029)) fail(`a three-blow string cost her ${chain.string.stagger} of steadiness`);
     if (chain.scattered.e !== 1) fail('a broken wall with only one live hit did not land it');
     if (!(chain.scattered.dmg <= 4.01)) fail(`three pokes a second apart handed her ${chain.scattered.dmg} hp`);
+    if (chain.long.counted !== 3) fail(`a six-blow run was read as ${chain.long.counted} hits`);
+    if (Math.abs(chain.long.dmg - chain.string.dmg) > 0.02) fail('blows past the third still loaded the string');
+    // three heavy blows is more than the old 24 hp ceiling ever allowed: the length is
+    // what is capped, never the weight
+    if (!(chain.heavy.dmg > 24)) fail(`a heavy three-blow string handed her only ${chain.heavy.dmg} hp`);
   }
 
   // AND THE THRESHOLDS THE BRAIN PLAYS BY ARE BALANCE, SO THEY LIVE IN THE CONFIG
   out.bramble.tuning = {
     hurt: BRAMBLE.hurt, whole: BRAMBLE.whole, thin: BRAMBLE.thin,
     quiet: BRAMBLE.quiet, stand: BRAMBLE.stand, keep: BRAMBLE.keep,
+    chain_len: BRAMBLE.chain_len, chain_power: BRAMBLE.chain_power,
+    chain_stability: BRAMBLE.chain_stability,
   };
   if (!(BRAMBLE.keep > 0)) fail('a harvest floor of nothing lets the last cut kill the seed');
   if (!(BRAMBLE.thin > BRAMBLE.keep)) fail('the thin threshold is at or under the harvest floor');
+  if (BRAMBLE.chain_len !== 3) fail(`a string is ${BRAMBLE.chain_len} blows long, not three`);
+  if (!(BRAMBLE.chain_power > 0)) fail('the string does not get heavier as it runs');
+  if (!(BRAMBLE.chain_stability > 0)) fail('standing behind a string costs her no steadiness');
+  if ('chain_cap' in BRAMBLE) fail('the transfer is capped again: the length is the cap');
 
   // BURNING IT TAKES THE WHOLE WALL AND HANDS THE SEED BACK
   m.bramble_cut(wall, p, WEAPONS.torch);

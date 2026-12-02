@@ -877,13 +877,15 @@ recover) and takes 9 wall hp, so 45 hp of bar is five cuts, ~1.7 s, plus the wal
 the torch draw and the burn — **45 hp of bar per 3 s of work, and a fresh 55 hp wall
 for the trouble.** Over time that is a full heal from any deficit, and a wall that
 never runs out either. The brakes are her 100 hp ceiling (a harvest at a full bar heals
-nothing) and the enemy: in AI play 17 of 20 walls go to his steel and the measured
-yield is 5.8 hp a round, not 45.
+nothing) and the enemy: in AI play 17 of 21 walls go to his steel and the measured
+yield is 4.8 hp a round, not 45.
 
 So a wall is a battery the moment she can disengage and a shield while she cannot, and
 the skill is entirely in the exit: read the string that is going to finish it, draw the
 torch, and take the seed back before it lands. That is the design as chosen — risk and
-window rather than a cost. **What it does not have yet is a price on the window.**
+window rather than a cost. **The window has a price now** (see the chain, below): the
+string that finishes the wall lands on her, and a wall he is already stringing is a
+wall to burn rather than one to eat.
 
 #### The chain comes home
 
@@ -902,28 +904,66 @@ now costs more than the wall: it puts her chest behind it.
 
 The guardrail is that the wall must stay a wall. If every hit passed through, the
 barrier half of the trinket would be gone and the other three jobs with it, so only the
-killing string, only a share of it, and only up to a cap:
+killing string, and only a share of it:
 
 ```js
 // BRAMBLE
-chain_window: 0.6,  // s between consecutive enemy hits for them to be one string
-chain_share: 0.5,   // what share of the string's damage comes through the broken wall
-chain_cap: 24,      // hp: no string, however long, hands her more than this
+chain_window: 0.6,      // s between consecutive enemy hits for them to be one string
+chain_share: 0.5,       // what share of the string's damage comes through the broken wall
+chain_len: 3,           // a string is three blows: the fourth is a cut on a wall already gone
+chain_power: 0.01,      // each blow in the string lands 1% heavier than the one before it
+chain_stability: 0.01,  // and costs her 1% of her steadiness per count
 ```
 
-**Her own cuts never transfer.** A drain that kills the wall is already paid for with
-the seed, and the transfer is only for steel that is not hers. Section 26 pins all of
-it: three of his cuts 0.3 s apart read as one string of 3 hits and hand her a 12 hp
-blow (24 capped, halved); three pokes a second apart read as one live hit and hand her
-4; a wall killed by her own seven cuts transfers nothing.
+**The length is capped at three. The weight of those three is not capped at all.** A
+four-blow run carries the first three and the fourth is a cut on a bramble that is
+already gone — loading six cuts for the break buys three blows' worth and no more. What
+those three *do* carry is what lands: three 8-power cuts hand her 12.12 hp, three
+20-power cuts hand her 30.3, and neither is clamped. That is the difference between "a
+string is three blows long" and "a string is worth 24 hp", and the first one is the
+rule.
 
-Measured over 22 rounds: **4 strings landed, 2.18 hp of chain a round**, 12 hp each on
-**1.25 hits a string** — in AI play her walls mostly die to one heavy cut rather than a
-combo, so the toll is small. That is the rule working as specified rather than the rule
-being weak: a 24 hp single cut is already the whole cap, and a human who strings gets
-the other half of it. A 12 hp blow takes about 6 hp off her bar, because her hp is
-tissue, not a counter. And arrows do not join a string — only steel does; a wall is
-still a shield against the sky.
+**And each blow in the string is heavier than the one before it.** For every count in
+the run the line lands 1% harder (`chain_power`) and costs the body behind the wall 1%
+of its steadiness (`chain_stability`, read as `stagger`) — so the third blow of a run
+is 2% over its printed power and she is 3% less steady while it is live. It is a small
+number on purpose: the string is not meant to be a burst, it is meant to be a thing you
+interrupt. Stand behind a wall and let him load it and the wall is not a defence, it is
+a place to be hit through — and a body that interrupts it does not pay any of this.
+
+**The brain can see the string now.** `Match` publishes `wall_chain` — how many blows of
+a live string the standing wall has taken — and `Brain.reclaim_want` treats it as a
+clock: if his next blow would take the bramble through the harvest floor, the torch
+comes out, whether or not she still has room to eat, and whether or not the wall is
+still above `BRAMBLE.thin`. Burning mid-string is how a combo is denied; the wall that
+dies to the fourth blow is a seed she never sees again.
+
+**Her own cuts never transfer.** A drain that kills the wall is already paid for with
+the seed, and the transfer is only for steel that is not hers.
+
+Section 26 pins all of it: three of his cuts 0.3 s apart read as one string of 3 hits
+and hand her 12.12 hp with 0.03 of stagger on her; three pokes a second apart read as
+one live hit and hand her 4; a six-blow run carries three and no more — 12.12, identical
+to the three-blow case — while three 20-power blows hand her 30.3, past the 24 that used
+to be the ceiling; and a wall killed by her own seven cuts transfers nothing.
+
+Measured over 20 rounds in 9 AI matches (`node tools/crosscut-wall.mjs`): **5 strings
+landed, 2.88 hp of chain a round**, 11.52 hp each on **1.6 hits a string**, and she
+healed **4.8 hp a round** (5.8 before the string had a price — the sample changed with
+the rule, so read that as a direction, not a delta).
+
+The combo-aware rule converts far less often than it reads: **1 of her 4 burns was taken
+while a string was still live on the wall.** That is not the brain being slow, it is the
+arithmetic of the window — a torch draw is 0.30 s and his blows are 0.3 s apart, so a
+two-blow string takes a 55 hp bramble apart in less time than it takes to put the flame
+in her hand. The string is therefore a threat she mostly cannot answer *once it has
+started*, which is precisely why it is a threat: it has to be read before the first blow,
+or the wall is lost. What the brain can do is decline to spend a wall he is already into
+— and it does, which is why the wall's own economics got worse, not better, when the
+string got its price.
+
+A 12 hp blow takes about 6 hp off her bar, because her hp is tissue, not a counter. And
+arrows do not join a string — only steel does; a wall is still a shield against the sky.
 
 This is the same shape as Jupiter's "range": it is not a weapon, it is a thing she owns
 standing in the way, and everything interesting about it — the bank, the lash thrown

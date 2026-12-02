@@ -117,9 +117,11 @@ export const BRAMBLE = {
   // WHAT A BROKEN WALL CONDUCTS. Enemy hits on a wall are a string: each hit within
   // chain_window of the one before it is the same run, and when a run takes the wall
   // down, the run lands on her. Her own cuts are never in the run.
-  chain_window: 0.6,  // s between consecutive enemy hits for them to be one string
-  chain_share: 0.5,   // what share of the string's damage comes through the broken wall
-  chain_cap: 24,      // hp: no string, however long, hands her more than this
+  chain_window: 0.6,      // s between consecutive enemy hits for them to be one string
+  chain_share: 0.5,       // what share of the string's damage comes through the broken wall
+  chain_len: 3,           // a string is three blows long: the fourth is a cut on a wall already gone
+  chain_power: 0.01,      // each blow in the string lands 1% heavier than the one before it
+  chain_stability: 0.01,  // and costs her 1% of her steadiness per count: hiding behind it is a bad plan
 };
 
 // Every weapon is somebody's answer to a specific problem. The trait is what makes
