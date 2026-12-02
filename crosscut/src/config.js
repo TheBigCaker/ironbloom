@@ -124,13 +124,15 @@ export const BRAMBLE = {
   chain_stability: 0.01,  // and costs her 1% of her steadiness per count: hiding behind it is a bad plan
 };
 
-// ANODOS, THE ASCENT. Her aura, and the only one in the game that changes over a
-// fight: six seeds are the year (the six she ate), and the tier says which one is
-// open — one per planting, wrapping at the sixth. The first three seeds are hers
-// and the last three are the weather she brings. It is a stance read off the body,
-// never a key: this is what she IS, the way the cloud is what Susanoo is.
+// ANODOS, THE ASCENT. Her aura, and the only one in the game that moves both ways:
+// the six seeds are the year (the six she ate) and the six seeds are six bands of her
+// health bar. Lose the bar and the year runs on toward the longest night; take it back
+// — a harvest out of the wall, spring growing the bramble under her — and she climbs
+// back up through the seasons. The first three seeds are hers and the last three are
+// the weather she brings. A stance read off the body, never a key, and read off the bar
+// rather than counted, so nothing has to remember a turn.
 export const ANODOS = {
-  turn: 6,         // the year has six seeds and then it is the full moon again
+  turn: 6,         // six bands of the bar, six seeds of the year
   seeds: ['full moon', 'spring', 'summer', 'fall', 'winter', 'no moon'],
   speed: 0.12,     // 1 · full moon: her stride, her weight shift, her side-step
   regen: 1.0,      // 2 · spring: the bramble grows back this much health a second
@@ -139,6 +141,14 @@ export const ANODOS = {
   slow: 0.12,      // 5 · winter: the body across from her walks this much slower
   weaken: 0.10,    // 6 · no moon: and its hand lands this much lighter
 };
+
+// Which seed a bar is in. Six equal bands, top-inclusive: a full bar is the full moon,
+// the last drop before the KO is the longest night, and every point of healing walks
+// back up through the year. Healing is therefore not just repair: it is a season.
+export function seed_tier_of(bar) {
+  if (!(bar > 0)) return ANODOS.turn;
+  return Math.max(1, Math.min(ANODOS.turn, ANODOS.turn - Math.ceil(bar * ANODOS.turn) + 1));
+}
 
 // Every weapon is somebody's answer to a specific problem. The trait is what makes
 // it that weapon and not a stat line: it changes how the steel behaves.

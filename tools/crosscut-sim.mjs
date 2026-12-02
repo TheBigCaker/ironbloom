@@ -2,7 +2,7 @@
 // played by the real rules at full speed: bodies, belts, arrows, cams, rounds.
 //
 // node tools/crosscut-sim.mjs
-import { CLASSES, WORLD, CAM, WEAPONS, STORM, HANDS, KEYS, UNARMED, CC, BRAMBLE, ANODOS } from '../crosscut/src/config.js';
+import { CLASSES, WORLD, CAM, WEAPONS, STORM, HANDS, KEYS, UNARMED, CC, BRAMBLE, ANODOS, seed_tier_of } from '../crosscut/src/config.js';
 import { Fighter, resolve } from '../crosscut/src/body.js';
 import { Brain } from '../crosscut/src/brain.js';
 import { simulate, Match, cam_resolve } from '../crosscut/src/match.js';
@@ -1990,54 +1990,45 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
   if (!(c.stun <= 0)) fail('a crown break still took stun inside its window');
 }
 
-// ---- 27. ANODOS: she is the season, and a string does not need a wall ---------
-// Six seeds are the year and the planting turns it. The first three are hers, the
-// last three are the weather she brings, and the whole thing is read off the body
-// (Fighter.anodos) — never pressed, like every other aura in the game.
+// ---- 27. ANODOS: the bar is the year, and every brain runs its combos ---------
+// Six seeds are six bands of her health bar, not a counter: losing the bar descends
+// the year toward the longest night and healing climbs back up it. The first three
+// seeds are hers, the last three are the weather she brings, and the whole thing is
+// read off the body (Fighter.seed_tier) — never pressed, like every other aura.
 {
   out.anodos = { seeds: ANODOS.seeds.slice() };
   if (ANODOS.seeds.length !== ANODOS.turn) fail('the year and the seed list disagree');
 
-  // THE YEAR TURNS ON THE PLANTING. One wall is one seed; burn it and plant again and
-  // the next seed opens; the seventh planting is the second full moon.
-  const year = (() => {
-    const ym = new Match(CLASSES[2], CLASSES[3], null, { level: 1, player_side: 0 });
-    const pf = ym.a;
-    const tiers = [];
-    for (let i = 0; i < 7; i++) {
-      if (!ym.plant_wall(pf)) { tiers.push('none'); break; }
-      tiers.push(pf.seed_tier);
-      ym.bramble_cut(ym.walls.find((w) => w.owner === pf), pf, WEAPONS.torch);
-      ym.step(dt, hold({}));
-    }
-    return tiers;
-  })();
-  out.anodos.year = year;
-  if (year.join(',') !== '1,2,3,4,5,6,1') fail(`the year turned ${year.join(',')}`);
+  // SIX EQUAL BANDS, TOP-INCLUSIVE. A full bar is the full moon, the last drop before
+  // the KO is the longest night, and every point of healing walks back up the year.
+  const bands = [1, 0.99, 5 / 6 + 0.001, 5 / 6, 4 / 6, 3 / 6, 2 / 6, 1 / 6, 0.01, 0]
+    .map((bar) => seed_tier_of(bar));
+  out.anodos.bands = bands;
+  if (bands.join(',') !== '1,1,1,2,3,4,5,6,6,6') fail(`the bar read as the seeds ${bands.join(',')}`);
 
-  // A WALL HE TAKES ENDS THE YEAR. No seed, no next season: the planting is the clock
-  // and the seed is the hand that holds it.
-  const lostYear = (() => {
-    const lm = new Match(CLASSES[2], CLASSES[3], null, { level: 1, player_side: 0 });
-    lm.plant_wall(lm.a);
-    const tier = lm.a.seed_tier;
-    lm.walls.find((x) => x.owner === lm.a).hp = 0;
-    lm.step(dt, hold({}));
-    const after = lm.a.seed_tier;
-    lm.plant_wall(lm.a);
-    return { tier, after, replant: lm.a.seed_tier, walls: lm.walls.length, lost: lm.a.wall_lost };
+  // THE BAR IS THE CALENDAR, AND IT RUNS BOTH WAYS: the same body at full bar, half and
+  // nearly out is three different seasons, and a harvest that takes the bar back up is
+  // a climb back through the year.
+  const calendar = (() => {
+    const f = new Fighter({ cls: CLASSES[2], x: 0, facing: 1, driven: true });
+    const top = f.seed_tier;
+    f.hp = f.hp_max * 0.5; const half = f.seed_tier;
+    f.hp = f.hp_max * 0.1; const low = f.seed_tier;
+    f.hp = f.hp_max; const back = f.seed_tier;
+    return { top, half, low, back };
   })();
-  out.anodos.lost = lostYear;
-  if (!lostYear.lost || lostYear.walls !== 0) fail('his steel did not take the wall in the year test');
-  if (lostYear.after !== lostYear.tier) fail('a wall he cut down turned the year anyway');
-  if (lostYear.replant !== lostYear.tier) fail('a lost seed planted the next season');
+  out.anodos.calendar = calendar;
+  if (calendar.top !== 1 || calendar.half !== 4 || calendar.low !== 6 || calendar.back !== 1) {
+    fail(`the bar read as ${calendar.top}/${calendar.half}/${calendar.low}/${calendar.back}`);
+  }
 
-  // THE SEASON ON THE FEET. The full moon is a longer stride, winter is a shorter one
-  // for the body standing across from her — the same gait, a different season in it.
-  const walk = (tier, foe_tier = 0) => {
+  // THE SEASON ON THE FEET. The full moon is the top of the bar and a longer stride;
+  // winter is a shorter one for the body standing across from her.
+  const walk = (hurt, foe_tier = 0) => {
     const f = new Fighter({ cls: CLASSES[2], x: -2.0, facing: 1, driven: true });
-    f.seed_tier = tier;
+    if (hurt) { f.tissue.damage(hurt, { part: 'chest', side: 0 }); f.hp = f.tissue.hp(); }
     f.anodos_foe = foe_tier;
+    const tier = f.seed_tier;
     const x0 = f.x;
     // the gait the game actually walks with: stick held, feet alternating
     let clock = 0;
@@ -2047,43 +2038,59 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
       f.update(hold({ x: 1, lf: foot === 0, rf: foot === 1 }));
       clock += dt;
     }
-    return +(f.x - x0).toFixed(2);
+    return { metres: +(f.x - x0).toFixed(2), tier };
   };
-  const feet = { full_moon: walk(1), summer: walk(3), winter: walk(3, 5) };
+  const feet = { full: walk(0), hurt: walk(55), winter: walk(55, 5) };
   out.anodos.feet = feet;
-  if (!(feet.summer > 0.5)) fail(`a walking body covered only ${feet.summer} m in two seconds`);
-  if (!(feet.full_moon > feet.summer + 0.1)) fail(`the full moon covered ${feet.full_moon} m, summer ${feet.summer}`);
-  if (!(feet.winter < feet.summer - 0.1)) fail(`winter let a body cover ${feet.winter} m against summer's ${feet.summer}`);
+  if (!(feet.full.metres > 0.5)) fail(`a walking body covered only ${feet.full.metres} m in two seconds`);
+  if (!(feet.hurt.tier > feet.full.tier)) fail('hurting the body did not turn the year');
+  if (!(feet.full.metres > feet.hurt.metres + 0.1)) fail(`the full moon covered ${feet.full.metres} m, a hurt body ${feet.hurt.metres}`);
+  if (!(feet.winter.metres < feet.hurt.metres - 0.1)) fail(`winter let a body cover ${feet.winter.metres} m against ${feet.hurt.metres}`);
 
-  // SPRING IS THE WALL'S SEASON and only the wall's: it grows back what he took, up to
-  // what it was planted with, and no other seed does.
-  const wall_grow = (tier) => {
+  // SPRING IS THE WALL'S SEASON and only the wall's: at the second band of the bar the
+  // bramble grows back what he took, up to what it was planted with, and no other seed
+  // does. Spring is therefore the reward for holding a wall while hurt, which is the
+  // one moment the bank is also asking her to spend it.
+  const hurt_to = (f, frac) => {
+    let guard = 0;
+    while (f.hp / f.hp_max > frac && guard++ < 900) {
+      f.tissue.damage(1, { part: 'chest', side: 0 });
+      f.hp = f.tissue.hp();
+    }
+    return f.seed_tier;
+  };
+  const wall_grow = (frac) => {
     const sm = new Match(CLASSES[2], CLASSES[3], null, { level: 1, player_side: 0 });
-    sm.a.seed_tier = tier;
+    const tier = hurt_to(sm.a, frac);
+    sm.a.wall_lost = false;
     sm.walls.push({ owner: sm.a, x: sm.a.x + 0.62, hp: 30, max: BRAMBLE.hp, t: 0 });
     const w = sm.walls[0];
     const before = w.hp;
     for (let i = 0; i < 60; i++) sm.step(dt, hold({}));
-    return +(w.hp - before).toFixed(2);
+    return { tier, grown: +(w.hp - before).toFixed(2) };
   };
-  const spring = { spring: wall_grow(2), summer: wall_grow(3) };
+  const spring = { spring: wall_grow(0.75), summer: wall_grow(0.55) };
   out.anodos.spring = spring;
-  if (!(spring.spring > 0.4)) fail(`spring grew the wall back ${spring.spring} hp in half a second`);
-  if (Math.abs(spring.summer) > 0.01) fail(`a season that is not spring grew the wall ${spring.summer} hp`);
+  if (spring.spring.tier !== 2) fail(`the spring test sat in seed ${spring.spring.tier}`);
+  if (spring.summer.tier !== 3) fail(`the non-spring test sat in seed ${spring.summer.tier}`);
+  if (!(spring.spring.grown > 0.4)) fail(`spring grew the wall back ${spring.spring.grown} hp in half a second`);
+  if (Math.abs(spring.summer.grown) > 0.01) fail(`a season that is not spring grew the wall ${spring.summer.grown} hp`);
 
   // THE SEASON ON THE HAND. Summer lands heavier; the longest night lands lighter; fall
   // leaves more of the body's footing loose than the blow itself would.
-  const blow = (tier, foe_tier = 0) => {
+  const blow = (bar, foe_tier = 0) => {
     const victim = new Fighter({ cls: CLASSES[3], x: 0, facing: -1, driven: true });
     const hand = new Fighter({ cls: CLASSES[2], x: 0, facing: 1, driven: true });
-    hand.seed_tier = tier;
+    hand.hp = hand.hp_max * bar;
     hand.anodos_foe = foe_tier;
+    const tier = hand.seed_tier;
     const was = victim.hp;
     victim.take_hit({ power: 10, dir: 1, stun: 0.1, cut: 'mid', from: hand });
-    return { dmg: +(was - victim.hp).toFixed(2), stagger: +victim.stagger.toFixed(3) };
+    return { dmg: +(was - victim.hp).toFixed(2), stagger: +victim.stagger.toFixed(3), tier };
   };
-  const hand = { base: blow(1), summer: blow(3), night: blow(1, 6), fall: blow(4) };
+  const hand = { base: blow(1), summer: blow(0.6), night: blow(1, 6), fall: blow(0.4) };
   out.anodos.hand = hand;
+  if (hand.summer.tier !== 3 || hand.fall.tier !== 4) fail(`summer read as seed ${hand.summer.tier}, fall as ${hand.fall.tier}`);
   if (!(hand.summer.dmg > hand.base.dmg * 1.09)) fail(`summer landed ${hand.summer.dmg} against a base ${hand.base.dmg}`);
   if (!(hand.night.dmg < hand.base.dmg * 0.95)) fail(`the longest night still landed ${hand.night.dmg}`);
   if (!(hand.fall.stagger >= ANODOS.stagger - 0.001)) fail(`fall left only ${hand.fall.stagger} of stagger`);
@@ -2123,13 +2130,71 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
   if (!(Math.abs(bsc[2] - 10) < 0.001)) fail(`three blows a second apart were read as one run: ${bsc.join(' / ')}`);
 
   // AND NOBODY ELSE HAS A SEASON ON THEM: the three titans without an aura keep the
-  // multipliers at exactly 1, so the retool did not move their balance.
+  // multipliers at exactly 1.
   const plain = [CLASSES[0], CLASSES[1], CLASSES[3]].map((cls) => {
     const f = new Fighter({ cls, x: 0, facing: 1, driven: true });
     return { id: cls.id, anodos: f.anodos, move: f.move_mul, hit: f.hit_mul };
   });
   out.anodos.plain = plain;
   if (plain.some((p) => p.anodos !== 0 || p.move !== 1 || p.hit !== 1)) fail('a titan without the year has a season on it anyway');
+
+  // EVERY BRAIN RUNS THE STRING IT IS IN. Two landed blows and the third is worth more
+  // than the second, so the plan is the cut — for any titan, and at a range where the
+  // same body would otherwise be swapping the blade for a bow.
+  const combo = (() => {
+    const cm = new Match(CLASSES[0], CLASSES[1], null, { level: 1, player_side: -1 });
+    const self = cm.a, foe = cm.b, brain = cm.brains[0];
+    const k = self.slots.findIndex((s) => s.id === 'kusanagi');
+    self.start_draw(0, k);
+    for (let i = 0; i < 240 && self.drawing; i++) self.update(hold({}), foe);
+    brain.decide(self, foe, 2.6, 1);
+    const cold = brain.mode;
+    foe.hit_chain = { at: foe.clock, hits: 2, from: self };
+    brain.decide(self, foe, 2.6, 1);
+    const live = brain.mode;
+    return { held: self.hand_slot >= 0 && self.weapon.type === 'blade', cold, live, count: self.chain_on(foe) };
+  })();
+  out.anodos.brain_combo = combo;
+  if (!combo.held) fail('the combo test never got a blade into the hand');
+  if (combo.count !== 2) fail(`the attacker read its own string as ${combo.count}`);
+  if (combo.cold === 'strike_far') fail('the control decision was already a strike: the combo test proves nothing');
+  if (combo.live !== 'strike_far') fail(`a live string did not keep the plan on the cut (${combo.live})`);
+
+  // EVERY BRAIN KNOWS WHAT A WALL IS WORTH. A bramble he can finish inside a string is
+  // her seed, not a shield, so the wall becomes the target — and the sample finishes it.
+  const siege = (() => {
+    const sm = new Match(CLASSES[2], CLASSES[1], null, { level: 1, player_side: -1 });
+    sm.plant_wall(sm.a);
+    sm.step(dt);
+    const w = sm.walls.find((x) => x.owner === sm.a);
+    if (!w) return { planted: false };
+    w.hp = 12;
+    sm.step(dt);                       // publish the wall's new health to the other side
+    const jup = sm.b;
+    const k = jup.slots.findIndex((s) => s.id === 'hammer');
+    jup.drawing = null; jup.sheathe_t = 0;
+    jup.hand_slot = k;
+    jup.hold[0] = { slot: k, state: 'held' };
+    jup.hold[1] = { slot: -1, state: 'free' };
+    jup.slots[k].on = 'hand';
+    const dist = Math.abs(sm.a.x - jup.x);
+    sm.brains[1].decide(jup, sm.a, dist, Math.sign(sm.a.x - jup.x));
+    const mode = sm.brains[1].mode;
+    const hp0 = w.hp;
+    let t = 0, gone = false;
+    while (t < 5 && !gone) {
+      sm.step(dt);
+      t += dt;
+      gone = !sm.walls.some((x) => x === w) || w.hp < hp0 - 4;
+    }
+    return { planted: true, mode, started: hp0, after: +w.hp.toFixed(1), gone, lost: sm.a.wall_lost, seconds: +t.toFixed(1) };
+  })();
+  out.anodos.brain_wall = siege;
+  if (!siege.planted) fail('the seed did not plant a wall for the siege test');
+  else {
+    if (siege.mode !== 'wall') fail(`a finishable bramble did not become the target (${siege.mode})`);
+    if (!siege.gone) fail(`nobody finished a 12 hp bramble in five seconds (${siege.after} left)`);
+  }
 }
 
 out.failures = failures;

@@ -997,42 +997,64 @@ her steel and never come in.
 
 She is the season, so her aura is the year. **`ANODOS` is six seeds** — the six she ate
 — and **the tier is which seed is open.** It is a stance read off the body
-(`Fighter.anodos`) and never pressed, the way the storm is read off Susanoo's hand: an
+(`Fighter.seed_tier`) and never pressed, the way the storm is read off Susanoo's hand: an
 aura you have to press is a button, and this one is weather.
 
-It is turned by the one thing that is already her economy: **the planting.** A wall is a
-seed and every planting opens the next one, wrapping at six, so the way to summer is the
-torch — not the clock. That is the whole point: the bank, the reclaim and the aura are
-the same loop. Burn the bramble to take the seed back and the year turns with it; lose
-the wall to his steel and the year stops where it was, because there is no seed left to
-plant.
+**And the six seeds are six bands of her health bar.** The tier is not a counter and
+nothing has to remember a turn: `seed_tier_of(bar)` cuts the bar into six, top-inclusive,
+so a full bar is the full moon and the last drop before the KO is the longest night.
+Losing the bar descends the year; every point of healing climbs back up it. That is the
+point of the shape — the bank, the harvest and the aura are one loop, and the bramble is
+now a *time machine* as well as a battery: eating it does not only move hp, it moves the
+season, so a hurt body that harvests can walk back out of winter and into spring, and a
+body that heals with spring's wall growing can climb further still.
 
-| seed | the year | what it does | where |
-|---|---|---|---|
-| 1 | full moon (pre-season, pre-life) | her stride, weight shift and side-step are 12% faster | `ANODOS.speed` |
-| 2 | spring | the standing bramble grows back 1.0 hp/s, up to what it was planted with | `ANODOS.regen` |
-| 3 | summer | her lines land 12% heavier | `ANODOS.power` |
-| 4 | fall | every blow that lands on a body shakes 0.07 of steadiness loose | `ANODOS.stagger` |
-| 5 | winter | the body across the ring walks 12% slower | `ANODOS.slow` |
-| 6 | no moon (post-season, post-life) | its hand lands 10% lighter | `ANODOS.weaken` |
+| seed | band of her bar | the year | what it does | where |
+|---|---|---|---|---|
+| 1 | 83–100% | full moon (pre-season, pre-life) | her stride, weight shift and side-step are 12% faster | `ANODOS.speed` |
+| 2 | 67–83% | spring | the standing bramble grows back 1.0 hp/s, up to what it was planted with | `ANODOS.regen` |
+| 3 | 50–67% | summer | her lines land 12% heavier | `ANODOS.power` |
+| 4 | 33–50% | fall | every blow that lands on a body shakes 0.07 of steadiness loose | `ANODOS.stagger` |
+| 5 | 17–33% | winter | the body across the ring walks 12% slower | `ANODOS.slow` |
+| 6 | 0–17% | no moon (post-season, post-life) | its hand lands 10% lighter | `ANODOS.weaken` |
 
 The shape is deliberate: **the first half of the year is hers and the second half is
 theirs.** Full moon, spring and summer add to her; fall, winter and no moon take
 something away from whoever is across the ring. One seed at a time, so the year is a
-*position* and not a stat sheet — there is no moment where she has all six at once, and
-the sixth seed is worth less to her than the third was.
+*position on her own body* and not a stat sheet — and being hurt is not only being closer
+to dead, it is the season turning into the one that fights for her.
 
-And each seed is felt somewhere different, because a season should not be a number. The
+Each seed is also felt somewhere different, because a season should not be a number. The
 full moon is on her feet (`Fighter.move_mul`), spring is on the wall and only exists
 while a wall stands, summer is on her hand (`Fighter.hit_mul`), fall is the stagger a
 landed blow leaves behind, and winter and no moon are read *across* the ring: `Match`
-publishes each body's open seed as `anodos_foe`, so a slowed body knows it is standing
-in somebody else's winter.
+publishes each body's open seed as `anodos_foe`, so a slowed body knows it is standing in
+somebody else's winter.
 
-Section 27 pins the year: seven plantings read `1,2,3,4,5,6,1`; a wall he cuts down
-leaves the tier where it was and plants nothing; a full-moon body out-walks a summer one
-by more than 0.1 m over two seconds and a winter body under-walks it by more; spring
-grows the wall back 0.5 hp in half a second and summer grows it none; summer lands 12%
-heavier than a full-moon hand, the longest night lands 10% lighter, fall leaves
-`ANODOS.stagger` of steadiness on the body it touches; and Susanoo, Jupiter and Apollo
-keep both multipliers at exactly 1.
+The one tension worth naming: at 67–83% the year is asking her to hold the wall (spring
+grows it back) at exactly the band where `Brain.bank_want` is asking her to spend it. The
+bank is the way back up the year, and spring is the way to hold what the bank has not
+eaten yet — which is the most interesting decision the aura creates.
+
+#### Strings and walls are not her rules
+
+Every brain runs the same two things the bramble taught (`Brain.decide`):
+
+- **A live string keeps the plan.** `Fighter.chain_on` reads the attacker's own count off
+  the body carrying it, and while that count is under three the brain stays on the cut —
+  no retool, no retreat, no hesitation, even at a range where it would otherwise swap the
+  blade for a bow. That is what makes a combo a combo for Susanoo and Jupiter and Apollo
+  too, and not only for the one with the wall.
+- **A wall he can finish is her seed.** `Brain.siege_want` turns a bramble into the target
+  when a blade in the hand can end it inside three blows and the wall is the nearer thing.
+  It has a mode of its own (`wall`): walk to where the steel crosses it, cut, and the seed
+  is gone for the match. The counterplay is unchanged and now has a name — burn it before
+  he arrives.
+
+Section 27 pins all of it: the six bands read `1,1,1,2,3,4,5,6,6,6`; a body at half bar
+is summer and at a tenth is the longest night, and healing it is the full moon again; a
+full-moon body out-walks a hurt one and a winter body under-walks it; spring grows the
+wall back 0.5 hp in half a second and summer grows it none; summer lands 12% heavier than
+a full-moon hand, the night 10% lighter, and fall leaves `ANODOS.stagger` of steadiness;
+a brain with a live string at 2.6 m stays on the cut instead of swapping to the bow; and
+a 12 hp bramble is targeted and finished inside five seconds.

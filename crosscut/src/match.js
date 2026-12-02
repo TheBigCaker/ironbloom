@@ -358,10 +358,6 @@ export class Match {
     if (!seed || seed.spent || f.wall_lost) return false;
     if (this.walls.some((w) => w.owner === f)) return false;
     seed.spent = true;
-    // THE YEAR TURNS ON THE PLANTING. One wall is one seed and the six seeds are the
-    // year: this planting opens the full moon, the next spring, and the sixth wraps
-    // back to the first. The way to summer is the torch, not the clock.
-    f.seed_tier = (f.seed_tier % ANODOS.turn) + 1;
     const x = f.x + f.facing * BRAMBLE.reach;
     this.walls.push({ owner: f, x, hp: BRAMBLE.hp, max: BRAMBLE.hp });
     this.events.push({ type: 'wall', x, owner: f });
