@@ -12,7 +12,7 @@ Reward: $100, 50 places. Entries close **2026-11-30 12:00 UTC**.
 | Dossier | builds clean: 488,793 bytes (cap 1,572,864) |
 | Caps | game/ 20 entries, 131,441 bytes (max 993 / 50 MiB); index.html 1.9 KB |
 | GitHub repo | https://github.com/TheBigCaker/ironbloom — **live**, not empty |
-| `main` head | `b02ccd9` — *tissue: run the 48-chem into the body — hydrostatia, perfusion, hormones* |
+| `main` contains | `b02ccd9` — *tissue: run the 48-chem into the body — hydrostatia, perfusion, hormones* (run `./finish.sh` for the current head) |
 | `.makefun/owner.json` | committed, wallet `GFL3d6iipgKe8X78TdCVKybYntkqrERAYXvfmRP5Xuxf` |
 
 Verified locally: the game boots with **zero page errors**, the fixed-step loop runs, and a
@@ -36,8 +36,11 @@ The chemistry work, in order:
 | `e64f059` | add the hydrostatia reading (pressure, compliance, tension, supply) |
 | `b02ccd9` | run the 48-chem into the body — hydrostatia, perfusion, hormones |
 
-`./finish.sh` no longer publishes anything. It is a read-only check that fetches `main` and
-prints what is actually there.
+`./finish.sh` no longer publishes anything. It is a read-only check that fetches `main`, prints
+its head and subject, and compares every file on `main` against the working copy by blob hash.
+On the last run it printed `122 files against main: 0 differ`.
+
+This note describes `main` as of `b02ccd9`; run the script for whatever the head is now.
 
 ## The blocker
 
@@ -53,7 +56,9 @@ paid place**". I did not hand-write a session log: a partial or reconstructed on
 
 ## Submitting once transcripts exist
 
-The repo is already on GitHub, so the first step is `bundle`, not a push:
+The repo is already on GitHub, so the first step is `bundle`, not a push. `--commit` below is the
+head of `main` you are submitting — `./finish.sh` prints it; it was `b02ccd9` when this note was
+written.
 
 ```sh
 cd mf/best-two-player-fighting-game-20261129-1200-kit
