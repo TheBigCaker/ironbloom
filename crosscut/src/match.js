@@ -396,7 +396,9 @@ export class Match {
         // an arrow is a flinch, not a stagger: it must not lock a body out of footwork
         // a projectile is its own kind of line: arrows do not eat the diminishing
         // returns of the thrusts that came before them, and vice versa
-        const landed = target.take_hit({ power, dir: Math.sign(p.vx) || 1, stun: 0.05 + power * 0.004, cut: 'thrust', cc: p.kind, from: p.owner });
+        // A FLIGHT IS NOT A STRING. The chain counts steel that lands on the body,
+        // exactly as the wall's does — an arrow is its own line and does not join a run.
+        const landed = target.take_hit({ power, dir: Math.sign(p.vx) || 1, stun: 0.05 + power * 0.004, cut: 'thrust', cc: p.kind, from: p.owner, chain: false });
         // the bow's real payload is the root. A snare takes the feet and leaves the
         // hands: he can still cut you while he is pinned, he just cannot walk out.
         const snare = (WEAPONS[p.weapon] || {}).snare;

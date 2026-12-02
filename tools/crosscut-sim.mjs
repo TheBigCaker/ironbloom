@@ -2164,21 +2164,30 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
   // her seed, not a shield, so the wall becomes the target — and the sample finishes it.
   const siege = (() => {
     const sm = new Match(CLASSES[2], CLASSES[1], null, { level: 1, player_side: -1 });
+    const jup = sm.b;
+    const k = jup.slots.findIndex((s) => s.id === 'hammer');
+    const hold_steel = () => {
+      jup.drawing = null; jup.sheathe_t = 0;
+      jup.hand_slot = k;
+      jup.hold[0] = { slot: k, state: 'held' };
+      jup.hold[1] = { slot: -1, state: 'free' };
+      jup.slots[k].on = 'hand';
+    };
     sm.plant_wall(sm.a);
     sm.step(dt);
     const w = sm.walls.find((x) => x.owner === sm.a);
     if (!w) return { planted: false };
+    // A FULL BRAMBLE IS NOT THREE HAMMER BLOWS. The hammer's cycle is 0.73 s, so only
+    // one of its cuts lands inside a 0.6 s string, and one 26.4 power cut does not take
+    // 55 hp of bramble: the wall is not the target.
+    hold_steel();
+    sm.brains[1].decide(jup, sm.a, Math.abs(sm.a.x - jup.x), Math.sign(sm.a.x - jup.x));
+    const full = sm.brains[1].mode;
+    // a bramble inside one blow of that hammer is his, and now the wall is the target
     w.hp = 12;
     sm.step(dt);                       // publish the wall's new health to the other side
-    const jup = sm.b;
-    const k = jup.slots.findIndex((s) => s.id === 'hammer');
-    jup.drawing = null; jup.sheathe_t = 0;
-    jup.hand_slot = k;
-    jup.hold[0] = { slot: k, state: 'held' };
-    jup.hold[1] = { slot: -1, state: 'free' };
-    jup.slots[k].on = 'hand';
-    const dist = Math.abs(sm.a.x - jup.x);
-    sm.brains[1].decide(jup, sm.a, dist, Math.sign(sm.a.x - jup.x));
+    hold_steel();
+    sm.brains[1].decide(jup, sm.a, Math.abs(sm.a.x - jup.x), Math.sign(sm.a.x - jup.x));
     const mode = sm.brains[1].mode;
     const hp0 = w.hp;
     let t = 0, gone = false;
@@ -2187,11 +2196,18 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
       t += dt;
       gone = !sm.walls.some((x) => x === w) || w.hp < hp0 - 4;
     }
-    return { planted: true, mode, started: hp0, after: +w.hp.toFixed(1), gone, lost: sm.a.wall_lost, seconds: +t.toFixed(1) };
+    return {
+      planted: true, full, mode,
+      blows: { hammer: sm.brains[1].string_blows(WEAPONS.hammer), whip: sm.brains[1].string_blows(WEAPONS.whip) },
+      started: hp0, after: +w.hp.toFixed(1), gone, lost: sm.a.wall_lost, seconds: +t.toFixed(1),
+    };
   })();
   out.anodos.brain_wall = siege;
   if (!siege.planted) fail('the seed did not plant a wall for the siege test');
   else {
+    if (siege.full === 'wall') fail('a full 55 hp bramble was treated as a finishable wall');
+    if (siege.blows.hammer !== 1) fail(`a hammer read as ${siege.blows.hammer} blows in one string`);
+    if (siege.blows.whip !== 2) fail(`a whip read as ${siege.blows.whip} blows in one string`);
     if (siege.mode !== 'wall') fail(`a finishable bramble did not become the target (${siege.mode})`);
     if (!siege.gone) fail(`nobody finished a 12 hp bramble in five seconds (${siege.after} left)`);
   }
