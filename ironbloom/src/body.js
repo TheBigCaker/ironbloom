@@ -1,0 +1,1853 @@
+// The body: eight commanded channels, one simulated weight, a sheath, and hands
+// that can throw or draw a bow.
+//
+// A fighter owns SLOTS, not a weapon. Every slot keeps its own charge, heat, edge.
+// Drawing costs the seconds a real arm needs. A bow needs a held hand, a pilum
+// leaves the hand for good, and neither is free.
+
+import { BODY, WEAPONS, CUTS, WORLD, UNARMED, CAM, TRAITS, STORM, HANDS, THROW, MAX_BELT, CC, PYTHIAN, WING, RAM, BRAMBLE, ANODOS, GRAPPLE, ROLL, roll_line, seed_tier_of } from './config.js';
+import { Anatomy } from './tissue.js';
+
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const V = (x, y) => ({ x, y });
+const len = (v) => Math.hypot(v.x, v.y) || 1e-6;
+const norm = (v) => { const l = len(v); return V(v.x / l, v.y / l); };
+
+function seg_dist(p, a, b) {
+  const abx = b.x - a.x, aby = b.y - a.y;
+  const l2 = abx * abx + aby * aby;
+  if (l2 < 1e-9) return Math.hypot(p.x - a.x, p.y - a.y);
+  let t = ((p.x - a.x) * abx + (p.y - a.y) * aby) / l2;
+  t = t < 0 ? 0 : t > 1 ? 1 : t;
+  return Math.hypot(p.x - (a.x + abx * t), p.y - (a.y + aby * t));
+}
+
+// A step is not the only way out of the way. The lane is the third axis: a body
+// can stand in front of a cut or beside it. The roll is committed — it cannot be
+// steered, cancelled or interrupted, and nothing lands on a body already under it.
+const STRAFE_SPEED = 1.45;
+// A STRAFE is not the lane drift: it is a committed side-step. You lean, then you
+// take the step, and the body is going that way until the foot lands. The lane is
+// the third axis — it is what takes a body out of the air a cut owns.
+const STRAFE_STEP = { time: 0.28, dist: 0.90, cd: 0.50 };
+const LANE_REACH = 0.5;
+
+// The heavy thing goes slower and hurts more; the light thing is a blur and a
+// sting. Both come off the mass, so no weapon needs a second stat line for it.
+function throw_line(w) {
+  if (w.speed) return { kind: 'pilum', speed: w.speed, power: w.power };
+  const speed = THROW.speed * Math.sqrt(THROW.mass_ref / (w.mass || 1.6));
+  return { kind: 'blade', speed, power: clamp(4 + (w.mass || 1) * 6, 8, 26) };
+}
+
+const windup_time = (h, w) => {
+  const cut = CUTS[h.cut] || CUTS.mid;
+  const base = h.nova ? w.nova.windup : w.windup;
+  return base * (0.8 + 0.25 * (1 / (cut.reach || 1)));
+};
+
+export class Fighter {
+  constructor({ cls, name, x, facing = 1, driven = true }) {
+    this.cls = cls;
+    this.body = { ...BODY, ...(cls.body || {}) };
+    this.name = name || cls.name;
+    this.driven = driven;
+    this.facing = facing;
+    this.x = x;
+    this.vx = 0;
+    this.clock = 0;
+
+    this.hip_h = this.body.hip_h;
+    this.crouch = 0;
+    this.lean = 0;
+    this.weight = 0;
+    this.stun = 0;
+    this.stagger = 0;
+    this.snare = 0;     // a root: the feet are pinned, the hands are not
+    this.balance_out = 0;
+    this.still = 0;
+    this.flash = 0;
+    this.hp = 100;
+    this.ko = false;
+
+    this.slots = cls.loadout.map((id) => ({
+      id, joules: WEAPONS[id].joules, heat: 0,
+      edge: WEAPONS[id].edge ?? Infinity, spent: false,
+      // where the thing physically is: the belt, a hand, strapped to an arm, or
+      // worn — a wing is on the body and never leaves it
+      on: WEAPONS[id].wing ? 'wing' : 'sheath',
+    }));
+    // THE HANDS. A fighter does not own "a weapon in hand": each hand has its own
+    // state, and a hand can be on the other hand's weapon.
+    //   free  — nothing in it, and nothing drawn
+    //   held  — its own drawn weapon, from its own draw
+    //   grip  — on the other hand's weapon: the back hand on the haft
+    // `off_slot` is no longer a constant. It is what the off hand actually drew.
+    this.hold = [{ slot: -1, state: 'free' }, { slot: -1, state: 'free' }];
+    this.last_pick = [-1, -1];   // each hand's natural draw, remembered per hand
+    this.want_slot = -1;         // the sheath the last `next` actually asked for
+    this.guarding = 0;           // how much of a blow the board is taking, 0..1
+    this.no_grip = false;        // the back hand has been told to stay off the haft
+    this.wall_cut_intent = false; // this frame, is her steel aimed at her own bramble?
+    this.strafe_move = null;     // a committed side-step, while it lasts
+    this.strafe_cd = 0;
+    // Every titan opens sheathed. The draw is the first beat of the round.
+    if (cls.start_armed) { this.hold[0].slot = 0; this.hold[0].state = 'held'; this.slots[0].on = 'hand'; }
+    // the regalia: one use each, spent for good when it is used
+    this.trinkets = Object.fromEntries((cls.trinkets || []).map((id) => [id, { id, spent: false }]));
+    this.reflect = 0;         // the mirror's held window, in seconds
+    this.want_storm = false;  // the necklace asks the match for its field
+    this.want_eagle = false;  // the bird asks the match for what is lying loose
+    this.silex_armed = false; // the flint, struck: the next line he lands is a point
+    this.steadied = 0;        // the laurel and the lyre: balance held, whatever the feet do
+    this.foresaw = 0;         // Delphi: the next bind is already won
+    this.dropped = [];        // steel this body knocked out of a hand, for the match
+    this.loose_count = 0;     // set by the match: what is on the ground to fetch
+    this.cc = [];             // recent kinds of line, for diminishing returns
+    // Where the board sits in the belt. It is not a hand: it is drawn like
+    // anything else, it can be carried in either hand, and it can be put on the
+    // arm — which is how the hand comes off it and back onto a haft.
+    this.shield_slot = cls.shield_slot ?? -1;
+    // THE WINGS. Two more limbs, and the only ones that are not hands: they lift
+    // him, they take a blow, and the pair beats as one line — a downstroke is
+    // symmetric, so the near wing leads and the far one follows it.
+    const wing_id = (cls.loadout || []).find((id) => WEAPONS[id] && WEAPONS[id].wing);
+    this.wings = !!wing_id;
+    this.wing_line = wing_id ? {
+      side: 0, phase: 'idle', t: 0, cut: null, nova: false, throw: false, hasHit: false,
+      tip: V(0, 0), dir: V(1, 0), elbow: 0, weapon: wing_id, slot: -1, wing: true,
+    } : null;
+    this.lift = 0;          // how far off the ground the wings have him
+    this.lift_vy = 0;       // units/s of climb (positive) or drop (negative)
+    this.lift_hold = 0;     // the aura's hang at the top of a stroke
+    this.flap_cd = 0;       // s until the next downstroke is available
+    this.wing_cd = 0;       // the wings folded by a buffet, recovering
+    this.venom = null;      // the plague the plague-arrows left in him
+    // the two movements the body did not have: across the ring, and the roll
+    this.lane = 0;          // −1..1, the axis perpendicular to the cut
+    this.roll = null;       // { t, total, dir, dist } while committed
+    this.drag = null;       // { t, total, dir, dist } while a hook has hold of him
+    this.roll_cd = 0;
+    this.want_wall = false; // Persephone asks the match to plant
+    // the bramble: where her standing wall is (it grows its own vines), and
+    // whether the pomegranate has been lost — a wall an enemy takes down is not a
+    // wall she gets to grow again this round
+    this.wall_x = null;
+    this.wall_hp = null;    // what the bank holds: read by the brain, drained by her steel
+    this.wall_max = null;
+    this.wall_chain = 0;    // how deep into his string the standing wall is: the brain burns on it
+    this.wall_lost = false;
+    // THE GRAPPLE. A hand can reach for the body instead of the belt: the same
+    // reach a draw is, the same committed movement, and the same contest a cut has
+    // — except the line it wins lands on the other body's balance, not its tissue.
+    this.grapple = null;      // { hand, phase, t, total, armed, push, gain, held }
+    this.grappled_by = null;  // the body whose hand is on this one
+    this.grapple_broken = false;
+    this.wheel_yaw = 0;       // where the direction control is pointing the hand
+    // ANODOS: SHE IS THE SEASON. The six seeds are six bands of her own bar, so the
+    // tier is not a counter at all — it is where she is standing on her health. The
+    // other body's open seed is published by the match, because winter and the longest
+    // night are read off the body across the ring and not off her own.
+    this.anodos_foe = 0;
+    this.hit_chain = null;  // his run on her body: the same string a wall carries
+    this.cc_free = 0;       // the crown's held window: no stun, no root
+    this.iai_pending = [null, null];
+    this.move = null;
+    this.drawing = null;
+    this.draw_done_at = -99;
+    this.sheathe_t = 0;
+    this.draw_flash = 0;
+    this.iai_flash = 0;
+    this.nova_flash = 0;
+    this.blocked_flash = 0;
+    this.last_ability = null;
+
+    this.charge = 0;             // bow tension 0..1
+    this.pending = [];           // shots and thrown weapons waiting for the world
+
+    // feet live in WORLD x. A step moves a foot; the mass then follows the stance.
+    // Storing them as offsets from the pelvis is what makes a step unable to travel.
+    this.feet = [
+      { side: -1, x: x + (facing > 0 ? -0.14 : 0.14), y: 0, planted: true, lift: 0, buck: 0 },
+      { side: 1, x: x + (facing > 0 ? 0.32 : -0.32), y: 0, planted: true, lift: 0, buck: 0 },
+    ];
+    this.hands = [0, 1].map((side) => ({
+      side, phase: 'idle', t: 0, cut: null, nova: false, throw: false, hasHit: false,
+      tip: V(0, 0), dir: V(1, 0), elbow: 0, weapon: cls.loadout[0], slot: 0,
+    }));
+    this.knees = [0, 0];
+    this.elbows = [0, 0];
+    this.parts = null;
+    this.idle_t = 0;
+    this.target = null;
+    this.reversal = 0;      // won a cam: the next cut is the answer
+    this.cammed = 0;        // lost a cam: this frame's blade was turned
+    this.cams = 0;
+
+    // the body is tissue: bone, muscle strands, fascia, nerves, vessels, glands.
+    // Movement is driven through them, not around them.
+    this.tissue = new Anatomy(this.body, this.cls);
+    this.hp = this.tissue.hp();          // the bar IS the body's tissue health
+    this.hp_max = this.hp;               // what a harvest can give back up to
+    this.last_act = null;
+  }
+
+  // ---------- what is in the hands -----------------------------------------
+  // The main hand's draw. It stays the camera's and the HUD's idea of "the
+  // weapon", and it is now only half of what the hands are doing.
+  get hand_slot() { return this.hold[0].slot; }
+  set hand_slot(v) {
+    const i = v == null ? -1 : v;
+    this.hold[0].slot = i;
+    this.hold[0].state = i >= 0 ? 'held' : 'free';
+    if (i >= 0) {
+      this.slots[i].on = 'hand';
+      this.last_pick[0] = i;
+      if (this.hold[1].slot === i && this.hold[1].state !== 'grip') { this.hold[1].slot = -1; this.hold[1].state = 'free'; }
+    }
+  }
+  // what the off hand is holding itself — never the main blade, and never a grip
+  get off_slot() { return this.hold[1].state === 'held' ? this.hold[1].slot : -1; }
+  set off_slot(v) {
+    const i = v == null ? -1 : v;
+    this.hold[1].slot = i;
+    this.hold[1].state = i >= 0 ? 'held' : 'free';
+    if (i >= 0) { this.slots[i].on = 'hand'; this.last_pick[1] = i; }
+  }
+
+  get slot() { return this.hand_slot >= 0 ? this.slots[this.hand_slot] : null; }
+  get weapon() { return this.slot ? WEAPONS[this.slot.id] : UNARMED; }
+  get weapon_id() { return this.slot ? this.slot.id : 'empty'; }
+  get gripping() { return this.hold[1].state === 'grip'; }
+
+  // Which slot a cut from this hand is made with. A hand holding its own weapon
+  // uses it; a hand on the other's weapon, or free, feeds the main line.
+  slot_for_hand(i) {
+    const h = this.hold[i];
+    if (h.state === 'held' && h.slot >= 0) return h.slot;
+    return this.hand_slot;
+  }
+
+  // HOW HEAVY IT FEELS. Not the mass: the moment of inertia about the hand, which
+  // is mass times the square of where that mass actually balances. A 2.6 kg hammer
+  // balanced at 0.78 of its length is 25× the heft of a 1.6 kg sword balanced at
+  // 0.16, and that ratio is why a hammer is a commitment and a sword is a
+  // conversation. Normalised to the Kusanagi and compressed by a fourth root, so
+  // the number orders weapons without making the hammer unusable.
+  heft_of_weapon(w) {
+    if (!w || !w.mass) return 1;
+    const inertia = w.mass * Math.pow((w.pob ?? 0.15) * w.reach, 2);
+    return Math.pow(inertia / HANDS.heft_ref, 0.25);
+  }
+  heft_of(slotIdx) { return slotIdx >= 0 ? this.heft_of_weapon(WEAPONS[this.slots[slotIdx].id]) : 1; }
+
+  // How many hands are actually on a weapon: 0, 1 or 2. Never stored — a grip that
+  // is not on the steel at the moment of the cut is not a grip.
+  hands_on(slotIdx) {
+    if (slotIdx == null || slotIdx < 0) return 0;
+    let n = 0;
+    if (this.hold[0].state === 'held' && this.hold[0].slot === slotIdx) n++;
+    if ((this.hold[1].state === 'held' || this.hold[1].state === 'grip') && this.hold[1].slot === slotIdx) n++;
+    return n;
+  }
+
+  // IS THERE STEEL LEFT BESIDES THIS? Jupiter throws whatever is in his hand —
+  // that is his kit — but a fighter who throws the belt empty has nothing left but
+  // the board, and a 9 power shield is not a plan. One steel edge always stays for
+  // the clinch; the board stays a board.
+  spare_steel(k) {
+    return this.slots.some((s, i) => i !== k && !s.spent && !WEAPONS[s.id].shield && !WEAPONS[s.id].wing);
+  }
+
+  // The board on the arm. A shield is strapped, not gripped: the hand that carries
+  // it can still take a haft, and the arm still takes the front of a blow.
+  get strap_slot() {
+    const k = this.shield_slot;
+    if (k < 0) return -1;
+    const w = WEAPONS[this.slots[k].id];
+    if (!w || !w.strap) return -1;
+    return this.slots[k].on === 'arm' ? k : -1;
+  }
+
+  // THE GRIP. The off hand is the power hand: the one that puts weight into a cut.
+  // One hand on the haft is not half a weapon, it is a weapon held by the wrong end
+  // of the staff.
+  //   both hands       1.00 — the guide steers, the driving hand delivers
+  //   driving hand      one_hand — a shorter lever, still a cut
+  //   steering hand     one_hand × guide_scale — it cannot deliver on its own
+  // and a board strapped to the off arm while both hands are on the haft is a third
+  // thing: the driving hand works with 3.4 kg on its forearm.
+  grip_of(slotIdx) {
+    const s = slotIdx == null ? -1 : slotIdx;
+    const w = s >= 0 ? WEAPONS[this.slots[s].id] : UNARMED;
+    if (!w || !w.two_hand || s < 0) return { power: 1, slow: 1, both: false, hands: s >= 0 ? 1 : 0 };
+    const hands = this.hands_on(s);
+    if (hands >= 2) {
+      if (this.strap_slot >= 0) return { power: HANDS.strap.power, slow: HANDS.strap.slow, both: true, hands: 2, strap: true };
+      return { power: 1, slow: 1, both: true, hands: 2 };
+    }
+    // a head-heavy weapon loses more than a balanced one when the back hand goes
+    const one = (w.one_hand ?? HANDS.one_hand)
+      * clamp(1 - HANDS.one_heft * (this.heft_of_weapon(w) - 1), 0.55, 1.15);
+    const in_power = this.hold[1].state === 'held' && this.hold[1].slot === s;
+    return {
+      power: in_power ? one : one * HANDS.guide_scale,
+      slow: in_power ? 1.04 : 1.14,
+      both: false, hands: 1, power_hand: in_power,
+    };
+  }
+
+  // THE OFF-HAND TAX. A second weapon in the other hand is weight the swing has to
+  // carry: it costs the cut its top end, and a heavy one costs it time. One formula
+  // over mass and reach. The pairs change; the physics does not.
+  off_load() {
+    const off = this.off_slot;
+    if (off < 0) return 0;
+    const w = WEAPONS[this.slots[off].id];
+    if (!w) return 0;
+    // mass, length, and where that mass sits: a hammer head out at the end of an
+    // arm is not the same load as a shield held against the shoulder
+    return w.mass * clamp(w.reach / 1.2, 0.5, 1.6) * (0.70 + 0.60 * (w.pob ?? 0.15));
+  }
+  off_tax(slotIdx) {
+    if (slotIdx == null || slotIdx < 0) return 0;
+    if (this.hands_on(slotIdx) > 1) return 0;      // both hands on this one
+    const off = this.off_slot;
+    if (off < 0 || off === slotIdx) return 0;
+    return Math.min(HANDS.tax.cap, HANDS.tax.base + HANDS.tax.k * Math.sqrt(this.off_load()));
+  }
+
+  // The draws a hand can actually reach: the belt minus what is spent, minus what
+  // the other hand is holding, minus what this hand is not allowed to take.
+  draw_candidates(hand) {
+    const other = 1 - hand;
+    const off_ok = this.cls.off_pick;
+    const out = [];
+    this.slots.forEach((s, k) => {
+      if (s.spent) return;
+      if (WEAPONS[s.id].wing) return;   // a wing is worn, not drawn
+      if (this.hold[other].state === 'held' && this.hold[other].slot === k) return;
+      if (hand === 1 && off_ok && !off_ok.includes(s.id)) return;
+      // a bow is loosed by the hand that reads the charge, and that is the main one
+      if (hand === 1 && WEAPONS[s.id].type === 'bow') return;
+      // and a haft is driven by the front hand: a two-hander drawn into the back
+      // hand locks BOTH hands out of the fight (the front one is locked by the
+      // haft, the back one by its own blade), which is a deadlock, not a stance
+      if (hand === 1 && WEAPONS[s.id].locks_off) return;
+      out.push(k);
+    });
+    return out;
+  }
+  default_slot(hand) {
+    const cand = this.draw_candidates(hand).filter((k) => !this.holstered(k));
+    if (!cand.length) return -1;
+    // what this hand reaches for when nothing is asking it to reach anywhere else
+    if (hand === 0 && this.cls.main_first) {
+      const k = this.slots.findIndex((s) => s.id === this.cls.main_first && !s.spent);
+      if (cand.includes(k)) return k;
+    }
+    if (hand === 1 && this.cls.off_first) {
+      const k = this.slots.findIndex((s) => s.id === this.cls.off_first && !s.spent);
+      if (cand.includes(k)) return k;
+    }
+    const last = this.last_pick[hand];
+    const pick = cand.includes(last) ? last : cand[0];
+    // THE FRONT HAND REACHES FOR A WEAPON, NOT FOR THE BOARD. A shield is the other
+    // arm's business, and swinging one at a body is what a fighter does when the
+    // belt has nothing left on it. This used to hand Jupiter his own aegis as a
+    // main-hand weapon, so the anvil fought the whole clinch with 9 power of board.
+    if (hand === 0 && WEAPONS[this.slots[pick].id].shield) {
+      const steel = cand.find((k) => !WEAPONS[this.slots[k].id].shield);
+      if (steel != null) return steel;
+    }
+    return pick;
+  }
+  // The wheel. The yaw does not pick from a menu: it is the direction the hand is
+  // already travelling, and the belt arranges itself along it.
+  wheel_pick(hand, yaw) {
+    const cand = this.draw_candidates(hand);
+    if (!cand.length) return -1;
+    const t = (clamp(yaw || 0, -1, 1) + 1) / 2;
+    return cand[Math.round(t * (cand.length - 1))];
+  }
+  get nova_ready() {
+    const w = this.weapon;
+    return !!(w.nova && this.slot && this.slot.joules >= w.nova.cost && this.hands_idle && !this.drawing);
+  }
+  get hands_idle() { return this.hands.every((h) => h.phase === 'idle'); }
+  // Every limb that can own a line of air: the two hands, plus the wings if the
+  // body has them. A wing is not a hand and is never drawn, but it is a line.
+  get limbs() { return this.wing_line ? this.hands.concat(this.wing_line) : this.hands; }
+
+  // The cloud he carries is one thing with two states. A sword out turns it to
+  // storm; a sheath, the naginata or the bow leaves it the sake-mist. It is read
+  // off the hand, so it can never be set by a key or left stale by a swap.
+  get aura() {
+    // Apollo's is the Pythian light, and unlike the others it is not a stance he
+    // takes: it is on him whatever is in his hand.
+    if (this.cls.aura_id) return this.cls.aura_id;
+    // Jupiter's is the spark, and it only exists in an empty hand: steel grounds
+    // the charge. Susanoo's is the cloud, in its two states.
+    if (this.cls.spark) return this.slot ? 'none' : 'spark';
+    if (!this.cls.storm) return 'none';
+    const w = this.slot ? WEAPONS[this.slot.id] : null;
+    return w && w.storm ? 'storm' : 'mist';
+  }
+
+  // ANODOS, THE ASCENT. She is the season: six seeds, one year, and the tier says
+  // which seed is open — and it is the bar that says it. Losing health descends the
+  // year toward the longest night; healing climbs back up it, so the bank is not only
+  // repair, it is a way back into spring. Read off the body like every other aura and
+  // never set by a key.
+  get seed_tier() { return seed_tier_of(this.hp / (this.hp_max || 100)); }
+  get anodos() { return this.aura === 'anodos' ? this.seed_tier : 0; }
+  // What her feet are worth this season: the full moon is a longer stride, winter is
+  // a shorter one for whoever is standing across from her.
+  get move_mul() {
+    let m = 1;
+    if (this.anodos === 1) m += ANODOS.speed;
+    if (this.anodos_foe === 5) m -= ANODOS.slow;
+    return Math.max(0.4, m);
+  }
+  // What her hand is worth: summer lands heavier, and the longest night takes
+  // something out of the arm that lands on her.
+  get hit_mul() {
+    let m = 1;
+    if (this.anodos === 3) m += ANODOS.power;
+    if (this.anodos_foe === 6) m -= ANODOS.weaken;
+    return Math.max(0.2, m);
+  }
+  // THE ATTACKER'S SIDE OF A STRING. The chain lives on the body carrying it, so a body
+  // reads its own count off the other one: no bookkeeping in two places, and a run that
+  // has gone stale reads as nothing by itself.
+  chain_on(foe) {
+    const c = foe && foe.hit_chain;
+    if (!c || c.from !== this || !c.hits) return 0;
+    return (foe.clock - c.at) <= BRAMBLE.chain_window ? c.hits : 0;
+  }
+
+  // The main hand is holding something that wants both hands on it — a polearm or
+  // a bow — so the other hand is not a second weapon while it is out. This is a
+  // per-weapon flag, not a rule about `two_hand`: the Kusanagi is two-handed and
+  // still leaves the left hand free, because the second blade is the whole belt.
+  get off_hand_locked() {
+    // A haft or a bow is not held with the second hand free: the back hand is on
+    // the shaft, so it is not also a weapon. A sword or a hammer does not lock —
+    // it takes the second hand when the hand is free and pays for it when it is not.
+    if (this.slot && WEAPONS[this.slot.id].locks_off) return true;
+    if (this.off_slot < 0 || this.hand_slot === this.off_slot) return false;
+    return !!(WEAPONS[this.slots[this.off_slot].id].locks_off);
+  }
+
+  // There is no block. Defence is a cam: an attacking line that owns the air the
+  // other line needs. See cam_resolve() in match.js.
+  cam_score(h) {
+    const tr = TRAITS[h.weapon] || {};
+    // a second sword is the extra weapon and the harder cam: Susanoo carries a
+    // penalty, Jupiter's board carries a bonus. And a handier weapon owns the
+    // inside more easily: the same line, arrived at sooner.
+    const heft = this.heft_of_weapon(WEAPONS[h.weapon]);
+    return (CAM[h.cut] || 1) * (h.power || 1) * (tr.cam || 1) * (this.cls.cam_mult ?? 1)
+      * clamp(1 + HANDS.heft_cam * (1 - heft), 0.90, 1.08);
+  }
+
+  // ---------- derived frame -------------------------------------------------
+  // THE HIPS, WHICH A LIFTED BODY STILL HAS. A hoverer is not out of the world: the
+  // wings take the chest and head above a ground cut, but the legs hang at the height
+  // a blade already travels through, and that is what a body underneath him can cut.
+  get hip() {
+    return V(this.x, this.hip_h - this.crouch + this.lift);
+  }
+  get chest() {
+    const hip = V(this.x, this.hip_h - this.crouch + this.lift);
+    // per-class proportions: a tall chassis has a longer torso than a stout one
+    const torso = this.body.torso;
+    return V(hip.x + Math.sin(this.lean) * torso * this.facing,
+             hip.y + Math.cos(this.lean) * torso);
+  }
+  get head() {
+    const c = this.chest;
+    const neck = this.body.neck + this.body.head_r;
+    return V(c.x + Math.sin(this.lean) * neck * this.facing,
+             c.y + Math.cos(this.lean) * neck);
+  }
+  support() {
+    const planted = this.feet.filter((f) => f.planted);
+    if (!planted.length) return { lo: this.x - 0.05, hi: this.x + 0.05, any: false };
+    const xs = planted.map((f) => f.x);
+    const plate = this.body.foot_len / 2;
+    return { lo: Math.min(...xs) - plate, hi: Math.max(...xs) + plate, any: true };
+  }
+  load(f) { return clamp(0.5 + this.weight * f.side * 0.5, 0, 1); }
+  com_x() { return this.x + Math.sin(this.lean) * 0.24 * this.facing + this.weight * 0.05; }
+  balanced() {
+    // the laurel is not a better stance, it is a held one: for its two seconds the
+    // body is over its feet even when the feet are still travelling
+    if (this.steadied > 0) return true;
+    const s = this.support();
+    const com = this.com_x();
+    return s.any && com > s.lo && com < s.hi;
+  }
+
+  // ---------- the sheath ----------------------------------------------------
+  // A draw belongs to a HAND, and a hand can be reaching while the other holds
+  // steel. `index` null means the hand's natural pick: where it went last, else
+  // the first thing this hand's side of the belt allows it.
+  start_draw(hand = 0, index = null) {
+    if (this.drawing || this.sheathe_t > 0) return false;
+    if (this.stun > 0 || !this.hands_idle) return false;
+    const chosen = index == null ? this.default_slot(hand) : index;
+    if (chosen < 0) return false;
+    const slot = this.slots[chosen];
+    if (!slot || slot.spent) return false;
+    const w = WEAPONS[slot.id];
+    // the drawing hand lets go of whatever it was on; a grip is a hand, so it
+    // comes off the other blade as part of the reach
+    const other = 1 - hand;
+    // IS THIS A DRAW FROM REST? The iai is one motion: an empty hand takes the
+    // sheath and the cut is already leaving it. A hand that swaps steel for steel is
+    // re-arming mid-fight, not drawing — and a belt swap must not pay the iai bonus,
+    // or the whole belt becomes a damage engine (8 rewarded draws a match, 12–0 on
+    // the Apollo cell).
+    const rested = !(this.hold[hand].state === 'held' && this.hold[hand].slot >= 0);
+    // a hand that takes its own steel is no longer being told to stay off a haft
+    if (hand === 1) this.no_grip = false;
+    if (this.hold[other].state === 'grip') { this.hold[other].slot = -1; this.hold[other].state = 'free'; }
+    if (this.hold[hand].state === 'held' && this.hold[hand].slot >= 0) {
+      this.slots[this.hold[hand].slot].on = 'sheath';
+    }
+    this.hold[hand].slot = -1;
+    this.hold[hand].state = 'free';
+    this.charge = 0;
+    this.drawing = {
+      hand, slot: chosen, t: 0, rested,
+      total: w.draw * this.body.draw_speed,
+      // the hand is still travelling for this long, so the yaw can still choose
+      // which sheath it arrives at
+      retarget: HANDS.wheel.retarget,
+    };
+    this.draw_flash = 1;
+    return true;
+  }
+
+  // THE GRAPPLE IS THE OTHER REACH. A grab is a committed movement of one hand, and
+  // it can only close on a body inside the arm. An empty hand can always take hold;
+  // a hand full of steel only for the chassis built for it, and it holds worse —
+  // the weapon is what the grip costs.
+  grapple_hand(hand = 0) {
+    if (this.ko || this.stun > 0 || this.drawing || this.sheathe_t > 0 || this.grapple) return false;
+    const h = this.hold[hand];
+    if (!h || !this.hands[hand] || this.hands[hand].phase !== 'idle') return false;
+    if (h.state === 'grip') return false;                    // that hand is on a haft
+    if (h.state === 'held' && h.slot >= 0) return !!this.cls.grapple_armed;
+    return true;                                             // an empty hand is universal
+  }
+  begin_grapple(hand = 0) {
+    if (!this.grapple_hand(hand)) return false;
+    const armed = this.hold[hand].state === 'held' && this.hold[hand].slot >= 0;
+    this.grapple = {
+      hand, phase: 'reach', t: 0, total: GRAPPLE.reach_time,
+      armed, push: 0, gain: 0, held: null,
+    };
+    this.last_ability = 'grapple';
+    return true;
+  }
+  // WHAT A HOLD IS WORTH. Not the steel: the hand. Mass is leverage, a body over
+  // its own feet can push, a shaken body cannot, and the direction control is the
+  // weight — leaning into the hold adds pressure, leaning away gives it up.
+  grapple_score() {
+    const armed = this.grapple && this.grapple.armed ? GRAPPLE.armed : 1;
+    const brace = this.balanced() ? 1 : GRAPPLE.brace;
+    const mass = Math.pow(this.body.mass / BODY.mass, 0.5);
+    const push = clamp(this.grapple ? (this.grapple.push || 0) : 0, -1, 1);
+    const lean = Math.max(0.2, 1 + GRAPPLE.shift * push);
+    const shook = 1 - Math.min(0.35, this.stagger * 0.7);
+    return GRAPPLE.power * armed * brace * mass * lean * shook;
+  }
+
+  // A board already on the arm is worn, not on the belt: there is nothing at that
+  // sheath to draw, and a hand that keeps reaching for it never takes a weapon.
+  holstered(k) {
+    const w = k >= 0 ? WEAPONS[this.slots[k].id] : null;
+    return !!(w && w.shield && this.slots[k].on === 'arm');
+  }
+
+  // THE DRAW THE HAND ASKED FOR. `next` cycles the belt, so a hand that wants
+  // the sickle reaches the torch when it wraps — which is how a scepter's answer
+  // became her torch, and how she fought the clinch with a light besides.
+  draw_want(hand = 0) {
+    const want = this.want_slot;
+    if (want == null || want < 0 || want === this.hold[hand].slot) return false;
+    if (this.hold[hand].state === 'grip') return false;
+    return this.start_draw(hand, want);
+  }
+
+  draw_next(hand = 0) {
+    if (this.drawing) return false;
+    const cand = this.draw_candidates(hand).filter((k) => !this.holstered(k));
+    if (!cand.length) return false;
+    const from = this.hold[hand].slot;
+    const at = cand.indexOf(from);
+    const idx = from < 0 || at < 0 ? cand[0] : cand[(at + 1) % cand.length];
+    return this.start_draw(hand, idx);
+  }
+
+  // The steel is out. This is where a two-hander becomes a two-handed weapon: it
+  // does not ask, it takes the other hand with it.
+  settle_draw() {
+    const d = this.drawing;
+    this.drawing = null;
+    if (!d) return;
+    const hand = d.hand;
+    const other = 1 - hand;
+    const w = WEAPONS[this.slots[d.slot].id];
+    this.hold[hand].slot = d.slot;
+    this.hold[hand].state = 'held';
+    this.slots[d.slot].on = 'hand';
+    this.last_pick[hand] = d.slot;
+    if (hand === 0) this.want_slot = -1;   // the reach is done; the want is spent
+    if (w.two_hand) {
+      if (this.hold[other].state === 'free') {
+        this.hold[other].slot = d.slot;
+        this.hold[other].state = 'grip';
+      } else if (this.hold[other].state === 'held') {
+        const ow = WEAPONS[this.slots[this.hold[other].slot].id];
+        // a strapped board does not keep the hand off the haft: the board stays on
+        // the arm, the hand takes the shaft, and the swing carries the weight
+        if (ow && ow.strap) {
+          this.slots[this.hold[other].slot].on = 'arm';
+          this.hold[other].slot = d.slot;
+          this.hold[other].state = 'grip';
+        }
+      }
+    } else if (this.hold[other].state === 'grip') {
+      this.hold[other].slot = -1;
+      this.hold[other].state = 'free';
+    }
+    // the iai window opens only for the draw that started from an empty hand
+    this.draw_done_at = d.rested ? this.clock : -99;
+  }
+
+  // A free hand goes to the haft, and a hand on a weapon that has left the other
+  // hand lets go. This is what keeps the grip honest when a second weapon is
+  // sheathed, thrown, or spent — the hands follow the steel, not the other way.
+  settle_grip() {
+    if (this.drawing || this.sheathe_t > 0) return;
+    const s = this.hold[0].slot;
+    if (s < 0) return;
+    const w = WEAPONS[this.slots[s].id];
+    const other = this.hold[1];
+    if (other.state === 'grip' && other.slot !== s) { other.slot = -1; other.state = 'free'; }
+    // the back hand goes to the haft unless it has been told to stay off it
+    if (this.no_grip) return;
+    if (!w.two_hand || other.state !== 'free') return;
+    // only while both hands are free of a cut: a grip that appears mid-swing would
+    // be a second hand arriving from nowhere
+    if (!this.hands.every((h) => h.phase === 'idle')) return;
+    other.slot = s;
+    other.state = 'grip';
+  }
+
+  // The back hand on a two-handed weapon is a choice, not a rule: this is the
+  // choice. Off the haft it stays off while the front hand works alone; asked
+  // back, it takes the shaft again. (The back hand's own steel is still E.)
+  toggle_grip() {
+    if (this.drawing || this.sheathe_t > 0) return false;
+    const s = this.hold[0].slot;
+    if (s < 0) return false;
+    const w = WEAPONS[this.slots[s].id];
+    if (!w.two_hand) return false;
+    if (this.hold[1].state === 'grip') {
+      this.hold[1].slot = -1;
+      this.hold[1].state = 'free';
+      this.no_grip = true;
+      this.last_ability = 'one_handed';
+      return true;
+    }
+    if (this.hold[1].state === 'free' && this.no_grip) {
+      this.no_grip = false;
+      this.settle_grip();
+      this.last_ability = 'two_hands';
+      return true;
+    }
+    return false;
+  }
+
+  start_sheathe(hand = 0) {
+    if (this.drawing || this.sheathe_t > 0) return false;
+    if (this.hold[hand].slot < 0) return false;
+    if (this.stun > 0 || !this.hands_idle) return false;
+    this.sheathe_hand = hand;
+    this.sheathe_slot = this.hold[hand].slot;
+    // sheathe_slot is the belt index, not the slot object: the old line read `.id`
+    // off a number and threw the moment anything actually put its steel away
+    this.sheathe_t = WEAPONS[this.slots[this.sheathe_slot].id].sheathe;
+    this.charge = 0;
+    return true;
+  }
+
+  // ---------- the regalia ---------------------------------------------------
+  // THE MIRROR. Not a shield and not a block: one held beat that returns whatever
+  // finds him, whole, and then it is gone for the rest of the fight.
+  raise_mirror() {
+    const t = this.trinkets.yata;
+    if (!t || t.spent || this.ko || this.stun > 0 || this.reflect > 0) return false;
+    this.reflect = STORM.mirror_window;
+    this.last_ability = 'mirror';
+    return true;
+  }
+
+  // THE NECKLACE. Once a match, the cloud leaves the body and goes out across the
+  // ring: everyone standing in it is rooted, not stunned. The match resolves the
+  // field, because the field is not about him.
+  use_magatama() {
+    const t = this.trinkets.magatama;
+    if (!t || t.spent || this.ko || this.stun > 0) return false;
+    t.spent = true;
+    this.want_storm = true;
+    this.last_ability = 'magatama';
+    return true;
+  }
+
+  // THE FLINT. Not a shield and not a bolt: the oldest thing the god was ever
+  // pictured holding, the stone oaths were sworn on. Struck once and it stays
+  // lit until a line lands — that line is a point, and the hand it finds lets go.
+  use_silex() {
+    const t = this.trinkets.silex;
+    if (!t || t.spent || this.ko || this.stun > 0 || this.silex_armed) return false;
+    t.spent = true;
+    this.silex_armed = true;
+    this.last_ability = 'silex';
+    return true;
+  }
+
+  // THE CROWN. One break, and it is a break in both senses: whatever has hold of
+  // the body lets go, and for a moment nothing new can take hold of it. It does
+  // not touch the wall — the bramble is her ground, not her state.
+  use_crown() {
+    const t = this.trinkets.crown;
+    if (!t || t.spent || this.ko || this.cc_free > 0) return false;
+    t.spent = true;
+    this.stun = 0;
+    this.stagger = 0;
+    this.snare = 0;
+    this.cc_free = BRAMBLE.crown_free;
+    this.last_ability = 'crown';
+    return true;
+  }
+
+  // THE LAUREL, STRUNG ON THE LYRE. One regalia, because they were never two
+  // separate things: the wreath that kept him steady and the instrument that kept
+  // everyone else steady. For two seconds the body is balanced whatever the feet
+  // are doing, and a shot loosed in that window is a braced shot.
+  use_laurel() {
+    const t = this.trinkets.laurel;
+    if (!t || t.spent || this.ko || this.stun > 0 || this.steadied > 0) return false;
+    t.spent = true;
+    this.steadied = PYTHIAN.steady;
+    this.last_ability = 'laurel';
+    return true;
+  }
+
+  // DELPHI. The oracle does not tell him what will happen; it tells him what the
+  // next line is. The bind he has called is the bind he wins, whatever the steel
+  // says on the day — one bind, and then it is gone.
+  use_delphi() {
+    const t = this.trinkets.delphi;
+    if (!t || t.spent || this.ko || this.stun > 0 || this.foresaw > 0) return false;
+    t.spent = true;
+    this.foresaw = PYTHIAN.oracle;
+    this.last_ability = 'delphi';
+    return true;
+  }
+
+  // THE WINGBEAT. One downstroke, and the body goes up with it. It costs the
+  // wings a beat, so the air has to be taken in rhythm — and a buffet folds them,
+  // which is why a wing strike and a climb are not the same movement.
+  flap() {
+    if (!this.wings || this.ko || this.stun > 0) return false;
+    if (this.flap_cd > 0) return false;
+    if (this.wing_line && this.wing_line.phase !== 'idle') return false;
+    if (this.lift >= WING.peak) { this.lift_vy = 0; this.lift_hold = WING.hold; }
+    else this.lift_vy = WING.climb;
+    this.flap_cd = WING.beat;
+    this.last_ability = 'flap';
+    return true;
+  }
+
+  // THE WING AS A WEAPON. A buffet is a big unarmed line — the wing is a metre
+  // and a half of bone and feather swung by the back — and it needs no hand, so
+  // it is what lets him hold a bow with both hands and still answer a body that
+  // walks inside it. The wings fold to deliver it: the body drops while they work.
+  wing_beat() {
+    const h = this.wing_line;
+    if (!h || h.phase !== 'idle' || this.ko || this.stun > 0 || this.drawing) return false;
+    if (this.wing_cd > 0) return false;
+    h.phase = 'windup'; h.t = 0; h.cut = 'mid'; h.nova = false;
+    h.throw = false; h.hasHit = false; h.power = 1; h.slow = 1;
+    h.dir = norm(V(this.facing, -0.05));
+    h.prev_tip = this.tip_now(h);
+    this.lift_hold = 0;
+    this.lift_vy = -WING.fold;
+    this.wing_cd = WING.buffet.windup + WING.buffet.extend + WING.buffet.recover + WING.buffet.tail;
+    this.last_ability = 'wing_beat';
+    return true;
+  }
+
+  // THE PLAGUE ARROW. Stacks to the arrow's own cap and refreshes its clock.
+  apply_venom(v) {
+    if (!v) return;
+    const stacks = this.venom ? Math.min(v.stacks, this.venom.stacks + 1) : 1;
+    this.venom = { rate: v.rate, stacks, time: v.time };
+  }
+
+  // THE EAGLE. One flight, and it fetches what is lying on the ground: his own
+  // steel back to the hook it came off, or somebody else's, which becomes his.
+  // The match resolves it, because the ground is not about him.
+  use_eagle() {
+    const t = this.trinkets.eagle;
+    if (!t || t.spent || this.ko || this.stun > 0) return false;
+    this.want_eagle = true;
+    this.last_ability = 'eagle';
+    return true;
+  }
+
+  // The bird's landing. A spent hook with this weapon's name on it is his own, and
+  // the hook is filled again. Anything else hangs on the belt as spolia — which is
+  // why throwing first is what pays for a theft.
+  take_loose(id) {
+    const mine = this.slots.find((s) => s.spent && s.id === id);
+    if (mine) { mine.spent = false; mine.joules = WEAPONS[id].joules; mine.on = 'belt'; return 'returned'; }
+    if (this.slots.length >= MAX_BELT) return null;
+    const w = WEAPONS[id];
+    this.slots.push({ id, joules: w.joules, heat: 0, edge: w.edge ?? Infinity, spent: false, on: 'belt', stolen: true });
+    return 'stolen';
+  }
+
+  // ---------- the third axis -----------------------------------------------
+  get rolling() { return !!this.roll; }
+  lane_gap(foe) { return Math.abs(this.lane - ((foe && foe.lane) || 0)); }
+
+  start_strafe(dir) {
+    if (this.strafe_move || this.roll || this.stun > 0 || this.clock < this.strafe_cd) return false;
+    // no lean means the body steps off its lead foot: out of the line it is already on
+    const d = Math.abs(dir || 0) > 0.2 ? Math.sign(dir) : (this.lane > 0.02 ? -1 : 1);
+    this.strafe_move = { t: 0, total: STRAFE_STEP.time, dir: d, dist: STRAFE_STEP.dist, travel: 0 };
+    this.strafe_cd = this.clock + STRAFE_STEP.time + STRAFE_STEP.cd;
+    this.last_ability = 'strafe';
+    return true;
+  }
+
+  start_roll(a) {
+    if (this.roll || this.stun > 0 || this.clock < this.roll_cd) return false;
+    const dir = a && Math.abs(a.x || 0) > 0.1 ? Math.sign(a.x) : this.facing;
+    const line = roll_line(this);
+    this.roll = { t: 0, total: ROLL.time, dir, dist: line.dist };
+    this.roll_cd = this.clock + ROLL.time + ROLL.cd;
+    this.roll_travel = 0;
+    this.vx = 0;
+    this.last_ability = 'roll';
+    return true;
+  }
+
+  // A THROWN BODY ROLLS OUT OF IT. The movement that sent it lands it in a roll the
+  // way a fall does: not a lock to lie in, a floor to travel on. The same roll line
+  // as the body's own, with the direction the throw gave it.
+  roll_out(dir) {
+    // a body already on the floor is on the floor: two throws cannot stack two rolls,
+    // and the second would overwrite the first's clock and travel mid-tumble
+    if (this.ko || this.roll) return false;
+    const line = roll_line(this);
+    this.roll = { t: 0, total: ROLL.time, dir: dir || this.facing, dist: line.dist };
+    this.roll_travel = 0;
+    this.roll_cd = this.clock + ROLL.time + ROLL.cd;
+    this.stun = 0;
+    this.snare = 0;
+    this.stagger = Math.max(this.stagger, 0.10);
+    this.vx = 0;
+    this.last_ability = 'roll_out';
+    return true;
+  }
+
+  // ---------- input ---------------------------------------------------------
+  command(a) {
+    if (this.ko) return;
+    // A flinch does not send a hand back to the sheath. A stun stops NEW commands;
+    // a draw already travelling is committed movement and keeps going. Without
+    // this, a body being hit on the way in never finished a draw at all: Jupiter
+    // spent whole fights empty-handed, stunned, with the hammer still on his belt.
+    if (this.stun > 0) {
+      // THE CROWN IS THE EXCEPTION. A break you cannot press while held is not a
+      // break: it is read here, before the body has its commands back.
+      if (a.crown) this.use_crown();
+      const d = this.drawing;
+      if (d) {
+        d.t += WORLD.dt;
+        if (d.t >= d.total) { this.settle_draw(); this.iai_pending = [null, null]; }
+      }
+      return;
+    }
+    const b = this.body;
+    // WHERE THE DIRECTION CONTROL IS POINTING. The draw wheel reads this: the hand
+    // is aimed while it travels, and the HUD shows where it is pointed.
+    this.wheel_yaw = clamp(a.yaw || 0, -1, 1);
+    // THE GRAPPLE IS PRESSED LIKE A DRAW. One press reaches for the body; a second
+    // lets go. Once the hands are on each other the direction control is not a walk,
+    // it is weight: push in to load the hold, lean back to resist.
+    if (a.grab && !this.grapple) this.begin_grapple(0, a);
+    else if (a.grab && this.grapple) { this.grapple = null; this.grappled_by = null; this.last_ability = 'let_go'; }
+    if (this.grapple && this.grapple.phase === 'grip') {
+      this.grapple.push = clamp((a.x || 0) * this.facing, -1, 1);
+      this.weight = clamp(this.weight + this.grapple.push * 1.2 * WORLD.dt, -1, 1);
+    }
+    // ANODOS ON THE FEET. A season is not a stat sheet: it is a longer or a shorter
+    // stride and a faster or a slower shift of weight, and it is the same mobility
+    // the gait already derives from the leg.
+    const mm = this.move_mul;
+
+    // A SNARE is a root and nothing else: the feet are pinned, the hands are free,
+    // and he can still draw, cut, cam and answer from where he stands. A STAGGER is
+    // not a lock at all — it is weight that has not caught up, and it costs travel
+    // and arm speed without taking the hand away. Neither one is the stun.
+    const rooted = this.snare > 0;
+    // a side-step is committed: the body is going sideways, not forward
+    const sidestep = !!this.strafe_move;
+    // a grip owns the feet: the hold is the movement now, and the direction control
+    // has already been read as weight above
+    const gripped = !!(this.grapple && this.grapple.phase === 'grip');
+    const go = rooted || sidestep || gripped ? 0 : a.x;
+    const footed = 1 - Math.min(0.55, this.stagger * 0.85);
+
+    // ---- side to side, and the roll ---------------------------------------
+    // The stick still owns forward and back. The lane is across the ring: stepping
+    // into it is the only thing that puts a body off a committed line.
+    const sx = rooted ? 0 : (a.sx || 0);
+    if (Math.abs(sx) > 0.2) {
+      this.lane = clamp(this.lane + sx * STRAFE_SPEED * mm * WORLD.dt, -1, 1);
+      this.still = 0;
+    }
+    if (!rooted && (a.roll || a.dodge)) this.start_roll(a);
+    // lean, then step: the stick says which way, the button commits the hips
+    if (!rooted && a.strafe) this.start_strafe(a.sx || a.x);
+
+    // The side-step runs itself, like the roll: the lane is the third axis, and a
+    // committed step is the only thing that takes a body out of the air a cut owns.
+    if (this.strafe_move) {
+      const g = this.strafe_move;
+      g.t += WORLD.dt;
+      const u = clamp(g.t / g.total, 0, 1);
+      const want = g.dir * g.dist * (u * u * (3 - 2 * u));
+      this.lane = clamp(this.lane + (want - g.travel), -1, 1);
+      g.travel = want;
+      this.crouch = Math.max(this.crouch, 0.05);
+      for (const f of this.feet) f.buck = Math.max(f.buck, 0.04);
+      if (g.t >= g.total) this.strafe_move = null;
+    }
+
+    // the hip turns first; the knee and ankle releases arrive on nerve time, and
+    // the force the chassis can put down comes from the stance leg's strands
+    const act = this.tissue.drive(this, a, WORLD.dt);
+    this.last_act = act;
+
+    // Asking to lift a foot asks the body to unload it first. Without this the
+    // stick could never free the foot it is steering, and you could not walk.
+    // The knee is the proximal input: raise the knee and the foot frees. The foot
+    // key also works, for muscle memory, but the knee leads the movement.
+    const lift_req = rooted ? -1 : (a.lf || a.lk) && this.feet[0].planted ? 0 : (a.rf || a.rk) && this.feet[1].planted ? 1 : -1;
+    if (lift_req >= 0 && this.feet[1 - lift_req].planted) {
+      const target = this.feet[1 - lift_req].side;
+      const dir = Math.sign(target - this.weight) || target;
+      this.weight = clamp(this.weight + dir * b.shift_speed * 1.7 * mm * WORLD.dt, -1, 1);
+    } else {
+      const shift = clamp(go, -1, 1) * b.shift_speed * mm * WORLD.dt;
+      this.weight = clamp(this.weight + shift * 1.4, -1, 1);
+    }
+    this.crouch = lerp(this.crouch, a.y < -0.3 ? 0.16 : 0, 0.18);
+    this.lean = lerp(this.lean, clamp(go, -1, 1) * 0.22 + (a.y > 0.3 ? 0.05 : 0) - this.crouch * 0.3, 0.16);
+
+    // signature moves: the stance keys together are the input, the edge of the
+    // pair arms the next cut
+    const mv = (this.cls.moves || []).find((m) => m.keys.every((k) => a[k]));
+    if (mv && this.last_move !== mv) {
+      if (mv.hover) this.flap();
+      else if (mv.wall && this.cls.wall) this.want_wall = true;
+      else { this.move = mv; }
+      this.last_move = mv;
+    }
+    if (!mv) this.last_move = null;
+
+    this.knees[0] = lerp(this.knees[0], a.lk ? 1 : 0, 0.32);
+    this.knees[1] = lerp(this.knees[1], a.rk ? 1 : 0, 0.32);
+    this.elbows[0] = lerp(this.elbows[0], a.le ? 1 : 0, 0.34);
+    this.elbows[1] = lerp(this.elbows[1], a.re ? 1 : 0, 0.34);
+
+    let moved = false;
+    for (let i = 0; i < 2; i++) {
+      const f = this.feet[i];
+      const other = this.feet[1 - i];
+      const want = !rooted && (i === 0 ? (a.lf || a.lk) : (a.rf || a.rk));
+      if (want && f.planted) {
+        // the knee has to release before the foot can leave: that command is still
+        // travelling down the nerve when the key goes down
+        if (other.planted && this.load(f) < 0.30 && act.released[i]) { f.planted = false; f.lift = 0; moved = true; }
+        else if (f.buck <= 0) { f.buck = 0.22; this.weight -= f.side * 0.12; }
+      }
+      if (!f.planted) {
+        f.lift = clamp(f.lift + WORLD.dt / b.lift_time, 0, 1);
+        if (!want) {
+          f.planted = true; f.y = 0;
+          this.weight = lerp(this.weight, f.side * 0.55, 0.4);
+        } else if (f.lift > 0.25) {
+          // THE CORE IDEA: the free limb drags the chassis with it. You do not
+          // steer a body, you move a limb and the mass follows the limb.
+          // The stride is the leg's own geometry — a hip turned to its joint limit
+          // sweeps the foot through leg × sin(hip) in one lift_time — so the speed
+          // falls out of the body instead of being a tuned number. Perfusion only
+          // caps it: a dry leg cannot keep the cadence.
+          const leg = b.thigh + b.shin + b.foot_len * 0.5;   // the foot is a lever too
+          // the stride is the hip's ARTICULATED angle this frame, not a constant:
+          // a stiff tendon or a worn knee shortens the step itself
+          const hip_now = Math.abs(act.leg[i].hip);
+          const stride = (leg * Math.sin(hip_now)) / b.lift_time;
+          // the ankle is the last link: a leg that cannot plantarflex pushes less
+          const push = 0.7 + 0.3 * Math.min(1, act.leg[i].ankle / 0.55);
+          const travel = go * stride * push * Math.min(1, act.force) * footed * mm * WORLD.dt;
+          this.x += travel;
+          f.x += travel * 1.2;
+          f.y = 0.10 + 0.06 * Math.sin(Math.PI * clamp((f.lift - 0.25) / 0.75, 0, 1));
+          // a leg has finite reach: the free foot cannot be left behind forever
+          const split = f.x - this.x;
+          if (Math.abs(split) > 1.1) f.x = this.x + Math.sign(split) * 1.1;
+        }
+      }
+      // a planted stance foot is dragged under the mass: without this the gait is a
+      // 2.6 m split and the chassis reads as doing the splits
+      if (f.planted) {
+        const split = f.x - this.x;
+        if (Math.abs(split) > 1.3) f.x = this.x + Math.sign(split) * 1.3;
+      }
+      if (f.buck > 0) f.buck = Math.max(0, f.buck - WORLD.dt);
+    }
+    if (moved || Math.abs(go) > 0.2) this.still = 0;
+
+    // an airborne foot carries nothing: the mass is on the planted one. Without
+    // this the stick could never unload the foot it is steering.
+    const air = this.feet.filter((f) => !f.planted);
+    if (air.length === 1) {
+      const stance = this.feet.find((f) => f.planted);
+      if (stance) this.weight = lerp(this.weight, stance.side, 0.30);
+    }
+
+    // Standing still, the chassis settles over the stance. While the stick is held
+    // there is no settle at all: the step is the movement, and recentring on the
+    // mean of the feet would walk the body backwards between steps.
+    const planted = this.feet.filter((f) => f.planted);
+    if (planted.length === 2 && this.stun <= 0 && Math.abs(go) < 0.2) {
+      const target = (planted[0].x + planted[1].x) / 2;
+      this.x += clamp(target - this.x, -2.4 * WORLD.dt, 2.4 * WORLD.dt);
+    }
+
+    // A WANTED SLOT IS NOT A CYCLE. `next` used to walk the belt even when the brain
+    // had already named the slot it wanted, so the hand drew whatever came after the
+    // want, found it unmet on arrival and cycled again: a body that never arrives,
+    // standing at her own wall with an empty hand for a whole round. The want wins;
+    // `next` is only for a hand that has no slot in mind.
+    if (a.next) {
+      if (this.want_slot >= 0 && this.want_slot !== this.hold[0].slot) this.start_draw(0, this.want_slot);
+      else if (!this.draw_want(0)) this.draw_next(0);
+    }
+    // the sheath the body was told to reach for, reached for when it can
+    if (this.want_slot >= 0 && this.want_slot !== this.hold[0].slot
+        && this.hands_idle && !this.drawing) {
+      this.start_draw(0, this.want_slot);
+    }
+    if (a.sheathe) this.start_sheathe(0);
+    if (a.mirror) this.raise_mirror();
+    if (a.beads) this.use_magatama();
+    if (a.silex) this.use_silex();
+    if (a.eagle) this.use_eagle();
+    if (a.laurel) this.use_laurel();
+    if (a.delphi) this.use_delphi();
+    if (a.wing) this.wing_beat();
+    if (a.crown) this.use_crown();
+
+    if (this.drawing) {
+      const d = this.drawing;
+      // THE WHEEL. A draw is not a menu: the hand is already travelling to the
+      // sheath, and for as long as it travels the direction control decides which
+      // sheath it arrives at. No aim means it goes where it went last. This is also
+      // where an iaijutsu hand banks its angle: the stick is the cut, and nothing on
+      // the body moves while the angle is being chosen.
+      if (d.t <= Math.min(d.retarget, d.total)) {
+        const yaw = a.yaw || 0;
+        if (Math.abs(yaw) > HANDS.wheel.dead) {
+          const pick = this.wheel_pick(d.hand, yaw);
+          if (pick >= 0 && pick !== d.slot) d.slot = pick;
+        }
+        if (this.cls.ability.id === 'iai' && (Math.abs(a.x || 0) > 0.2 || Math.abs(a.y || 0) > 0.2)) {
+          this.iai_pending[d.hand] = { x: a.x, y: a.y };
+        }
+      }
+      d.t += WORLD.dt;
+      if (d.t >= d.total) {
+        const hand = d.hand;
+        this.settle_draw();
+        // the draw was the wind-up: the queued cut lands as the steel clears, on
+        // the angle the hand chose while it was travelling, not the one it pressed
+        const qi = this.iai_pending[hand] ? hand : this.iai_pending[1 - hand] ? 1 - hand : -1;
+        const q = qi >= 0 ? this.iai_pending[qi] : null;
+        this.iai_pending = [null, null];
+        if (q && this.hold[hand].slot >= 0) {
+          const hq = this.hands[qi];
+          if (hq.phase === 'idle') {
+            // THE DRAW IS THE SAME CUT. `begin_cut` already pays the iai bonus for
+            // a cut begun inside 0.20 s of the steel clearing, and this line used to
+            // multiply another 1.2 on top of it: 1.62× on a 26-power sword, not the
+            // 35% the ability says. One draw, one bonus.
+            this.begin_cut(hq, q, qi);
+            this.last_ability = 'iai-draw';
+          }
+        }
+      }
+    }
+    if (this.sheathe_t > 0) {
+      this.sheathe_t -= WORLD.dt;
+      if (this.sheathe_t <= 0) {
+        this.sheathe_t = 0;
+        const hand = this.sheathe_hand ?? 0;
+        const other = 1 - hand;
+        if (this.hold[other].state === 'grip') { this.hold[other].slot = -1; this.hold[other].state = 'free'; }
+        if (this.hold[hand].slot >= 0) this.slots[this.hold[hand].slot].on = 'sheath';
+        this.hold[hand].slot = -1;
+        this.hold[hand].state = 'free';
+        this.sheathe_hand = -1;
+        this.draw_done_at = -99;
+      }
+    }
+    this.settle_grip();
+
+    const w = this.weapon;
+    if (w.type === 'bow') this.handle_bow(a, w);
+    else {
+      this.charge = 0;
+      if (a.lh) this.press_hand(0, a);
+      // F: the back hand off the haft, or back onto it. If there is no haft to
+      // leave, it reaches for its own steel instead.
+      if (a.off_draw) { if (!this.toggle_grip()) this.press_hand(1, a, { draw: true }); }
+      else if (a.rh) this.press_hand(1, a);
+    }
+  }
+
+  // holding a hand key bends the bow; letting go looses it
+  handle_bow(a, w) {
+    if (this.drawing || this.sheathe_t > 0) { this.charge = 0; return; }
+    const held = a.lh_down || a.rh_down;
+    const can = this.slot && this.slot.joules >= w.cut && this.hands_idle;
+    if (held && can) {
+      this.charge = Math.min(1, this.charge + WORLD.dt / w.charge);
+      return;
+    }
+    if (this.charge > 0.12) this.loose(w);
+    this.charge = 0;
+  }
+
+  loose(w) {
+    const tension = this.charge;
+    if (!this.slot || this.slot.joules < w.cut) return;
+    this.slot.joules -= w.cut;
+    this.slot.heat = Math.min(1, this.slot.heat + 0.18);
+
+    const chest = this.chest;
+    const sh = V(chest.x + this.facing * 0.12, chest.y - 0.02);
+    const tgt = this.target ? this.target.chest : V(sh.x + this.facing * 3, sh.y);
+    const dx = tgt.x - sh.x;
+    const dy = (tgt.y + 0.15) - sh.y;
+    const speed = w.speed;
+    const t = Math.max(0.05, Math.abs(dx) / speed);
+    const vx = dx / t;
+    const vy = dy / t + 0.5 * 9.81 * t;
+
+    let power = w.power * (0.45 + 0.55 * tension);
+    // WHERE THE STEADINESS COMES FROM. The support triangle is a walking rule:
+    // on the ground it is the feet, and a shot fired mid-step is half an arrow.
+    // In the air it is not the feet at all — the hover is the brace, and it is a
+    // better one than the ground: an archer who holds the air shoots truest.
+    const flying = this.lift > 0.2;
+    const steadied = this.steadied > 0;
+    const planted = this.feet.every((f) => f.planted);
+    const braced = steadied || flying || (this.balanced() && planted);
+    if (braced && this.cls.ability.id === 'volley') power *= 1.35;
+    if (!steadied && !flying && !this.balanced() && !planted) power *= 0.5;
+    if (flying) power *= 1.1;
+
+    this.pending.push({
+      kind: 'arrow', owner: this, x: sh.x, y: sh.y, vx, vy, power,
+      weapon: this.slot.id, life: 2.4,
+      venom: w.venom || null,   // the plague rides with the point
+    });
+    this.last_ability = 'loose';
+  }
+
+  press_hand(i, a, opts = {}) {
+    if (this.elbows[0] > 0.5 && this.elbows[1] > 0.5 && this.try_nova()) return;
+    const h = this.hands[i];
+    if (h.phase !== 'idle' || this.drawing || this.sheathe_t > 0) return;
+    // a haft or a bow is held by this hand too: it is not also a weapon
+    if (i === 1 && this.off_hand_locked) return;
+    const held = this.hold[i];
+
+    // The back hand is on the main weapon. A cut press is a cut — the driving hand
+    // delivers it, which is the whole reason it is on the haft. Letting go for its
+    // own steel is a separate reach (F), because a hand cannot do both at once.
+    if (held.state === 'grip') {
+      if (opts.draw) {
+        this.iai_pending[i] = { x: a.x, y: a.y };
+        if (this.start_draw(i)) return;
+        this.iai_pending[i] = null;
+      }
+      this.begin_cut(h, a, i);
+      return;
+    }
+
+    // Nothing in this hand: reaching for the belt IS the move. The cut is banked
+    // and lands as the steel clears — the draw is the attack. With nothing left to
+    // draw, the hand itself is the weapon: the empty grip is a real line, on the
+    // same cam rules as steel, which is what two fighters with empty belts box with.
+    if (held.slot < 0) {
+      if (this.draw_candidates(i).length) {
+        this.iai_pending[i] = { x: a.x, y: a.y };
+        this.start_draw(i);
+        return;
+      }
+      this.begin_cut(h, a, i);
+      return;
+    }
+
+    // the shoulder starts the swing at once, but the steel does not move until the
+    // elbow and wrist have released, one conduction time behind each
+    const k = this.slot_for_hand(i);
+    const kw = k >= 0 ? WEAPONS[this.slots[k].id] : null;
+    // A pilum is made to leave the hand. Jupiter throws whatever is in the front
+    // hand — the hammer, the longsword, the gladius — and the board is the one
+    // thing that stays, because a shield in the air is not a shield.
+    const hurl = kw && (kw.type === 'throw'
+      || (this.cls.can_throw && kw.type === 'blade' && !kw.shield && k === this.hand_slot
+          && this.spare_steel(k)));
+    if (hurl) this.begin_throw(h, i);
+    else this.begin_cut(h, a, i);
+    h.chain = this.tissue.arm_chain(i, this.clock);
+  }
+
+  // ---------- the finisher --------------------------------------------------
+  try_nova() {
+    const w = this.weapon;
+    if (!w.nova || !this.slot) return false;
+    if (this.drawing || this.sheathe_t > 0 || !this.hands_idle) return false;
+    if (this.slot.joules < w.nova.cost) return false;
+    if (!this.balanced()) {
+      this.stagger = Math.max(this.stagger, 0.28);
+      this.last_ability = 'nova-refused';
+      return true;
+    }
+    this.slot.joules -= w.nova.cost;
+    this.slot.heat = Math.min(1, this.slot.heat + 0.6);
+    const h = this.hands[1];
+    h.phase = 'windup'; h.t = 0; h.cut = 'mid'; h.nova = true; h.hasHit = false;
+    h.power = 1; h.slow = 1; h.aim = { x: 1, y: 0 };
+    h.dir = norm(V(this.facing * 1.0, 0.10));
+    h.weapon = this.slot.id; h.slot = this.hand_slot;
+    h.prev_tip = this.tip_now(h);
+    this.nova_flash = 1;
+    this.last_ability = 'nova';
+    return true;
+  }
+
+  cut_for(a, elbow_held, knee_held) {
+    if (elbow_held) return 'thrust';
+    if (knee_held) return 'overhead';
+    if (a.y < -0.35) return 'low';
+    if (a.y > 0.35) return 'rising';
+    if (a.x < -0.35) return 'overhead';
+    return 'mid';
+  }
+
+  begin_throw(h, i) {
+    const w = this.weapon;
+    if (!this.slot || this.slot.joules < w.cut) return;
+    h.phase = 'windup'; h.t = 0; h.cut = 'thrust'; h.throw = true; h.nova = false; h.hasHit = false;
+    h.power = 1; h.slow = 1; h.weapon = this.weapon_id; h.slot = this.hand_slot;
+    h.dir = norm(V(this.facing, -0.15));
+    h.prev_tip = this.tip_now(h);
+  }
+
+  release_throw(h) {
+    const w = WEAPONS[h.weapon];
+    const chest = this.chest;
+    const sh = V(chest.x + this.facing * 0.1, chest.y + 0.04);
+    const tgt = this.target ? this.target.chest : V(sh.x + this.facing * 3, sh.y);
+    const dx = tgt.x - sh.x;
+    const dy = (tgt.y + 0.1) - sh.y;
+    // what leaves the hand: a pilum carries its own numbers, anything else is a
+    // mass an arm let go of
+    const out = throw_line(w);
+    const t = Math.max(0.06, Math.abs(dx) / out.speed);
+    this.pending.push({
+      kind: out.kind, owner: this, x: sh.x, y: sh.y,
+      vx: dx / t, vy: dy / t + 0.5 * 9.81 * t, power: out.power,
+      weapon: h.weapon, life: 2.6,
+    });
+    const slot = this.slots[h.slot];
+    if (slot) { slot.spent = true; slot.joules = 0; slot.on = 'loose'; }
+    this.last_ability = 'throw';
+  }
+
+  begin_cut(h, a, i) {
+    if (this.drawing || this.sheathe_t > 0) return;
+    // which slot this hand is actually cutting with: its own drawn weapon, or the
+    // main line it is feeding. A belt with nothing left leaves the hand itself as
+    // the weapon.
+    const slotIdx = this.slot_for_hand(i);
+    const slot = slotIdx >= 0 ? this.slots[slotIdx] : null;
+    // an empty hand is still a line. Jupiter's carries the charge with it, which
+    // is the only length he has until something leaves his hand.
+    const wid = slot ? slot.id : (this.cls.spark ? 'spark' : 'empty');
+    const w = slot ? WEAPONS[slot.id] : (WEAPONS[wid] || UNARMED);
+    const elbow_held = this.elbows[i] > 0.5;
+    const knee_held = this.knees[0] > 0.5 || this.knees[1] > 0.5;
+    let cut_id = this.cut_for(a, elbow_held, knee_held);
+
+    let glass_mult = 1;
+    if (slot && slot.edge !== Infinity && slot.edge <= 0) { cut_id = 'thrust'; glass_mult = 0.65; }
+    else if (slot && w.bonus) glass_mult = w.bonus;
+    const cut = CUTS[cut_id];
+
+    const loaded = this.balanced();
+    const hungry = slot ? slot.joules < w.cut : wid === 'empty';
+    let power = (loaded ? 1 : 0.42) * (hungry ? 0.45 : 1) * (1 - this.crouch * 0.6) * glass_mult;
+    let slow = (loaded ? 1 : 1.45) * (hungry ? 1.35 : 1);
+    // THE GRIP: how many hands are on this weapon right now, and which of them is
+    // the power hand. Then THE SECOND WEAPON: the weight in the other hand is
+    // weight this swing is carrying. Neither is a rule about who is holding what;
+    // both are numbers read off the hands at the moment the cut starts.
+    const grip = this.grip_of(slotIdx);
+    power *= grip.power;
+    slow *= grip.slow;
+    if (grip.strap) this.last_ability = 'strapped';
+    else if (w.two_hand && grip.hands === 1) this.last_ability = 'one_handed';
+    const tax = this.off_tax(slotIdx);
+    if (tax > 0) {
+      power *= 1 - tax;
+      slow *= 1 + tax * HANDS.tax.slow;
+      this.last_ability = 'off_hand_tax';
+    }
+    // THE LEAD AND THE REAR. Steel in both hands: the front hand is braced and
+    // hits through structure, the back hand is loose and quick. Only when each
+    // hand has its own weapon — on one weapon, both hands are on one lever.
+    if (this.hold[0].state === 'held' && this.hold[1].state === 'held') {
+      const hand = i === 0 ? HANDS.lead : HANDS.off;
+      power *= hand.power;
+      slow *= hand.slow;
+    }
+    // a body that has not caught its weight cannot whip the steel: the stagger
+    // costs the arm time, not the hand its use
+    if (this.stagger > 0) slow *= 1 + Math.min(0.4, this.stagger * 0.6);
+
+    if (this.cls.ability.id === 'iai' && this.clock - this.draw_done_at < 0.20) {
+      power *= 1.35;
+      slow *= 0.72;
+      this.iai_flash = 1;
+      this.last_ability = 'iai';
+    }
+
+    // a won cam is a reversal: the same movement that defended answers the cut
+    if (this.reversal > 0) {
+      power *= CAM.reversal_power;
+      slow *= CAM.reversal_speed;
+      this.reversal = 0;
+      this.last_ability = 'reversal';
+    }
+
+    const tr = TRAITS[wid] || {};
+    if (tr.power) power *= tr.power;
+    // a named move is a stance plus a cut: asking for it changes what the cut is
+    const mv = this.move;
+    if (mv) { power *= mv.power || 1; this.last_ability = mv.id; this.move = null; }
+    if (tr.slow) slow *= tr.slow;
+    if (slot && !hungry) slot.joules -= w.cut * (tr.cost ?? 1);
+    if (slot && slot.edge !== Infinity && cut_id !== 'thrust') slot.edge -= 1;
+
+    h.phase = 'windup';
+    h.t = 0; h.cut = cut_id; h.nova = false; h.throw = false; h.hasHit = false;
+    h.power = power; h.slow = slow;
+    h.aim = { x: clamp(a.x, -1, 1), y: clamp(a.y, -1, 1) };
+    h.elbow = elbow_held ? 1 : 0;
+    h.weapon = wid;
+    h.slot = slotIdx;
+    h.move = mv ? mv.id : null;
+
+    let aim = V(h.aim.x || 0.55, h.aim.y * 0.85);
+    if (cut_id === 'overhead') aim = V(0.92, 0.30);
+    if (cut_id === 'low') aim = V(0.9, -0.75);
+    if (cut_id === 'rising') aim = V(0.85, 0.75);
+    if (cut_id === 'thrust') aim = V(1, 0.04);
+    h.dir = norm(V(aim.x * this.facing, aim.y));
+    // Skate-style: the stick is the rotation of the cut, not a menu of four
+    const spin = clamp(h.aim.x, -1, 1) * 0.5 + clamp(h.aim.y, -1, 1) * 0.3;
+    if (Math.abs(spin) > 0.01) {
+      const ang = Math.atan2(h.dir.y, h.dir.x) + spin;
+      h.dir = V(Math.cos(ang), Math.sin(ang));
+      h.spin = +spin.toFixed(2);
+    }
+    h.prev_tip = this.tip_now(h);
+
+    this.vx += (cut.power > 1.15 ? 1.15 : 0.62) * this.facing * (hungry ? 0.5 : 1);
+    if (!loaded) this.stagger = Math.max(this.stagger, 0.16);
+  }
+
+  // ---------- simulation ----------------------------------------------------
+  update(a, target = null) {
+    if (target) this.target = target;
+    this.clock += WORLD.dt;
+    this.idle_t += WORLD.dt;
+    this.flap_cd = Math.max(0, this.flap_cd - WORLD.dt);
+    this.wing_cd = Math.max(0, this.wing_cd - WORLD.dt);
+    // THE WINGBEAT. A downstroke carries him up; at the top of the stroke the
+    // Pythian light hangs him there — long enough to bend a bow and loose — and
+    // then the air lets go of him slowly, or he beats again. Nothing here is a
+    // jump: the height is bought by the stroke and held by the aura.
+    if (this.wings) {
+      if (this.lift < WING.peak && this.lift_vy > 0) {
+        this.lift = Math.min(WING.peak, this.lift + this.lift_vy * WORLD.dt);
+        if (this.lift >= WING.peak) { this.lift_vy = 0; this.lift_hold = WING.hold; }
+      } else if (this.lift_hold > 0 && this.lift_vy >= 0) {
+        this.lift_hold = Math.max(0, this.lift_hold - WORLD.dt);
+        this.lift = WING.peak;
+      } else {
+        const down = this.lift_vy < 0 ? -this.lift_vy : WING.sink;
+        this.lift = Math.max(0, this.lift - down * WORLD.dt);
+        if (this.lift <= 0) this.lift_vy = 0;
+      }
+    } else this.lift = 0;
+    if (this.lift > 0.15) this.balance_out = 0;
+
+    // THE PLAGUE. A struck body keeps paying after the point is out.
+    if (this.venom) {
+      this.venom.time -= WORLD.dt;
+      this.tissue.damage(this.venom.rate * this.venom.stacks * WORLD.dt);
+      if (this.venom.time <= 0) this.venom = null;
+    }
+
+    this.hp = this.tissue.hp();
+    if (this.hp <= 0) { this.hp = 0; this.ko = true; this.stun = 999; }
+    if (this.ko) { this.parts = this.measure(); return; }
+    if (this.stun > 0) this.stun -= WORLD.dt;
+    if (this.stagger > 0) this.stagger -= WORLD.dt;
+    if (this.snare > 0) this.snare -= WORLD.dt;
+    if (this.reflect > 0) this.reflect -= WORLD.dt;
+    if (this.cc_free > 0) this.cc_free -= WORLD.dt;
+    if (this.steadied > 0) this.steadied -= WORLD.dt;
+    if (this.foresaw > 0) this.foresaw -= WORLD.dt;
+    this.still += WORLD.dt;
+    this.flash = Math.max(0, this.flash - WORLD.dt * 3.2);
+    this.reversal = Math.max(0, this.reversal - WORLD.dt);
+    this.cammed = Math.max(0, this.cammed - WORLD.dt * 2.6);
+    this.draw_flash = Math.max(0, this.draw_flash - WORLD.dt * 2.2);
+    this.iai_flash = Math.max(0, this.iai_flash - WORLD.dt * 2.2);
+    this.nova_flash = Math.max(0, this.nova_flash - WORLD.dt * 1.6);
+    this.blocked_flash = Math.max(0, this.blocked_flash - WORLD.dt * 2.4);
+
+    // The roll runs itself: the body is already under the cut, not steering. The
+    // travel is eased across the whole window so the body cannot be steered mid-roll.
+    if (this.roll) {
+      const r = this.roll;
+      r.t += WORLD.dt;
+      const u = clamp(r.t / r.total, 0, 1);
+      const want = r.dir * r.dist * (u * u * (3 - 2 * u));
+      this.x += want - (this.roll_travel || 0);
+      this.roll_travel = want;
+      this.crouch = 0.28 - 0.12 * u;
+      this.lean = 0;
+      for (const f of this.feet) f.x = lerp(f.x, this.x + (f.side < 0 ? -0.12 : 0.12), 0.35);
+      if (r.t >= r.total) {
+        this.roll = null;
+        this.roll_travel = 0;
+        this.stagger = Math.max(this.stagger, 0.10);
+      }
+    }
+    // A hooked blade does not let go. The body is pulled along the line it was
+    // taken on, and the pull owns the travel while it lasts — the feet are not
+    // asked, the body is simply going where the steel is going.
+    if (this.drag) {
+      const g = this.drag;
+      g.t += WORLD.dt;
+      const u = clamp(g.t / g.total, 0, 1);
+      const want = g.dir * g.dist * (u * u * (3 - 2 * u));
+      const step = want - (g.travel || 0);
+      this.x += step;
+      // the feet come with him: this is a slide, not a step, so the stance does
+      // not get left behind and haul the body back the way it came
+      for (const f of this.feet) f.x += step;
+      g.travel = want;
+      this.stagger = Math.max(this.stagger, 0.14);
+      if (g.t >= g.total) this.drag = null;
+    }
+    if (this.driven) { if (!this.roll) this.command(a); } else this.dummy();
+
+    // THE RAYSTRIDE. Off the ground he does not stop: the Pythian light carries
+    // him along his sight, and the feet come with him because this is a glide and
+    // not a step. Ground him and it is gone.
+    if (this.lift > 0.2 && this.cls.aura_id === 'pythian') {
+      const step = this.facing * PYTHIAN.drift * WORLD.dt;
+      this.x += step;
+      for (const f of this.feet) f.x += step;
+    }
+
+    this.x += this.vx * WORLD.dt;
+    this.vx *= this.planted_count() ? Math.pow(WORLD.floor_friction, WORLD.dt * 60) : 0.999;
+
+    for (let i = 0; i < this.slots.length; i++) {
+      const s = this.slots[i];
+      const w = WEAPONS[s.id];
+      if (i === this.hand_slot) { s.heat = Math.max(0, s.heat - WORLD.dt * 0.06); continue; }
+      if (s.spent) continue;
+      if (s.heat > 0.02) {
+        s.joules = Math.min(w.joules, s.joules + w.joules * 0.30 * WORLD.dt * s.heat);
+        s.heat = Math.max(0, s.heat - WORLD.dt * 0.35);
+      }
+    }
+
+    // A stepping body has momentum, not a balance problem: the fall check is for a
+    // body that is trying to stand on a stance it has left.
+    if (this.planted_count() < 2) this.balance_out = 0;
+    else if (this.balanced()) this.balance_out = Math.max(0, this.balance_out - WORLD.dt * 2);
+    else {
+      this.balance_out += WORLD.dt;
+      if (this.balance_out > this.body.balance_falloff) {
+        this.stagger = 0.34;
+        this.balance_out = 0;
+        this.weight *= 0.5;
+        this.hp = this.tissue.damage(1.2, { part: 'legs', side: 0 });
+      }
+    }
+
+    for (const h of this.limbs) this.advance_cut(h);
+
+    // the steel hangs off the wrist: each hand's direction and reach come out of
+    // the articulated chain (shoulder → elbow → wrist) every frame
+    for (let i = 0; i < 2; i++) {
+      const h = this.hands[i];
+      const guard = norm(V(this.facing * 0.7, 0.34));
+      const aim = h.phase === 'idle' ? guard : (h.dir || guard);
+      const st = this.tissue.arm_state(i, aim, this.elbows[i] > 0.5, WORLD.dt);
+      h.arm_dir = st.dir;
+      h.reach_scale = st.reach;
+    }
+    this.parts = this.measure();
+  }
+
+  dummy() {
+    this.lean = lerp(this.lean, Math.sin(this.idle_t * 1.1) * 0.02, 0.05);
+    this.weight = Math.sin(this.idle_t * 0.9) * 0.15;
+    this.crouch = lerp(this.crouch, 0.03, 0.05);
+  }
+
+  planted_count() { return this.feet.filter((f) => f.planted).length; }
+
+  advance_cut(h) {
+    if (h.phase === 'idle') return;
+    h.prev_tip = this.tip_now(h);
+    const w = WEAPONS[h.weapon] || UNARMED;
+    const t = h.nova ? w.nova : w;
+    const s = h.slow || 1;
+    h.t += WORLD.dt / s;
+
+    if (h.phase === 'windup' && h.t >= windup_time(h, w)) {
+      if (h.throw) this.release_throw(h);
+      h.phase = 'extend'; h.t = 0;
+    } else if (h.phase === 'extend' && h.t >= t.extend) { h.phase = 'recover'; h.t = 0; }
+    else if (h.phase === 'recover' && h.t >= t.recover) {
+      const was_nova = h.nova;
+      const was_throw = h.throw;
+      h.phase = 'idle'; h.t = 0; h.cut = null; h.nova = false; h.throw = false; h.hasHit = false;
+      if (was_nova) {
+        this.stun = Math.max(this.stun, 0.55);
+        this.stagger = Math.max(this.stagger, 0.5);
+      }
+      if (was_throw) {
+        // the steel left the body: the hand that threw it is empty, and so is any
+        // hand that was on the same weapon
+        const k = h.slot;
+        for (const hd of this.hold) if (hd.slot === k) { hd.slot = -1; hd.state = 'free'; }
+        if (k >= 0) this.slots[k].on = 'spent';
+      }
+    }
+  }
+
+  tip_now(h) {
+    const chest = this.chest;
+    const w = WEAPONS[h.weapon] || UNARMED;
+    // every line starts at the body that throws it. The bramble has its own vines and
+    // they are not a hand: a wall that could throw her whip made her range and her
+    // wall the same object, and she could never hold a second weapon while it worked.
+    const sh = V(chest.x + this.facing * 0.12, chest.y - 0.05);
+    const cut = CUTS[h.cut] || CUTS.mid;
+    const reach = (h.nova ? w.nova.reach : w.reach) * cut.reach * (h.reach_scale ?? 1);
+    const d = h.arm_dir || h.dir || V(this.facing, 0);
+    if (h.phase === 'idle') {
+      const guard = norm(V(this.facing * 0.7, 0.34));
+      const r = Math.min(reach * 0.46, 0.62);
+      return V(sh.x + guard.x * r, sh.y + guard.y * r);
+    }
+    // the shoulder has turned but the elbow and wrist have not released yet: the
+    // steel is still in the guard while the command travels down the arm
+    if (h.chain && h.phase === 'windup' && this.clock < h.chain.wrist) {
+      const guard = norm(V(this.facing * 0.7, 0.34));
+      const r = Math.min(reach * 0.46, 0.62);
+      return V(sh.x + guard.x * r, sh.y + guard.y * r);
+    }
+    const t = h.phase === 'windup' ? -1 + h.t / windup_time(h, w)
+            : h.phase === 'extend' ? h.t / Math.max(h.nova ? w.nova.extend : w.extend, 0.001)
+            : 1 - (h.t / Math.max(h.nova ? w.nova.recover : w.recover, 0.001)) * 0.75;
+    const u = clamp(t, -1, 1);
+    const dist = reach * (0.18 + 0.82 * clamp(u, 0, 1)) * (u < 0 ? -0.35 : 1);
+    return V(sh.x + d.x * dist, sh.y + d.y * dist);
+  }
+
+  // The same kind of blow, repeated, costs the body less of its time. The clock is
+  // the body's own, so this is a fact about the body being hit and not about the
+  // fight's bookkeeping.
+  cc_dose(kind, seconds) {
+    const now = this.clock;
+    this.cc = this.cc.filter((e) => now - e.t < CC.window);
+    const same = this.cc.filter((e) => e.kind === kind).length;
+    const mult = Math.max(CC.floor, Math.pow(CC.mult, same));
+    this.cc.push({ kind, t: now });
+    return Math.min(seconds * mult, CC.cap);
+  }
+
+  take_hit({ power, dir, stun, cut, region, from = null, cc = null, chain = true }) {
+    // THE MIRROR, one use. It does not soak the blow, it returns it: the move that
+    // found him arrives on the body that threw it, whole. The bounce carries
+    // from:null, so a mirror on the other side cannot bat it back again.
+    if (this.reflect > 0 && from && from !== this) {
+      this.reflect = 0;
+      if (this.trinkets.yata) this.trinkets.yata.spent = true;
+      this.flash = 1;
+      this.last_ability = 'reflect';
+      from.take_hit({ power, dir: -dir, stun, cut, region, from: null });
+      return false;
+    }
+    // ANODOS ARRIVES WITH THE BLOW. Her summer is a heavier hand, her winter is a
+    // shorter stride on the other side of the ring, and her longest night takes
+    // something out of the arm that lands on her.
+    if (from && from !== this && from.hit_mul) power *= from.hit_mul;
+    // A STRING ON A BODY IS A STRING. The 1% a count is not a property of the
+    // bramble, it is a property of a run: each landed blow inside the window is one
+    // count, each count lands 1% heavier and costs the body 1% of its steadiness,
+    // and the run is three blows long whether or not a wall was ever involved. A
+    // chain that never touches the wall gets exactly the wall's treatment.
+    // `chain: false` sits a blow out — the one a broken wall conducts is the wall's
+    // string arriving on her, not a new string opening.
+    if (chain && from && from !== this) {
+      const now = this.clock;
+      if (!this.hit_chain || this.hit_chain.from !== from
+          || now - this.hit_chain.at > BRAMBLE.chain_window) {
+        this.hit_chain = { at: now, hits: 0, from };
+      }
+      this.hit_chain.at = now;
+      if (this.hit_chain.hits < BRAMBLE.chain_len) {
+        this.hit_chain.hits++;
+        power *= 1 + BRAMBLE.chain_power * (this.hit_chain.hits - 1);
+        this.stagger = Math.max(this.stagger, BRAMBLE.chain_stability * this.hit_chain.hits);
+      }
+    }
+    this.tissue.hit(power);
+    let p = power;
+    if (this.cls.ability.id === 'plate') p *= cut === 'thrust' ? 1.35 : 0.72;
+    // THE BOARD, and only if it is on him. In a hand that is not committed, it
+    // takes the front of the blow. Strapped to the arm it takes a slice of it even
+    // with both hands on a haft — that is what the strap is for, and it is why the
+    // board does not have to be put down to two-hand a hammer. A board on the belt
+    // guards nothing: it is not in the fight yet.
+    const hands_idle = this.hands.every((h) => h.phase === 'idle');
+    const k = this.shield_slot;
+    const board = k >= 0 ? WEAPONS[this.slots[k].id] : null;
+    const in_hand = k >= 0 && (this.hold[0].slot === k || this.hold[1].slot === k);
+    const board_guard = board && hands_idle && in_hand ? (board.guard || 0)
+      : board && this.strap_slot >= 0 ? (board.guard_arm || 0) : 0;
+    // THE WINGS. Not a board: flesh and feather over a long bone, so they take the
+    // front of a blow worse than steel does and give up more of it. On the ground
+    // a spread wing covers him; in the air the wings are working, so they cover
+    // him less. A buffet has them folded, and a folded wing is not in front of
+    // anything. This is the whole reason he can two-hand a greatsword and still
+    // have a guard: the guard is not a hand.
+    // A wing covers the opening a committed body leaves. It is not a wall: with
+    // the hands free there is nothing for it to cover, and the wing is the thing
+    // that lifts him instead.
+    const wing_up = !!this.wing_line && this.wing_line.phase === 'idle' && !hands_idle;
+    this.wing_guard = wing_up ? (this.lift > 0.2 ? WING.guard_air : WING.guard) : 0;
+    this.guarding = Math.max(board_guard, this.wing_guard);
+    if (this.guarding) p *= 1 - this.guarding;
+    // damage goes into the tissues that were hit, not into a single bar
+    this.hp = this.tissue.damage(p, region || { part: 'chest', side: dir > 0 ? 0 : 1 });
+    // A BODY CAN BE ROCKED, NOT FROZEN. Stun used to scale with power and stack
+    // with itself, so a fast weapon landing twice a second held a heavy body in
+    // `recover` for 79% of a fight: no footwork, no draw, no tactic — volume was
+    // not damage, it was a lock. Now the line that repeats is the line that pays
+    // less: the same cut, over and over, converges on a flinch.
+    // THE CROWN'S HELD WINDOW: the body has been broken out once, and for as long
+    // as that lasts nothing new gets to buy its time.
+    if (this.cc_free <= 0) this.stun = Math.max(this.stun, this.cc_dose(cc || cut || 'hit', stun));
+    this.stagger = Math.max(this.stagger, stun * 0.6);
+    // FALL. The fourth seed is the drop: everything that lands on a body shakes more
+    // of its footing loose than the blow itself would.
+    if (from && from !== this && from.anodos === 4) this.stagger = Math.max(this.stagger, ANODOS.stagger);
+    this.flash = 1;
+    this.still = 0;
+    // A HAND ON A BODY LETS GO WHEN THE BODY IS HIT. A grapple is not a lock: any
+    // line that lands on either body breaks the hold, which is what makes the
+    // clinch a place to be punished and not a place to hide.
+    if (from && from !== this) this.grapple_broken = true;
+    this.vx += dir * p * 0.05;
+    this.weight = clamp(this.weight - dir * 0.3, -1, 1);
+    if (this.hp <= 0) { this.hp = 0; this.ko = true; this.stun = 999; }
+    return true;
+  }
+
+  measure() {
+    const chest = this.chest;
+    const head = this.head;
+    // hover lifts the whole body: hips and feet rise together
+    const hips = V(this.x, this.hip_h - this.crouch + this.lift);
+    const shoulder = V(chest.x, chest.y - 0.04);
+    const knee_of = (f) => {
+      const hip = V(hips.x + f.side * 0.07, hips.y);
+      const foot = V(f.x, f.y);
+      const mid = V((hip.x + foot.x) / 2, (hip.y + foot.y) / 2);
+      const bulge = 0.10 + this.knees[f.side < 0 ? 0 : 1] * 0.12;
+      return V(mid.x + this.facing * bulge * 0.55, mid.y - 0.02);
+    };
+    const arm_of = (h, side) => {
+      const sh = V(shoulder.x + side * 0.03, shoulder.y);
+      const tip = this.tip_now(h);
+      const w = WEAPONS[h.weapon] || UNARMED;
+      const reach = (h.nova && w.nova ? w.nova.reach : w.reach) + 0.25;
+      const u = clamp(len(V(tip.x - sh.x, tip.y - sh.y)) / reach, 0, 1);
+      const elbow_bend = 0.10 + (1 - u) * 0.16 + (h.elbow || 0) * 0.14;
+      const mid = V((sh.x + tip.x) / 2, (sh.y + tip.y) / 2);
+      return { sh, tip, elbow: V(mid.x - this.facing * elbow_bend, mid.y - elbow_bend * 0.7) };
+    };
+    return {
+      hips, chest, head, shoulder,
+      legs: this.feet.map((f) => ({ f, knee: knee_of(f), foot: V(f.x, f.y + this.lift) })),
+      arms: this.hands.map((h, i) => ({ h, side: i ? 1 : -1, ...arm_of(h, i ? 1 : -1) })),
+    };
+  }
+}
+
+// One fighter's blade against another body.
+export function resolve(a, b) {
+  // a body that rolled under the line, or stepped into the next lane, is not
+  // standing in the air the blade owns
+  if (b.rolling) return null;
+  if (a.lane_gap(b) > LANE_REACH) return null;
+  for (let i = 0; i < a.limbs.length; i++) {
+    const h = a.limbs[i];
+    if (h.phase !== 'extend' || h.hasHit || h.throw) continue;
+    const tip = a.tip_now(h);
+    const prev = h.prev_tip || tip;
+    const w = WEAPONS[h.weapon] || UNARMED;
+    // IN THE AIR, THE LEGS ARE THE TARGET. Testing chest and head only made a hover
+    // an immunity: at the top of a beat the chest is two metres up and no blade in the
+    // armoury reaches it, so an archer could stand in the air over a body and shoot it
+    // for free. A lifted body is aimed at the hips instead — high enough that a low cut
+    // still passes under, low enough that the body underneath can cut the legs.
+    const body = b.lift > 0.2 ? b.hip : b.chest;
+    const d = Math.min(
+      seg_dist(body, prev, tip) - 0.19,
+      seg_dist(b.head, prev, tip) - 0.13,
+    );
+    // a hovering body is over the low line: a cut through the shins hits air
+    if (b.lift > 0.2 && h.cut === 'low') continue;
+    const in_arc = w.flex ? true : (a.facing > 0 ? tip.x > a.x : tip.x < a.x);
+    if (d < 0.16 && in_arc) {
+      h.hasHit = true;
+      const nova = w.nova ? h.nova : false;
+      // THE FLINT: the line he struck is a point. A point is a point whether it
+      // came off a spear or a stone, so this is also what finds a plate's seam.
+      let cut_id = h.cut;
+      let flint = false;
+      if (a.silex_armed) {
+        a.silex_armed = false;
+        if (a.trinkets.silex) a.trinkets.silex.spent = true;
+        cut_id = 'thrust';
+        flint = true;
+      }
+      const cut = CUTS[cut_id] || CUTS.mid;
+      // WHAT A LINE IS WORTH, BEFORE IT IS A CUT. A shield does not cut: a board
+      // owns air and rocks a body, and the edge that opens tissue is steel. Its
+      // power is still the whole of the bind and the whole of the stagger; only
+      // RAM.into of it reaches the tissue. A board that cut as well as it bound
+      // was two thirds of the anvil's damage from a 9 power shield.
+      const line = (nova ? w.nova.power : w.power) * cut.power * (h.power || 1);
+      const ram = !!w.shield;
+      let power = line * (ram ? RAM.into : 1);
+      if (flint) power *= 1.25;
+      const slot = a.slots[h.slot];
+      const harvest = w.harvest * (a.cls.ability.id === 'reap' ? 2 : 1) * (TRAITS[h.weapon]?.harvest || 1);
+      if (slot && !nova) {
+        slot.joules = Math.min(WEAPONS[slot.id].joules, slot.joules + harvest);
+        slot.heat = Math.min(1, slot.heat + 0.22);
+      } else if (slot) slot.heat = Math.min(1, slot.heat + 0.5);
+      // a ram rocks what it finds. The stagger is read off the line, not the
+      // tissue, so a shield still buys its beat of the other body's time.
+      const stun = 0.10 + line * 0.012 + (cut.contact - 0.8);
+      // where the steel landed decides which tissues take the damage
+      const side = Math.min(i, 1);
+      const region = tip.y > 1.45 ? { part: 'head', side }
+        : tip.y > 1.0 ? { part: 'chest', side }
+        : { part: 'legs', side };
+      b.take_hit({ power, dir: a.facing, stun, cut: cut_id, region, from: a });
+      // A hand struck open: the steel goes to the ground, and whoever has a free
+      // hand and a free hook can pick it up. THE BASH is the fast version — a ram
+      // that was not turned aside takes the weapon off the body it hit.
+      let loose = null;
+      if ((flint || h.move === 'aegis_ram') && !b.ko) loose = knock_loose(b);
+      if (loose && h.move === 'aegis_ram' && a.hold.some((hd) => hd.state === 'free')) {
+        if (a.take_loose(loose)) b.dropped.pop();
+      }
+      // The Sakahoko's blade is a hook, not a point: a thrust that lands does not
+      // let go, it takes the body with it. A heavier chassis is harder to drag.
+      let pulled = false;
+      if (w.pull && h.cut === 'thrust' && !b.ko) {
+        b.drag = {
+          t: 0, total: w.pull.time, dir: Math.sign(a.x - b.x) || a.facing, travel: 0,
+          dist: w.pull.dist * Math.min(1.4, BODY.mass / b.body.mass),
+        };
+        pulled = true;
+      }
+      return {
+        attacker: a, defender: b, power, cut: cut_id, tip, hand: i,
+        weapon: h.weapon, nova, pulled, flint, move: h.move || null,
+      };
+    }
+  }
+  return null;
+}
+
+// A hand that has been struck open. The steel goes to the ground where the body
+// was standing; it is not destroyed, it is lying there.
+function knock_loose(target, hand = 0) {
+  const k = target.slot_for_hand(hand);
+  if (k < 0) return null;
+  const slot = target.slots[k];
+  if (!slot || slot.spent) return null;
+  const id = slot.id;
+  slot.spent = true; slot.joules = 0; slot.on = 'loose';
+  for (const hd of target.hold) if (hd.slot === k) { hd.slot = -1; hd.state = 'free'; }
+  target.dropped.push({ id, x: target.x + target.facing * 0.4, y: 1.0, owner: target });
+  return id;
+}
+
+export { seg_dist };
