@@ -164,7 +164,8 @@ export class World3D {
     this.layer = 1;
   }
 
-  // Sample count from how big the shoulder actually is on screen.
+  // Sample count from how big the shoulder actually is on screen. Same spectrum
+  // every time: this is the LOD, not a second asset.
   pick_pauldron_lod() {
     for (const [, r] of this.rigs || []) {
       const sp = r.spectral_pauldron;
@@ -611,7 +612,6 @@ export class World3D {
       legJ.push({ hip, knee: leg.knee, ankle, foot: leg.foot });
       this.bone_to(L.thigh, hip, leg.knee, z);
       this.bone_to(L.shin, leg.knee, ankle, z);
-      L.thigh.scale.y = (L.thigh.scale.y || 1);
       L.knee.position.copy(W(leg.knee, z));
       L.ankle.position.copy(W(ankle, z));
       L.foot.position.set((leg.foot.x - this.root_x) * VIS, leg.foot.y * VIS, z);
