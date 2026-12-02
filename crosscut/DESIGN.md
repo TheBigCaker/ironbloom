@@ -941,6 +941,16 @@ dies to the fourth blow is a seed she never sees again.
 **Her own cuts never transfer.** A drain that kills the wall is already paid for with
 the seed, and the transfer is only for steel that is not hers.
 
+**A string does not need a wall.** The 1% a count is not a property of the bramble, it
+is a property of a *run*. `Fighter.take_hit` reads the same rule on a body: each landed
+blow inside `BRAMBLE.chain_window` of the one before it is one count, each count lands
+1% heavier and costs the body 1% of its steadiness, and the run is three blows long
+whether or not a wall was ever involved. A body that strings three cuts on a chest gets
+exactly what a body that strings three cuts on a bramble gets, which is what a combo is
+supposed to be. Two blows are held out of it on purpose: the transfer a broken wall
+conducts is the wall's string arriving on her (`chain: false`), not a new run opening,
+so the same three blows are never counted twice.
+
 Section 26 pins all of it: three of his cuts 0.3 s apart read as one string of 3 hits
 and hand her 12.12 hp with 0.03 of stagger on her; three pokes a second apart read as
 one live hit and hand her 4; a six-blow run carries three and no more — 12.12, identical
@@ -982,3 +992,47 @@ scepter is house on an attested basis. The **sickle is house and not hers** — 
 harvest tool is Kronos's weapon, nothing gives one to Persephone. The **whip has no
 basis at all**; it is the house answer to one problem, that a body can stand outside
 her steel and never come in.
+
+### ANODOS, THE ASCENT — her aura
+
+She is the season, so her aura is the year. **`ANODOS` is six seeds** — the six she ate
+— and **the tier is which seed is open.** It is a stance read off the body
+(`Fighter.anodos`) and never pressed, the way the storm is read off Susanoo's hand: an
+aura you have to press is a button, and this one is weather.
+
+It is turned by the one thing that is already her economy: **the planting.** A wall is a
+seed and every planting opens the next one, wrapping at six, so the way to summer is the
+torch — not the clock. That is the whole point: the bank, the reclaim and the aura are
+the same loop. Burn the bramble to take the seed back and the year turns with it; lose
+the wall to his steel and the year stops where it was, because there is no seed left to
+plant.
+
+| seed | the year | what it does | where |
+|---|---|---|---|
+| 1 | full moon (pre-season, pre-life) | her stride, weight shift and side-step are 12% faster | `ANODOS.speed` |
+| 2 | spring | the standing bramble grows back 1.0 hp/s, up to what it was planted with | `ANODOS.regen` |
+| 3 | summer | her lines land 12% heavier | `ANODOS.power` |
+| 4 | fall | every blow that lands on a body shakes 0.07 of steadiness loose | `ANODOS.stagger` |
+| 5 | winter | the body across the ring walks 12% slower | `ANODOS.slow` |
+| 6 | no moon (post-season, post-life) | its hand lands 10% lighter | `ANODOS.weaken` |
+
+The shape is deliberate: **the first half of the year is hers and the second half is
+theirs.** Full moon, spring and summer add to her; fall, winter and no moon take
+something away from whoever is across the ring. One seed at a time, so the year is a
+*position* and not a stat sheet — there is no moment where she has all six at once, and
+the sixth seed is worth less to her than the third was.
+
+And each seed is felt somewhere different, because a season should not be a number. The
+full moon is on her feet (`Fighter.move_mul`), spring is on the wall and only exists
+while a wall stands, summer is on her hand (`Fighter.hit_mul`), fall is the stagger a
+landed blow leaves behind, and winter and no moon are read *across* the ring: `Match`
+publishes each body's open seed as `anodos_foe`, so a slowed body knows it is standing
+in somebody else's winter.
+
+Section 27 pins the year: seven plantings read `1,2,3,4,5,6,1`; a wall he cuts down
+leaves the tier where it was and plants nothing; a full-moon body out-walks a summer one
+by more than 0.1 m over two seconds and a winter body under-walks it by more; spring
+grows the wall back 0.5 hp in half a second and summer grows it none; summer lands 12%
+heavier than a full-moon hand, the longest night lands 10% lighter, fall leaves
+`ANODOS.stagger` of steadiness on the body it touches; and Susanoo, Jupiter and Apollo
+keep both multipliers at exactly 1.

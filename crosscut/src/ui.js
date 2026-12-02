@@ -1,7 +1,7 @@
 // The interface: everything drawn on the 2D overlay, in the bundled font.
 // No world drawing happens here — that is three.js now.
 
-import { PALETTE, WEAPONS, CLASSES } from './config.js';
+import { PALETTE, WEAPONS, CLASSES, ANODOS } from './config.js';
 
 const FONT = '"IBM Plex Mono", ui-monospace, monospace';
 
@@ -80,7 +80,9 @@ export function draw_hud(ctx, view, match, ui = {}) {
   if (aura) {
     ctx.fillStyle = aura[1];
     ctx.font = `700 11px ${FONT}`;
-    ctx.fillText(aura[0], pad, h - 206);
+    // her aura is the year, so the label names the seed that is open
+    const seed = a.aura === 'anodos' ? ANODOS.seeds[a.seed_tier - 1] : null;
+    ctx.fillText(seed ? `${aura[0]} · ${seed.toUpperCase()}` : aura[0], pad, h - 206);
   }
   regalia(ctx, a, pad + (aura ? 92 : 0), h - 216);
 
@@ -134,6 +136,7 @@ const REGALIA = { yata: 'MIRROR', magatama: 'BEADS', eagle: 'EAGLE', silex: 'FLI
 const AURA = {
   storm: ['STORM', '#9fd8ff'], mist: ['SAKE-MIST', '#b9a6c8'],
   spark: ['SPARK', '#ffe08a'], pythian: ['PYTHIAN', '#ffb35c'],
+  anodos: ['ANODOS', '#b98bff'],
 };
 function regalia(ctx, f, x, y) {
   const list = Object.values(f.trinkets || {});

@@ -2,7 +2,7 @@
 // played by the real rules at full speed: bodies, belts, arrows, cams, rounds.
 //
 // node tools/crosscut-sim.mjs
-import { CLASSES, WORLD, CAM, WEAPONS, STORM, HANDS, KEYS, UNARMED, CC, BRAMBLE } from '../crosscut/src/config.js';
+import { CLASSES, WORLD, CAM, WEAPONS, STORM, HANDS, KEYS, UNARMED, CC, BRAMBLE, ANODOS } from '../crosscut/src/config.js';
 import { Fighter, resolve } from '../crosscut/src/body.js';
 import { Brain } from '../crosscut/src/brain.js';
 import { simulate, Match, cam_resolve } from '../crosscut/src/match.js';
@@ -1988,6 +1988,148 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
   out.bramble.crown = { broke, cleared, free: +c.cc_free.toFixed(2), stun_after: +c.stun.toFixed(2) };
   if (!broke || !cleared) fail('the crown did not break the hold on the body');
   if (!(c.stun <= 0)) fail('a crown break still took stun inside its window');
+}
+
+// ---- 27. ANODOS: she is the season, and a string does not need a wall ---------
+// Six seeds are the year and the planting turns it. The first three are hers, the
+// last three are the weather she brings, and the whole thing is read off the body
+// (Fighter.anodos) — never pressed, like every other aura in the game.
+{
+  out.anodos = { seeds: ANODOS.seeds.slice() };
+  if (ANODOS.seeds.length !== ANODOS.turn) fail('the year and the seed list disagree');
+
+  // THE YEAR TURNS ON THE PLANTING. One wall is one seed; burn it and plant again and
+  // the next seed opens; the seventh planting is the second full moon.
+  const year = (() => {
+    const ym = new Match(CLASSES[2], CLASSES[3], null, { level: 1, player_side: 0 });
+    const pf = ym.a;
+    const tiers = [];
+    for (let i = 0; i < 7; i++) {
+      if (!ym.plant_wall(pf)) { tiers.push('none'); break; }
+      tiers.push(pf.seed_tier);
+      ym.bramble_cut(ym.walls.find((w) => w.owner === pf), pf, WEAPONS.torch);
+      ym.step(dt, hold({}));
+    }
+    return tiers;
+  })();
+  out.anodos.year = year;
+  if (year.join(',') !== '1,2,3,4,5,6,1') fail(`the year turned ${year.join(',')}`);
+
+  // A WALL HE TAKES ENDS THE YEAR. No seed, no next season: the planting is the clock
+  // and the seed is the hand that holds it.
+  const lostYear = (() => {
+    const lm = new Match(CLASSES[2], CLASSES[3], null, { level: 1, player_side: 0 });
+    lm.plant_wall(lm.a);
+    const tier = lm.a.seed_tier;
+    lm.walls.find((x) => x.owner === lm.a).hp = 0;
+    lm.step(dt, hold({}));
+    const after = lm.a.seed_tier;
+    lm.plant_wall(lm.a);
+    return { tier, after, replant: lm.a.seed_tier, walls: lm.walls.length, lost: lm.a.wall_lost };
+  })();
+  out.anodos.lost = lostYear;
+  if (!lostYear.lost || lostYear.walls !== 0) fail('his steel did not take the wall in the year test');
+  if (lostYear.after !== lostYear.tier) fail('a wall he cut down turned the year anyway');
+  if (lostYear.replant !== lostYear.tier) fail('a lost seed planted the next season');
+
+  // THE SEASON ON THE FEET. The full moon is a longer stride, winter is a shorter one
+  // for the body standing across from her — the same gait, a different season in it.
+  const walk = (tier, foe_tier = 0) => {
+    const f = new Fighter({ cls: CLASSES[2], x: -2.0, facing: 1, driven: true });
+    f.seed_tier = tier;
+    f.anodos_foe = foe_tier;
+    const x0 = f.x;
+    // the gait the game actually walks with: stick held, feet alternating
+    let clock = 0;
+    while (clock < 2.0) {
+      const phase = Math.floor(clock / 0.5) % 2;
+      const foot = clock % 0.5 < 0.44 ? phase : -1;
+      f.update(hold({ x: 1, lf: foot === 0, rf: foot === 1 }));
+      clock += dt;
+    }
+    return +(f.x - x0).toFixed(2);
+  };
+  const feet = { full_moon: walk(1), summer: walk(3), winter: walk(3, 5) };
+  out.anodos.feet = feet;
+  if (!(feet.summer > 0.5)) fail(`a walking body covered only ${feet.summer} m in two seconds`);
+  if (!(feet.full_moon > feet.summer + 0.1)) fail(`the full moon covered ${feet.full_moon} m, summer ${feet.summer}`);
+  if (!(feet.winter < feet.summer - 0.1)) fail(`winter let a body cover ${feet.winter} m against summer's ${feet.summer}`);
+
+  // SPRING IS THE WALL'S SEASON and only the wall's: it grows back what he took, up to
+  // what it was planted with, and no other seed does.
+  const wall_grow = (tier) => {
+    const sm = new Match(CLASSES[2], CLASSES[3], null, { level: 1, player_side: 0 });
+    sm.a.seed_tier = tier;
+    sm.walls.push({ owner: sm.a, x: sm.a.x + 0.62, hp: 30, max: BRAMBLE.hp, t: 0 });
+    const w = sm.walls[0];
+    const before = w.hp;
+    for (let i = 0; i < 60; i++) sm.step(dt, hold({}));
+    return +(w.hp - before).toFixed(2);
+  };
+  const spring = { spring: wall_grow(2), summer: wall_grow(3) };
+  out.anodos.spring = spring;
+  if (!(spring.spring > 0.4)) fail(`spring grew the wall back ${spring.spring} hp in half a second`);
+  if (Math.abs(spring.summer) > 0.01) fail(`a season that is not spring grew the wall ${spring.summer} hp`);
+
+  // THE SEASON ON THE HAND. Summer lands heavier; the longest night lands lighter; fall
+  // leaves more of the body's footing loose than the blow itself would.
+  const blow = (tier, foe_tier = 0) => {
+    const victim = new Fighter({ cls: CLASSES[3], x: 0, facing: -1, driven: true });
+    const hand = new Fighter({ cls: CLASSES[2], x: 0, facing: 1, driven: true });
+    hand.seed_tier = tier;
+    hand.anodos_foe = foe_tier;
+    const was = victim.hp;
+    victim.take_hit({ power: 10, dir: 1, stun: 0.1, cut: 'mid', from: hand });
+    return { dmg: +(was - victim.hp).toFixed(2), stagger: +victim.stagger.toFixed(3) };
+  };
+  const hand = { base: blow(1), summer: blow(3), night: blow(1, 6), fall: blow(4) };
+  out.anodos.hand = hand;
+  if (!(hand.summer.dmg > hand.base.dmg * 1.09)) fail(`summer landed ${hand.summer.dmg} against a base ${hand.base.dmg}`);
+  if (!(hand.night.dmg < hand.base.dmg * 0.95)) fail(`the longest night still landed ${hand.night.dmg}`);
+  if (!(hand.fall.stagger >= ANODOS.stagger - 0.001)) fail(`fall left only ${hand.fall.stagger} of stagger`);
+
+  // A STRING DOES NOT NEED A WALL. The same 1% a count runs on a body: three landed
+  // blows inside the window get heavier and cost steadiness, the fourth does not load,
+  // and three blows a second apart are three separate hits.
+  const run = (gaps) => {
+    const victim = new Fighter({ cls: CLASSES[3], x: 0, facing: -1, driven: true });
+    const hand = new Fighter({ cls: CLASSES[2], x: 0, facing: 1, driven: true });
+    // read the LINE each blow is worth, not the bar: the tissue model spreads a blow
+    // over what is left of the chest, so hp moving is not the same number as power in
+    const lines = [];
+    const tissue_hit = victim.tissue.hit.bind(victim.tissue);
+    victim.tissue.hit = (p) => { lines.push(+p.toFixed(2)); return tissue_hit(p); };
+    let t = 0;
+    for (const gap of gaps) {
+      t += gap;
+      victim.clock = t;
+      victim.take_hit({ power: 10, dir: 1, stun: 0.1, cut: 'mid', from: hand });
+    }
+    return { lines, hits: victim.hit_chain ? victim.hit_chain.hits : 0 };
+  };
+  const body_string = {
+    string: run([0.2, 0.2, 0.2]),
+    long: run([0.2, 0.2, 0.2, 0.2, 0.2, 0.2]),
+    scattered: run([1.0, 1.0, 1.0]),
+  };
+  out.anodos.string = body_string;
+  const bs = body_string.string.lines;
+  if (!(bs[1] > bs[0] && bs[2] > bs[1])) fail(`a three-blow run on a body did not get heavier: ${bs.join(' / ')}`);
+  if (!(bs[2] > 10.18 && bs[2] < 10.22)) fail(`the third blow of a run was worth ${bs[2]} of 10`);
+  if (body_string.string.hits !== 3) fail(`a three-blow run counted ${body_string.string.hits}`);
+  const bl = body_string.long.lines;
+  if (!(Math.abs(bl[3] - 10) < 0.001)) fail(`the fourth blow of a run still loaded the string: ${bl.join(' / ')}`);
+  const bsc = body_string.scattered.lines;
+  if (!(Math.abs(bsc[2] - 10) < 0.001)) fail(`three blows a second apart were read as one run: ${bsc.join(' / ')}`);
+
+  // AND NOBODY ELSE HAS A SEASON ON THEM: the three titans without an aura keep the
+  // multipliers at exactly 1, so the retool did not move their balance.
+  const plain = [CLASSES[0], CLASSES[1], CLASSES[3]].map((cls) => {
+    const f = new Fighter({ cls, x: 0, facing: 1, driven: true });
+    return { id: cls.id, anodos: f.anodos, move: f.move_mul, hit: f.hit_mul };
+  });
+  out.anodos.plain = plain;
+  if (plain.some((p) => p.anodos !== 0 || p.move !== 1 || p.hit !== 1)) fail('a titan without the year has a season on it anyway');
 }
 
 out.failures = failures;
