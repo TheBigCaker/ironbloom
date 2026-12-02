@@ -1,0 +1,400 @@
+  masses still split it 0.071/0.079. Section 24 pins that too.
+
+What is still true, and is the next pass rather than this one: against a bowman
+who walks faster than a 108 kg frame he cannot close at all, and the throw needs a
+way back to his hand that is not one eagle a match. (The board he was fighting
+with when the belt ran dry is the next section.)
+
+### Spread after the wings and the Jupiter pass
+
+**Jupiter 5, Apollo 7, Susanoo 3, Persephone 3** of 18. Jupiter is up from 4 and
+from 0 in the first attempt at this pass; Apollo's 7 is the strongest of the four
+and nothing dominates. Suite green, sections 19–24.
+
+## The board stops being an offense
+
+The shield was not only in the front hand: it was the whole of his late clinch.
+Counted over three matches against each titan, 69% of Jupiter's cuts were the
+aegis — 100 board lines against 46 of steel — and the board was in his front hand
+for 56% of a match against Apollo. The last pass fixed which hand reached for it;
+two rules underneath were still leaking.
+
+- **He threw the belt empty.** `press_hand` throws whenever the front hand holds a
+  non-shield blade, so the mode gate in `can_hurl` never saw the press it was
+  supposed to be guarding. Hammer, longsword and gladius went down the lane inside
+  the first ten seconds and the board was the only thing left to hold.
+  `spare_steel` is the rule now: one steel edge always stays on the belt, so the
+  last blade cuts instead of leaving his hand. He throws two and fights with the
+  third.
+- **A shield's line cut like a blade.** A landed board line put 9 power into the
+  tissue, a hundred times a match. `RAM.into` is 0.25: the board owns air and
+  rocks a body — the stagger is still read off the whole line, 0.39 s against the
+  hammer's 0.47 — and only a quarter of it opens tissue. The same swing, measured:
+  1.82 power and 0.64 hp from the board, 14.1 and 4.96 from the hammer.
+- **The attacking press belongs to steel.** `strike_hand` sends every attack to
+  the hand with an edge in it. The board is still the line the reflex raises to
+  answer an incoming cut, which is what a shield is for.
+
+Against Apollo the board went from 56% of his front-hand time to 0–5%, and from
+69% of his cuts to 3% — one reflex bind in a whole match. Section 25 pins the
+rules: the reserve, the last press being a cut and not a throw, the ram's
+fraction of the line, the board's share of a real match, and that putting the
+steel away has a duration. That last one is a crash: `start_sheathe` read `.id`
+off a belt *index*, so the first body to press G — or to reload with nothing to
+reload — took the whole simulation down.
+
+### Spread after the board
+
+**Susanoo 4, Jupiter 4, Persephone 4, Apollo 6** of 18. The pack is the tightest
+it has been (it was 3/5/3/7), and Apollo is down from 7, but his two matchups are
+still a sweep: he beats Susanoo and Persephone 3–0 each in 26–29 s and loses the
+set to Jupiter. Five levers were tried and reverted on the same 18 matches: the
+wing guard 0.20 → 0.15 (no change), the golden sword's windup to 0.28 (no change
+to Apollo, one win off Persephone), its reach 1.42 → 1.30 (no change), the Pythian
+drift 2.6 → 1.9 (Apollo to 5, but Persephone to 2), and the strike zone as a band
+of the target's own body instead of a fixed 1.45 m (Apollo stayed at 6, Susanoo
+and Persephone fell to 3). `ironbloom-pairs` seeds once per three-seed block and
+plays all six pairings off that stream, so every match after the first is coupled
+to the ones before it: 18 matches cannot separate those changes from noise.
+Apollo gets a rule change when there is a sample that can see one.
+
+## The pomegranate (built)
+
+Her belt is **torch, sickle, whip, key scepter**; her regalia are the **pomegranate**
+and the **crown**. The Harvest, The Bloom, the scythe and the katar stay in the
+armoury. The pomegranate is not an aura and not a stance: it is a trinket, and the
+wall it grows *is* the pomegranate. One seed, and it wears four hats because they
+are one object:
+
+- **a barrier** she walks through and nobody else does (`plant_wall`, the push-out);
+- **a blood bank** — her own harvest line into her own bramble takes its health and
+  puts it in her body (`bramble_cut`, `Anatomy.heal`: 12.6 wall hp per sickle cut,
+  80 hp in the wall, which is 80 hp of her bar if she drains the whole thing);
+- **a hedge that fights** — while a wall of hers stands it grows vines, and they
+  lash whoever stands at it on the wall's own clock (`BRAMBLE.vine`). No hand of
+  hers is on it: that is her dual wield, the wall keeping the near body busy while
+  she works with a weapon in her own hands. Her own steel passes through the
+  bramble; the rod passes through it; only the sickle harvests it; the torch burns
+  it back to a seed;
+- **a seed she can take back** — burning her own wall with her torch takes it down
+  whole and unspends the pomegranate. The torch is the **only** way back.
+
+Anything else that takes a wall to nothing kills it for good: an **enemy's** steel, or
+her own sickle spending it cut by cut. Both set `wall_lost`, both leave the seed spent,
+and `plant_wall` refuses her for the rest of the round — a bramble cut to nothing is a
+dead seed, not a reclaim. That is the whole risk of the bank, and the reason the bot
+has a floor (`BRAMBLE.keep`) it will not cut past. **A wall does not time out.** It first
+had a seven-second life, which was wrong twice over: a wall is a decision, not a
+resource to wait out, and "goes back to the ground when it expires" was the seed
+refreshing itself for free — the reclaim was meant to be deliberate. Now a wall
+stands until her torch or somebody else's steel takes it down, and those are the only
+two ways it ends. **It buys her the fight, not the round.** Measured over 44 AI rounds at 80 hp
+(`node tools/ironbloom-wall.mjs --bare`): the wall catches about 76 hp of his steel a
+round, keeps him out of the wall for 3.3 s, heals her 6.4 hp, and costs her 8% of the
+round in planting, banking and burning. That exchange is a wash on rounds won — 43% with
+it, 44% without, six seeds — but it changes what a round *is*: rounds run 22.9 s instead
+of 12.5, her damage a second halves while his falls 42%, her swings a second drop 39%,
+and she spends 80% of the round at a whole bar instead of 61% — the bottom of the
+calendar, where ANODOS pays her speed and regen and nothing at all in damage. The wall
+is not too strong and not too weak; it is a pace-changer that her own seasons fight.
+
+**Three things a wall must not do**, all of them found by watching it: it must not eat her
+own cuts (her steel passes through her own bramble now; only the bank and the torch are
+*
+aimed* at it, `wall_cut_intent`), it must not leave the enemy standing against it (a wall
+standing in the lane is a siege target for every brain, whether or not one string can
+finish it — the old "finishable" rule wanted 80 hp inside a 0.6 s window, which nothing in
+the ring can do, so no brain ever attacked a wall at all), and it must not get a body
+stuck drawing and sheathing forever (a named slot outranks `next`). The first two were
+worth 22.6 s of one round: a hammer pinned at 0.34 m from the bramble, idle and
+unbalanced, while the wall healed from 25 to 32 hp under him and she stood 2.3 m away
+with an empty hand.
+
+**The bell is the third:** a bramble standing when the round ends goes
+back to the seed, because the pomegranate is a per-round trinket — losing it to his
+steel costs her the rest of *that* round, not the match, and the next round plants again
+from a full seed and a full bar.
+
+**And its health was still priced for the old lifetime.** 55 hp is two and a bit
+hammer blows (26.4 each), which only made sense when the wall was going to expire in
+seven seconds anyway and had to be cheap. It does not expire now: it is a piece of the
+moveset, so it is **80** — the first number the heaviest steel in the game cannot open
+in three blows (3 × 26.4 = 79.2). The other three jobs are scaled with it rather than
+left behind: the sickle takes 12.6 a cut (`drain` 0.042 at 300 harvest) so the bank is
+still five cuts from full to the floor, `keep` is 13 so the floor is still one cut's
+worth, and spring refills 1.45 hp/s so it refills the same *share* of the pool in the
+same time.
+
+The **key scepter** carries `wall_pierce`: its line crosses a wall the way she walks
+through it.
+
+**Only the hook harvests the wall.** `bramble_cut` takes health only for a weapon
+with `wall_bank` — the sickle. The key scepter carries `wall_pierce` and swings
+through the wall, the torch has `burn`, and the whip is her own arm from her own
+hand; if any of them could take the bramble's health the bank would not be the
+sickle's alone. Section 26 pins all four hands.
+
+The **crown** is a break in both senses: `O` clears stun, stagger and root and holds
+the body clear of new stun and new roots for 1.2 s. It is read *before* the stun
+early-return in `command`, because a break you cannot press while held is not a break.
+`take_hit` and both snare sites honour the window.
+
+**The walk is not a slot.** "Walk" was in the proposal as a trinket; it is not one.
+Walking through her own wall is a property of the wall — the same reason the wall is
+the barrier and the hand, not a separate regalia.
+
+**The AI had to be taught the kit, or it was one weapon with three passengers.** The
+first build of the belt had her swinging the torch 316 times against 13 lashes and 0
+scepters, because the front hand's default draw is the first sheath on the belt and
+nothing ever moved her off it. `main_first: 'key_scepter'` makes the rod her opening
+draw, and `Brain.retool` now has her doctrine: hook inside 1.40, scepter in the
+middle, the lash only while a wall stands and only past 2.15, and the torch is never
+a fighting weapon. Over 9 AI matches: 21 bramble plantings, 25 harvest cuts, 15 walls
+cut down by the enemy, and cuts by weapon — sickle 202, whip 258, scepter 125, torch
+4. The dry-blade retool rule is **scoped to her**: removing the `joules >= cut`
+condition for every class moved Susanoo v Jupiter by 15 hp in one match, so the other
+three keep the old filter until their own belts are measured. With the scope, the
+three non-Persephone pairings are byte-identical over three seeds.
+
+**The spread after the pomegranate: Susanoo 3, Persephone 3, Apollo 6, Jupiter 6** of
+18. The same 18 matches gave her 3, 5 and 5 under three earlier retool rules, so the
+harness cannot separate any of them and this is not a claim that the kit made her
+better or worse; it is the number the kit produced. What is pinned is the economy, in
+section 26: one
+seed one wall, the whip starting at the wall, the harvest paying her body, the torch
+returning the seed, an enemy taking it for good, the scepter crossing the bramble
+while the sickle does not, and the crown being pressed while held.
+
+**Where the torch cuts came from.** The first pass still had her swinging the torch
+at 6 power, and the count said 42 of 589 cuts. It was not a retool failure: three
+were, and the rest came from the **reflex**, which picked a hand by coin — half its
+answers came from the back hand, which was holding the torch she had drawn into it.
+The reflex now presses the hand with the line (`strike_hand`). The torch is at 4 cuts
+of 589, all of them her opening draw while the scepter is spent. It is not a fighting
+weapon any more, and that is the point of it: the torch is what takes her wall back.
+
+### The bramble's share of a round
+
+**`node tools/ironbloom-wall.mjs`** measures it: nine AI matches of Persephone against
+the other three, three seeds. It prints wall life, the share of the round with a wall
+standing, the hp of incoming cuts and shots the wall spends in her place, how long a
+body is held out of it, how much of the round she spends at the bank, and what the
+bank pays back. The numbers below are its last runs — if they drift, the tool is the
+truth, not this page.
+
+**These runs predate the hedge scaling, the seed payout and the kite; the numbers
+current to this pass are in the last section of this file.**
+
+#### With no policy (24 rounds): the wall is a shield that sometimes pays by accident
+
+- **It stands 62% of the round.** 1.25 walls per round (one seed, no replanting after
+  a loss), mean life 9.0 s, longest 31 s. 14 of 24 were cut down by the enemy, 6 were
+  still standing at the bell, none was burned — the reclaim is nobody's decision here.
+- **It eats 36.6 hp of attacks per round** — the cuts and arrows that spent themselves
+  on the bramble instead of on her. That is the bulk of what a wall is worth: a sponge
+  in front of her, not a fence.
+- **It holds a body out for 0.5 s a round** — 2.9% of the round, 1.1 pushes, 0.44 s
+  each, longest 1.51 s. A body standing at the wall is a body inside her sickle, so the
+  barrier rarely has to hold anyone: the wall's work is the 36.6 hp.
+- **The bank is 1:1 and almost unspent.** Seven sickle cuts drain the wall's 80 hp and
+  give back 80 hp of bar, capped by her ceiling (section 26 pins it). In AI rounds there were
+  0.83 harvest cuts a round and **4 of 20 of them paid anything** — the rest were spent
+  at a full bar — for **0.13 hp a round** against 71.5 hp of damage taken. Those were
+  her line passing through her own bramble on its way to him, not a battery.
+
+#### With the policy (19 rounds): she asks for it
+
+`Brain.bank_want` makes the bank a tactic. Eating is exact — one wall point is one
+hundredth of her bar — so it never *makes* hp; it moves hp out of a body the enemy can
+hit into the body she fights with. That is only a good trade at two moments, and the
+bot takes exactly those: **she is hurt** (below `BRAMBLE.hurt`, 72% of her bar) and he
+is not close enough to punish her for standing still (outside his reach +
+`BRAMBLE.quiet`), or **the wall is thin** (`BRAMBLE.thin`, now 34 hp — one good cut from
+anybody; it was 26, which was 0.4 hp under a hammer blow, so the window opened after the
+cut that killed it) and she is not already whole (`BRAMBLE.whole`), in which case whatever is
+left in it is about to be his and the seed with it. At a full bar it never spends the
+wall. It walks to the far side of its own bramble (`BRAMBLE.stand`, 0.85 m, wall
+between her and him) so the cut she throws at him has to pass through her wall, and
+cuts with the best harvest in the belt — the sickle, 300 → 12.6 wall hp a cut. It never
+takes a cut that would leave less than `BRAMBLE.keep` standing, because that cut would
+kill the seed with the wall. All six numbers are in `BRAMBLE` next to the wall's own
+health, because they are balance and that is where the wall's price is kept.
+
+- **The bank goes from 0.13 to 6.77 hp a round** — 6.8% of her bar, 26 paid cuts,
+  **5.72 hp each**, against 87.5 hp taken: 7.7% of her damage, up from 0.2%. From 8.5%
+  of the round spent at the wall.
+- **Most of the wall still goes to his steel, not to her.** 16 of 24 walls were cut
+  down by the enemy. The race the pomegranate is about — eat it in time, or lose it
+  and the seed — is the one the bot usually loses.
+- **Eating costs the sponge.** Wall up falls 62% → 44% and mean life 9.0 → 6.9 s: the
+  bank is not free, it is paid for in time standing still and in a wall that is no
+  longer 80 hp thick.
+- **She gets the seed back, with the torch.** `Brain.reclaim_want` draws the torch when
+  the wall has nothing left she can eat without killing it, when it is thin and he is
+  close, or when it is thin and she is whole with room to replant. 7 walls burned for
+  the seed, and outlined against that **1 wall killed by her own hand** — the dot is a
+  guard, not a guarantee: a harvest is decided a beat before it lands, so a cut in
+  flight can still meet a wall he has just cut down under it. That is exactly the race.
+  Burning the husk and growing a whole wall again is a repair, not a reclaim of value:
+  13 hp of bramble becomes 80 for the price of a torch draw and the 2.5 s planting beat.
+
+#### Is plant → eat → burn → replant an unbounded heal loop?
+
+**Yes, while nobody contests it — and the rule now makes the failure permanent.** The
+ring is: plant, eat five sickle cuts (80 → 17, 63 hp of bar), burn the husk for the
+seed, replant at 80. Nothing in it costs her a resource; it costs **time and the
+window**, which is exactly the trade the design is built on. What changed from the
+last pass is that the drain no longer *forgives*: a cut that empties the bramble kills
+the seed with it, so an overshoot or an enemy cut through the last 10 hp is not a
+reclaim, it is the match. Section 26 pins both halves — a drain to zero is `wall_down`
+with `by: 'own'`, seed spent, no replant; a burn is `wall_gone`, seed home, replant
+allowed.
+
+The uncontested arithmetic: a sickle cut is 0.34 s (0.09 windup, 0.09 extend, 0.16
+recover) and takes 12.6 wall hp, so 63 hp of bar is five cuts, ~1.7 s, plus the walk in,
+the torch draw and the burn — **63 hp of bar per 3 s of work, and a fresh 80 hp wall
+for the trouble.** Over time that is a full heal from any deficit, and a wall that
+never runs out either. The brakes are her 100 hp ceiling (a harvest at a full bar heals
+nothing) and the enemy: in AI play 17 of 21 walls go to his steel and the measured
+yield is 4.8 hp a round, not 45.
+
+So a wall is a battery the moment she can disengage and a shield while she cannot, and
+the skill is entirely in the exit: read the string that is going to finish it, draw the
+torch, and take the seed back before it lands. That is the design as chosen — risk and
+window rather than a cost. **The window has a price now** (see the chain, below): the
+string that finishes the wall lands on her, and a wall he is already stringing is a
+wall to burn rather than one to eat.
+
+#### The chain comes home
+
+A wall's death has a price: the **chain that killed it** is transferred to her. Enemy
+hits on one wall are a *string* — every hit landing within `BRAMBLE.chain_window` of
+the one before it is the same run (`Match.wall_struck`) — and when a run takes the wall
+down, the run arrives on her body as one blow through the broken bramble. The wall was
+holding it; now it is not.
+
+There is nothing about the size of the attacks, only about which ones killed it: an
+enemy who loads his best three into the wall right before it breaks is loading them
+into her. That is a combo chain with a payoff, which is the point — the attacker has a
+skill decision as well as she does, and it can be denied outright by burning the wall
+mid-string. So the moment the bank creates — a thin wall, one more cut worth eating —
+now costs more than the wall: it puts her chest behind it.
+
+The guardrail is that the wall must stay a wall. If every hit passed through, the
+barrier half of the trinket would be gone and the other three jobs with it, so only the
+killing string, and only a share of it:
+
+```js
+// BRAMBLE
+chain_window: 0.6,      // s between consecutive enemy hits for them to be one string
+chain_share: 0.5,       // what share of the string's damage comes through the broken wall
+chain_len: 3,           // a string is three blows: the fourth is a cut on a wall already gone
+chain_power: 0.01,      // each blow in the string lands 1% heavier than the one before it
+chain_stability: 0.01,  // and costs her 1% of her steadiness per count
+```
+
+**The length is capped at three. The weight of those three is not capped at all.** A
+four-blow run carries the first three and the fourth is a cut on a bramble that is
+already gone — loading six cuts for the break buys three blows' worth and no more. What
+those three *do* carry is what lands: three 8-power cuts hand her 12.12 hp, three
+20-power cuts hand her 30.3, and neither is clamped. That is the difference between "a
+string is three blows long" and "a string is worth 24 hp", and the first one is the
+rule.
+
+**And each blow in the string is heavier than the one before it.** For every count in
+the run the line lands 1% harder (`chain_power`) and costs the body behind the wall 1%
+of its steadiness (`chain_stability`, read as `stagger`) — so the third blow of a run
+is 2% over its printed power and she is 3% less steady while it is live. It is a small
+number on purpose: the string is not meant to be a burst, it is meant to be a thing you
+interrupt. Stand behind a wall and let him load it and the wall is not a defence, it is
+a place to be hit through — and a body that interrupts it does not pay any of this.
+
+**The brain can see the string now.** `Match` publishes `wall_chain` — how many blows of
+a live string the standing wall has taken — and `Brain.reclaim_want` treats it as a
+clock: if his next blow would take the bramble through the harvest floor, the torch
+comes out, whether or not she still has room to eat, and whether or not the wall is
+still above `BRAMBLE.thin`. Burning mid-string is how a combo is denied; the wall that
+dies to the fourth blow is a seed she never sees again.
+
+**Her own cuts never transfer.** A drain that kills the wall is already paid for with
+the seed, and the transfer is only for steel that is not hers.
+
+**A string does not need a wall.** The 1% a count is not a property of the bramble, it
+is a property of a *run*. `Fighter.take_hit` reads the same rule on a body: each landed
+blow inside `BRAMBLE.chain_window` of the one before it is one count, each count lands
+1% heavier and costs the body 1% of its steadiness, and the run is three blows long
+whether or not a wall was ever involved. A body that strings three cuts on a chest gets
+exactly what a body that strings three cuts on a bramble gets, which is what a combo is
+supposed to be. Two blows are held out of it on purpose: the transfer a broken wall
+conducts is the wall's string arriving on her (`chain: false`), not a new run opening,
+so the same three blows are never counted twice.
+
+Section 26 pins all of it: three of his cuts 0.3 s apart read as one string of 3 hits
+and hand her 12.12 hp with 0.03 of stagger on her; three pokes a second apart read as
+one live hit and hand her 4; a six-blow run carries three and no more — 12.12, identical
+to the three-blow case — while three 20-power blows hand her 30.3, past the 24 that used
+to be the ceiling; and a wall killed by her own seven cuts transfers nothing.
+
+Measured over 20 rounds in 9 AI matches (`node tools/ironbloom-wall.mjs`): **5 strings
+landed, 2.88 hp of chain a round**, 11.52 hp each on **1.6 hits a string**, and she
+healed **4.8 hp a round** (5.8 before the string had a price — the sample changed with
+the rule, so read that as a direction, not a delta).
+
+The combo-aware rule converts far less often than it reads: **1 of her 4 burns was taken
+while a string was still live on the wall.** That is not the brain being slow, it is the
+arithmetic of the window — a torch draw is 0.30 s and his blows are 0.3 s apart, so a
+two-blow string takes an 80 hp bramble down in less time than it takes to put the flame
+in her hand. The string is therefore a threat she mostly cannot answer *once it has
+started*, which is precisely why it is a threat: it has to be read before the first blow,
+or the wall is lost. What the brain can do is decline to spend a wall he is already into
+— and it does, which is why the wall's own economics got worse, not better, when the
+string got its price.
+
+A 12 hp blow takes about 6 hp off her bar, because her hp is tissue, not a counter. And
+arrows do not join a string — only steel does; a wall is still a shield against the sky.
+
+This is the same shape as Jupiter's "range": it is not a weapon, it is a thing she owns
+standing in the way, and everything interesting about it — the bank, the lash thrown
+from it, the burn that takes the seed back, the chain it conducts when it breaks — is
+that the same object is doing it.
+
+The heal had to be rebuilt twice to get there. Healing "the chest" put the graft into
+whatever the wall had just kept whole, and a uniform spread over every tissue landed
+on that same full tissue: 0.3 hp a cut. It is now the honest inverse of a blow — a
+point of the wall is a hundredth of her bar, spent on the tissues that are short, in
+proportion to how short they are.
+
+**Provenance.** The torch is attested iconography, the form is ours. The scepter is
+attested in her hand in art; the **keys are Hekate's** (kleidophoros), so the key
+scepter is house on an attested basis. The **sickle is house and not hers** — the
+harvest tool is Kronos's weapon, nothing gives one to Persephone. The **whip has no
+basis at all**; it is the house answer to one problem, that a body can stand outside
+her steel and never come in.
+
+### ANODOS, THE ASCENT — her aura
+
+She is the season, so her aura is the year. **`ANODOS` is six seeds** — the six she ate
+— and **the tier is which seed is open.** It is a stance read off the body
+(`Fighter.seed_tier`) and never pressed, the way the storm is read off Susanoo's hand: an
+aura you have to press is a button, and this one is weather.
+
+**And the six seeds are six bands of her health bar.** The tier is not a counter and
+nothing has to remember a turn: `seed_tier_of(bar)` cuts the bar into six, top-inclusive,
+so a full bar is the full moon and the last drop before the KO is the longest night.
+Losing the bar descends the year; every point of healing climbs back up it. That is the
+point of the shape — the bank, the harvest and the aura are one loop, and the bramble is
+now a *time machine* as well as a battery: eating it does not only move hp, it moves the
+season, so a hurt body that harvests can walk back out of winter and into spring, and a
+body that heals with spring's wall growing can climb further still.
+
+| seed | band of her bar | the year | what it does | where |
+|---|---|---|---|---|
+| 1 | 83–100% | full moon (pre-season, pre-life) | her stride, weight shift and side-step are 12% faster | `ANODOS.speed` |
+| 2 | 67–83% | spring | the standing bramble grows back 1.0 hp/s, up to what it was planted with | `ANODOS.regen` |
+| 3 | 50–67% | summer | her lines land 12% heavier | `ANODOS.power` |
+| 4 | 33–50% | fall | every blow that lands on a body shakes 0.07 of steadiness loose | `ANODOS.stagger` |
+| 5 | 17–33% | winter | the body across the ring walks 12% slower | `ANODOS.slow` |
+| 6 | 0–17% | no moon (post-season, post-life) | its hand lands 10% lighter | `ANODOS.weaken` |
+
+The shape is deliberate: **the first half of the year is hers and the second half is
+theirs.** Full moon, spring and summer add to her; fall, winter and no moon take
