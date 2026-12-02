@@ -1,12 +1,12 @@
 // HUD stills for the hands pass: the draw wheel, the per-slot hand tags, the aura
 // readout on an empty-handed Jupiter, and the deliberate one-hand grip.
-// node tools/crosscut-hud.mjs [outdir]
+// node tools/ironbloom-hud.mjs [outdir]
 import fs from 'node:fs';
 import chromium from '@sparticuz/chromium';
 import puppeteer from 'puppeteer-core';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const OUT = process.argv[2] || 'crosscut';
+const OUT = process.argv[2] || 'ironbloom';
 
 const browser = await puppeteer.launch({
   args: [...chromium.args, '--no-sandbox', '--enable-unsafe-swiftshader'],
@@ -18,7 +18,7 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 await page.goto('http://127.0.0.1:3000/', { waitUntil: 'load' });
-await page.waitForFunction('window.__crosscut?.font_ok === true', { timeout: 20000 });
+await page.waitForFunction('window.__ironbloom?.font_ok === true', { timeout: 20000 });
 
 const settle = async () => {
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -26,19 +26,19 @@ const settle = async () => {
 };
 const duel = async (a, b) => {
   await page.evaluate((x, y) => {
-    window.__crosscut.duel(x, y);
-    window.__crosscut.idle_enemy(true);
-    window.__crosscut.pause(true);
+    window.__ironbloom.duel(x, y);
+    window.__ironbloom.idle_enemy(true);
+    window.__ironbloom.pause(true);
   }, a, b);
   await page.waitForFunction(() => {
-    const s = window.__crosscut.scene_debug();
+    const s = window.__ironbloom.scene_debug();
     return s && s.armour.length === 2 && s.armour.every((x) => x.kit);
   }, { timeout: 25000 });
 };
-const step = (axes) => page.evaluate((a) => window.__crosscut.step(1 / 60, a), axes);
+const step = (axes) => page.evaluate((a) => window.__ironbloom.step(1 / 60, a), axes);
 const shot = async (file) => {
   await settle();
-  const hands = await page.evaluate(() => window.__crosscut.hands('jupiter'));
+  const hands = await page.evaluate(() => window.__ironbloom.hands('jupiter'));
   await page.screenshot({ path: `${OUT}/${file}` });
   return hands;
 };
@@ -64,8 +64,8 @@ out.push({ file: '_hud-wheel-back.png', hands: await shot('_hud-wheel-back.png')
 // 4. the prime set: board in the front hand, gladius in the back
 await duel('jupiter', 'susanoo');
 await page.evaluate(() => {
-  window.__crosscut.wield('jupiter', 'aegis');
-  window.__crosscut.wield_off('jupiter', 'gladius');
+  window.__ironbloom.wield('jupiter', 'aegis');
+  window.__ironbloom.wield_off('jupiter', 'gladius');
 });
 await step({});
 out.push({ file: '_hud-tags-board.png', hands: await shot('_hud-tags-board.png') });
@@ -73,15 +73,15 @@ out.push({ file: '_hud-tags-board.png', hands: await shot('_hud-tags-board.png')
 // 5. hammer in front, board strapped on the arm: two hands, board on arm
 await duel('jupiter', 'susanoo');
 await page.evaluate(() => {
-  window.__crosscut.wield_off('jupiter', 'aegis');
-  window.__crosscut.wield('jupiter', 'hammer');
+  window.__ironbloom.wield_off('jupiter', 'aegis');
+  window.__ironbloom.wield('jupiter', 'hammer');
 });
 for (let k = 0; k < 4; k++) await step({});
 out.push({ file: '_hud-tags-two.png', hands: await shot('_hud-tags-two.png') });
 
 // 6. the hammer deliberately held in one hand (`F` takes the back hand off)
 await duel('jupiter', 'susanoo');
-await page.evaluate(() => window.__crosscut.wield('jupiter', 'hammer'));
+await page.evaluate(() => window.__ironbloom.wield('jupiter', 'hammer'));
 await step({});
 await step({ off_draw: true });
 out.push({ file: '_hud-one-hand.png', hands: await shot('_hud-one-hand.png') });

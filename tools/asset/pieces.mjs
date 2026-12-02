@@ -8,7 +8,7 @@
 //
 // Angles: 0 is +x, PI/2 is +z (the front of the mech), PI is -x.
 // All sizes are body units; the forge scales by U afterwards.
-import * as THREE from '../../crosscut/node_modules/three/build/three.module.js';
+import * as THREE from '../../ironbloom/node_modules/three/build/three.module.js';
 import { loft } from './loft.mjs';
 import { shell, slab, roll, orient, shell_pt, plate as plate_of } from './hardsurface.mjs';
 

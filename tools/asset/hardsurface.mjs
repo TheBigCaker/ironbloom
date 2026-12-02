@@ -4,7 +4,7 @@
 // face, a smooth inner face, and a two-facet chamfer around the whole border so
 // the silhouette gets a crisp edge with a specular break instead of a rounded
 // soft one. Rolls are swept circles along a curve, so a rim is a rolled lip.
-import * as THREE from '../../crosscut/node_modules/three/build/three.module.js';
+import * as THREE from '../../ironbloom/node_modules/three/build/three.module.js';
 
 const EPS = 1e-3;
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);

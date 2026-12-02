@@ -332,7 +332,7 @@ export function draw_select(ctx, view, pick, pointer = null) {
   ctx.textAlign = 'center';
   ctx.fillStyle = PALETTE.ink;
   ctx.font = `700 38px ${FONT}`;
-  ctx.fillText('CROSSCUT', w / 2, 62);
+  ctx.fillText('IRONBLOOM', w / 2, 62);
   ctx.fillStyle = PALETTE.ink_dim;
   ctx.font = `500 12px ${FONT}`;
   ctx.fillText('FOUR TITAN CHASSIS · ONE ARENA · NO BLOCK', w / 2, 86);
@@ -648,7 +648,7 @@ export function draw_end(ctx, view, tour, scene) {
 
 export function draw_help(ctx, w, h) {
   const lines = [
-    'CROSSCUT — titan chassis, no block',
+    'IRONBLOOM — titan chassis, no block',
     '',
     'A / D  shift weight.  W / S  rise / crouch.',
     '← / →  lean the lane.  V  commit a side-step out of the line a cut owns.',
@@ -699,7 +699,7 @@ export function draw_help(ctx, w, h) {
   ctx.font = `500 13px ${FONT}`;
   let y = h * 0.08 + 36;
   for (const l of lines) {
-    ctx.fillStyle = l.startsWith('CROSSCUT') ? PALETTE.accent : PALETTE.ink;
+    ctx.fillStyle = l.startsWith('IRONBLOOM') ? PALETTE.accent : PALETTE.ink;
     ctx.fillText(l, w * 0.08 + 26, y);
     y += 20;
   }
