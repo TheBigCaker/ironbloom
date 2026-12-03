@@ -218,6 +218,8 @@ export function evidence(affect, ctx = {}) {
     const cos = an > 1e-9 && pn > 1e-9 ? dot / (an * pn) : 0;
     let e = 0.5 + 0.5 * cos;
     const shape = SHAPE[s];
+    // guard and cut, in the same units as everything else: a defensive state
+    // reads stronger while the foe is winding, a throwing one while they are open
     e += (shape.guard - 0.35) * demand * 0.30;
     e += (shape.cut - 0.35) * opening * 0.30;
     out[s] = clamp01(e);
@@ -225,7 +227,9 @@ export function evidence(affect, ctx = {}) {
   return out;
 }
 
-// One pass of the algebra over all eight states.
+// One pass of the algebra over all eight states: a state's score is its own
+// reading plus the readings of the two states the relation says it is made of.
+// This is the whole decision rule — no thresholds, no order, no special cases.
 export function scores(e) {
   const out = {};
   for (const s of STEPS) {
@@ -289,8 +293,9 @@ export function pick(affect, ctx = {}) {
 //
 // It does not replace the bot: it reads the bot's own command object and bends
 // the feet with it. A body that has decided to Repose or Submit backs out of the
-// exchange, which is the movement the ring was missing. A body that decides to
-// Subvert steps round the line instead of into it.
+// exchange, which is the movement the ring was missing — two bots in the same air
+// trading cuts until the bell. A body that decides to Subvert steps round the
+// line instead of into it.
 export class LoopBrain {
   constructor(inner) {
     this.inner = inner;
