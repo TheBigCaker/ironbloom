@@ -88,6 +88,7 @@ export class Fighter {
     this.last_pick = [-1, -1];   // each hand's natural draw, remembered per hand
     this.want_slot = -1;         // the sheath the last `next` actually asked for
     this.guarding = 0;           // how much of a blow the board is taking, 0..1
+    this.guard_from = 'none';     // which of board, wing, stance took the last blow
     // THE STANCE. What the driver asks the body to cover with. A state that means
     // hold or repair puts the hands up, and a raised forearm takes the front of a
     // blow — worse than a board, better than nothing. Written every frame the loop
@@ -1705,8 +1706,13 @@ export class Fighter {
     // the hand covers 45%, and the hands have to be free to do it — a raised guard is
     // not an attack, and the two cannot be the same frame.
     const stance_guard = this.stance_guard;
-    this.guarding = Math.max(board_guard, this.wing_guard, stance_guard);
-    if (this.guarding) p *= 1 - this.guarding;
+    const g = Math.max(board_guard, this.wing_guard, stance_guard);
+    this.guarding = g;
+    // WHICH ONE TOOK IT. The number says how much of the blow was covered, not
+    // what covered it, and a board, a wing and the stance are not the same guard:
+    // the ?chem readout names the winner next to the cover it reports.
+    this.guard_from = g <= 0 ? 'none' : g === board_guard ? 'board' : g === this.wing_guard ? 'wing' : 'stance';
+    if (g) p *= 1 - g;
     // damage goes into the tissues that were hit, not into a single bar
     this.hp = this.tissue.damage(p, region || { part: 'chest', side: dir > 0 ? 0 : 1 });
     // A BODY CAN BE ROCKED, NOT FROZEN. Stun used to scale with power and stack

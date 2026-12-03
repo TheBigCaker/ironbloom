@@ -1,50 +1,4 @@
-import pathlib
-import sys
-
-EDITS = {
-    'ironbloom/src/body.js': [
-        (
-            r'''    this.guarding = 0;           // how much of a blow the board is taking, 0..1''',
-            r'''    this.guarding = 0;           // how much of a blow the board is taking, 0..1
-    this.guard_from = 'none';     // which of board, wing, stance took the last blow''',
-        ),
-        (
-            r'''    this.guarding = Math.max(board_guard, this.wing_guard, stance_guard);
-    if (this.guarding) p *= 1 - this.guarding;''',
-            r'''    const g = Math.max(board_guard, this.wing_guard, stance_guard);
-    this.guarding = g;
-    // WHICH ONE TOOK IT. The number says how much of the blow was covered, not
-    // what covered it, and a board, a wing and the stance are not the same guard:
-    // the ?chem readout names the winner next to the cover it reports.
-    this.guard_from = g <= 0 ? 'none' : g === board_guard ? 'board' : g === this.wing_guard ? 'wing' : 'stance';
-    if (g) p *= 1 - g;''',
-        ),
-    ],
-    'ironbloom/src/main.js': [
-        (
-            r'''    `  guard: want ${f(body.want_guard || 0)}  stance ${f(body.stance_guard)}  up ${f(body.guarding)}  hands ${hands}`,''',
-            r'''    // `last` is the cover the last landed blow met and which guard won it - the
-    // stance decays, so it can be smaller than the cover it just carried, and 0.26
-    // from a wing and 0.26 from the stance are not the same guard
-    `  guard: want ${f(body.want_guard || 0)}  stance ${f(body.stance_guard)}  last ${f(body.guarding)}${body.guard_from === 'none' ? '' : ` (${body.guard_from})`}  hands ${hands}`,''',
-        ),
-        (
-            r'''        guard: {
-          want: +(f.want_guard || 0).toFixed(3),
-          stance: +f.stance_guard.toFixed(3),
-          up: +(f.guarding || 0).toFixed(3),
-        },''',
-            r'''        guard: {
-          want: +(f.want_guard || 0).toFixed(3),
-          stance: +f.stance_guard.toFixed(3),
-          last: +(f.guarding || 0).toFixed(3),
-          from: f.guard_from,
-        },''',
-        ),
-    ],
-}
-
-TEST = r'''// Guards on the stance getter: the number the ?chem overlay prints, the trial
+// Guards on the stance getter: the number the ?chem overlay prints, the trial
 // measures, and take_hit applies is one number, 0.30 of the command.
 //
 //   node --test test/stance-guard.test.mjs
@@ -151,18 +105,3 @@ test('a busy hand takes the unguarded damage, and the readout says no guard', ()
   assert.ok(Math.abs(busy_hit - open_hit) < 1e-3,
     `took ${busy_hit.toFixed(3)} where an open body took ${open_hit.toFixed(3)}`);
 });
-'''
-
-for path, pairs in EDITS.items():
-    p = pathlib.Path(path)
-    text = p.read_text(encoding='utf-8')
-    for old, new in pairs:
-        found = text.count(old)
-        if found != 1:
-            sys.exit('%s: expected 1 match, found %d: %r' % (path, found, old[:70]))
-        text = text.replace(old, new)
-    p.write_text(text, encoding='utf-8')
-    print('patched', path)
-
-pathlib.Path('ironbloom/test/stance-guard.test.mjs').write_text(TEST, encoding='utf-8')
-print('wrote the stance guard test')

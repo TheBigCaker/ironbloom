@@ -238,7 +238,10 @@ function loop_line(tag) {
     `  loop: ${L.step} of ${L.pair} (not ${L.complement})   adv ${f(L.shape.advance)}  pressure ${f(L.pressure)}`,
     `  affect: arousal ${f(R.arousal)}  stress ${f(R.stress)}  uninhibited ${f(R.uninhibited)}`,
     `          detached ${f(R.detached)}  sluggish ${f(R.sluggish)}  unsteady ${f(R.unsteady)}`,
-    `  guard: want ${f(body.want_guard || 0)}  stance ${f(body.stance_guard)}  up ${f(body.guarding)}  hands ${hands}`,
+    // `last` is the cover the last landed blow met and which guard won it - the
+    // stance decays, so it can be smaller than the cover it just carried, and 0.26
+    // from a wing and 0.26 from the stance are not the same guard
+    `  guard: want ${f(body.want_guard || 0)}  stance ${f(body.stance_guard)}  last ${f(body.guarding)}${body.guard_from === 'none' ? '' : ` (${body.guard_from})`}  hands ${hands}`,
   ];
 }
 
@@ -385,7 +388,8 @@ window.__ironbloom = {
         guard: {
           want: +(f.want_guard || 0).toFixed(3),
           stance: +f.stance_guard.toFixed(3),
-          up: +(f.guarding || 0).toFixed(3),
+          last: +(f.guarding || 0).toFixed(3),
+          from: f.guard_from,
         },
         x: +f.x.toFixed(3),
         affect: lp.affect,
