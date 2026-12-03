@@ -368,13 +368,13 @@ export function draw_select(ctx, view, pick, pointer = null) {
     const many = cls.loadout.length > 3;
     // The art is the first thing to give up its room: it is the only block here
     // that is decoration rather than information, and a card too short for it
-    // does without rather than push the belt down into the ability block. A
-    // stacked card does without it too. At 173px the rule underneath sets at
-    // about 23 characters a line, so REAP is fourteen lines and Solar Volley
-    // thirteen: there is no band small enough to keep beside that, and every
-    // 13px the art keeps is a line the rule loses. The four across row has the
-    // height and keeps the art.
-    const sig_h = short || stacked ? 0
+    // does without rather than push the belt down into the ability block. So
+    // does a phone card: at 173px the rule underneath sets at about 23
+    // characters a line, so REAP is fourteen lines and Solar Volley thirteen,
+    // and every 13px the art keeps is a line the rule loses. Two cards abreast
+    // on a tablet are 286px and still have the width for both, so the band goes
+    // by the card's width, not by the grid.
+    const sig_h = short || (stacked && cardW < 240) ? 0
       : Math.max(28, Math.min(many ? 96 : 118, cardH * (tight ? 0.16 : many ? 0.19 : 0.26)));
     const sig_top = y + 104;
     // the art fills the band it is given: its top edge is put on the band's top
