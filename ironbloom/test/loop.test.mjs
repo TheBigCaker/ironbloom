@@ -23,20 +23,28 @@ const MATCH_FLOOR = 0.005;
 // ceiling would be measuring how much of a fight is quiet rather than whether the
 // loop still discriminates.
 const MATCH_CEIL = 0.35;
-// REALIGN IS NOT ON THAT CEILING. It is the drive-deficit region, and loop.js says of
-// it that it is "the largest region a fight produces — the body under load with every
-// other channel at rest ... the ongoing cost of standing and moving". A body that
-// spends a third of a fight realigning is a body alive between exchanges, which is
-// the technique; a ceiling on its share would punish it for being correct. What
-// Realign has to do instead is CONVERT: time spent in it must be time spent changing
-// the position or the hands, and some of that time has to have the hands working —
-// realigning from behind is done while attacking, not between attacks.
-// The three numbers are the measured band, not a preference: over four runs a match
-// spent 60–76% of its Realign frames working, 29–31% with the hands committed, and
-// 5.0k–7.8k frames in the state at all.
+// REALIGN AND MEND ARE NOT ON THAT CEILING, because they are not states that
+// swallow a fight — they are the two regions the biology actually makes in bulk:
+// Realign is the drive deficit alone ("the largest region a fight produces ... the
+// ongoing cost of standing and moving" in loop.js) and Mend is the repair corner.
+// A ceiling on either measures how much of a fight is lived in rather than whether
+// the loop discriminates. What they have to do instead is CONVERT.
+//
+// Realign converts by working: time in it must change the position or the hands,
+// and some of it must have the hands committed — realigning from behind is done
+// while attacking. Mend converts by GIVING GROUND: its own shape advances at −0.7,
+// and measured twice on the loop as it ships, frames in Mend open the gap by
+// +0.0007 and +0.0081 units per frame while every other state closes it by −0.0005
+// and −0.0007. (hp was tried as Mend's signal first and is not one: it moves with
+// regen, harvest and the round reset, and it flipped sign between two runs.)
+// The numbers below are the measured band across runs, not a preference: 60–76% of
+// Realign frames working with 29–31% of them with the hands committed over 5–13k
+// frames, and Mend opening the gap by at least 0.0002 units per frame.
 const REALIGN_WORKING = 0.50;
 const REALIGN_HANDS = 0.08;
 const REALIGN_FLOOR = 500;
+const MEND_GAP = 0.0002;
+const MEND_FLOOR = 400;
 
 const LEVELS = [0, 0.45, 0.9];
 
@@ -130,12 +138,16 @@ test('a pinned loop holds its state whatever the chemistry says', () => {
   assert.ok(a.x < 0, `pinned Submit with the foe at +x walked ${a.x}`);
 });
 
-test('a full match uses every state, no state runs away with it, and Realign converts', () => {
+test('a full match uses every state, and Realign and Mend convert', () => {
   const cls = (id) => CLASSES.find((c) => c.id === id) || CLASSES[0];
   const count = [Object.fromEntries(STEPS.map((s) => [s, 0])), Object.fromEntries(STEPS.map((s) => [s, 0]))];
   const active = [Object.fromEntries(STEPS.map((s) => [s, 0])), Object.fromEntries(STEPS.map((s) => [s, 0]))];
   const realign = { frames: 0, working: 0, hands: 0 };
+  // the gap Mend opens, against the gap everything else closes
+  const mend = { n: 0, gap: 0 };
+  const other = { n: 0, gap: 0 };
   const prev = [0, 0];
+  const prev_gap = [null, null];
   const dt = WORLD.dt;
   const cap = RULES.round_time * 4 + 20;
 
@@ -162,6 +174,19 @@ test('a full match uses every state, no state runs away with it, and Realign con
           if (hands || moved || air) realign.working++;
         }
         if (f) prev[i] = f.x;
+        // what a frame in Mend is worth: it should be a frame that steps out
+        if (br && br.loop && f) {
+          const foe = match.fighters[1 - i];
+          if (foe) {
+            const gap = Math.abs(foe.x - f.x);
+            if (prev_gap[i] !== null) {
+              const b = br.loop.step === 'Mend' ? mend : other;
+              b.n++;
+              b.gap += gap - prev_gap[i];
+            }
+            prev_gap[i] = gap;
+          }
+        }
         const chem = match.fighters[i] && match.fighters[i].tissue && match.fighters[i].tissue.chem;
         if (!br || !br.loop || !chem || !chem.metrics) continue;
         const d = deficits(affect_of(chem));
@@ -183,7 +208,7 @@ test('a full match uses every state, no state runs away with it, and Realign con
   const decidedTotal = STEPS.reduce((n, s) => n + decided[s], 0);
   const decidedShares = STEPS.map((s) => [s, decidedTotal ? decided[s] / decidedTotal : 0]);
   const greedy = decidedShares
-    .filter(([s, v]) => s !== 'Realign' && v > MATCH_CEIL)
+    .filter(([s, v]) => s !== 'Realign' && s !== 'Mend' && v > MATCH_CEIL)
     .map(([s, v]) => `${s} ${(100 * v).toFixed(1)}%`);
 
   assert.deepEqual(dead, [], `states almost never picked in a match: ${dead.join(', ')}`);
@@ -197,7 +222,18 @@ test('a full match uses every state, no state runs away with it, and Realign con
     `Realign is idle: only ${(100 * working).toFixed(1)}% of ${realign.frames} frames converted anything`);
   assert.ok(hands >= REALIGN_HANDS,
     `Realign never attacks: hands committed on ${(100 * hands).toFixed(1)}% of its frames`);
+
+  // Mend converts by giving ground: it must open the gap, and everything else must not
+  assert.ok(mend.n >= MEND_FLOOR, `only ${mend.n} Mend frames in two matches`);
+  const mend_gap = mend.gap / Math.max(1, mend.n);
+  const other_gap = other.gap / Math.max(1, other.n);
+  assert.ok(mend_gap >= MEND_GAP,
+    `Mend does not give ground: ${mend_gap.toFixed(5)} m/frame in Mend against ${other_gap.toFixed(5)} elsewhere`);
+  assert.ok(mend_gap > other_gap,
+    `Mend is not the state that steps out: ${mend_gap.toFixed(5)} in Mend against ${other_gap.toFixed(5)} elsewhere`);
+
   console.log('      pooled :', shares.map(([s, v]) => `${s} ${(100 * v).toFixed(1)}%`).join('  '));
   console.log('      decided:', decidedShares.map(([s, v]) => `${s} ${(100 * v).toFixed(1)}%`).join('  '));
   console.log(`      realign: ${realign.frames} frames, ${(100 * working).toFixed(1)}% working, ${(100 * hands).toFixed(1)}% hands`);
+  console.log(`      mend   : ${mend.n} frames, ${mend_gap.toFixed(5)} m/frame against ${other_gap.toFixed(5)}`);
 });
