@@ -633,11 +633,16 @@ export class Anatomy {
       ...this.fascia.brachial, ...this.fascia.plantar]) {
       f.compliance = clamp(f.base_compliance * hyd.compliance, 0.02, 0.95);
       // the resting tonus is the same reading: a taut sheet does not absorb, it
-      // transmits, and the joint answers instead of the column. The ceiling is
-      // 2.6, not 2.0: at 2.0 the gain sat pinned for the whole of an ordinary
-      // exchange, so the sheets read as "fully braced" from the first strike to
-      // the last and the number stopped carrying information.
-      f.gain = clamp(hyd.tension, 0.4, 2.6);
+      // transmits, and the joint answers instead of the column.
+      //
+      // The kernel's tension saturates at its own 2.0 ceiling within a few strikes
+      // of an ordinary exchange, and chem.js is the source's arithmetic verbatim —
+      // so the loosening lives HERE, on the way out, not in the kernel. The sheet
+      // follows 0.8 of the tension's excursion above baseline: a plain walk leaves
+      // it at 1.0, an ordinary burst puts it near 1.05, and even a fully saturated
+      // reading lands at 1.8 instead of pinning the gain at its ceiling.
+      const taut = 1 + (hyd.tension - 1) * 0.8;
+      f.gain = clamp(taut, 0.4, 2.6);
     }
     for (const v of [...this.veins.femoral, ...this.veins.brachial]) {
       v.supply_bias = hyd.supply * clamp(0.85 + 0.15 * hyd.pressure, 0.5, 1.2);
