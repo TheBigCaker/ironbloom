@@ -112,17 +112,27 @@ const CHANNELS = ['arousal', 'stress', 'uninhibited', 'detached', 'sluggish', 'u
 // What each of the eight states asks the body for when a channel rises. Each row
 // is one state's own signature across the six deficits; they are spread on
 // purpose, because eight states that share a signature cannot be told apart.
-const PULL = {
+//
+// A row made of several strong negatives at once is cheap to tell apart and
+// expensive to reach: a body has to be several extreme things together before it
+// lands there, so it holds almost none of the sweep. Subvert, Realign and Repose
+// were written that way and held 0.5%, 1.0% and 3.0%; each now leads on the
+// channel that actually defines it and lets the rest of the row spread.
+export const PULL = {
   // engage and press: driven, bonded, and low on stability
   Tend: { arousal: 0.6, stress: -0.3, uninhibited: -0.2, detached: 0.8, sluggish: 0.9, unsteady: -0.4 },
   // repair and recover: hurt and shaken, not aroused
   Mend: { arousal: -0.6, stress: 0.8, uninhibited: 0.1, detached: 0.1, sluggish: -0.5, unsteady: 0.8 },
   // strike the line: hot, stressed, and not yielding
   Rebuke: { arousal: 0.9, stress: 0.5, uninhibited: -0.6, detached: -0.4, sluggish: 0.1, unsteady: -0.5 },
-  // hold and let them come: uninhibited and slack, no heat
-  Repose: { arousal: -0.8, stress: -0.2, uninhibited: 0.9, detached: 0.0, sluggish: -0.7, unsteady: -0.4 },
-  // go round the line: off balance, unbound, no heat
-  Subvert: { arousal: -0.1, stress: -0.5, uninhibited: -0.7, detached: -0.6, sluggish: -0.3, unsteady: 0.9 },
+  // hold and let them come: uninhibited and slack, no heat. Widened when the two
+  // rows below moved into its corner of the sweep and cut it to 1.4%: it is the
+  // release of all inhibition that defines Repose, so that channel leads and the
+  // rest of the row is allowed to spread.
+  Repose: { arousal: -0.3, stress: -0.6, uninhibited: 1.6, detached: -0.3, sluggish: -0.6, unsteady: -0.3 },
+  // go round the line: off balance, unbound, no heat. Off balance is the axis it
+  // leads on now. Narrow rows are cheap to tell apart and expensive to reach.
+  Subvert: { arousal: -0.3, stress: -0.6, uninhibited: -0.3, detached: 1.2, sluggish: 0.0, unsteady: 1.6 },
   // yield the line: overtaxed, uninhibited, and unable to hold a stance. The
   // stress and inhibit channels are weighted up and the drive channel down on
   // purpose: spread evenly this row matched half the grid and swallowed states
@@ -130,8 +140,11 @@ const PULL = {
   Submit: { arousal: -0.7, stress: 2.0, uninhibited: 1.4, detached: 0.5, sluggish: -0.6, unsteady: 0.2 },
   // correct the stance: driven but unsteady, and not detached
   Redress: { arousal: 0.2, stress: -0.6, uninhibited: -0.1, detached: -0.7, sluggish: 0.7, unsteady: 0.6 },
-  // correct the position: bonded and slack, no drive, no heat
-  Realign: { arousal: -0.7, stress: 0.1, uninhibited: -0.5, detached: 0.9, sluggish: 0.6, unsteady: -0.7 },
+  // correct the position: bonded and slack, no drive, no heat. The old row was
+  // four strong negatives at once — a body would have to be thirsty, unsteady and
+  // detached together to reach it, which is 1.0% of the sweep. Bonded is what
+  // Realign actually is; the rest of the row only has to not contradict it.
+  Realign: { arousal: -0.9, stress: 0.0, uninhibited: 0.0, detached: 0.9, sluggish: 0.3, unsteady: 0.0 },
 };
 
 // how strongly this body is in each of the eight states, 0..1.
