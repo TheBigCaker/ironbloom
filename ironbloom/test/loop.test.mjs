@@ -81,20 +81,22 @@ test('no state holds more than half the sweep', () => {
   }
 });
 
-test('advance is forward for the body, not a direction in the world', () => {
-  // a.x is a world direction, so a Tend on the body that faces −x has to walk at
-  // −x. Getting this wrong made the right-hand bot press away from its foe.
+test('advance walks at the foe, whatever the body is facing', () => {
+  // a.x is a world direction and the state's advance means "toward the foe", so a
+  // Tend must walk at +x with the foe on the right and −x with it on the left —
+  // regardless of which way the body happens to be facing after a bind.
   const inner = { axes: () => ({ x: 0 }) };
   const cases = [
-    ['Tend', 1, 1], ['Tend', -1, -1],
-    ['Submit', 1, -1], ['Submit', -1, 1],
-    ['Repose', 1, -1], ['Repose', -1, 1], ['Rebuke', -1, -1],
+    ['Tend', 1, 1], ['Tend', -1, -1], ['Rebuke', 1, 1], ['Rebuke', -1, -1], // press
+    ['Submit', 1, -1], ['Submit', -1, 1], ['Repose', 1, -1], ['Repose', -1, 1], // yield
   ];
-  for (const [step, facing, sign] of cases) {
+  for (const [step, foeSide, sign] of cases) {
     const b = new LoopBrain(inner);
     b.loop = { ...b.loop, step, shape: SHAPE[step] };
-    const a = b.axes({ facing, hands_idle: true, lane: 0, snare: 0, roll: null, tissue: null }, null, 0.016);
-    assert.equal(Math.sign(a.x), sign, `${step} on facing ${facing} walked ${a.x}`);
+    // facing is deliberately the opposite of the foe's side: the body is turned
+    const self = { x: 0, facing: -foeSide, hands_idle: true, lane: 0, snare: 0, roll: null, tissue: null };
+    const a = b.axes(self, { x: foeSide }, 0.016);
+    assert.equal(Math.sign(a.x), sign, `${step} with the foe at ${foeSide} walked ${a.x}`);
   }
 });
 
