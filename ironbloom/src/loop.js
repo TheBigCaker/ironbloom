@@ -454,9 +454,16 @@ export class LoopBrain {
       // same state on the right retreated at +0.14. Rotating into the body's own
       // side before the clamp and back out after it is what makes a mirror a
       // mirror.
+      //
+      // A WITHDRAWAL, NOT A ROUT. At 0.9 of the state's own command the two bodies
+      // that both yield separated to the walls (6.2-6.4 m) and the ring filled with
+      // standoff, which the loop reads as drive deficit and nothing else: Realign
+      // went from a quarter to 36.4% of decided frames and the guard caught it. 0.6
+      // still overrules a brain walking in, and leaves a pair that both give ground
+      // inside the distance where they can be picked apart.
       const back = Math.min(0, walk * fwd) * fwd;
       a.x = clampx(s.advance <= -0.5
-        ? (back * 0.25 + want * 0.9)
+        ? (back * 0.25 + want * 0.6)
         : (walk * (1 - share) + want * share));
 
       // A BODY TRAVELS ON ITS FEET, NOT ON ITS INTENT.
