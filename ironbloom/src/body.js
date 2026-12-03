@@ -75,7 +75,7 @@ export class Fighter {
     this.slots = cls.loadout.map((id) => ({
       id, joules: WEAPONS[id].joules, heat: 0,
       edge: WEAPONS[id].edge ?? Infinity, spent: false,
-      // where the thing physically is: the belt, a hand, strapped to an arm, or
+      // where the thing physically is: the body, a hand, strapped to an arm, or
       // worn — a wing is on the body and never leaves it
       on: WEAPONS[id].wing ? 'wing' : 'sheath',
     }));
@@ -86,7 +86,6 @@ export class Fighter {
     //   grip  — on the other hand's weapon: the back hand on the haft
     // `off_slot` is no longer a constant. It is what the off hand actually drew.
     this.hold = [{ slot: -1, state: 'free' }, { slot: -1, state: 'free' }];
-    this.last_pick = [-1, -1];   // each hand's natural draw, remembered per hand
     this.want_slot = -1;         // the weapon the last policy want asked for
     this.off_want = null;        // the point the off hand was told to reach
     this.guarding = 0;           // how much of a blow the board is taking, 0..1
@@ -146,7 +145,7 @@ export class Fighter {
     this.wall_max = null;
     this.wall_chain = 0;    // how deep into his string the standing wall is: the brain burns on it
     this.wall_lost = false;
-    // THE GRAPPLE. A hand can reach for the body instead of the belt: the same
+    // THE GRAPPLE. A hand can reach for the body instead of for a weapon: the same
     // reach a draw is, the same committed movement, and the same contest a cut has
     // — except the line it wins lands on the other body's balance, not its tissue.
     this.grapple = null;      // { hand, phase, t, total, armed, push, gain, held }
@@ -211,7 +210,6 @@ export class Fighter {
     this.hold[0].state = i >= 0 ? 'held' : 'free';
     if (i >= 0) {
       this.slots[i].on = 'hand';
-      this.last_pick[0] = i;
       if (this.hold[1].slot === i && this.hold[1].state !== 'grip') { this.hold[1].slot = -1; this.hold[1].state = 'free'; }
     }
   }
@@ -221,7 +219,7 @@ export class Fighter {
     const i = v == null ? -1 : v;
     this.hold[1].slot = i;
     this.hold[1].state = i >= 0 ? 'held' : 'free';
-    if (i >= 0) { this.slots[i].on = 'hand'; this.last_pick[1] = i; }
+    if (i >= 0) this.slots[i].on = 'hand';
   }
 
   get slot() { return this.hand_slot >= 0 ? this.slots[this.hand_slot] : null; }
@@ -261,7 +259,7 @@ export class Fighter {
   }
 
   // IS THERE STEEL LEFT BESIDES THIS? Jupiter throws whatever is in his hand —
-  // that is his kit — but a fighter who throws the belt empty has nothing left but
+  // that is his kit — but a fighter who throws everything left has nothing left but
   // the board, and a 9 power shield is not a plan. One steel edge always stays for
   // the clinch; the board stays a board.
   spare_steel(k) {
@@ -442,7 +440,7 @@ export class Fighter {
   // The main hand is holding something that wants both hands on it — a polearm or
   // a bow — so the other hand is not a second weapon while it is out. This is a
   // per-weapon flag, not a rule about `two_hand`: the Kusanagi is two-handed and
-  // still leaves the left hand free, because the second blade is the whole belt.
+  // still leaves the left hand free, because the second blade is the whole loadout.
   get off_hand_locked() {
     // A haft or a bow is not held with the second hand free: the back hand is on
     // the shaft, so it is not also a weapon. A sword or a hammer does not lock —
@@ -505,7 +503,7 @@ export class Fighter {
   // ---------- the sheath ----------------------------------------------------
   // A draw belongs to a HAND, and a hand can be reaching while the other holds
   // steel. `index` null means the hand's natural pick: where it went last, else
-  // the first thing this hand's side of the belt allows it.
+  // the first thing this hand's point this hand can reach.
   start_draw(hand = 0, index = null) {
     if (this.drawing || this.sheathe_t > 0) return false;
     if (this.stun > 0 || !this.hands_idle) return false;
@@ -526,8 +524,8 @@ export class Fighter {
     const other = 1 - hand;
     // IS THIS A DRAW FROM REST? The iai is one motion: an empty hand takes the
     // sheath and the cut is already leaving it. A hand that swaps steel for steel is
-    // re-arming mid-fight, not drawing — and a belt swap must not pay the iai bonus,
-    // or the whole belt becomes a damage engine (8 rewarded draws a match, 12–0 on
+    // re-arming mid-fight, not drawing — and a swap must not pay the iai bonus,
+    // or the whole loadout becomes a damage engine (8 rewarded draws a match, 12–0 on
     // the Apollo cell).
     const rested = !(this.hold[hand].state === 'held' && this.hold[hand].slot >= 0);
     // a hand that takes its own steel is no longer being told to stay off a haft
@@ -592,7 +590,7 @@ export class Fighter {
     return GRAPPLE.power * armed * brace * mass * lean * shook * lever;
   }
 
-  // A board already on the arm is worn, not on the belt: there is nothing at that
+  // A board already on the arm is worn, not in a hand: there is nothing at that
   // sheath to draw, and a hand that keeps reaching for it never takes a weapon.
   holstered(k) {
     const w = k >= 0 ? WEAPONS[this.slots[k].id] : null;
@@ -621,7 +619,6 @@ export class Fighter {
     this.hold[hand].slot = d.slot;
     this.hold[hand].state = 'held';
     this.slots[d.slot].on = 'hand';
-    this.last_pick[hand] = d.slot;
     if (hand === 0) this.want_slot = -1;   // the reach is done; the want is spent
     else this.off_want = null;
     if (w.two_hand) {
@@ -715,7 +712,7 @@ export class Fighter {
     if (this.stun > 0 || !this.hands_idle) return false;
     this.sheathe_hand = hand;
     this.sheathe_slot = this.hold[hand].slot;
-    // sheathe_slot is the belt index, not the slot object: the old line read `.id`
+    // sheathe_slot is the slot index, not the slot object: the old line read `.id`
     // off a number and threw the moment anything actually put its steel away
     this.sheathe_t = WEAPONS[this.slots[this.sheathe_slot].id].sheathe
       + reach_time(this.sheathe_hand, this.anchor_of(this.sheathe_slot));
@@ -850,7 +847,7 @@ export class Fighter {
   }
 
   // The bird's landing. A spent hook with this weapon's name on it is his own, and
-  // the hook is filled again. Anything else hangs on the belt as spolia — which is
+  // the hook is filled again. Anything else hangs on the body as spolia — which is
   // why throwing first is what pays for a theft.
   take_loose(id) {
     const mine = this.slots.find((s) => s.spent && s.id === id);
@@ -912,7 +909,7 @@ export class Fighter {
     // A flinch does not send a hand back to the sheath. A stun stops NEW commands;
     // a draw already travelling is committed movement and keeps going. Without
     // this, a body being hit on the way in never finished a draw at all: Jupiter
-    // spent whole fights empty-handed, stunned, with the hammer still on his belt.
+    // spent whole fights empty-handed, stunned, with the hammer still on his body.
     if (this.stun > 0) {
       // THE CROWN IS THE EXCEPTION. A break you cannot press while held is not a
       // break: it is read here, before the body has its commands back.
@@ -1245,10 +1242,10 @@ export class Fighter {
       return;
     }
 
-    // Nothing in this hand: reaching for the belt IS the move. The cut is banked
+    // Nothing in this hand: reaching for the body IS the move. The cut is banked
     // and lands as the steel clears — the draw is the attack. With nothing left to
     // draw, the hand itself is the weapon: the empty grip is a real line, on the
-    // same cam rules as steel, which is what two fighters with empty belts box with.
+    // same cam rules as steel, which is what two fighters with empty hands box with.
     if (held.slot < 0) {
       if (this.draw_candidates(i).length) {
         this.iai_pending[i] = { x: a.x, y: a.y };
@@ -1340,7 +1337,7 @@ export class Fighter {
   begin_cut(h, a, i) {
     if (this.drawing || this.sheathe_t > 0) return;
     // which slot this hand is actually cutting with: its own drawn weapon, or the
-    // main line it is feeding. A belt with nothing left leaves the hand itself as
+    // main line it is feeding. A body with nothing left leaves the hand itself as
     // the weapon.
     const slotIdx = this.slot_for_hand(i);
     const slot = slotIdx >= 0 ? this.slots[slotIdx] : null;
@@ -1705,7 +1702,7 @@ export class Fighter {
     // THE BOARD, and only if it is on him. In a hand that is not committed, it
     // takes the front of the blow. Strapped to the arm it takes a slice of it even
     // with both hands on a haft — that is what the strap is for, and it is why the
-    // board does not have to be put down to two-hand a hammer. A board on the belt
+    // board does not have to be put down to two-hand a hammer. A board not in a hand
     // guards nothing: it is not in the fight yet.
     const hands_idle = this.hands.every((h) => h.phase === 'idle');
     const k = this.shield_slot;

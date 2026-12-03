@@ -1,4 +1,4 @@
-// The opponent. It has the same body, the same belt, and the same footwork rules
+// The opponent. It has the same body, the same weapons, and the same footwork rules
 // the player has: to move it must dump weight onto one foot and pick up the other.
 // Everything it does goes through the same command object a keyboard produces.
 
@@ -45,7 +45,7 @@ export class Brain {
     // other body's dead zone
     this.press = false;
     this.wall_cd = 0;
-    this.swap_hold = 0;          // s before the belt may be redrawn again
+    this.swap_hold = 0;          // s before another weapon may be drawn again
     this.slip_cd = 0;            // s before the body may leave a line again
     this.slip_side = 0;          // which way it last went round a committed cut
     this.wcmd = 0;               // body-local weight command, kept out of the stick
@@ -127,7 +127,7 @@ export class Brain {
         const wx = self.wall_x;
         if (wx == null) { a.x = this.walk(self, toward); break; }
         const dir = Math.sign(foe.x - wx) || self.facing;
-        // a harvest is thrown with the longest reach in the belt; a torch is short, so
+        // a harvest is thrown with the longest reach in the loadout; a torch is short, so
         // the return has to be walked in to where the flame actually meets the bramble
         const near = this.mode === 'reclaim'
           ? Math.max(0.3, Math.min(BRAMBLE.stand, self.weapon.reach * 0.85))
@@ -195,7 +195,7 @@ export class Brain {
       case 'space':
       case 'retool':
       case 'reload':
-        // the same rule: the belt is changed on the way in, never on the way out
+        // the same rule: the weapon is changed on the way in, never on the way out
         a.x = this.walk(self, dist > 1.6 ? toward : 0); break;
       case 'grapple':
         // the hold is the movement: lean into the body, not the ground
@@ -227,7 +227,7 @@ export class Brain {
       case 'hurl': {
         // A throw is a closing move, not a siege. This used to fall through to
         // `default` and never move at all, so a hammer at the far wall threw at a
-        // bowman until the belt was empty and then had nothing left to walk in
+        // bowman until the body was empty and then had nothing left to walk in
         // with. He throws on the way in, and the throw becomes a cut as soon as
         // there is something within the arm's reach to cut.
         a.x = this.walk(self, dist > w.reach * 1.15 ? toward : 0);
@@ -298,7 +298,7 @@ export class Brain {
       this.key('grab', 0.05);
     }
 
-    // only when the hand is actually empty: a stale mode must not cycle the belt
+    // only when the hand is actually empty: a stale mode must not cycle the weapons
     // The draw is the attack. A hand press draws *and* queues the cut that lands
     // as the steel clears, so the bot gets the iai bonus and its draw puts a line
     // in the air at the same moment yours does. Tab-drawing into a later swing
@@ -323,10 +323,10 @@ export class Brain {
       // off-draw of the aegis was a shield swung as a draw-cut — one cut in five of
       // Jupiter's, and the board rule counted every one of them. So the back hand
       // reaches for an edge while any edge is unspent, and reaches for the board only
-      // when the belt has nothing else in it. Refusing the board outright left
+      // when the body has nothing else on it. Refusing the board outright left
       // `off_first: 'aegis'` dead config and the biggest guard in the game (0.45) out
       // of the fight: twelve bot fights, 0 of 372 blows met by it, because only an
-      // empty belt ever put the board in a hand.
+      // empty body ever put the board in a hand.
       const off_reach = self.draw_candidates(1).filter((k) => !self.holstered(k));
       const off_steel = off_reach.filter((k) => !(WEAPONS[self.slots[k].id] || {}).shield);
       const off_try = off_steel.length ? off_steel : off_reach;
@@ -341,7 +341,7 @@ export class Brain {
 
     // The want is STATE, not a press. A 50 ms pulse is swallowed by a stun and
     // missed by a cut cycle longer than the decision clock, which is how a dry
-    // belt was fought with whatever was in the hand. The body reaches for this
+    // fight was fought with whatever was in the hand. The body reaches for this
     // when it can, and clears it when it has.
     if (this.mode === 'retool' && self.hand_slot !== this.want) {
       self.want_slot = this.want;
@@ -566,15 +566,15 @@ export class Brain {
     // The WANT is a decision and can be made mid-swing; only the reach is gated on
     // the hands being idle (start_draw refuses while a cut is travelling). Waiting
     // for idle here meant a fighter swinging every 0.28 s never found the gap in a
-    // 0.24 s decision clock, and fought a dry belt with whatever was in her hand.
+    // 0.24 s decision clock, and fought a dry body with whatever was in her hand.
     if (self.drawing || self.hand_slot < 0) return null;
     // A DRY BLADE IS STILL STEEL — for her. Requiring `joules >= cut` here meant
     // a sheath that was merely out of charge counted as no weapon at all, so a
-    // belt with nothing left but the torch in it "had nothing to draw" and fought
+    // body with nothing left but the torch in it "had nothing to draw" and fought
     // with the torch. `begin_cut` does not agree: dry steel cuts at 45% power and
     // 1.35× the time, which is still a cut. It is scoped to her because the rule
     // moved Susanoo v Jupiter (one match, +15 hp for Susanoo): the other three
-    // titans keep the old filter until their own belts are measured.
+    // titans keep the old filter until their own loadouts are measured.
     const usable = self.slots
       .map((s, i) => ({ s, i, w: WEAPONS[s.id] }))
       .filter((x) => !x.s.spent && !self.holstered(x.i)
