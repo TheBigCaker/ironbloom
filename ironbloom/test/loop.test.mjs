@@ -201,7 +201,10 @@ test('a full match uses every state, and Realign and Mend convert', () => {
           const moved = Math.abs(f.x - prev[i]) > 1e-4;
           const air = f.feet.some((ft) => !ft.planted);
           if (hands) realign.hands++;
-          if (hands || moved || air) realign.working++;
+          // a hand travelling to a point on the body is working, not idling: the
+          // reach is part of the draw now, so a body mid-reach has converted its time
+          const reaching = !!f.drawing;
+          if (hands || moved || air || reaching) realign.working++;
         }
         if (f) prev[i] = f.x;
         // Mend has to be in the fight at all; what it converts is guarded on the

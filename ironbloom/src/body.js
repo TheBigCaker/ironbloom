@@ -5,8 +5,8 @@
 // Drawing costs the seconds a real arm needs. A bow needs a held hand, a pilum
 // leaves the hand for good, and neither is free.
 
-import { BODY, WEAPONS, CUTS, WORLD, UNARMED, CAM, TRAITS, STORM, HANDS, THROW, MAX_BELT, CC, PYTHIAN, WING, RAM, BRAMBLE, ANODOS, GRAPPLE, ROLL, roll_line, seed_tier_of } from './config.js';
-import { ANCHORS, anchor_of, reach_time } from './anchor.js';
+import { BODY, WEAPONS, CUTS, WORLD, UNARMED, CAM, TRAITS, STORM, HANDS, THROW, MAX_WORN, CC, PYTHIAN, WING, RAM, BRAMBLE, ANODOS, GRAPPLE, ROLL, roll_line, seed_tier_of } from './config.js';
+import { ANCHORS, anchor_of, reach_time, point_in_direction } from './anchor.js';
 import { Anatomy } from './tissue.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -112,7 +112,7 @@ export class Fighter {
     this.dropped = [];        // steel this body knocked out of a hand, for the match
     this.loose_count = 0;     // set by the match: what is on the ground to fetch
     this.cc = [];             // recent kinds of line, for diminishing returns
-    // Where the board sits in the belt. It is not a hand: it is drawn like
+    // Where the board sits in the loadout. It is not a hand: it is drawn like
     // anything else, it can be carried in either hand, and it can be put on the
     // arm — which is how the hand comes off it and back onto a haft.
     this.shield_slot = cls.shield_slot ?? -1;
@@ -151,7 +151,7 @@ export class Fighter {
     this.grapple = null;      // { hand, phase, t, total, armed, push, gain, held }
     this.grappled_by = null;  // the body whose hand is on this one
     this.grapple_broken = false;
-    this.reach_yaw = 0;       // where the direction control is pointing the hand
+    this.reach_dir = { f: 0, r: 0 };   // where the direction control is pointing the hand
     // ANODOS: SHE IS THE SEASON. The six seeds are six bands of her own bar, so the
     // tier is not a counter at all — it is where she is standing on her health. The
     // other body's open seed is published by the match, because winter and the longest
@@ -344,20 +344,17 @@ export class Fighter {
       return acc;
     }, []);
   }
-  // THE POINT THE HAND GOES TO. Not a list: the direction control says whether the
-  // hand goes in front of the body or behind it, and with the stick centred it goes
-  // to the nearest point it can actually take something from.
-  reach_anchor(hand, dir = 0) {
+  // THE POINT THE HAND GOES TO. Not a list: the direction control points the hand,
+  // and the point nearest that direction is the one it reaches. Centred, it goes to
+  // the nearest point it can take something from.
+  reach_anchor(hand) {
     const cand = this.draw_candidates(hand).filter((k) => !this.holstered(k));
     const names = [];
     for (const k of cand) {
       const name = this.anchor_of(k);
       if (!names.includes(name)) names.push(name);
     }
-    if (!names.length) return null;
-    if (dir > 0.25) return names.sort((x, y) => ANCHORS[y].f - ANCHORS[x].f)[0];
-    if (dir < -0.25) return names.sort((x, y) => ANCHORS[x].f - ANCHORS[y].f)[0];
-    return names.sort((x, y) => reach_time(hand, x) - reach_time(hand, y))[0];
+    return point_in_direction(hand, names, this.reach_dir || { f: 0, r: 0 });
   }
 
   // The draws a hand can actually reach: the body minus what is spent, minus what
@@ -380,12 +377,11 @@ export class Fighter {
     return out;
   }
   default_slot(hand) {
-    const name = this.reach_anchor(hand, this.reach_yaw || 0);
+    const name = this.reach_anchor(hand);
     if (!name) return -1;
+    // one weapon to a point: the place IS the choice
     const cand = this.draw_candidates(hand).filter((k) => !this.holstered(k) && this.anchor_of(k) === name);
-    if (!cand.length) return -1;
-    const last = this.last_pick[hand];
-    return cand.includes(last) ? last : cand[0];
+    return cand.length ? cand[0] : -1;
   }
   get nova_ready() {
     const w = this.weapon;
@@ -601,9 +597,8 @@ export class Fighter {
     return !!(w && w.shield && this.slots[k].on === 'arm');
   }
 
-  // THE DRAW THE HAND ASKED FOR. `next` cycles the belt, so a hand that wants
-  // the sickle reaches the torch when it wraps — which is how a scepter's answer
-  // became her torch, and how she fought the clinch with a light besides.
+  // THE DRAW THE POLICY ASKED FOR. A brain names the weapon it wants (a slot), and
+  // the hand reaches that point; a player has no such list, only the direction.
   draw_want(hand = 0) {
     const want = this.want_slot;
     if (want == null || want < 0 || want === this.hold[hand].slot) return false;
@@ -611,15 +606,6 @@ export class Fighter {
     return this.start_draw(hand, want);
   }
 
-  draw_next(hand = 0) {
-    if (this.drawing) return false;
-    const cand = this.draw_candidates(hand).filter((k) => !this.holstered(k));
-    if (!cand.length) return false;
-    const from = this.hold[hand].slot;
-    const at = cand.indexOf(from);
-    const idx = from < 0 || at < 0 ? cand[0] : cand[(at + 1) % cand.length];
-    return this.start_draw(hand, idx);
-  }
 
   // The steel is out. This is where a two-hander becomes a two-handed weapon: it
   // does not ask, it takes the other hand with it.
@@ -846,10 +832,10 @@ export class Fighter {
   // why throwing first is what pays for a theft.
   take_loose(id) {
     const mine = this.slots.find((s) => s.spent && s.id === id);
-    if (mine) { mine.spent = false; mine.joules = WEAPONS[id].joules; mine.on = 'belt'; return 'returned'; }
-    if (this.slots.length >= MAX_BELT) return null;
+    if (mine) { mine.spent = false; mine.joules = WEAPONS[id].joules; mine.on = 'worn'; return 'returned'; }
+    if (this.slots.length >= MAX_WORN) return null;
     const w = WEAPONS[id];
-    this.slots.push({ id, joules: w.joules, heat: 0, edge: w.edge ?? Infinity, spent: false, on: 'belt', stolen: true });
+    this.slots.push({ id, joules: w.joules, heat: 0, edge: w.edge ?? Infinity, spent: false, on: 'worn', stolen: true });
     return 'stolen';
   }
 
@@ -919,7 +905,7 @@ export class Fighter {
     const b = this.body;
     // WHERE THE DIRECTION CONTROL IS POINTING. It chooses which point on the body
     // the hand reaches: forward to the hip, back behind you, centred to the nearest.
-    this.reach_yaw = clamp(a.yaw || 0, -1, 1);
+    this.reach_dir = { f: clamp(a.x || 0, -1, 1), r: clamp(a.yaw || 0, -1, 1) };
     // THE GRAPPLE IS PRESSED LIKE A DRAW. One press reaches for the body; a second
     // lets go. Once the hands are on each other the direction control is not a walk,
     // it is weight: push in to load the hold, lean back to resist.
@@ -1085,15 +1071,8 @@ export class Fighter {
       this.x += clamp(target - this.x, -2.4 * WORLD.dt, 2.4 * WORLD.dt);
     }
 
-    // A WANTED SLOT IS NOT A CYCLE. `next` used to walk the belt even when the brain
-    // had already named the slot it wanted, so the hand drew whatever came after the
-    // want, found it unmet on arrival and cycled again: a body that never arrives,
-    // standing at her own wall with an empty hand for a whole round. The want wins;
-    // `next` is only for a hand that has no slot in mind.
-    if (a.next) {
-      if (this.want_slot >= 0 && this.want_slot !== this.hold[0].slot) this.start_draw(0, this.want_slot);
-      else if (!this.draw_want(0)) this.draw_next(0);
-    }
+    // NO CYCLE. There was a key that walked the weapons in order; it was a menu with
+    // one button, and it is gone. A hand takes what is at the point it reaches.
     // the sheath the body was told to reach for, reached for when it can
     if (this.want_slot >= 0 && this.want_slot !== this.hold[0].slot
         && this.hands_idle && !this.drawing) {

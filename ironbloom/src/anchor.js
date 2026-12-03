@@ -3,33 +3,39 @@
 // hand can take hold of a BODY by: the hip, the shoulder, the back. One table, two
 // uses — what hangs there, and what can be grabbed there.
 //
-// There is no belt and no menu in this file. A class names the point each of its
-// weapons hangs at (`worn`), and the hand that reaches gets whatever is at the point
-// it can actually reach. Which point that is comes from the direction control, not
-// from a list on screen: push forward and the hand goes to the hip, pull back and it
-// goes behind you, and with the stick centred it goes to the nearest point it can
-// find.
+// There is no belt and no menu in this file, and no point holds more than one
+// weapon: every point is a place, and reaching a place gives you the weapon that
+// hangs there. Which place the hand goes to is the direction control's answer — it
+// points the hand, and the point nearest that direction is the one it reaches.
 //
 // Offsets are metres in the body's own frame:
 //   f — forward of the pelvis (+f is in front of the body)
 //   r — to the body's right (+r is the right side)
 //   u — up from the pelvis
-// and `grab` is how wide the point is: a hand inside that radius has something to
-// close on, whether it is a haft or a haft's owner.
+// and `grab` is how wide the point is: a hand within that width of it has something
+// to close on, whether it is a haft or a haft's owner.
 
 export const ANCHORS = {
-  hip: {
-    label: 'HIP', f: 0.05, r: 0.15, u: 0.02, grab: 0.34,
+  hip_r: {
+    label: 'RIGHT HIP', f: 0.05, r: 0.18, u: 0.02, grab: 0.30,
     // the base of the body: the strongest place to hold a person from
     lever: 1.00,
   },
+  hip_l: {
+    label: 'LEFT HIP', f: 0.02, r: -0.17, u: 0.04, grab: 0.30,
+    lever: 0.98,
+  },
   back: {
-    label: 'BACK', f: -0.20, r: 0.00, u: 0.26, grab: 0.32,
+    label: 'BACK', f: -0.20, r: 0.10, u: 0.26, grab: 0.32,
     // a hand behind a body is a hand it can turn out of: the worst grip there is
     lever: 0.82,
   },
+  back_l: {
+    label: 'LOWER BACK', f: -0.17, r: -0.15, u: 0.42, grab: 0.30,
+    lever: 0.88,
+  },
   shoulder: {
-    label: 'SHOULDER', f: -0.02, r: -0.24, u: 0.58, grab: 0.30,
+    label: 'SHOULDER', f: -0.02, r: -0.22, u: 0.48, grab: 0.26,
     // a handle on the posture: the head and the balance come with it
     lever: 1.18,
   },
@@ -56,7 +62,7 @@ const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 
 export function anchor_names() { return Object.keys(ANCHORS); }
 
-export function anchor_of(name) { return ANCHORS[name] || ANCHORS.hip; }
+export function anchor_of(name) { return ANCHORS[name] || ANCHORS.hip_r; }
 
 // The point in the body's own frame.
 export function local_point(name) {
@@ -85,18 +91,50 @@ export function reach_time(hand, name) {
   return clamp(reach_distance(hand, name) / REACH.speed, REACH.min, REACH.max);
 }
 
-// The point on `other` that a hand coming from `me` lands on: the nearest one, by the
-// same distance a hand travels. This is the point a grapple takes hold of, so the
-// hold is at the hip, the back or the shoulder — never "the body" in general.
-export function grab_point(me, other) {
-  const names = other.anchors ? other.anchors() : anchor_names();
-  let best = null;
-  let best_d = Infinity;
+// WHICH POINT THE HAND IS POINTING AT. The direction control is a vector in the
+// body's frame — forward/back and left/right — and the point whose direction from
+// the hand best matches it is the one the hand reaches. A centred control has no
+// direction to give, so the hand goes to the nearest point instead.
+export function point_in_direction(hand, names, dir) {
+  const h = HAND[hand === 1 ? 1 : 0];
+  const mag = Math.hypot(dir.f || 0, dir.r || 0);
+  if (mag < 0.25 || !names.length) {
+    return names.slice().sort((x, y) => reach_time(hand, x) - reach_time(hand, y))[0] || null;
+  }
+  const fx = dir.f / mag, fy = dir.r / mag;
+  let best = null, best_s = -Infinity;
   for (const name of names) {
+    const p = anchor_of(name);
+    // the point's place on the BODY, not its distance from the hand: pointing left
+    // is pointing at the left side of the body, not at whatever is nearest the wrist
+    const vl = Math.hypot(p.f, p.r) || 1;
+    const s = (p.f / vl) * fx + (p.r / vl) * fy;
+    if (s > best_s) { best_s = s; best = name; }
+  }
+  return best;
+}
+
+// The point on `other` that this hand lands on: the one nearest the hand, and (when
+// the hand is pointed) the one in the direction it is pointed. The hand is the one
+// that reached — the point is a point of the hold, not a property of the body.
+export function grab_point(me, other, hand = 0, dir = null) {
+  const names = other.anchors ? other.anchors() : anchor_names();
+  if (!names.length) return { name: null, dist: Infinity };
+  const f = me.facing < 0 ? -1 : 1;
+  const hy = (me.lift || 0) + (me.hip_h ?? me.body?.hip_h ?? 0.94) + HAND[hand === 1 ? 1 : 0].u;
+  const hx = me.x + HAND[hand === 1 ? 1 : 0].f * f;
+  const name = dir && (Math.abs(dir.f || 0) + Math.abs(dir.r || 0)) > 0.25
+    ? point_in_direction(hand, names, dir)
+    : null;
+  if (name) {
     const p = world_point(other, name);
-    const h = world_point(me, 'hip');   // the reaching hand is out in front of the pelvis
-    const d = Math.hypot(p.x - h.x, p.y - h.y);
-    if (d < best_d) { best_d = d; best = name; }
+    return { name, dist: Math.hypot(p.x - hx, p.y - hy) };
+  }
+  let best = null, best_d = Infinity;
+  for (const n of names) {
+    const p = world_point(other, n);
+    const d = Math.hypot(p.x - hx, p.y - hy);
+    if (d < best_d) { best_d = d; best = n; }
   }
   return { name: best, dist: best_d };
 }

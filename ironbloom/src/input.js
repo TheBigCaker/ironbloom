@@ -112,7 +112,6 @@ export class Input {
     // the keys that have no button on the pad keep working: a pad is an addition to
     // the controls, not a wall around them
     const edge = (c) => this.hit(c) || this.queued.has(c);
-    out.next = edge(KEYS.next);
     out.sheathe = edge(KEYS.sheathe);
     out.off_draw = edge(KEYS.off_draw);
     out.strafe = edge(KEYS.strafe);

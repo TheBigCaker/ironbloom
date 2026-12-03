@@ -19,9 +19,11 @@ the build is wrong (or this section is still open — see §12).
   All of it is deleted, and so is `src/wheel.js`. What replaces it is one table of
   points on the body (`src/anchor.js`): each weapon hangs at a point — the hip, the
   back, the far shoulder — and a hand takes it by travelling there and closing on it.
-  The direction control says *which way* the hand reaches (forward to the hip, back
-  behind you, centred to the nearest point); nothing on screen is selected, because
-  there is nothing on screen to select. The HUD shows the hands and what they took.
+  The direction control says *which way* the hand reaches (point right and it takes
+  the right hip, left the left, back behind you, centred the nearest point); nothing
+  on screen is selected, because there is nothing on screen to select. One weapon to
+  a point: reaching a place gives you the weapon that hangs there, never a choice of
+  two. The HUD shows the hands, the point a hand is reaching, and what they took.
 - `body.start_draw`'s slot choice is gone too: the hand's point *is* its choice, and
   `this.drawing.total` is now the weapon's own draw plus the distance the hand
   travels to reach it. A hip draw is quick; the board on the far shoulder is a
@@ -449,8 +451,9 @@ The scheme is in the code as of this pass. What exists:
   rig and produces the same channels the keyboard does, and it imports `pad.js`, so
   loading the input layer is what attaches the pad's verbs to a body. The keyboard
   keeps its own named keys beside it and still works with a pad plugged in.
-- **`src/anchor.js`** — the body as a rack: `ANCHORS` (hip, back, shoulder; each a
-  point in the body's frame with a grab radius and what a hold there is worth),
+- **`src/anchor.js`** — the body as a rack: `ANCHORS` (right hip, left hip, back,
+  lower back, shoulder; each a point in the body's frame with a grab radius and what
+  a hold there is worth), `point_in_direction` (which point the sticks point at),
   `HAND` (where each hand hangs), `reach_distance` / `reach_time` (the hand's travel
   is a speed, not a timer), `world_point` (where a point is in the world) and
   `grab_point` (the point on the other body a reaching hand lands on). Nothing here
