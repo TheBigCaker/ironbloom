@@ -340,13 +340,17 @@ export class Brain {
     // when it can, and clears it when it has.
     if (this.mode === 'retool' && self.hand_slot !== this.want) {
       self.want_slot = this.want;
-      this.key('next', 0.05);
     }
 
     if (this.mode === 'reload' && idle) {
       // a dry blade is still steel: sheathing it to draw nothing is not a reload,
       // and a body that puts its edge away mid-clinch has disarmed itself
-      if (this.ready_next(self)) this.key('next', 0.05);
+      if (this.ready_next(self)) {
+        const fresh = self.draw_candidates(0)
+          .filter((k) => !self.holstered(k) && k !== self.hand_slot
+            && self.slots[k].joules >= WEAPONS[self.slots[k].id].cut)[0];
+        if (fresh != null) self.want_slot = fresh;
+      }
     }
 
     if (this.mode === 'shoot' && !idle) {

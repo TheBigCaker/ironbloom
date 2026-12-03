@@ -2,6 +2,7 @@
 // No world drawing happens here — that is three.js now.
 
 import { PALETTE, WEAPONS, CLASSES, ANODOS } from './config.js';
+import { ANCHORS } from './anchor.js';
 
 const FONT = '"IBM Plex Mono", ui-monospace, monospace';
 
@@ -50,7 +51,7 @@ export function draw_hud(ctx, view, match, ui = {}) {
   const wd = a.weapon;
   ctx.fillStyle = PALETTE.ink;
   ctx.font = `700 16px ${FONT}`;
-  ctx.fillText(a.drawing ? 'DRAWING…' : wd.label, pad, h - 34);
+  ctx.fillText(a.drawing ? `REACHING… ${ANCHORS[a.anchor_of(a.drawing.slot)].label}` : wd.label, pad, h - 34);
   ctx.font = `500 11px ${FONT}`;
   ctx.fillStyle = PALETTE.ink_dim;
   if (a.slot) ctx.fillText(`${Math.round(a.slot.joules)} / ${wd.joules} J`, pad + 152, h - 34);

@@ -316,16 +316,16 @@ export function roll_line(f) {
   return { speed, dist: speed * ROLL.time };
 }
 
-// The most hooks a belt will take. Jupiter steals: spolia go on the belt, one to
-// a fight, and never past this.
-export const MAX_BELT = 5;
+// The most points a body will take a stolen weapon at. Jupiter steals: a spolium
+// goes on the body, one to a fight, and never past this.
+export const MAX_WORN = 5;
 
 export const KEYS = {
   left: 'KeyA', right: 'KeyD', up: 'KeyW', down: 'KeyS',
   strafe_l: 'ArrowLeft', strafe_r: 'ArrowRight', roll: 'Space',
   lh: 'KeyQ', rh: 'KeyE', lf: 'KeyZ', rf: 'KeyC',
   lk: 'Digit1', rk: 'Digit3', le: 'Digit2', re: 'Digit4',
-  next: 'Tab', sheathe: 'KeyG', off_draw: 'KeyF', strafe: 'KeyV',
+  sheathe: 'KeyG', off_draw: 'KeyF', strafe: 'KeyV',
   // the grab: the same reach as a draw, aimed at the body instead of the belt
   grab: 'KeyR',
   // which way the hand reaches: the fine axis of the point a hand goes to
@@ -669,7 +669,7 @@ export const CLASSES = [
     // ranged, at least one pair that needs both hands — the loose rule the other
     // three loadouts are measured against.
     loadout: ['kusanagi', 'totsuka', 'sakahoko', 'mizuchi'],
-    worn: ['hip', 'hip', 'back', 'back'],
+    worn: ['hip_r', 'hip_l', 'back', 'back_l'],
     start_armed: false,  // everybody opens sheathed; the draw is the first beat
     // no off_start: the second blade is DRAWN by the second hand, and the hand
     // reaches whichever point the direction control sends it to.
@@ -700,7 +700,7 @@ export const CLASSES = [
     loadout: ['hammer', 'longsword', 'gladius', 'aegis'],
     // the board is worn on the far shoulder, where a hand has to cross the body to
     // reach it — and where a hand can also take hold of him
-    worn: ['hip', 'hip', 'hip', 'shoulder'],
+    worn: ['hip_r', 'hip_l', 'back_l', 'shoulder'],
     start_armed: false,
     can_throw: true,     // any blade in his hand is a throw, not just a pilum
     // the anvil is the other body built to take hold with steel in its fist
@@ -728,7 +728,7 @@ export const CLASSES = [
     // armoury as the old house fill; they are not hers any more.
     loadout: ['torch', 'sickle', 'whip', 'key_scepter'],
     // the whip is worn across the back, where a hand has to reach behind her for it
-    worn: ['hip', 'hip', 'back', 'hip'],
+    worn: ['hip_r', 'hip_l', 'back', 'back_l'],
     start_armed: false,
     // the pomegranate is the wall and the wall is the pomegranate: one trinket, and
     // it is planted rather than worn. The crown is the second — one break, held for
@@ -763,7 +763,7 @@ export const CLASSES = [
     // the bow and the golden sword are the hands' business; the third and fourth
     // weapons are the wings, which are worn rather than drawn
     loadout: ['solar_bow', 'golden_sword', 'wing_l', 'wing_r'],
-    worn: ['hip', 'hip', 'back', 'back'],
+    worn: ['hip_r', 'hip_l', 'back', 'back_l'],
     start_armed: false,
     hover: true,         // the archer can hold the air
     wings: true,         // two more limbs: they lift, they guard, they beat

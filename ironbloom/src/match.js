@@ -5,7 +5,7 @@
 import { RULES, WORLD, WEAPONS, CLASSES, CAM, UNARMED, STORM, BRAMBLE, ANODOS, GRAPPLE, BODY } from './config.js';
 import { Fighter, resolve, seg_dist } from './body.js';
 import { Brain } from './brain.js';
-import { grab_point } from './anchor.js';
+import { ANCHORS, grab_point } from './anchor.js';
 
 export class Match {
   constructor(clsA, clsB, stage, { level = 1, player_side = 0, rounds = RULES.rounds_to_win, time = RULES.round_time } = {}) {
@@ -395,8 +395,12 @@ export class Match {
       // THE HAND CLOSES ON A POINT, NOT ON "A BODY". The same table the weapons hang
       // from: the hip, the back, the shoulder — whichever point the reaching hand is
       // actually near. The hold's leverage is that point, and grapple_score reads it.
-      const point = grab_point(f, other);
-      if (!other.ko && point.name && point.dist <= GRAPPLE.reach + 0.25) {
+      const point = grab_point(f, other, g.hand, f.reach_dir);
+      // the arm's reach plus the WIDTH of the point: a hip is a broad place to take
+      // hold of, a shoulder is a narrow one, and that width is what the hand has to
+      // find. This is the only place `grab` means anything, and it means this.
+      const width = point.name ? ANCHORS[point.name].grab : 0;
+      if (!other.ko && point.name && point.dist <= GRAPPLE.reach + 0.25 + width) {
         g.phase = 'grip'; g.t = 0; g.held = other; other.grappled_by = f;
         g.anchor = point.name;
         this.stats.grapples++;

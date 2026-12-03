@@ -174,7 +174,7 @@ function step() {
     while (acc >= WORLD.dt && steps < 14 && !match.match_over) {
       const first = steps === 0;
       const a = { ...held };
-      if (!first) { a.lh = false; a.rh = false; a.next = false; a.sheathe = false; a.off_draw = false; a.mirror = false; a.beads = false; a.crown = false; }
+      if (!first) { a.lh = false; a.rh = false; a.sheathe = false; a.off_draw = false; a.mirror = false; a.beads = false; a.crown = false; }
       match.step(WORLD.dt, a);
       acc -= WORLD.dt;
       steps++;
