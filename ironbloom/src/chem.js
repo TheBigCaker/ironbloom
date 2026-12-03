@@ -336,7 +336,7 @@ export class Chem {
     dc[47] = al[47] * (sp[47] - renin) + 0.1 * Math.max(0.0, 70.0 - water) + 0.05 * nitric_oxide + 0.05 * norepinephrine - 0.05 * water - 0.05 * sodium / 140.0 - de[47] * renin;
     dc[48] = al[48] * (sp[48] - angiotensin) + 0.1 * renin + 0.1 * Math.max(0.0, 70.0 - water) + 0.05 * norepinephrine - 0.05 * nitric_oxide - 0.05 * water - de[48] * angiotensin;
 
-    // ---- Euler update, clamped at zero ------------------------------------
+    // ---- Euler update, clamped at zero -------------------------------------
     for (let i = 1; i <= 48; i++) {
       this.C[i] += dc[i] * dt;
       if (this.C[i] < 0.0) this.C[i] = 0.0;
@@ -391,15 +391,10 @@ export class Chem {
     // a hydrated, magnesium-replete sheet gives; a dry or cortisol-tight one does not
     const compliance = 1 - 0.60 * cortisol - 0.50 * mg_low - 0.40 * dry;
 
-    // resting tone climbs with the sympathetic species and falls when GABA does.
-    // The coefficients are deliberately smaller than the source's 0.35/0.25/0.20:
-    // at those values an ordinary exchange (a dozen strikes in three seconds, each
-    // a bolus of 0.16) drove the reading into its 2.0 ceiling within the first
-    // few hits, and it then sat there in every measurement for the rest of the
-    // fight — a clamp reached on contact carries no information.
+    // resting tone climbs with the sympathetic species and falls when GABA does
     const tension =
-      1 + 0.15 * Math.max(0, c[8] - 1) + 0.10 * Math.max(0, c[22] - 1) +
-      0.08 * Math.max(0, c[28] - 1) - 0.25 * Math.max(0, 1 - c[14]);
+      1 + 0.35 * Math.max(0, c[8] - 1) + 0.25 * Math.max(0, c[22] - 1) +
+      0.20 * Math.max(0, c[28] - 1) - 0.25 * Math.max(0, 1 - c[14]);
 
     // what the beds can deliver: out of ATP, out of oxygen, short of pressure,
     // inflamed, or shut down by cortisol and adenosine
@@ -412,10 +407,7 @@ export class Chem {
       volume: clamp(w, 0.4, 1.5),
       pressure: clamp(pressure, 0.35, 1.8),
       compliance: clamp(compliance, 0.15, 1.0),
-      // 2.6, not 2.0: with the coefficients above a hard exchange peaks near
-      // 1.8, so the ceiling is headroom for a genuinely overdriven body rather
-      // than a wall ordinary strikes lean on
-      tension: clamp(tension, 0.35, 2.6),
+      tension: clamp(tension, 0.35, 2.0),
       supply: clamp(supply, 0.35, 1.2),
     };
   }
