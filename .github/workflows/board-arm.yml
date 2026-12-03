@@ -1,0 +1,28 @@
+name: board arm
+on:
+  push:
+    paths:
+      - .github/workflows/board-arm.yml
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: apply and check
+        run: |
+          set -euo pipefail
+          python3 .board-arm.py
+          node --check ironbloom/src/brain.js
+          (cd ironbloom && node --test test/*.test.mjs)
+          git config user.name 'ironbloom'
+          git config user.email 'ironbloom@users.noreply.github.com'
+          git rm --quiet .board-arm.py .github/workflows/board-arm.yml
+          git add ironbloom/src/brain.js
+          git commit -m 'brain: the back hand arms the board when no steel is left' -m 'The off hand refused a shield outright, so the only route to the aegis was the front hand, which takes it only when every blade is spent; twelve bot fights never put the 0.45 guard in front of a blow (0 of 372). The back hand now reaches for the board when it has no steel candidate, which is the state a fight ends in: the front hand on the gladius, the board the only thing left in reach. test/board-arm.test.mjs drives three bot bouts and fails unless a blow carries guard_from board.'
+          git push
