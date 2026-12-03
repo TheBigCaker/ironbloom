@@ -100,6 +100,22 @@ test('advance walks at the foe, whatever the body is facing', () => {
   }
 });
 
+test('a pinned loop holds its state whatever the chemistry says', () => {
+  // the pin is what the controlled trials stand on: if a hot frame could still
+  // switch the state, every row of the trial would be measuring two things.
+  const b = new LoopBrain({ axes: () => ({ x: 0 }) }, { pin: 'Submit' });
+  const self = {
+    x: 0, facing: 1, hands_idle: true, lane: 0, snare: 0, roll: null,
+    tissue: {
+      chem: { metrics: { a_arous: 0.3, c_str: 0.1, g_inh: 1, o_bond: 1, d_drv: 0.2, s_stab: 1 } },
+      hp: () => 100,
+    },
+  };
+  const a = b.axes(self, { x: 1, hands: [] }, 0.016);
+  assert.equal(b.loop.step, 'Submit', `pin lost to the chemistry, got ${b.loop.step}`);
+  assert.ok(a.x < 0, `pinned Submit with the foe at +x walked ${a.x}`);
+});
+
 test('a full match uses every state and no state runs away with it', () => {
   const cls = (id) => CLASSES.find((c) => c.id === id) || CLASSES[0];
   const count = [Object.fromEntries(STEPS.map((s) => [s, 0])), Object.fromEntries(STEPS.map((s) => [s, 0]))];
