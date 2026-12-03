@@ -220,17 +220,22 @@ function loop_line(tag) {
   const i = tag === 'A' ? 0 : 1;
   const b = match.brains[i];
   const L = b && b.loop;
-  if (!L) return ['  loop: (no policy layer)'];
-  const f = (x) => (Number.isFinite(x) ? x.toFixed(2) : '--');
-  const R = L.read || {};
   const body = i === 0 ? match.a : match.b;
+  const f = (x) => (Number.isFinite(x) ? x.toFixed(2) : '--');
   // THE GUARD, AS THE BODY CARRIES IT. `want` is the command the loop last wrote
   // and the body decays at 6 a second; `stance` is what that command is worth on a
   // blow with the hands free (body.stance_guard, the same number take_hit applies);
-  // `up` is the cover the LAST landed blow actually met, which a board or a wing
-  // can win instead. In a Mend round the stance should read 0.24 with `want` at
-  // 0.80, and both should fall to 0 the frame a hand leaves for the weapon.
+  // `last` is the cover the last landed blow actually met and which guard won it —
+  // the stance decays, so it can read below the cover it just carried, and 0.26 from
+  // a board, a wing and the stance are not the same guard. In a Mend round the
+  // stance should read 0.24 with `want` at 0.80, and both must fall to 0 the frame a
+  // hand leaves for the weapon.
   const hands = body.hands_idle ? (body.drawing ? 'idle/drawing' : 'idle') : 'busy';
+  const guard = `  guard: want ${f(body.want_guard || 0)}  stance ${f(body.stance_guard)}  last ${f(body.guarding)}${body.guard_from === 'none' ? '' : ` (${body.guard_from})`}  hands ${hands}`;
+  // a body with no policy layer still has a guard, and a player holding a board is
+  // exactly the case the panel is for: this line is printed for both sides
+  if (!L) return ['  loop: (no policy layer)', guard];
+  const R = L.read || {};
   // two short lines rather than one long one: the panel is 700 px and the mono
   // face is 7.2 px a character, so a single affect line had its last three
   // numbers cut off at the edge
@@ -238,10 +243,7 @@ function loop_line(tag) {
     `  loop: ${L.step} of ${L.pair} (not ${L.complement})   adv ${f(L.shape.advance)}  pressure ${f(L.pressure)}`,
     `  affect: arousal ${f(R.arousal)}  stress ${f(R.stress)}  uninhibited ${f(R.uninhibited)}`,
     `          detached ${f(R.detached)}  sluggish ${f(R.sluggish)}  unsteady ${f(R.unsteady)}`,
-    // `last` is the cover the last landed blow met and which guard won it - the
-    // stance decays, so it can be smaller than the cover it just carried, and 0.26
-    // from a wing and 0.26 from the stance are not the same guard
-    `  guard: want ${f(body.want_guard || 0)}  stance ${f(body.stance_guard)}  last ${f(body.guarding)}${body.guard_from === 'none' ? '' : ` (${body.guard_from})`}  hands ${hands}`,
+    guard,
   ];
 }
 

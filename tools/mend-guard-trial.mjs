@@ -129,9 +129,11 @@ function watch_hits(body, rec) {
     const landed = orig(args);
     if (landed === false) return landed;           // a mirror sends it back
     const dmg = Math.max(0, before - body.hp);
-    rec.hits.push({ dmg, guard: body.guarding, stance });
+    rec.hits.push({ dmg, guard: body.guarding, stance, from: body.guard_from });
     rec.damage += dmg;
-    if (stance > 0 && Math.abs(body.guarding - stance) < 1e-9) rec.covered++;
+    // the body decides which guard held the blow; the trial only reads the label,
+    // so 0.24 from the stance and 0.24 from a board are never counted as the same hit
+    if (body.guard_from === 'stance') rec.covered++;
     if (body.hp <= 0) rec.ko++;
     return landed;
   };
