@@ -302,6 +302,10 @@ export function draw_select(ctx, view, pick, pointer = null) {
   const top = stacked ? 96 : 116;
   const bottom = h - (stacked ? 56 : 92);
   const cardH = (bottom - top - (rows - 1) * gap) / rows;
+  // A phone card is 173px, so the rule under it sets at about 23 characters a
+  // line and the card holds ten of them. Two abreast on a tablet is 286px and
+  // takes the full text, so this goes by the card's width, not by the grid.
+  const phone = stacked && cardW < 240;
 
   const cards = [];
 
@@ -369,12 +373,9 @@ export function draw_select(ctx, view, pick, pointer = null) {
     // The art is the first thing to give up its room: it is the only block here
     // that is decoration rather than information, and a card too short for it
     // does without rather than push the belt down into the ability block. So
-    // does a phone card: at 173px the rule underneath sets at about 23
-    // characters a line, so REAP is fourteen lines and Solar Volley thirteen,
-    // and every 13px the art keeps is a line the rule loses. Two cards abreast
-    // on a tablet are 286px and still have the width for both, so the band goes
-    // by the card's width, not by the grid.
-    const sig_h = short || (stacked && cardW < 240) ? 0
+    // does a phone card: its rule runs to fourteen lines of twenty-three
+    // characters, and every 13px the art keeps is a line the rule loses.
+    const sig_h = short || phone ? 0
       : Math.max(28, Math.min(many ? 96 : 118, cardH * (tight ? 0.16 : many ? 0.19 : 0.26)));
     const sig_top = y + 104;
     // the art fills the band it is given: its top edge is put on the band's top
@@ -418,7 +419,10 @@ export function draw_select(ctx, view, pick, pointer = null) {
     // lines are measured first, and if even the space above the belt is not
     // enough the block is cut where it has to be, with a mark that says so.
     const ax = x + 16;
-    const lines = wrap_lines(ctx, cls.ability.text, room, `500 10px ${FONT}`);
+    // the rules that are paragraphs carry a narrow version for this card
+    // (ability.narrow in the config); the wide card keeps the full text
+    const rule_text = phone && cls.ability.narrow ? cls.ability.narrow : cls.ability.text;
+    const lines = wrap_lines(ctx, rule_text, room, `500 10px ${FONT}`);
     const list_bottom = wy + (cls.loadout.length - 1) * row_h;
     const last = y + cardH - 16;
     // 46px is the least that holds a rule, a label and one line without the rule

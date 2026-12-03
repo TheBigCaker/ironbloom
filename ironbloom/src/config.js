@@ -747,6 +747,11 @@ export const CLASSES = [
     ability: {
       id: 'reap', label: 'REAP',
       text: 'Every connecting cut returns double charge to the blade, and the bramble she grows is a blood bank: harvested with her own steel, what the wall holds is hers. Burn it with the torch and the seed comes back. Lose it to somebody else and it is gone for the rest of the round. Her economy is paid for by contact.',
+      // THE PHONE CARD. At 173px the rule sets at about 23 characters a line and
+      // the card holds ten, which the paragraph above does not fit in. The four
+      // mechanics are all here in the same words; what goes is the closing line
+      // about what pays for her economy, which is the one that restates them.
+      narrow: 'Every connecting cut returns double charge to the blade; the bramble is a blood bank her own steel harvests. Torch it and the seed comes back, and losing it to another body ends it for the round.',
     },
   },
   {
@@ -776,6 +781,10 @@ export const CLASSES = [
     ability: {
       id: 'volley', label: 'SOLAR VOLLEY',
       text: 'A braced shot lands 35% heavier — braced means planted, or holding the air. A shot loosed mid-step is half an arrow. The wings hold him at the top of a beat long enough to draw and loose (+10% up there), and every arrow carries the plague: a struck body keeps paying.',
+      // THE PHONE CARD, ten lines of twenty-three characters: the 35%, the half
+      // arrow, the +10% and the plague all stay, the long clause about the top of
+      // the beat is the one that goes short.
+      narrow: 'A braced shot lands 35% heavier — planted, or holding the air; mid-step it is half an arrow. The wings hold him at the top of a beat to draw and loose (+10%). Every arrow is plague: a struck body keeps paying.',
     },
   },
 ];
