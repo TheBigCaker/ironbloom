@@ -298,11 +298,15 @@ export function pick(affect, ctx = {}) {
 // trading cuts until the bell. A body that decides to Subvert steps round the
 // line instead of into it.
 export class LoopBrain {
-  constructor(inner, { decay = 0.6 } = {}) {
+  constructor(inner, { decay = 0.6, pin = null } = {}) {
     this.inner = inner;
     this.t = 0;
     // how fast a held state loses commitment while nothing is up, per second
     this.decay = decay;
+    // A PINNED LOOP IS AN INSTRUMENT, NOT A BOT. When `pin` names a state the loop
+    // stops deciding and holds it, so a trial can vary the feet alone: the same
+    // brains, the same chemistry, one state, and no switch to explain a result.
+    this.pin = pin;
     this.affect = affect_of(null);
     const first = pick(this.affect, {});
     this.loop = { ...first };
@@ -331,13 +335,16 @@ export class LoopBrain {
       const open = foe && foe.hands
         ? foe.hands.some((h) => h.phase === 'recover')
         : false;
-      const next = pick(this.affect, {
+      let next = pick(this.affect, {
         hp: self.tissue.hp(),
         foe_hp: foe && foe.tissue ? foe.tissue.hp() : 100,
         lane: self.lane,
         foe_winding: !!line,
         foe_open: open,
       });
+
+      // the laboratory pin: hold one state and ignore what the chemistry chose
+      if (this.pin) next = { ...next, step: this.pin, shape: SHAPE[this.pin], quiet: false };
 
       // The switch counter: a body that has changed state does not change again
       // for a smaller reason than it changed last time. Without this the loop
