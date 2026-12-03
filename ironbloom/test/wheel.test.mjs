@@ -57,6 +57,18 @@ test('the sockets sit on an arc, one at the top when there is only one', () => {
   assert.ok(angles[0] < angles[1] && angles[1] < angles[2]);
 });
 
+test('the belt hands over the socket it was told to, even when it is the board', () => {
+  const { f } = jupiter();
+  // the hand was last on the board; the belt reaches the same socket it reached last
+  f.last_pick[0] = 3;
+  assert.equal(f.default_slot(0), 3, 'the board was skipped for steel');
+  // and a wheel pick of the board is a pick like any other
+  f.last_pick[0] = 0;
+  const aegis = f.shield_slot;
+  f.want_slot = aegis;
+  assert.ok(f.start_draw(0, aegis), 'the board was refused by the draw');
+});
+
 test('the lit socket is the socket the hand draws, board or blade', () => {
   const { match, f } = jupiter();
   const aegis = f.shield_slot;

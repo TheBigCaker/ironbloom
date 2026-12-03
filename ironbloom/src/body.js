@@ -359,14 +359,12 @@ export class Fighter {
     }
     const last = this.last_pick[hand];
     const pick = cand.includes(last) ? last : cand[0];
-    // THE FRONT HAND REACHES FOR A WEAPON, NOT FOR THE BOARD. A shield is the other
-    // arm's business, and swinging one at a body is what a fighter does when the
-    // belt has nothing left on it. This used to hand Jupiter his own aegis as a
-    // main-hand weapon, so the anvil fought the whole clinch with 9 power of board.
-    if (hand === 0 && WEAPONS[this.slots[pick].id].shield) {
-      const steel = cand.find((k) => !WEAPONS[this.slots[k].id].shield);
-      if (steel != null) return steel;
-    }
+    // A SOCKET IS A SOCKET. The front hand used to refuse the board here whenever any
+    // steel was unspent, which made the aegis the one weapon in the game a hand could
+    // not take by name: the wheel could light it and this default still reached past
+    // it for the hammer. What a board does in the hand is the weapon's own business
+    // (0.45 of a blow, 9 power of swing); whether the hand can reach it is the belt's,
+    // and the answer is the same as for every other socket.
     return pick;
   }
   get nova_ready() {
