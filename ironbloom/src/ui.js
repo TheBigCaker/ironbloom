@@ -368,8 +368,13 @@ export function draw_select(ctx, view, pick, pointer = null) {
     const many = cls.loadout.length > 3;
     // The art is the first thing to give up its room: it is the only block here
     // that is decoration rather than information, and a card too short for it
-    // does without rather than push the belt down into the ability block.
-    const sig_h = short ? 0
+    // does without rather than push the belt down into the ability block. A
+    // stacked card does without it too. At 173px the rule underneath sets at
+    // about 23 characters a line, so REAP is fourteen lines and Solar Volley
+    // thirteen: there is no band small enough to keep beside that, and every
+    // 13px the art keeps is a line the rule loses. The four across row has the
+    // height and keeps the art.
+    const sig_h = short || stacked ? 0
       : Math.max(28, Math.min(many ? 96 : 118, cardH * (tight ? 0.16 : many ? 0.19 : 0.26)));
     const sig_top = y + 104;
     // the art fills the band it is given: its top edge is put on the band's top
@@ -380,7 +385,10 @@ export function draw_select(ctx, view, pick, pointer = null) {
         cls.accent, cls.decor);
     }
 
-    const wy = short ? y + 92 : sig_top + sig_h + (tight ? 8 : many ? 12 : 20);
+    // nothing to clear in a stacked card, so its belt goes straight under the rule
+    const wy = short ? y + 92
+      : stacked ? sig_top + 10
+        : sig_top + sig_h + (tight ? 8 : many ? 12 : 20);
     const row_h = many ? 14 : 18;
     cls.loadout.forEach((id, k) => {
       const wd = WEAPONS[id];
@@ -420,7 +428,15 @@ export function draw_select(ctx, view, pick, pointer = null) {
         lines.length = fit;
         lines[fit - 1] = cut(ctx, `${lines[fit - 1]} …`, room);
       }
-      const ab = last - (lines.length - 1) * 13 - 8;
+      // A stacked card hangs its rule off the belt rather than off the card's
+      // foot. Every belt in the row ends at the same y, so the rules line up,
+      // and a rule short enough to fit does not float in the middle of the card
+      // with the hole where the art used to be. One too long to fit still grows
+      // upward from the foot, so its cut lands at the bottom of the card.
+      const hung = stacked && lines.length < fit;
+      const ab = hung
+        ? list_bottom + 38
+        : last - (lines.length - 1) * 13 - 8;
       rule(ctx, ax, ab - 28, cardW - 32);
       ctx.fillStyle = cls.accent;
       ctx.font = `700 11px ${FONT}`;
@@ -430,8 +446,8 @@ export function draw_select(ctx, view, pick, pointer = null) {
       lines.forEach((line, k) => ctx.fillText(line, ax, ab + 8 + k * 13));
 
       // what is left between the belt and the ability: the hover label goes here
-      cards[i].gap_top = list_bottom + 24;
-      cards[i].gap_bottom = ab - 32;
+      cards[i].gap_top = hung ? ab + 8 + (lines.length - 1) * 13 + 16 : list_bottom + 24;
+      cards[i].gap_bottom = hung ? last - 4 : ab - 32;
     } else {
       cards[i].gap_top = list_bottom + 12;
       cards[i].gap_bottom = last;
