@@ -318,15 +318,20 @@ export class Brain {
       // the draw on spawn made the walk-in a fiction — the sword was out before the
       // bodies had closed and the whole approach was made in storm.
       const iai_wait = this.iai_hold(self, foe) && dist > this.iai_reach(self);
-      // THE BACK HAND ARMS STEEL, NEVER A BOARD. A hand press draws *and* queues the
-      // cut that lands as the steel clears, so an off-draw of the aegis was a shield
-      // swung as a draw-cut — one cut in five of Jupiter's, and the board rule counted
-      // every one of them. A board is a line the front hand raises or the arm wears;
-      // the back hand reaches for an edge.
-      const off_steel = self.draw_candidates(1)
-        .filter((k) => !(WEAPONS[self.slots[k].id] || {}).shield);
+      // THE BACK HAND ARMS STEEL, AND THE BOARD WHEN THERE IS NO STEEL LEFT. A hand
+      // press draws *and* queues the cut that lands as the steel clears, so an
+      // off-draw of the aegis was a shield swung as a draw-cut — one cut in five of
+      // Jupiter's, and the board rule counted every one of them. So the back hand
+      // reaches for an edge while any edge is unspent, and reaches for the board only
+      // when the belt has nothing else in it. Refusing the board outright left
+      // `off_first: 'aegis'` dead config and the biggest guard in the game (0.45) out
+      // of the fight: twelve bot fights, 0 of 372 blows met by it, because only an
+      // empty belt ever put the board in a hand.
+      const off_reach = self.draw_candidates(1).filter((k) => !self.holstered(k));
+      const off_steel = off_reach.filter((k) => !(WEAPONS[self.slots[k].id] || {}).shield);
+      const off_try = off_steel.length ? off_steel : off_reach;
       if (self.hand_slot < 0 && !iai_wait) this.key('lh', 0.05);
-      else if (self.hand_slot >= 0 && arm_free && off_steel.length) this.key('off_draw', 0.05);
+      else if (self.hand_slot >= 0 && arm_free && off_try.length) this.key('off_draw', 0.05);
     }
 
     // The want is STATE, not a press. A 50 ms pulse is swallowed by a stun and
