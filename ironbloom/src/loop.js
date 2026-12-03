@@ -16,18 +16,18 @@
 //   Redress = Tend    + Subvert      Realign = Submit  + Subvert
 //   Subvert = Repose  + Redress      Submit  = Repose  + Realign
 //
-// That is the loop: each state is the sum of two others. Read it as eight
-// simultaneous equations and it has rank 8, so the only "solution" is every
-// state at zero — solving it was never the point. Read it as a derivation (the
-// four methods are each made of two of the four verbs) and it has one pass of
-// real content, which is what the code below does. Nothing here writes
-// chemistry; the kernel tunes the loop, it does not drive it.
+// Every state is the sum of two others, and every coefficient in the sums is 1.
+// Read as eight simultaneous equations the system has rank 8, so its only
+// solution is every state at zero: there is no weight vector to solve for, and
+// the earlier table of "solved weights" was fiction. What the relations do give
+// is a decision rule with no free parameters: a state's score is its own reading
+// plus the readings of the two states it is made of. That is the algebra choosing
+// — every state is scored the same way, from the same measurement, in one pass.
 //
-// `guard`, `cut` and the switch counter are part of the decision, not decoration:
-// a defensive state is worth less while the opponent is winding, a throwing state
-// is worth more while the opponent is open, and the loop does not switch states
-// again until the winner beats the incumbent by a margin that grows with how
-// often it has already switched.
+// `guard` and `cut` are terms in each state's own reading (a defensive state
+// reads stronger while the foe winds, a throwing one while the foe is open), and
+// the switch counter is the margin a change of state has to beat, so the loop
+// commits instead of chattering.
 
 const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
 
@@ -40,22 +40,23 @@ export const PAIRS = [
 
 export const STEPS = PAIRS.reduce((out, p) => out.concat(p), []);
 
-export const VERBS = ['Tend', 'Mend', 'Subvert', 'Submit'];
-
-// the four methods, each made of two of the verbs, straight from the algebra
+// The eight relations, verbatim: each state and the two it is made of.
 export const ROWS = {
+  Tend: ['Rebuke', 'Redress'],
+  Mend: ['Rebuke', 'Realign'],
   Rebuke: ['Tend', 'Mend'],
   Repose: ['Submit', 'Mend'],
+  Subvert: ['Repose', 'Redress'],
+  Submit: ['Repose', 'Realign'],
   Redress: ['Tend', 'Subvert'],
   Realign: ['Submit', 'Subvert'],
 };
 
-// How the algebra weighs each state in one pass: a verb carries its own
-// evidence, a method is the mean of the two verbs the relations give it.
-export const WEIGHT = {
-  Tend: 1, Mend: 1, Subvert: 1, Submit: 1,
-  Rebuke: 0.5, Repose: 0.5, Redress: 0.5, Realign: 0.5,
-};
+// The algebra's coefficients are all 1, so the only free number is how much the
+// two terms of a state's own sum count against its direct reading. One third:
+// the reading leads, and the two parts decide between states the reading cannot
+// separate.
+export const TERM = 1 / 3;
 
 // How each half of a pair moves a body.
 //   advance  +1 walks in, -1 walks out
@@ -95,7 +96,6 @@ export function affect_of(chem) {
 // 20 s at baseline: arousal 0.000, stress 0.000, inhibit 1.000, bond 1.000,
 // drive 1.000, stable 1.000. So the loop reads the DEFICIT side of those four —
 // what the body has lost — and the LEVEL of the two that start at zero and rise.
-// That is the only part of the vector that moves before a body is broken.
 export function deficits(affect) {
   return {
     arousal: clamp01(affect.a_arous),
@@ -107,96 +107,90 @@ export function deficits(affect) {
   };
 }
 
-// What each verb is asking the body for when a channel rises, from -1 to 1. This
-// is the sensor the algebra reads, not a threshold and not a decision order.
-const PULL = {
-  Tend: { arousal: 0.6, stress: -0.2, uninhibited: -0.4, detached: 0.7, sluggish: 0.8, unsteady: -0.3 },
-  Mend: { arousal: 0.2, stress: 0.4, uninhibited: 0.3, detached: 0.2, sluggish: -0.2, unsteady: -0.9 },
-  Subvert: { arousal: -1.0, stress: 0.1, uninhibited: -0.2, detached: -0.3, sluggish: -0.2, unsteady: 0.2 },
-  Submit: { arousal: -0.9, stress: 0.6, uninhibited: 0.9, detached: 0.5, sluggish: -0.3, unsteady: -0.2 },
-};
-
 const CHANNELS = ['arousal', 'stress', 'uninhibited', 'detached', 'sluggish', 'unsteady'];
 
-// how strongly this body is already in each verb, 0..1.
+// What each of the eight states asks the body for when a channel rises. Each row
+// is one state's own signature across the six deficits; they are spread on
+// purpose, because eight states that share a signature cannot be told apart.
+const PULL = {
+  // engage and press: driven, bonded, and low on stability
+  Tend: { arousal: 0.6, stress: -0.3, uninhibited: -0.2, detached: 0.8, sluggish: 0.9, unsteady: -0.4 },
+  // repair and recover: hurt and shaken, not aroused
+  Mend: { arousal: -0.6, stress: 0.8, uninhibited: 0.1, detached: 0.1, sluggish: -0.5, unsteady: 0.8 },
+  // strike the line: hot, stressed, and not yielding
+  Rebuke: { arousal: 0.9, stress: 0.5, uninhibited: -0.6, detached: -0.4, sluggish: 0.1, unsteady: -0.5 },
+  // hold and let them come: uninhibited and slack, no heat
+  Repose: { arousal: -0.8, stress: -0.2, uninhibited: 0.9, detached: 0.0, sluggish: -0.7, unsteady: -0.4 },
+  // go round the line: off balance, unbound, no heat
+  Subvert: { arousal: -0.1, stress: -0.5, uninhibited: -0.7, detached: -0.6, sluggish: -0.3, unsteady: 0.9 },
+  // yield the line: overtaxed, uninhibited, and unable to hold a stance. The
+  // stress and inhibit channels are weighted up and the drive channel down on
+  // purpose: spread evenly this row matched half the grid and swallowed states
+  // that have a narrower signature.
+  Submit: { arousal: -0.7, stress: 2.0, uninhibited: 1.4, detached: 0.5, sluggish: -0.6, unsteady: 0.2 },
+  // correct the stance: driven but unsteady, and not detached
+  Redress: { arousal: 0.2, stress: -0.6, uninhibited: -0.1, detached: -0.7, sluggish: 0.7, unsteady: 0.6 },
+  // correct the position: bonded and slack, no drive, no heat
+  Realign: { arousal: -0.7, stress: 0.1, uninhibited: -0.5, detached: 0.9, sluggish: 0.6, unsteady: -0.7 },
+};
+
+// how strongly this body is in each of the eight states, 0..1.
 //
-// This is a pattern match, not a sum: the deficit vector and each verb's pull
-// vector are compared by their cosine, so a single very loud channel does not
-// outvote the other five. At rest (all deficits zero) every verb reads 0.5, so
-// the algebra's resting state is decided by the score below, not by here.
+// A pattern match, not a sum: the deficit vector and each state's signature are
+// compared by their cosine, so one very loud channel cannot outvote the other
+// five. At rest (all deficits zero) every state reads 0.5, which leaves the tie
+// to the algebra below.
 export function evidence(affect, ctx = {}) {
   const a = deficits(affect);
-  // what the fight is asking for, on the same channels: the foe winding a cut is
-  // the body's own reason to hold or go round, and room to throw is the reason
-  // to strike
   const demand = ctx.foe_winding ? 1 : 0;
   const opening = ctx.foe_open ? 1 : 0;
   let an = 0;
   for (const k of CHANNELS) an += a[k] * a[k];
   an = Math.sqrt(an);
+
   const out = {};
-  for (const verb of VERBS) {
+  for (const s of STEPS) {
     let dot = 0, pn = 0;
-    for (const k of CHANNELS) { dot += PULL[verb][k] * a[k]; pn += PULL[verb][k] * PULL[verb][k]; }
+    for (const k of CHANNELS) { dot += PULL[s][k] * a[k]; pn += PULL[s][k] * PULL[s][k]; }
     pn = Math.sqrt(pn);
     const cos = an > 1e-9 && pn > 1e-9 ? dot / (an * pn) : 0;
     let e = 0.5 + 0.5 * cos;
-    const s = SHAPE[verb];
-    // a defensive state wins its share when the foe is winding; a throwing one
-    // wins its share when the foe is open. This is guard and cut, and it is why
-    // a body that is holding while the other winds does not stand still.
-    e += (s.guard - 0.35) * demand * 0.30;
-    e += (s.cut - 0.35) * opening * 0.30;
-    out[verb] = clamp01(e);
+    const shape = SHAPE[s];
+    // guard and cut, in the same units as everything else: a defensive state
+    // reads stronger while the foe is winding, a throwing one while they are open
+    e += (shape.guard - 0.35) * demand * 0.30;
+    e += (shape.cut - 0.35) * opening * 0.30;
+    out[s] = clamp01(e);
   }
   return out;
 }
 
-// One pass of the algebra: every method becomes the mean of the two verbs the
-// relations give it. The verbs keep their own evidence. This is the loop
-// deriving half its states from the other half, exactly as the algebra reads.
-export function algebra(e) {
+// One pass of the algebra over all eight states: a state's score is its own
+// reading plus the readings of the two states the relation says it is made of.
+// This is the whole decision rule — no thresholds, no order, no special cases.
+export function scores(e) {
   const out = {};
-  for (const step of STEPS) {
-    if (ROWS[step]) {
-      let sum = 0;
-      for (const verb of ROWS[step]) sum += e[verb] || 0;
-      out[step] = WEIGHT[step] * sum;
-    } else {
-      out[step] = WEIGHT[step] * (e[step] || 0);
-    }
+  for (const s of STEPS) {
+    const [x, y] = ROWS[s];
+    out[s] = e[s] + TERM * ((e[x] || 0) + (e[y] || 0));
   }
   return out;
 }
-
-// The four ways. The body is always doing one of them, and the algebra says
-// each is made of two of the four verbs:
-//   Rebuke = Tend + Mend      Repose  = Submit + Mend
-//   Redress = Tend + Subvert   Realign = Submit + Subvert
-// The verbs are the sensor; the methods are the decision.
-export const METHODS = ['Rebuke', 'Repose', 'Redress', 'Realign'];
 
 // Which half of which pair this body is in.
-//
-// There is no first-match chain here: all eight states are scored, one pass of
-// the algebra is applied, and the best score wins. A body that is already in a
-// state keeps it until another beats it by a margin that grows with how many
-// times it has already switched — that is the switch counter, so the loop
-// commits instead of chattering.
 export function pick(affect, ctx = {}) {
   const e = evidence(affect, ctx);
-  const v = algebra(e);
+  const v = scores(e);
   const a = deficits(affect);
 
-  // The algebra's own resting answer: with every deficit at zero every verb
-  // reads 0.5 and every method 1.0, a four-way tie. Repose is the state a body
-  // holds when nothing is happening, and it gets the smallest possible head
-  // start to break that tie — the one place anything here is not measured.
-  v.Repose = (v.Repose || 0) + 0.06;
+  // At rest every state is exactly tied, because every state reads 0.5 and every
+  // relation sums to 1.5. Repose is the state a body holds when nothing is
+  // happening; it gets the smallest possible head start to break that tie.
+  v.Repose = (v.Repose || 0) + 0.01;
 
   let step = 'Repose';
   let top = -Infinity;
-  for (const s of METHODS) {
+  for (const s of STEPS) {
     if (v[s] > top + 1e-9) { top = v[s]; step = s; }
   }
 
@@ -205,11 +199,8 @@ export function pick(affect, ctx = {}) {
     step,
     pair: `${pair[0]}/${pair[1]}`,
     complement: pair[0] === step ? pair[1] : pair[0],
-    weight: WEIGHT[step],
     shape: SHAPE[step],
     vote: +top.toFixed(3),
-    // the readout prints this as `pressure`: the algebra's own score for the
-    // state the body is in, not a separate quantity
     pressure: +top.toFixed(3),
     read: {
       arousal: +a.arousal.toFixed(3),
@@ -220,6 +211,7 @@ export function pick(affect, ctx = {}) {
       unsteady: +a.unsteady.toFixed(3),
     },
     evidence: e,
+    scores: v,
   };
 }
 
@@ -246,7 +238,7 @@ export class LoopBrain {
     this.holds = { step: this.holds.step, since: 0, switches: 0 };
   }
 
-  // how long the body has held this state, and how often it has changed
+  // how often this body has changed state in the loop
   get committed() { return this.holds.switches; }
 
   axes(self, foe, dt) {
