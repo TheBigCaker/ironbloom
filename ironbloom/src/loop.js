@@ -29,7 +29,17 @@
 // the switch counter is the margin a change of state has to beat, so the loop
 // commits instead of chattering.
 
+import { Belief, PAIR_OF, attach } from './coupling.js';
+
 const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+
+// How much of the belief's opinion enters the evidence: 2% of a channel. It was 8%
+// first and that is why Submit vanished — the belief is a prior over the four PAIRS,
+// so adding its vote to every state of a pair all at once makes the loop stay in the
+// pair it already has instead of reading the corner it is actually in. Measured up
+// the line, Submit went 0.0% at 8%, 0.8% at 3%, 5.6% at 2%; the belief still moves
+// the fight at 2% (Repose 26.9% -> 13.5%, Realign 28.1% -> 35.6%).
+const PRIOR_W = 0.02;
 
 export const PAIRS = [
   ['Tend', 'Mend'],
@@ -231,6 +241,11 @@ export function evidence(affect, ctx = {}) {
     e += (shape.cut - 0.35) * opening * 0.30;
     // small on purpose: at 0.30 damaged bodies read Mend for a third of a fight
     if (s === 'Mend') e += hurt * 0.10;
+    // THE BELIEF IS A PRIOR OVER THE FOUR PAIRS (coupling.js): which corner of the
+    // quadrilateral the body thinks it is in before this frame's chemistry is read.
+    // It is worth less than the reading, on purpose — the chemistry decides and the
+    // belief only breaks ties between the two halves of a pair.
+    if (ctx.prior) e += ((ctx.prior[PAIR_OF[s]] === undefined ? 0.25 : ctx.prior[PAIR_OF[s]]) - 0.25) * PRIOR_W;
     out[s] = clamp01(e);
   }
   return out;
@@ -317,6 +332,10 @@ export class LoopBrain {
     // brains, the same chemistry, one state, and no switch to explain a result.
     this.pin = pin;
     this.affect = affect_of(null);
+    // behaviour and chemistry: the belief this body holds over the four pairs. It is
+    // read every frame and written back into the body's own kernel (coupling.js).
+    this.belief = new Belief();
+    this._hp = null;
     const first = pick(this.affect, {});
     this.loop = { ...first };
     this.holds = { step: first.step, since: 0, switches: 0 };
@@ -325,6 +344,8 @@ export class LoopBrain {
   reset() {
     if (this.inner && this.inner.reset) this.inner.reset();
     this.t = 0;
+    this.belief = new Belief();
+    this._hp = null;
     this.holds = { step: this.holds.step, since: 0, switches: 0 };
   }
 
@@ -338,6 +359,22 @@ export class LoopBrain {
 
     if (chem && chem.metrics) {
       this.affect = affect_of(chem);
+
+      // ---- BEHAVIOUR AND CHEMISTRY, IN BOTH DIRECTIONS --------------------
+      // The kernel is wrapped first, so the body's chemistry from this frame on
+      // carries the belief the last frames put into it. Then this frame's chemistry
+      // is read, the posterior updated on it, and a hit — a reaction — breaks the
+      // reinforcement the body was building.
+      attach(chem, this.belief);
+      const dec = deficits(this.affect);
+      this.belief.observe({ heat: dec.arousal, stress: dec.stress, load: dec.sluggish }, dt);
+      const hp_now = self.tissue.hp();
+      if (this._hp !== null && hp_now < this._hp - 0.4) {
+        // how hard the news landed, in hp: a scrape is a nudge, a cut is a break
+        this.belief.break(Math.min(1, (this._hp - hp_now) / 8));
+      }
+      this._hp = hp_now;
+
       const line = foe && foe.hands
         ? foe.hands.find((h) => h.phase === 'windup' || h.phase === 'extend')
         : null;
@@ -350,6 +387,7 @@ export class LoopBrain {
         lane: self.lane,
         foe_winding: !!line,
         foe_open: open,
+        prior: this.belief.posterior,
       });
 
       // the laboratory pin: hold one state and ignore what the chemistry chose
@@ -389,6 +427,10 @@ export class LoopBrain {
         this.loop = next;
       }
     }
+
+    // the action is a vote for itself: whatever the loop settled on is the corner
+    // the prior grows in, which is what keeps a body being the body it is
+    this.belief.reinforce(PAIR_OF[this.loop.step] || 'engage', this.loop.step);
 
     const s = this.loop.shape;
     if (a && self && !self.roll && self.snare <= 0) {
