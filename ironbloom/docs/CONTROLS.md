@@ -324,10 +324,24 @@ sheathe button, and there is no chord left over from one: the brace is gone (§2
 
 ## 7. Feet: heel-lock is the walk/kick selector
 
-Each side has its own **stability**. A ratio decides which foot is the free one;
-the locked heel cannot pivot or lift, and the only way to break the lock is to bend
-that knee first. That is what makes the knee button load-bearing rather than
-decorative: it is the key that frees a foot.
+Each side has its own **stability**: what share of the load its foot is carrying.
+That share decides what the foot may do, and the rule is enforced **before the body
+gets the input**, because the body reads any raised foot key as "that foot is
+wanted" and would otherwise lift a foot that cannot leave the floor.
+
+- **A side carrying more than its half of the load is locked.** Its tap is dropped
+  in the pad layer: the foot stays planted, the stride never starts, and the stick
+  can keep asking.
+- **Bending that knee frees it.** This is why the knee is load-bearing rather than
+  decorative: it is the key that turns a locked heel into a foot that can leave.
+- **A body standing evenly is free on both sides.** It is weight that locks a heel,
+  not pose — a rule that locked a body at rest would deadlock the walk, which is
+  exactly what an earlier version of this rule did before it was wired.
+- **A pivot needs the foot it pivots over.** Holding the ball of a foot you are not
+  standing on presses nothing, so the hold is ignored on an unloaded side: the ball
+  takes the weight or there is nothing to turn over.
+
+What the two verbs do once the foot is free:
 
 - **A tap takes the ball of the foot up.** The foot travels, the stride is the
   leg's own geometry, and the body follows the limb.
@@ -336,18 +350,40 @@ decorative: it is the key that frees a foot.
   not. This is a pivot, not a step — the foot does not move, the body turns over it.
 - **A kick is a freed foot, then a knee, then the foot again.** A short soft kick is
   foot and knee together with nothing after.
-- **Knee and foot held together is a hinge on the leg.** The hips keep their
-  distance from that foot and the leg is still free to rotate about it — the same
-  operator as the shoulder hinge in §3, applied at the other end.
 - **The jump is the leg's whole cycle.** Both knees held is the drop, and its depth
   is what the legs have to give back; the knees coming out of the bend arms the
   launch; a foot tap spends it. Height comes from how far the body went down and how
   far the knees were let out again, so it is earned by the body rather than pressed
   into it.
 
-**OPEN — the stability ratio.** What the ratio is even over (pressure under each
-foot? time since the last step? both?), and the threshold at which a side is
-"locked". Until it is decided, heel-lock is a rule without a number.
+### 7.1 Hinge: knee and foot held together
+
+The hips keep their distance from that foot and the leg is still free to rotate
+about it — the same operator as the shoulder hinge in §3, applied at the other end.
+
+**As built, it is a constraint and not a plant.** A plant is a hard write: the hips
+go where the foot is. A hinge holds a *distance*, so it cannot be solved by writing
+the body's position from the foot — that teleports a body that was driven off its
+own leg, in one frame, with no strain and nothing to read. Instead the distance is
+taken when the pair is closed, and every frame the hips are **pulled** toward where
+that distance puts them at a finite rate: 2.4 units/s, which closes half a unit of
+error in about a fifth of a second. Shove the body off its foot and the first frame
+moves it 0.02 of the 0.5 it owes; the rest is paid back over the next few beats.
+
+**OPEN — the pull rate.** 2.4 units/s is one number on one measure: how much gap
+closes per second. Whether the hinge should be stiff enough to feel like a joint and
+soft enough to strain, and whether the rate should depend on the load on that leg,
+are both undecided.
+
+**OPEN — what a held hinge is worth.** The distance and the free rotation are the
+whole of it today; whether the hinge should also *resist* being pushed (a brace, a
+strut) or only carry is open (§12).
+
+**OPEN — the stability ratio's basis.** The rule as built reads the share of the
+load between the two feet and puts the lock at "more than half". The half is the
+obvious place and it is not a measurement: whether the ratio should be over
+pressure under each foot, time since the last step, or both, is still open, and so
+is the threshold that turns a share into a lock.
 
 **OPEN — pivot limit.** How far a locked heel will let the pelvis turn before the
 knee has to bend. The number is what decides whether turning on a planted foot is a
@@ -397,7 +433,9 @@ The scheme is in the code as of this pass. What exists:
   brain-driven fighter takes the original code path and pays nothing. It owns the
   grip (`grip_anchor` / `close_grip` / `release_grip`), the sheathe, the regalia,
   the elbow's cam and extension (an instance-level override of the tissue arm solver
-  whose only changed law is the bend), the two hinges, the held foot, and the jump.
+  whose only changed law is the bend), the two hinges, the held foot, the jump, and
+  the **heel-lock gate**, which drops a foot tap on a side that is not free before
+  the body reads it.
 - **`src/input.js`** — the pad is the primary path: a connected pad goes through the
   rig and produces the same channels the keyboard does, and it imports `pad.js`, so
   loading the input layer is what attaches the pad's verbs to a body. The keyboard
@@ -414,6 +452,11 @@ The scheme is in the code as of this pass. What exists:
   duplicates of the four limbs, the foot tap against the foot hold, the knee that
   bends without lifting a foot, the cam, both hinges, the earned jump, the thrust off
   the column, the sheathe gesture, the heel ratio, and the regalia order.
+- **`test/hinge.test.mjs`** — three guards on the constraints themselves: the hinge
+  pulls the body onto the distance instead of teleporting it (one frame of a half-
+  unit shove moves it 0.02, and the gap closes over the next few seconds), the
+  heel-lock gate refuses a tap on a loaded foot and a bent knee frees it, and a
+  pivot needs the weight on the foot it pivots over.
 
 Built and not yet believed: a crouch is both columns back, a sheathe is the anchored
 double tap, and a jump is a drop and a launch — but none of the three has been
@@ -422,7 +465,6 @@ say the right things in the tests; whether the timings *feel* like verbs is unme
 
 The channels carry a per-hand `aim` (each hand's line off its own column) and the
 body still reads the single `a.x`/`a.y` pair, so both hands cut on one plane today.
-Heel-lock computes the load share per side but the walk does not consult it yet.
 
 Still not built, deliberately: grip orientation (§5.3), the high step, blade
 release, and reversed grip. The body also still runs `windup / extend / recover`: the
@@ -471,8 +513,9 @@ implementation:
 9. **The double-tap window** — the grammar is settled (a pair lets go, a landed cut
    stays landed); 0.16 s is not, and should be measured against the cut's cancel
    rather than chosen by feel (§5.2).
-10. **Per-side stability and the heel-lock threshold** — what the ratio is over,
-    and where "locked" begins (§7).
+10. **The stability ratio's basis and threshold** — the gate is built and reads
+    "more than half the load", which is the obvious place and not a measurement;
+    pressure, step timing or both, and where a share becomes a lock (§7).
 11. **Pivot limit** on a locked heel (§7).
 12. **Release weight** — what a released limb is worth as it falls: does a falling
     hand cut? A falling knee land? Gravity as damage or gravity as theatre.
@@ -481,9 +524,9 @@ implementation:
     to which hand is nearer the opponent; whether facing should swap the roles
     (§6.1).
 15. ~~Trinket buttons~~ — settled: the stick clicks (§2).
-16. **What a hinge is worth** — the shoulder pinned off the hand and the hips
-    pinned off the foot hold a distance and free the rotation; whether a held hinge
-    should also *resist* being pushed (a brace) or only carry (§3, §7).
+16. **What a hinge is worth** — the distance and the free rotation are built, and
+    the pull is one rate (2.4 units/s); whether a held hinge should resist being
+    pushed, and whether the rate should follow the load on that leg (§3, §7.1).
 17. **The jump's charge curve** — how much of the drop survives into the launch,
     and whether a knee let all the way out gives back more than a knee held short
     (§7). Today it is the load time at the drop's depth, which is one guess.
