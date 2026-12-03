@@ -385,10 +385,11 @@ export function draw_select(ctx, view, pick, pointer = null) {
         cls.accent, cls.decor);
     }
 
-    // nothing to clear in a stacked card, so its belt goes straight under the rule
+    // the belt clears whatever band is actually drawn: a stacked card with no art
+    // has nothing to clear, so its belt goes straight under the rule
     const wy = short ? y + 92
-      : stacked ? sig_top + 10
-        : sig_top + sig_h + (tight ? 8 : many ? 12 : 20);
+      : sig_h > 0 ? sig_top + sig_h + (tight ? 8 : many ? 12 : 20)
+        : sig_top + (stacked ? 10 : tight ? 8 : many ? 12 : 20);
     const row_h = many ? 14 : 18;
     cls.loadout.forEach((id, k) => {
       const wd = WEAPONS[id];
