@@ -433,6 +433,11 @@ export class LoopBrain {
     this.belief.reinforce(PAIR_OF[this.loop.step] || 'engage', this.loop.step);
 
     const s = this.loop.shape;
+    // THE GUARD IS A COMMAND, NOT A NUMBER IN A TABLE. A state that means hold or
+    // repair puts the hands up, and the body reads that as a stance guard (body.js):
+    // Mend covers 24% of a blow, Repose 27%. Without this line guard only damped
+    // the stride, and Mend took every cut full.
+    if (self) self.want_guard = s.guard;
     if (a && self && !self.roll && self.snare <= 0) {
       // THE FEET ARE NOT THE HANDS.
       //

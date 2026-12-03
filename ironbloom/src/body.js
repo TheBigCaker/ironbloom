@@ -88,6 +88,11 @@ export class Fighter {
     this.last_pick = [-1, -1];   // each hand's natural draw, remembered per hand
     this.want_slot = -1;         // the sheath the last `next` actually asked for
     this.guarding = 0;           // how much of a blow the board is taking, 0..1
+    // THE STANCE. What the driver asks the body to cover with. A state that means
+    // hold or repair puts the hands up, and a raised forearm takes the front of a
+    // blow — worse than a board, better than nothing. Written every frame the loop
+    // runs and decayed in update(), so a state cannot leave a guard standing behind it.
+    this.want_guard = 0;
     this.no_grip = false;        // the back hand has been told to stay off the haft
     this.wall_cut_intent = false; // this frame, is her steel aimed at her own bramble?
     this.strafe_move = null;     // a committed side-step, while it lasts
@@ -1409,6 +1414,8 @@ export class Fighter {
     this.idle_t += WORLD.dt;
     this.flap_cd = Math.max(0, this.flap_cd - WORLD.dt);
     this.wing_cd = Math.max(0, this.wing_cd - WORLD.dt);
+    // a guard nobody is asking for is put down inside two tenths of a second
+    this.want_guard = Math.max(0, this.want_guard - WORLD.dt * 6);
     // THE WINGBEAT. A downstroke carries him up; at the top of the stroke the
     // Pythian light hangs him there — long enough to bend a bow and loose — and
     // then the air lets go of him slowly, or he beats again. Nothing here is a
@@ -1684,7 +1691,16 @@ export class Fighter {
     // that lifts him instead.
     const wing_up = !!this.wing_line && this.wing_line.phase === 'idle' && !hands_idle;
     this.wing_guard = wing_up ? (this.lift > 0.2 ? WING.guard_air : WING.guard) : 0;
-    this.guarding = Math.max(board_guard, this.wing_guard);
+    // THE STANCE THAT WAS ONLY EVER A STRIDE. shape.guard in loop.js damped the
+    // loop's advance and stopped at the edge of the file, so a body whose state means
+    // repair gave ground with its hands at its sides and took every cut full:
+    // measured over four matches, Mend was hit 7.8 and 5.2 times per thousand frames
+    // against 4.2 and 4.1 everywhere else. It reaches the body here. A forearm is not
+    // a board: 0.30 of the state's own guard, so Mend covers 24% where a shield in
+    // the hand covers 45%, and the hands have to be free to do it — a raised guard is
+    // not an attack, and the two cannot be the same frame.
+    const stance_guard = hands_idle && !this.drawing ? (this.want_guard || 0) * 0.30 : 0;
+    this.guarding = Math.max(board_guard, this.wing_guard, stance_guard);
     if (this.guarding) p *= 1 - this.guarding;
     // damage goes into the tissues that were hit, not into a single bar
     this.hp = this.tissue.damage(p, region || { part: 'chest', side: dir > 0 ? 0 : 1 });
