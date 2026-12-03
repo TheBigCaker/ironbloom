@@ -3,7 +3,9 @@
 // Two sticks and ten buttons, no menu. The sticks are postures: each one places the
 // ground point of one side of the body, and the body reads them every frame. The
 // buttons are events: eight of them are limbs — a hand, an elbow, a knee, a foot, on
-// each side — and two are the regalia.
+// each side — and two are the regalia. The stick clicks are the regalia; the d-pad
+// duplicates the four face buttons, because a thumb that is already there should not
+// have to travel.
 //
 // Nothing here touches the world. A pad snapshot goes in, the body's channels come
 // out, and the grammar can therefore be tested without a browser, a renderer or a
@@ -27,9 +29,9 @@ export const DRIVEN = 'driven';
 export const CARRIED = 'carried';
 export const RELEASED = 'released';
 
-// THE PAD. Two sticks and ten buttons: docs/CONTROLS.md is the spec, and every
-// number here that the spec calls OPEN is marked OPEN, because an open rule with a
-// number in the code is an open rule that has quietly been decided.
+// THE PAD. Two sticks and ten buttons. Every number the spec calls OPEN is marked
+// OPEN here, because an open rule with a number in the code is an open rule that has
+// quietly been decided.
 export const PAD = {
   dead: 0.14,          // stick dead zone: the middle of a column is a body at rest
   gain: 1.30,          // OPEN — radius gain. |stick|^gain: quiet centre, long rim
@@ -39,20 +41,40 @@ export const PAD = {
   crouch: 0.60,        // OPEN — BOTH columns this far back is the body sitting into its stance
   reach: 0.18,         // s across the shortest anchor gap; far anchors scale off it
   double_tap: 0.16,    // OPEN — the grip release window, and whether it exists (§5.2)
+
+  // THE THREE TIMES A BUTTON CAN HAVE. A tap and a hold are different verbs on every
+  // limb, so the boundary is one number, not eight.
+  tap: 0.20,           // OPEN — s a foot press is a tap: the ball comes up, the foot travels
+  hold: 0.26,          // OPEN — s past which a press is a hold (the knee bends, the elbow extends)
+
+  // THE ELBOW. `fold` is the arm given to gravity; `extend` is the arm driven out on
+  // the line. Both are the bend the arm takes off the aim, in radians: smaller is
+  // straighter. The cam flips which side of the line the elbow breaks to.
+  fold: 0.34,
+  extend: 0.10,
+  thrust: 0.55,        // OPEN — a hand driven this far out along its column is a thrust
+
+  // THE JUMP. There is no jump button: there is a drop and a launch. Loading happens
+  // while both knees are held, the launch is armed when they come out of the bend,
+  // and a foot tap spends it.
+  charge: 1.0,         // OPEN — s of loading at full depth that buys a full charge
+  launch: 0.35,        // OPEN — s the launch stays armed after the knees come out
+  jump: 4.8,           // OPEN — climb a fully loaded pair of legs buys, units/s
+  load_min: 0.15,      // OPEN — below this the legs were never loaded: no jump
+
   heel: 0.30,          // OPEN — a side below this share of the load is the free one
   pivot: 0.30,         // OPEN — what a locked heel allows before the knee must bend
-  // The ten. The triggers are the hands (the two that are always on something), the
-  // bumpers are the feet (press = release), the face buttons are the elbows and the
-  // knees, and the two spare buttons are the regalia, in the order the chassis
-  // lists them — a pad does not know which titan it is driving. The stick clicks are
-  // the brace, because a click is a commitment and not an axis.
+  // The ten. The triggers are the hands (the two that are always on something); the
+  // bumpers are the feet, where a TAP takes the ball of the foot up and a HOLD presses
+  // it down and pivots on it; the face buttons are the elbows and the knees, with the
+  // d-pad beside them for the same four limbs. The stick clicks are the regalia, in
+  // the order the chassis lists them — a pad does not know which titan it is driving.
   buttons: {
-    hand:  { left: 6, right: 7 },    // LT / RT
-    foot:  { left: 4, right: 5 },    // LB / RB
-    elbow: { left: 3, right: 1 },    // Y / B
-    knee:  { left: 2, right: 0 },    // X / A
-    trinket: [12, 13],               // d-pad up / down: first and second regalia
-    brace: { left: 10, right: 11 },  // L3 / R3
+    hand:  { left: [6], right: [7] },               // LT / RT
+    foot:  { left: [4], right: [5] },               // LB / RB
+    elbow: { left: [3, 12], right: [1, 15] },       // Y / d-pad up, B / d-pad right
+    knee:  { left: [2, 14], right: [0, 13] },       // X / d-pad left, A / d-pad down
+    trinket: [10, 11],                              // L3 / R3: first and second regalia
   },
 };
 
@@ -113,8 +135,10 @@ export function chain(driven, carried = false) {
 // presses inside the window let go — and the release never depends on what the first
 // press's cut did: a landed line stays landed, the hand comes off anyway.
 //
-// The double tap is OPEN in the spec (§5.2): this class implements the leaning, and
-// the window is the number the leaning has to be priced at before it is a rule.
+// The same double tap does the sheathe: a hand that is NOT on someone else's haft,
+// holding its own steel, with its column taken to the body, lets the latch hand the
+// press back to the body, which moves the weapon to its own anchor. One gesture, and
+// which of the two it is depends only on what the hand was holding.
 export class GripLatch {
   constructor(tap = PAD.double_tap) {
     this.tap = tap;
@@ -166,12 +190,23 @@ export class GripLatch {
 
 // THE RIG. One per player. Reads a pad snapshot and produces the eight segments,
 // the two columns, and the edges the body's channels are made of.
+//
+// A button has three readings and the rig keeps all three: the edge (a cam flips, a
+// hand presses), the tap (the foot comes up and travels), and the hold (the knee
+// bends, the elbow extends). Which one a frame is in is the whole of the timing
+// grammar, and it is why no menu is needed to say "put it away" or "jump".
 export class Rig {
   constructor({ tap = PAD.double_tap } = {}) {
     this.tap = tap;
     this.t = 0;
     this.prev = [];
     this.last_press = [-99, -99];
+    this.cam = [1, 1];          // which side of the line each elbow breaks to
+    this.down = [0, 0];         // s each foot has been held
+    this.load = 0;              // the legs' charge, 0..1
+    this.armed = 0;             // the charge waiting for a foot tap
+    this.arm_t = 0;             // s that charge stays armed
+    this.knee_down = [0, 0];    // s each knee has been held
   }
   read(pad, dt = 1 / 60) {
     this.t += Math.min(0.1, dt > 0 ? dt : 0);
@@ -179,13 +214,15 @@ export class Rig {
     // a pad reports "up" as negative: the sticks here are forward-positive
     const l = { x: clamp(ax[0] || 0, -1, 1), y: clamp(-(ax[1] || 0), -1, 1) };
     const r = { x: clamp(ax[2] || 0, -1, 1), y: clamp(-(ax[3] || 0), -1, 1) };
-    const btn = (i) => {
+    const raw = (i) => {
       const b = pad && pad.buttons ? pad.buttons[i] : null;
       if (!b) return false;
       return !!(b.pressed || (b.value ?? 0) > 0.5);
     };
-    const edge = (i) => btn(i) && !this.prev[i];
-    const rel = (i) => !btn(i) && !!this.prev[i];
+    // a limb may be on a face button or on the d-pad beside it: one limb, two places
+    const btn = (codes) => (Array.isArray(codes) ? codes : [codes]).some(raw);
+    const edge = (codes) => btn(codes) && !(Array.isArray(codes) ? codes : [codes]).some((c) => this.prev[c]);
+    const rel = (codes) => !btn(codes) && (Array.isArray(codes) ? codes : [codes]).some((c) => this.prev[c]);
     const pair = (codes) => [0, 1].map((i) => {
       const c = codes[SIDES[i]];
       return { down: btn(c), pressed: edge(c), released: rel(c) };
@@ -195,7 +232,6 @@ export class Rig {
     const feet = pair(PAD.buttons.foot);
     const elbows = pair(PAD.buttons.elbow);
     const knees = pair(PAD.buttons.knee);
-    const brace = pair(PAD.buttons.brace);
     hands.forEach((h, i) => {
       h.double = false;
       if (h.pressed) {
@@ -203,7 +239,25 @@ export class Rig {
         this.last_press[i] = this.t;
       }
     });
-    // the regalia are positional: the pad does not know which chassis it is driving
+    // THE ELBOW'S CAM. A press does not move the arm, it turns the elbow over: the
+    // forearm breaks to the other side of the line and the next cut comes off the
+    // other face of the steel. Which side is state, not an axis.
+    elbows.forEach((e, i) => { if (e.pressed) this.cam[i] = -this.cam[i]; });
+    // THE FOOT. A tap takes the ball of the foot up and the foot travels; a hold
+    // presses the foot down, lifts the heel and the toes, and turns the body on the
+    // ball — the hip opens in place and the knee may engage or not.
+    const ft = [0, 1].map((i) => {
+      if (feet[i].down) this.down[i] += dt;
+      else this.down[i] = 0;
+      return { tap: feet[i].down && this.down[i] <= PAD.tap, hold: feet[i].down && this.down[i] > PAD.tap };
+    });
+    // THE KNEE. A tap springs it; a hold bends it. The knee is not a foot command:
+    // holding a knee must not lift the foot, or a crouch would walk the body.
+    const kn = [0, 1].map((i) => {
+      if (knees[i].down) this.knee_down[i] += dt;
+      else this.knee_down[i] = 0;
+      return { spring: knees[i].pressed, hold: knees[i].down && this.knee_down[i] > PAD.hold };
+    });
     const trinket = PAD.buttons.trinket.map((c) => edge(c));
 
     const sticks = [l, r];
@@ -218,9 +272,41 @@ export class Rig {
     // how a hand is told to travel to an anchor instead of throwing a line.
     const reach = sticks.map((s) => !crouch && s.y < -PAD.inward);
     const aim = sticks.map((s, i) => ({ x: 1, y: clamp(-s.y, -1, 1), inward: reach[i] }));
-    // A SHEATHE IS A BRACE AND A PRESS. The weight goes down, then the hand puts the
-    // steel away: no menu, and no button that exists only to open one.
-    const sheathe_hand = hands.map((h, i) => h.pressed && brace[i].down);
+    // A SHEATHE IS THE SAME DOUBLE TAP, ON A HAND THAT IS HOLDING ITS OWN STEEL.
+    // The column has to be at the body: the weapon goes to its own anchor, and the
+    // hand has to take it there.
+    const sheathe_hand = hands.map((h, i) => h.double && reach[i]);
+    // A HINGE IS TWO SEGMENTS HELD AT ONCE. The distal one keeps the distance and the
+    // proximal one may still rotate: the shoulder is pinned off the hand, the hips are
+    // pinned off the foot. One rule, both ends of the body.
+    const hinge_hand = hands.map((h, i) => h.down && elbows[i].down);
+    const hinge_leg = feet.map((f, i) => ft[i].hold && knees[i].down);
+
+    // THE JUMP. Not a button: a drop and a launch. Both knees held is the drop, and
+    // its depth is what the legs have to give back; the knees coming out of the bend
+    // arms the launch; a foot tap spends it. A body that never dropped has nothing to
+    // spring from, so the charge has to be earned before it can be spent.
+    const both_held = kn[0].hold && kn[1].hold;
+    const both_out = !knees[0].down && !knees[1].down;
+    if (both_held) {
+      const depth = 0.55 + (crouch ? 0.45 : 0);   // a body that also sits back is loading more
+      this.load = Math.min(1, this.load + (dt / PAD.charge) * depth);
+    }
+    if (this.armed <= 0 && both_out && this.load > PAD.load_min) {
+      this.armed = this.load;
+      this.arm_t = PAD.launch;
+      this.load = 0;
+    }
+    if (this.armed > 0) {
+      this.arm_t -= dt;
+      if (this.arm_t <= 0 || both_held) { this.armed = 0; this.load = 0; }
+    }
+    // the tap that spends the launch: the legs are already loaded, so the foot only
+    // has to leave the ground to spend it
+    let jump = 0;
+    if (this.armed > 0 && (feet[0].pressed || feet[1].pressed)) {
+      jump = this.armed; this.armed = 0; this.arm_t = 0;
+    }
 
     const seg = {
       hand: [chain(hands[0].down, elbows[0].down), chain(hands[1].down, elbows[1].down)],
@@ -231,8 +317,16 @@ export class Rig {
 
     this.prev = ((pad && pad.buttons) || []).map((b) => !!(b && (b.pressed || (b.value ?? 0) > 0.5)));
     return {
-      sticks, columns: cols, roots: rt, hands, feet, elbows, knees, brace, trinket,
-      reach, aim, seg, crouch, sheathe_hand, t: this.t,
+      sticks, columns: cols, roots: rt, hands, feet, elbows, knees, trinket,
+      reach, aim, seg, crouch, sheathe_hand,
+      cam: this.cam.slice(),
+      foot_tap: ft.map((f) => f.tap),
+      foot_hold: ft.map((f) => f.hold),
+      knee_hold: kn.map((k) => k.hold),
+      spring: kn.map((k) => k.spring),
+      hinge_hand, hinge_leg,
+      load: this.load, armed: this.armed, jump,
+      t: this.t,
     };
   }
 }
@@ -240,6 +334,12 @@ export class Rig {
 // THE SAME FLAT OBJECT EVERYTHING ELSE READS. A pad is a way of producing the
 // channels, not a different game: the simulation, the keyboard and the brain all
 // talk this shape, so nothing downstream has to know where the numbers came from.
+//
+// TWO CHANNELS ARE DELIBERATELY SILENT. `lk`/`rk` are never raised, because the body
+// reads a knee as a foot command (`want = lf || lk`) and a held knee would then lift
+// the foot and walk the body out of its own crouch; the pad carries the knee on
+// `knee_hold` instead and the body layer writes `knees[]` from it. `lf`/`rf` are the
+// TAP only, for the same reason in reverse: a foot held down is planted, not striding.
 export function channels(read) {
   const f = read.roots;
   const h = (i) => read.hands[i] || {};
@@ -252,16 +352,23 @@ export function channels(read) {
     yaw: f.chest,
     aim: read.aim.map((a) => ({ x: a.x, y: a.y })),
     reach: read.reach.slice(),
+    push: read.sticks.map((s) => s.r),
     seg: read.seg,
     trinket: read.trinket.slice(),
     sheathe_hand: read.sheathe_hand.slice(),
     double: read.hands.map((b) => !!b.double),
-    brace: [!!read.brace[0].down, !!read.brace[1].down],
+    cam: read.cam.slice(),
+    foot_hold: read.foot_hold.slice(),
+    knee_hold: read.knee_hold.slice(),
+    spring: read.spring.slice(),
+    hinge_hand: read.hinge_hand.slice(),
+    hinge_leg: read.hinge_leg.slice(),
+    jump: read.jump,
     pad: true,
     lh: !!h(0).pressed, rh: !!h(1).pressed,
     lh_down: !!h(0).down, rh_down: !!h(1).down,
-    lf: !!read.feet[0].down, rf: !!read.feet[1].down,
-    lk: !!read.knees[0].down, rk: !!read.knees[1].down,
+    lf: !!read.foot_tap[0], rf: !!read.foot_tap[1],
+    lk: false, rk: false,
     le: !!read.elbows[0].down, re: !!read.elbows[1].down,
   };
 }
