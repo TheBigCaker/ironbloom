@@ -87,7 +87,8 @@ export class Fighter {
     // `off_slot` is no longer a constant. It is what the off hand actually drew.
     this.hold = [{ slot: -1, state: 'free' }, { slot: -1, state: 'free' }];
     this.last_pick = [-1, -1];   // each hand's natural draw, remembered per hand
-    this.want_slot = -1;         // the sheath the last `next` actually asked for
+    this.want_slot = -1;         // the weapon the last policy want asked for
+    this.off_want = null;        // the point the off hand was told to reach
     this.guarding = 0;           // how much of a blow the board is taking, 0..1
     this.guard_from = 'none';     // which of board, wing, stance took the last blow
     // THE STANCE. What the driver asks the body to cover with. A state that means
@@ -328,7 +329,7 @@ export class Fighter {
   // WHERE A WEAPON HANGS. `worn` is the class's own mapping of loadout slot to a
   // point on the body. A class with no mapping wears everything at the hip, which is
   // where a hand naturally rests.
-  anchor_of(k) { return this.cls.worn?.[k] || 'hip'; }
+  anchor_of(k) { return this.cls.worn?.[k] || 'hip_r'; }
   anchors() {
     const out = [];
     this.slots.forEach((s, k) => {
@@ -337,12 +338,6 @@ export class Fighter {
       if (!out.includes(name)) out.push(name);
     });
     return out;
-  }
-  anchor_slots(name) {
-    return this.slots.reduce((acc, s, k) => {
-      if (this.anchor_of(k) === name && !WEAPONS[s.id].wing) acc.push(k);
-      return acc;
-    }, []);
   }
   // THE POINT THE HAND GOES TO. Not a list: the direction control points the hand,
   // and the point nearest that direction is the one it reaches. Centred, it goes to
@@ -514,7 +509,14 @@ export class Fighter {
   start_draw(hand = 0, index = null) {
     if (this.drawing || this.sheathe_t > 0) return false;
     if (this.stun > 0 || !this.hands_idle) return false;
-    const chosen = index == null ? this.default_slot(hand) : index;
+    let chosen = index;
+    // a policy can name the PLACE, not just a slot: the off hand reaches the point
+    // it was told to and takes what hangs there
+    if (chosen == null && hand === 1 && this.off_want) {
+      const cand = this.draw_candidates(1).filter((k) => this.anchor_of(k) === this.off_want && !this.holstered(k));
+      if (cand.length) chosen = cand[0];
+    }
+    if (chosen == null) chosen = this.default_slot(hand);
     if (chosen < 0) return false;
     const slot = this.slots[chosen];
     if (!slot || slot.spent) return false;
@@ -621,6 +623,7 @@ export class Fighter {
     this.slots[d.slot].on = 'hand';
     this.last_pick[hand] = d.slot;
     if (hand === 0) this.want_slot = -1;   // the reach is done; the want is spent
+    else this.off_want = null;
     if (w.two_hand) {
       if (this.hold[other].state === 'free') {
         this.hold[other].slot = d.slot;
@@ -663,6 +666,24 @@ export class Fighter {
     other.state = 'grip';
   }
 
+  // A HAND CANNOT HOLD A BOARD AND A HAFT. The board goes onto the forearm the
+  // moment the front hand takes a weapon that needs both hands — whichever hand took
+  // the board first. Without this the board sits in the off hand and guards nothing
+  // while both hands are on the haft, which is most of a fight.
+  settle_strap() {
+    const k = this.shield_slot;
+    if (k < 0) return;
+    const w = WEAPONS[this.slots[k].id];
+    if (!w || !w.strap || this.slots[k].on === 'arm') return;
+    const front = this.hold[0], back = this.hold[1];
+    if (back.slot !== k || back.state !== 'held') return;
+    if (front.state !== 'held' || front.slot < 0) return;
+    if (!WEAPONS[this.slots[front.slot].id].two_hand) return;
+    this.slots[k].on = 'arm';
+    back.slot = -1;
+    back.state = 'free';
+  }
+
   // The back hand on a two-handed weapon is a choice, not a rule: this is the
   // choice. Off the haft it stays off while the front hand works alone; asked
   // back, it takes the shaft again. (The back hand's own steel is still E.)
@@ -696,7 +717,8 @@ export class Fighter {
     this.sheathe_slot = this.hold[hand].slot;
     // sheathe_slot is the belt index, not the slot object: the old line read `.id`
     // off a number and threw the moment anything actually put its steel away
-    this.sheathe_t = WEAPONS[this.slots[this.sheathe_slot].id].sheathe;
+    this.sheathe_t = WEAPONS[this.slots[this.sheathe_slot].id].sheathe
+      + reach_time(this.sheathe_hand, this.anchor_of(this.sheathe_slot));
     this.charge = 0;
     return true;
   }
@@ -905,6 +927,8 @@ export class Fighter {
     const b = this.body;
     // WHERE THE DIRECTION CONTROL IS POINTING. It chooses which point on the body
     // the hand reaches: forward to the hip, back behind you, centred to the nearest.
+    // sampled now and read at the press: which way the body happens to be walking
+    // after the reach has left does not move the hand
     this.reach_dir = { f: clamp(a.x || 0, -1, 1), r: clamp(a.yaw || 0, -1, 1) };
     // THE GRAPPLE IS PRESSED LIKE A DRAW. One press reaches for the body; a second
     // lets go. Once the hands are on each other the direction control is not a walk,
@@ -1136,6 +1160,7 @@ export class Fighter {
       }
     }
     this.settle_grip();
+    this.settle_strap();
 
     const w = this.weapon;
     if (w.type === 'bow') this.handle_bow(a, w);

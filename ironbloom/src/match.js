@@ -400,7 +400,7 @@ export class Match {
       // hold of, a shoulder is a narrow one, and that width is what the hand has to
       // find. This is the only place `grab` means anything, and it means this.
       const width = point.name ? ANCHORS[point.name].grab : 0;
-      if (!other.ko && point.name && point.dist <= GRAPPLE.reach + 0.25 + width) {
+      if (!other.ko && point.name && point.dist <= GRAPPLE.reach + width) {
         g.phase = 'grip'; g.t = 0; g.held = other; other.grappled_by = f;
         g.anchor = point.name;
         this.stats.grapples++;

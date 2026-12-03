@@ -330,8 +330,13 @@ export class Brain {
       const off_reach = self.draw_candidates(1).filter((k) => !self.holstered(k));
       const off_steel = off_reach.filter((k) => !(WEAPONS[self.slots[k].id] || {}).shield);
       const off_try = off_steel.length ? off_steel : off_reach;
+      // the point, not the number: the hand goes to the place the policy chose
+      const off_free = self.hold[1].state === 'free';
+      if (off_try.length && off_free) self.off_want = self.anchor_of(off_try[0]);
       if (self.hand_slot < 0 && !iai_wait) this.key('lh', 0.05);
-      else if (self.hand_slot >= 0 && arm_free && off_try.length) this.key('off_draw', 0.05);
+      // a back hand that already holds something is not told to draw again: the
+      // press would put its own weapon away and the fight becomes a draw loop
+      else if (self.hand_slot >= 0 && arm_free && off_try.length && off_free) this.key('off_draw', 0.05);
     }
 
     // The want is STATE, not a press. A 50 ms pulse is swallowed by a stun and
