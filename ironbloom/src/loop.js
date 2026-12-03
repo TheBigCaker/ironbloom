@@ -21,13 +21,7 @@
 // solution is every state at zero: there is no weight vector to solve for, and
 // the earlier table of "solved weights" was fiction. What the relations do give
 // is a decision rule with no free parameters: a state's score is its own reading
-// plus the readings of the two states it is made of. That is the algebra choosing
-// — every state is scored the same way, from the same measurement, in one pass.
-//
-// `guard` and `cut` are terms in each state's own reading (a defensive state
-// reads stronger while the foe winds, a throwing one while the foe is open), and
-// the switch counter is the margin a change of state has to beat, so the loop
-// commits instead of chattering.
+// plus the readings of the two states it is made of.
 
 const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
 
@@ -52,17 +46,8 @@ export const ROWS = {
   Realign: ['Submit', 'Subvert'],
 };
 
-// The algebra's coefficients are all 1, so the only free number is how much the
-// two terms of a state's own sum count against its direct reading. One third:
-// the reading leads, and the two parts decide between states the reading cannot
-// separate.
 export const TERM = 1 / 3;
 
-// How each half of a pair moves a body.
-//   advance  +1 walks in, -1 walks out
-//   lateral  0 or +1 (side-step; Realign recentres instead, see LoopBrain)
-//   guard    how much the step is a defensive one
-//   cut      how much the step wants to throw
 export const SHAPE = {
   Tend: { advance: 0.9, lateral: 0, guard: 0.1, cut: 0.7 },
   Mend: { advance: -0.7, lateral: 0, guard: 0.8, cut: 0.1 },
@@ -89,62 +74,103 @@ export function affect_of(chem) {
   };
 }
 
-// Four of the six clusters (inhibit, bond, drive, stable) sit ON their clamp at
-// the kernel's baseline and stay there until the body degrades: the raw sums are
-// well over 1.0 at rest because the species they read live on very different
-// scales (testosterone reaches 78, sodium 140). Measured on a fresh kernel after
-// 20 s at baseline: arousal 0.000, stress 0.000, inhibit 1.000, bond 1.000,
-// drive 1.000, stable 1.000. So the loop reads the DEFICIT side of those four —
-// what the body has lost — and the LEVEL of the two that start at zero and rise.
+// FOUR of the six clusters (inhibit, bond, drive, stable) sit ON their clamp at
+// the kernel's baseline and stay there until the body degrades. So the loop reads
+// the DEFICIT side of those four — what the body has lost — and the LEVEL of the
+// two that start at zero and rise.
+//
+// WHERE IN ITS OWN DISTRIBUTION THIS FRAME SITS.
+//
+// Linear scaling was not enough, and neither was centring on the median. Each
+// channel's decision-relevant range is not a span, it is a SHAPE: measured over
+// four full matches (56,750 body-samples, tools/dump-samples.mjs), a fight spends
+// most of its frames at exactly zero on every channel and then jumps — arousal is
+// 0.000 for 70% of frames and 0.312 by its 90th percentile, detachment is 0.000
+// until its 80th and 0.490 at its maximum, and drive deficit sits at 0.60–0.70 for
+// half the fight and at 0.00 between exchanges.
+//
+// So a channel is read by its own cumulative distribution — the decile table below
+// is the measured one — and rest is pinned at zero: reading 0 means the body is no
+// further into this channel than a resting body, 1.0 means it is as far in as the
+// fight ever puts it, and 0.5 means further in than half the fight's frames. That
+// makes the six channels comparable whatever their absolute sizes, which is what
+// lets a signature ask for stress and drive by shape rather than by magnitude.
+export const RANGE = {
+  arousal: [0, 0, 0, 0, 0, 0, 0, 0.011, 0.172, 0.312, 1],
+  stress: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.077, 0.671],
+  uninhibited: [0, 0, 0, 0, 0, 0, 0, 0.093, 0.341, 0.548, 0.688],
+  detached: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.073, 0.49],
+  sluggish: [0, 0, 0, 0, 0.267, 0.457, 0.587, 0.629, 0.647, 0.659, 0.7],
+  unsteady: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.43, 0.76],
+};
+
+// the quantile a raw value sits at, 0..1, from the decile table
+function cdf(q, x) {
+  if (x <= q[0]) return 0;
+  for (let i = 1; i < q.length; i++) {
+    if (x <= q[i]) {
+      const span = q[i] - q[i - 1];
+      return (i - 1 + (span > 1e-9 ? (x - q[i - 1]) / span : 1)) / (q.length - 1);
+    }
+  }
+  return 1;
+}
+
+// rest sits at exactly 0 on every channel, so a body at rest is a tie
+const read = (raw, q) => {
+  const base = cdf(q, 0);
+  return clamp01((cdf(q, raw) - base) / Math.max(1e-9, 1 - base));
+};
+
 export function deficits(affect) {
   return {
-    arousal: clamp01(affect.a_arous),
-    stress: clamp01(affect.c_str),
-    uninhibited: clamp01(1 - affect.g_inh),
-    detached: clamp01(1 - affect.o_bond),
-    sluggish: clamp01(1 - affect.d_drv),
-    unsteady: clamp01(1 - affect.s_stab),
+    arousal: read(affect.a_arous, RANGE.arousal),
+    stress: read(affect.c_str, RANGE.stress),
+    uninhibited: read(1 - affect.g_inh, RANGE.uninhibited),
+    detached: read(1 - affect.o_bond, RANGE.detached),
+    sluggish: read(1 - affect.d_drv, RANGE.sluggish),
+    unsteady: read(1 - affect.s_stab, RANGE.unsteady),
   };
 }
 
 const CHANNELS = ['arousal', 'stress', 'uninhibited', 'detached', 'sluggish', 'unsteady'];
 
-// What each of the eight states asks the body for when a channel rises. Each row
-// is one state's own signature across the six deficits; they are spread on
-// purpose, because eight states that share a signature cannot be told apart.
+// What each of the eight states asks the body for, in those units.
 //
-// A row made of several strong negatives at once is cheap to tell apart and
-// expensive to reach: a body has to be several extreme things together before it
-// lands there, so it holds almost none of the sweep. Subvert, Realign and Repose
-// were written that way and held 0.5%, 1.0% and 3.0%; each now leads on the
-// channel that actually defines it and lets the rest of the row spread.
+// The rows are the regions a fight actually produces, not the ones a state would
+// have if a body were free to move every channel independently. Two findings from
+// measuring them (tools/dump-samples.mjs, tools/fit-live.mjs):
+//
+//   no live frame has heat without a drive deficit — every cluster with arousal up
+//   also has the drive deficit up, so a row that asks for arousal 0.9 AND sluggish
+//   0.1 cannot be reached at all, and that is exactly why Rebuke never fired;
+//
+//   the live vectors are all non-negative, so a negative weight is not "the low
+//   side of this channel", it is a pure penalty that can only be overcome when the
+//   channel sits at zero. Every row is written non-negative for that reason.
+//
+// What separates the pairs now is degree along the region they share: Tend engages
+// at moderate heat, Rebuke at full heat; Repose holds at the drive deficit alone,
+// Subvert adds heat and inhibition on top of it.
 export const PULL = {
-  // engage and press: driven, bonded, and low on stability
-  Tend: { arousal: 0.6, stress: -0.3, uninhibited: -0.2, detached: 0.8, sluggish: 0.9, unsteady: -0.4 },
-  // repair and recover: hurt and shaken, not aroused
-  Mend: { arousal: -0.6, stress: 0.8, uninhibited: 0.1, detached: 0.1, sluggish: -0.5, unsteady: 0.8 },
-  // strike the line: hot, stressed, and not yielding
-  Rebuke: { arousal: 0.9, stress: 0.5, uninhibited: -0.6, detached: -0.4, sluggish: 0.1, unsteady: -0.5 },
-  // hold and let them come: uninhibited and slack, no heat. Widened when the two
-  // rows below moved into its corner of the sweep and cut it to 1.4%: it is the
-  // release of all inhibition that defines Repose, so that channel leads and the
-  // rest of the row is allowed to spread.
-  Repose: { arousal: -0.3, stress: -0.6, uninhibited: 1.6, detached: -0.3, sluggish: -0.6, unsteady: -0.3 },
-  // go round the line: off balance, unbound, no heat. Off balance is the axis it
-  // leads on now. Narrow rows are cheap to tell apart and expensive to reach.
-  Subvert: { arousal: -0.3, stress: -0.6, uninhibited: -0.3, detached: 1.2, sluggish: 0.0, unsteady: 1.6 },
-  // yield the line: overtaxed, uninhibited, and unable to hold a stance. The
-  // stress and inhibit channels are weighted up and the drive channel down on
-  // purpose: spread evenly this row matched half the grid and swallowed states
-  // that have a narrower signature.
-  Submit: { arousal: -0.7, stress: 2.0, uninhibited: 1.4, detached: 0.5, sluggish: -0.6, unsteady: 0.2 },
-  // correct the stance: driven but unsteady, and not detached
-  Redress: { arousal: 0.2, stress: -0.6, uninhibited: -0.1, detached: -0.7, sluggish: 0.7, unsteady: 0.6 },
-  // correct the position: bonded and slack, no drive, no heat. The old row was
-  // four strong negatives at once — a body would have to be thirsty, unsteady and
-  // detached together to reach it, which is 1.0% of the sweep. Bonded is what
-  // Realign actually is; the rest of the row only has to not contradict it.
-  Realign: { arousal: -0.9, stress: 0.0, uninhibited: 0.0, detached: 0.9, sluggish: 0.3, unsteady: 0.0 },
+  // engage and press: warm and pulling, the moderate end of the region Rebuke is
+  // the extreme of. Set at 0.45, not 0.8: at 0.8 it sat on top of Rebuke and held
+  // 2.2% of the sweep while Rebuke took the hot frames.
+  Tend: { arousal: 0.45, stress: 0.0, uninhibited: 0.0, detached: 0.0, sluggish: 0.8, unsteady: 0.0 },
+  // repair and recover: everything up at once, stress and detachment included
+  Mend: { arousal: 1.0, stress: 0.9, uninhibited: 0.8, detached: 0.6, sluggish: 0.9, unsteady: 0.6 },
+  // strike the line: the hottest the body gets, drive deficit still with it
+  Rebuke: { arousal: 0.9, stress: 0.0, uninhibited: 0.0, detached: 0.0, sluggish: 0.5, unsteady: 0.0 },
+  // hold and let them come: inhibition released on top of the drive deficit
+  Repose: { arousal: 0.0, stress: 0.0, uninhibited: 0.7, detached: 0.0, sluggish: 0.8, unsteady: 0.0 },
+  // go round the line: hot, unbound and slack at once
+  Subvert: { arousal: 0.8, stress: 0.0, uninhibited: 0.7, detached: 0.0, sluggish: 0.9, unsteady: 0.0 },
+  // yield the line: overtaxed on every channel, detachment included
+  Submit: { arousal: 0.9, stress: 0.8, uninhibited: 0.9, detached: 0.9, sluggish: 0.8, unsteady: 0.9 },
+  // correct the stance: hot, unbound, slack and unsteady together
+  Redress: { arousal: 0.7, stress: 0.0, uninhibited: 0.8, detached: 0.0, sluggish: 0.9, unsteady: 0.8 },
+  // correct the position: the drive deficit on its own, nothing else up
+  Realign: { arousal: 0.0, stress: 0.0, uninhibited: 0.0, detached: 0.0, sluggish: 0.5, unsteady: 0.0 },
 };
 
 // how strongly this body is in each of the eight states, 0..1.
@@ -169,8 +195,6 @@ export function evidence(affect, ctx = {}) {
     const cos = an > 1e-9 && pn > 1e-9 ? dot / (an * pn) : 0;
     let e = 0.5 + 0.5 * cos;
     const shape = SHAPE[s];
-    // guard and cut, in the same units as everything else: a defensive state
-    // reads stronger while the foe is winding, a throwing one while they are open
     e += (shape.guard - 0.35) * demand * 0.30;
     e += (shape.cut - 0.35) * opening * 0.30;
     out[s] = clamp01(e);
@@ -178,9 +202,7 @@ export function evidence(affect, ctx = {}) {
   return out;
 }
 
-// One pass of the algebra over all eight states: a state's score is its own
-// reading plus the readings of the two states the relation says it is made of.
-// This is the whole decision rule — no thresholds, no order, no special cases.
+// One pass of the algebra over all eight states.
 export function scores(e) {
   const out = {};
   for (const s of STEPS) {
@@ -196,9 +218,8 @@ export function pick(affect, ctx = {}) {
   const v = scores(e);
   const a = deficits(affect);
 
-  // At rest every state is exactly tied, because every state reads 0.5 and every
-  // relation sums to 1.5. Repose is the state a body holds when nothing is
-  // happening; it gets the smallest possible head start to break that tie.
+  // at rest every state ties; Repose is the state a body holds when nothing is
+  // happening, so it gets the smallest possible head start to break that tie
   v.Repose = (v.Repose || 0) + 0.01;
 
   let step = 'Repose';
@@ -229,12 +250,6 @@ export function pick(affect, ctx = {}) {
 }
 
 // A brain that runs the loop over another brain.
-//
-// It does not replace the bot: it reads the bot's own command object and bends
-// the feet with it. A body that has decided to Repose or Submit backs out of the
-// exchange, which is the movement the ring was missing — two bots in the same air
-// trading cuts until the bell. A body that decides to Subvert steps round the
-// line instead of into it.
 export class LoopBrain {
   constructor(inner) {
     this.inner = inner;
@@ -251,7 +266,6 @@ export class LoopBrain {
     this.holds = { step: this.holds.step, since: 0, switches: 0 };
   }
 
-  // how often this body has changed state in the loop
   get committed() { return this.holds.switches; }
 
   axes(self, foe, dt) {
@@ -275,9 +289,6 @@ export class LoopBrain {
         foe_open: open,
       });
 
-      // The switch counter: a body that has changed state does not change again
-      // for a smaller reason than it changed last time. Without this the loop
-      // flickers between two states whose scores are within noise of each other.
       const incumbent = this.loop.step;
       const now = incumbent === next.step ? this.loop.vote : 0;
       const margin = 0.04 * Math.min(this.holds.switches, 4);
@@ -291,12 +302,8 @@ export class LoopBrain {
 
     const s = this.loop.shape;
     if (a && self && self.hands_idle && !self.roll) {
-      // guard: a guarding state does not lunge into the exchange
       a.x = Math.max(-1, Math.min(1, (a.x || 0) + s.advance * 0.45 * (1 - 0.45 * s.guard)));
       if (this.loop.step === 'Realign') {
-        // realign walks BACK TO THE MIDDLE, never further out: a body left to
-        // step away from its own lane never comes back, and the loop then keeps
-        // picking Realign — which is how both bots ended up circling each other
         const lane = self.lane || 0;
         if (Math.abs(lane) > 0.08) { a.sx = -Math.sign(lane); a.strafe = true; }
       } else if (s.lateral && Math.abs(self.lane || 0) < 0.55) {
