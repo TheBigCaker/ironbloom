@@ -217,11 +217,20 @@ function draw() {
 // decided from — the deficit side of the affect vector, which is the only part of
 // it that moves before a body is broken.
 function loop_line(tag) {
-  const b = match.brains[tag === 'A' ? 0 : 1];
+  const i = tag === 'A' ? 0 : 1;
+  const b = match.brains[i];
   const L = b && b.loop;
   if (!L) return ['  loop: (no policy layer)'];
   const f = (x) => (Number.isFinite(x) ? x.toFixed(2) : '--');
   const R = L.read || {};
+  const body = i === 0 ? match.a : match.b;
+  // THE GUARD, AS THE BODY CARRIES IT. `want` is the command the loop last wrote
+  // and the body decays at 6 a second; `stance` is what that command is worth on a
+  // blow with the hands free (body.stance_guard, the same number take_hit applies);
+  // `up` is the cover the LAST landed blow actually met, which a board or a wing
+  // can win instead. In a Mend round the stance should read 0.24 with `want` at
+  // 0.80, and both should fall to 0 the frame a hand leaves for the weapon.
+  const hands = body.hands_idle ? (body.drawing ? 'idle/drawing' : 'idle') : 'busy';
   // two short lines rather than one long one: the panel is 700 px and the mono
   // face is 7.2 px a character, so a single affect line had its last three
   // numbers cut off at the edge
@@ -229,6 +238,7 @@ function loop_line(tag) {
     `  loop: ${L.step} of ${L.pair} (not ${L.complement})   adv ${f(L.shape.advance)}  pressure ${f(L.pressure)}`,
     `  affect: arousal ${f(R.arousal)}  stress ${f(R.stress)}  uninhibited ${f(R.uninhibited)}`,
     `          detached ${f(R.detached)}  sluggish ${f(R.sluggish)}  unsteady ${f(R.unsteady)}`,
+    `  guard: want ${f(body.want_guard || 0)}  stance ${f(body.stance_guard)}  up ${f(body.guarding)}  hands ${hands}`,
   ];
 }
 
@@ -370,6 +380,13 @@ window.__ironbloom = {
         fascia_gain: +t.fascia.thoracolumbar.gain.toFixed(4),
         fascia_compliance: +t.fascia.thoracolumbar.compliance.toFixed(4),
         vein_supply_bias: +t.veins.femoral[0].supply_bias.toFixed(4),
+        // the same three numbers the guard line draws: the command, what it is
+        // worth with the hands free, and the cover the last blow met
+        guard: {
+          want: +(f.want_guard || 0).toFixed(3),
+          stance: +f.stance_guard.toFixed(3),
+          up: +(f.guarding || 0).toFixed(3),
+        },
         x: +f.x.toFixed(3),
         affect: lp.affect,
         loop: lp.loop,

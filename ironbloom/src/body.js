@@ -373,6 +373,11 @@ export class Fighter {
     return !!(w.nova && this.slot && this.slot.joules >= w.nova.cost && this.hands_idle && !this.drawing);
   }
   get hands_idle() { return this.hands.every((h) => h.phase === 'idle'); }
+
+  // WHAT THE STANCE IS WORTH ON A BLOW RIGHT NOW: the command the loop last wrote,
+  // with the hands free to carry it. take_hit reads this, the ?chem overlay prints
+  // it, and the pinned trial measures against it - one number, one place.
+  get stance_guard() { return this.hands_idle && !this.drawing ? (this.want_guard || 0) * 0.30 : 0; }
   // Every limb that can own a line of air: the two hands, plus the wings if the
   // body has them. A wing is not a hand and is never drawn, but it is a line.
   get limbs() { return this.wing_line ? this.hands.concat(this.wing_line) : this.hands; }
@@ -1699,7 +1704,7 @@ export class Fighter {
     // a board: 0.30 of the state's own guard, so Mend covers 24% where a shield in
     // the hand covers 45%, and the hands have to be free to do it — a raised guard is
     // not an attack, and the two cannot be the same frame.
-    const stance_guard = hands_idle && !this.drawing ? (this.want_guard || 0) * 0.30 : 0;
+    const stance_guard = this.stance_guard;
     this.guarding = Math.max(board_guard, this.wing_guard, stance_guard);
     if (this.guarding) p *= 1 - this.guarding;
     // damage goes into the tissues that were hit, not into a single bar
