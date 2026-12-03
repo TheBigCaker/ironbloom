@@ -270,6 +270,12 @@ export function draw_belt(ctx, f, x, y, right, compact) {
 }
 
 // ---- a front-view mech sigil, drawn in line art -------------------------
+// The art's own bounds, in its size units (it is drawn 100 wide): the horns and
+// the antlers reach up to -64, the sabatons down to +76. A caller that has a band
+// to fill hands over a size that is exactly that band, instead of assuming the
+// figure is symmetric about its centre and watching the legs run into the belt.
+const SIGIL_TOP = -64;
+const SIGIL_BOT = 76;
 function mech_sigil(ctx, cx, cy, size, accent, decor) {
   const u = size / 100;
   ctx.save();
@@ -386,32 +392,63 @@ export function draw_select(ctx, view, pick, pointer = null) {
     // list into the ability block. A four-weapon belt needs the room back.
     const many = cls.loadout.length > 3;
     const sig_h = Math.max(56, Math.min(many ? 96 : 118, cardH * (many ? 0.19 : 0.26)));
-    const sig_cy = top + 104 + sig_h / 2;
-    mech_sigil(ctx, x + cardW / 2, sig_cy, sig_h, cls.accent, cls.decor);
+    const sig_top = top + 104;
+    // the art fills the band it is given: its top edge is put on the band's top
+    // edge, so the bottom of the band is the bottom of the figure.
+    const sig_size = (sig_h * 100) / (SIGIL_BOT - SIGIL_TOP);
+    mech_sigil(ctx, x + cardW / 2, sig_top - (SIGIL_TOP * sig_size) / 100, sig_size,
+      cls.accent, cls.decor);
 
-    const wy = sig_cy + sig_h / 2 + (many ? 12 : 20);
+    const wy = sig_top + sig_h + (many ? 12 : 20);
     const row_h = many ? 14 : 18;
+    const room = cardW - 32;
     cls.loadout.forEach((id, k) => {
       const wd = WEAPONS[id];
-      ctx.fillStyle = PALETTE.ink;
-      ctx.font = `600 11px ${FONT}`;
-      ctx.fillText(wd.label, x + 16, wy + k * row_h);
-      ctx.fillStyle = PALETTE.ink_dim;
-      ctx.font = `500 10px ${FONT}`;
       const tag = wd.type === 'bow' ? 'bow' : wd.type === 'throw' ? '1 throw' : wd.kind;
-      ctx.fillText(tag, x + cardW - 16 - ctx.measureText(tag).width, wy + k * row_h);
+      const ly = wy + k * row_h;
+      ctx.font = `500 10px ${FONT}`;
+      const tag_w = ctx.measureText(tag).width;
+      ctx.font = `600 11px ${FONT}`;
+      ctx.fillStyle = PALETTE.ink;
+      // the name is the information; the tag is the gloss. A narrow card drops the
+      // gloss and keeps the name whole, and only a name that is too wide by itself
+      // is cut — a card this narrow is a real case, four of them in one row.
+      if (ctx.measureText(wd.label).width + tag_w + 14 <= room) {
+        ctx.fillText(wd.label, x + 16, ly);
+        ctx.fillStyle = PALETTE.ink_dim;
+        ctx.font = `500 10px ${FONT}`;
+        ctx.fillText(tag, x + cardW - 16 - tag_w, ly);
+      } else {
+        ctx.fillText(cut(ctx, wd.label, room), x + 16, ly);
+      }
     });
 
-    // ability anchored to the bottom, so the four cards line up
+    // The ability hangs off the bottom of the card and grows upward. It used to
+    // be drawn downward from a fixed line, so the long rules (Reap runs to nine
+    // lines on a narrow card) walked out of the card and over the footer. The
+    // lines are measured first, and if even the space above the belt is not
+    // enough the block is cut where it has to be, with a mark that says so.
     const ax = x + 16;
-    const ab = top + cardH - 76;
+    const lines = wrap_lines(ctx, cls.ability.text, room, `500 10px ${FONT}`);
+    const list_bottom = wy + (cls.loadout.length - 1) * row_h;
+    const last = top + cardH - 16;
+    const fit = Math.max(1, Math.floor((last - list_bottom - 42) / 13) + 1);
+    if (lines.length > fit) {
+      lines.length = fit;
+      lines[fit - 1] = cut(ctx, `${lines[fit - 1]} …`, room);
+    }
+    const ab = last - (lines.length - 1) * 13 - 8;
     rule(ctx, ax, ab - 28, cardW - 32);
     ctx.fillStyle = cls.accent;
     ctx.font = `700 11px ${FONT}`;
     ctx.fillText(cls.ability.label, ax, ab - 10);
     ctx.fillStyle = PALETTE.ink_dim;
     ctx.font = `500 10px ${FONT}`;
-    wrap(ctx, cls.ability.text, ax, ab + 8, cardW - 32, 13);
+    lines.forEach((line, k) => ctx.fillText(line, ax, ab + 8 + k * 13));
+
+    // what is left between the belt and the ability: the hover label goes here
+    cards[i].gap_top = list_bottom + 24;
+    cards[i].gap_bottom = ab - 32;
   });
 
   // hover affordance
@@ -422,7 +459,10 @@ export function draw_select(ctx, view, pick, pointer = null) {
     ctx.textAlign = 'center';
     ctx.font = `700 10px ${FONT}`;
     const lw = ctx.measureText(label).width + 20;
-    const ly = hovered.y + hovered.h - 118;
+    // the label goes in the empty middle of the card: clear of the belt above it
+    // and clear of the ability block below, both of which are measured now
+    const ly = Math.max(hovered.gap_top + 12,
+      Math.min(hovered.gap_bottom - 4, (hovered.gap_top + hovered.gap_bottom) / 2));
     ctx.fillStyle = 'rgba(7,9,12,0.9)';
     ctx.fillRect(hovered.x + hovered.w / 2 - lw / 2, ly - 12, lw, 20);
     ctx.strokeStyle = cls.accent;
@@ -707,16 +747,33 @@ export function draw_help(ctx, w, h) {
   }
 }
 
-function wrap(ctx, text, x, y, max, lh) {
-  const words = text.split(' ');
+// ---- text that has to fit ------------------------------------------------
+// The wrapped lines, without drawing them: a block that hangs off the bottom of
+// something has to know how tall it is before it is placed.
+function wrap_lines(ctx, text, max, font) {
+  if (font) ctx.font = font;
+  const out = [];
   let line = '';
-  for (const wd of words) {
+  for (const wd of text.split(' ')) {
     const test = line ? `${line} ${wd}` : wd;
     if (ctx.measureText(test).width > max && line) {
-      ctx.fillText(line, x, y);
+      out.push(line);
       line = wd;
-      y += lh;
     } else line = test;
   }
-  if (line) ctx.fillText(line, x, y);
+  if (line) out.push(line);
+  return out;
+}
+
+// Cut a line to the width it is given. A line that already fits comes back
+// untouched; the ellipsis only appears when something was actually dropped.
+function cut(ctx, text, max) {
+  if (ctx.measureText(text).width <= max) return text;
+  let out = text;
+  while (out.length > 1 && ctx.measureText(`${out}…`).width > max) out = out.slice(0, -1);
+  return `${out.trimEnd()}…`;
+}
+
+function wrap(ctx, text, x, y, max, lh) {
+  wrap_lines(ctx, text, max).forEach((line, i) => ctx.fillText(line, x, y + i * lh));
 }
