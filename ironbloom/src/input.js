@@ -69,12 +69,9 @@ export class Input {
       lf: this.has(KEYS.lf), rf: this.has(KEYS.rf),
       lk: this.has(KEYS.lk), rk: this.has(KEYS.rk),
       le: this.has(KEYS.le), re: this.has(KEYS.re),
-      // THE BELT WHEEL. Tab is not a drum any more: held, it stands the belt up as a
-      // ring of sockets, and the hand reaches the lit one when it is let go. The pad
-      // keeps `next`, because a stick has no ring to hold.
+      // No cycle and no menu: the hand reaches a point on the body, and `yaw` is
+      // which way it reaches. `next` stays for a pad, which has its own stick.
       next: false,
-      wheel: this.has(KEYS.wheel),
-      wheel_step: (this.hit(KEYS.yaw_r) ? 1 : 0) - (this.hit(KEYS.yaw_l) ? 1 : 0),
       sheathe: edge(KEYS.sheathe),
       off_draw: edge(KEYS.off_draw),
       strafe: edge(KEYS.strafe),
@@ -89,7 +86,8 @@ export class Input {
       grab: edge(KEYS.grab),
       reset: edge('Backspace'),
       // THE DIRECTION CONTROL AIMS THE HAND: the same stick that walks the body, and
-      // `,` / `.` are its fine axis.
+      // `,` / `.` are its fine axis. Forward sends the reach to the hip, back to the
+      // back, and centred to the nearest point it can take something from.
       yaw: turn !== 0 ? turn : Math.abs(x) > 0.2 ? x : 0,
       pad: false,
     };

@@ -5,6 +5,7 @@
 import { RULES, WORLD, WEAPONS, CLASSES, CAM, UNARMED, STORM, BRAMBLE, ANODOS, GRAPPLE, BODY } from './config.js';
 import { Fighter, resolve, seg_dist } from './body.js';
 import { Brain } from './brain.js';
+import { grab_point } from './anchor.js';
 
 export class Match {
   constructor(clsA, clsB, stage, { level = 1, player_side = 0, rounds = RULES.rounds_to_win, time = RULES.round_time } = {}) {
@@ -391,10 +392,15 @@ export class Match {
       g.t += dt;
       if (g.t < g.total) continue;
       const other = f === this.a ? this.b : this.a;
-      if (!other.ko && Math.abs(other.x - f.x) <= GRAPPLE.reach + 0.25) {
+      // THE HAND CLOSES ON A POINT, NOT ON "A BODY". The same table the weapons hang
+      // from: the hip, the back, the shoulder — whichever point the reaching hand is
+      // actually near. The hold's leverage is that point, and grapple_score reads it.
+      const point = grab_point(f, other);
+      if (!other.ko && point.name && point.dist <= GRAPPLE.reach + 0.25) {
         g.phase = 'grip'; g.t = 0; g.held = other; other.grappled_by = f;
+        g.anchor = point.name;
         this.stats.grapples++;
-        this.events.push({ type: 'grapple', a: f.cls.id, b: other.cls.id });
+        this.events.push({ type: 'grapple', a: f.cls.id, b: other.cls.id, at: point.name });
       } else {
         f.grapple = null;
         f.stagger = Math.max(f.stagger, 0.10);   // a hand that closes on air

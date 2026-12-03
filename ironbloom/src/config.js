@@ -96,11 +96,6 @@ export const HANDS = {
   // a second weapon in the other hand is weight this swing is carrying. One
   // formula over mass and reach — the pairs change, the physics does not.
   tax: { base: 0.06, k: 0.05, cap: 0.22, slow: 0.6 },
-  // THE DRAW WHEEL. The direction control aims the hand, and it keeps aiming for
-  // the whole reach: a draw is not a menu you have to hit inside the first fifth of
-  // a second. `retarget` is the aim window (clamped to the draw itself); once the
-  // hand has arrived, nothing turns it.
-  wheel: { retarget: 0.55, dead: 0.30 },
 };
 
 // A SHIELD DOES NOT CUT. A board owns air and rocks a body; the edge that opens
@@ -331,12 +326,9 @@ export const KEYS = {
   lh: 'KeyQ', rh: 'KeyE', lf: 'KeyZ', rf: 'KeyC',
   lk: 'Digit1', rk: 'Digit3', le: 'Digit2', re: 'Digit4',
   next: 'Tab', sheathe: 'KeyG', off_draw: 'KeyF', strafe: 'KeyV',
-  // the belt wheel: hold it and the belt stands up as a ring of sockets, let it go
-  // and the hand reaches the lit one. `next` stays for the pad, which has no wheel.
-  wheel: 'Tab',
   // the grab: the same reach as a draw, aimed at the body instead of the belt
   grab: 'KeyR',
-  // the draw wheel's own fine axis; the direction control also aims it
+  // which way the hand reaches: the fine axis of the point a hand goes to
   yaw_l: 'Comma', yaw_r: 'Period',
   mirror: 'KeyX', beads: 'KeyB',
   silex: 'KeyT', eagle: 'KeyY',
@@ -672,14 +664,15 @@ export const CLASSES = [
     frame: 'male_base',
     // the middle ground: medium height, medium mass, ordinary proportions
     body: { mass: 76, height: 1.78, hip_h: 0.94, torso: 0.50, neck: 0.06, head_r: 0.105, thigh: 0.45, shin: 0.43, foot_len: 0.25, step_speed: 3.9, walk_speed: 4.3, shift_speed: 4.0, lift_time: 0.10, balance_falloff: 0.38, draw_speed: 1.0 },
-    // The four-weapon belt: the grass-cutter and the ten-fist sword in the two
-    // hands, the Sakahoko naginata on his back, the Mizuchi bow over the naginata.
-    // Four slots, at least one ranged, at least one pair that needs both hands —
-    // the loose rule the other three belts are measured against.
+    // His four: the grass-cutter and the ten-fist sword at the hips, the Sakahoko
+    // naginata and the Mizuchi bow across the back. Four points, at least one
+    // ranged, at least one pair that needs both hands — the loose rule the other
+    // three loadouts are measured against.
     loadout: ['kusanagi', 'totsuka', 'sakahoko', 'mizuchi'],
+    worn: ['hip', 'hip', 'back', 'back'],
     start_armed: false,  // everybody opens sheathed; the draw is the first beat
-    // no off_start: the second blade is DRAWN by the second hand, and the wheel is
-    // how it chooses. Both hands reach the whole belt.
+    // no off_start: the second blade is DRAWN by the second hand, and the hand
+    // reaches whichever point the direction control sends it to.
     cam_mult: 0.88,      // two lines of steel are harder to keep on the inside
     // a hand with a haft in it can still take hold of a body: the storm is a
     // wrestler's frame, and the sword does not make it less of one
@@ -705,13 +698,14 @@ export const CLASSES = [
     // in either hand, and it can go on the arm. It is the one thing he will not
     // throw, because a shield in the air is not a shield.
     loadout: ['hammer', 'longsword', 'gladius', 'aegis'],
+    // the board is worn on the far shoulder, where a hand has to cross the body to
+    // reach it — and where a hand can also take hold of him
+    worn: ['hip', 'hip', 'hip', 'shoulder'],
     start_armed: false,
     can_throw: true,     // any blade in his hand is a throw, not just a pilum
     // the anvil is the other body built to take hold with steel in its fist
     grapple_armed: true,
-    shield_slot: 3,      // the board's slot in the belt, not a hand
-    off_pick: ['gladius', 'aegis'],   // what the back hand is allowed to reach
-    off_first: 'aegis',              // what it reaches for when the yaw says nothing
+    shield_slot: 3,      // the board's index in his loadout, not a hand
     spark: true,         // the charge lives in an empty hand
     // the regalia: the bird that fetches, and the stone the oath was sworn on
     trinkets: ['eagle', 'silex'],
@@ -733,8 +727,9 @@ export const CLASSES = [
     // the key scepter. The Harvest, The Bloom, the scythe and the katar stay in the
     // armoury as the old house fill; they are not hers any more.
     loadout: ['torch', 'sickle', 'whip', 'key_scepter'],
+    // the whip is worn across the back, where a hand has to reach behind her for it
+    worn: ['hip', 'hip', 'back', 'hip'],
     start_armed: false,
-    main_first: 'key_scepter',   // the rod is the answer; the torch is a tool
     // the pomegranate is the wall and the wall is the pomegranate: one trinket, and
     // it is planted rather than worn. The crown is the second — one break, held for
     // a body that has been pinned.
@@ -768,6 +763,7 @@ export const CLASSES = [
     // the bow and the golden sword are the hands' business; the third and fourth
     // weapons are the wings, which are worn rather than drawn
     loadout: ['solar_bow', 'golden_sword', 'wing_l', 'wing_r'],
+    worn: ['hip', 'hip', 'back', 'back'],
     start_armed: false,
     hover: true,         // the archer can hold the air
     wings: true,         // two more limbs: they lift, they guard, they beat

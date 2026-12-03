@@ -6,6 +6,7 @@
 // leaves the hand for good, and neither is free.
 
 import { BODY, WEAPONS, CUTS, WORLD, UNARMED, CAM, TRAITS, STORM, HANDS, THROW, MAX_BELT, CC, PYTHIAN, WING, RAM, BRAMBLE, ANODOS, GRAPPLE, ROLL, roll_line, seed_tier_of } from './config.js';
+import { ANCHORS, anchor_of, reach_time } from './anchor.js';
 import { Anatomy } from './tissue.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -150,7 +151,7 @@ export class Fighter {
     this.grapple = null;      // { hand, phase, t, total, armed, push, gain, held }
     this.grappled_by = null;  // the body whose hand is on this one
     this.grapple_broken = false;
-    this.wheel_yaw = 0;       // where the direction control is pointing the hand
+    this.reach_yaw = 0;       // where the direction control is pointing the hand
     // ANODOS: SHE IS THE SEASON. The six seeds are six bands of her own bar, so the
     // tier is not a counter at all — it is where she is standing on her health. The
     // other body's open seed is published by the match, because winter and the longest
@@ -324,17 +325,50 @@ export class Fighter {
     return Math.min(HANDS.tax.cap, HANDS.tax.base + HANDS.tax.k * Math.sqrt(this.off_load()));
   }
 
-  // The draws a hand can actually reach: the belt minus what is spent, minus what
-  // the other hand is holding, minus what this hand is not allowed to take.
+  // WHERE A WEAPON HANGS. `worn` is the class's own mapping of loadout slot to a
+  // point on the body. A class with no mapping wears everything at the hip, which is
+  // where a hand naturally rests.
+  anchor_of(k) { return this.cls.worn?.[k] || 'hip'; }
+  anchors() {
+    const out = [];
+    this.slots.forEach((s, k) => {
+      if (WEAPONS[s.id].wing) return;   // a wing is worn, not drawn: no point to reach
+      const name = this.anchor_of(k);
+      if (!out.includes(name)) out.push(name);
+    });
+    return out;
+  }
+  anchor_slots(name) {
+    return this.slots.reduce((acc, s, k) => {
+      if (this.anchor_of(k) === name && !WEAPONS[s.id].wing) acc.push(k);
+      return acc;
+    }, []);
+  }
+  // THE POINT THE HAND GOES TO. Not a list: the direction control says whether the
+  // hand goes in front of the body or behind it, and with the stick centred it goes
+  // to the nearest point it can actually take something from.
+  reach_anchor(hand, dir = 0) {
+    const cand = this.draw_candidates(hand).filter((k) => !this.holstered(k));
+    const names = [];
+    for (const k of cand) {
+      const name = this.anchor_of(k);
+      if (!names.includes(name)) names.push(name);
+    }
+    if (!names.length) return null;
+    if (dir > 0.25) return names.sort((x, y) => ANCHORS[y].f - ANCHORS[x].f)[0];
+    if (dir < -0.25) return names.sort((x, y) => ANCHORS[x].f - ANCHORS[y].f)[0];
+    return names.sort((x, y) => reach_time(hand, x) - reach_time(hand, y))[0];
+  }
+
+  // The draws a hand can actually reach: the body minus what is spent, minus what
+  // the other hand is holding.
   draw_candidates(hand) {
     const other = 1 - hand;
-    const off_ok = this.cls.off_pick;
     const out = [];
     this.slots.forEach((s, k) => {
       if (s.spent) return;
       if (WEAPONS[s.id].wing) return;   // a wing is worn, not drawn
       if (this.hold[other].state === 'held' && this.hold[other].slot === k) return;
-      if (hand === 1 && off_ok && !off_ok.includes(s.id)) return;
       // a bow is loosed by the hand that reads the charge, and that is the main one
       if (hand === 1 && WEAPONS[s.id].type === 'bow') return;
       // and a haft is driven by the front hand: a two-hander drawn into the back
@@ -346,26 +380,12 @@ export class Fighter {
     return out;
   }
   default_slot(hand) {
-    const cand = this.draw_candidates(hand).filter((k) => !this.holstered(k));
+    const name = this.reach_anchor(hand, this.reach_yaw || 0);
+    if (!name) return -1;
+    const cand = this.draw_candidates(hand).filter((k) => !this.holstered(k) && this.anchor_of(k) === name);
     if (!cand.length) return -1;
-    // what this hand reaches for when nothing is asking it to reach anywhere else
-    if (hand === 0 && this.cls.main_first) {
-      const k = this.slots.findIndex((s) => s.id === this.cls.main_first && !s.spent);
-      if (cand.includes(k)) return k;
-    }
-    if (hand === 1 && this.cls.off_first) {
-      const k = this.slots.findIndex((s) => s.id === this.cls.off_first && !s.spent);
-      if (cand.includes(k)) return k;
-    }
     const last = this.last_pick[hand];
-    const pick = cand.includes(last) ? last : cand[0];
-    // A SOCKET IS A SOCKET. The front hand used to refuse the board here whenever any
-    // steel was unspent, which made the aegis the one weapon in the game a hand could
-    // not take by name: the wheel could light it and this default still reached past
-    // it for the hammer. What a board does in the hand is the weapon's own business
-    // (0.45 of a blow, 9 power of swing); whether the hand can reach it is the belt's,
-    // and the answer is the same as for every other socket.
-    return pick;
+    return cand.includes(last) ? last : cand[0];
   }
   get nova_ready() {
     const w = this.weapon;
@@ -521,12 +541,13 @@ export class Fighter {
     this.hold[hand].slot = -1;
     this.hold[hand].state = 'free';
     this.charge = 0;
+    // THE HAND HAS TO GET THERE. Not a timer: the time is the distance from where
+    // the hand hangs to the point the weapon is worn at, over the speed an arm
+    // travels. The hip is a short reach; the far shoulder is not.
+    const travel = reach_time(hand, this.anchor_of(chosen));
     this.drawing = {
-      hand, slot: chosen, t: 0, rested,
-      total: w.draw * this.body.draw_speed,
-      // the hand is still travelling for this long, so the yaw can still choose
-      // which sheath it arrives at
-      retarget: HANDS.wheel.retarget,
+      hand, slot: chosen, t: 0, rested, travel,
+      total: w.draw * this.body.draw_speed + travel,
     };
     this.draw_flash = 1;
     return true;
@@ -550,6 +571,9 @@ export class Fighter {
     this.grapple = {
       hand, phase: 'reach', t: 0, total: GRAPPLE.reach_time,
       armed, push: 0, gain: 0, held: null,
+      // WHICH POINT ON THE OTHER BODY. Set when the hand arrives, because the point
+      // is on a body that is not this one; the match resolves it.
+      anchor: null,
     };
     this.last_ability = 'grapple';
     return true;
@@ -564,7 +588,10 @@ export class Fighter {
     const push = clamp(this.grapple ? (this.grapple.push || 0) : 0, -1, 1);
     const lean = Math.max(0.2, 1 + GRAPPLE.shift * push);
     const shook = 1 - Math.min(0.35, this.stagger * 0.7);
-    return GRAPPLE.power * armed * brace * mass * lean * shook;
+    // WHERE THE HAND IS. A hip is the base of a body and a shoulder is a handle on
+    // its posture; a hand behind it can be turned out of. The point is the hold.
+    const lever = this.grapple && this.grapple.anchor ? anchor_of(this.grapple.anchor).lever : 1;
+    return GRAPPLE.power * armed * brace * mass * lean * shook * lever;
   }
 
   // A board already on the arm is worn, not on the belt: there is nothing at that
@@ -890,9 +917,9 @@ export class Fighter {
       return;
     }
     const b = this.body;
-    // WHERE THE DIRECTION CONTROL IS POINTING. The draw wheel reads this: the hand
-    // is aimed while it travels, and the HUD shows where it is pointed.
-    this.wheel_yaw = clamp(a.yaw || 0, -1, 1);
+    // WHERE THE DIRECTION CONTROL IS POINTING. It chooses which point on the body
+    // the hand reaches: forward to the hip, back behind you, centred to the nearest.
+    this.reach_yaw = clamp(a.yaw || 0, -1, 1);
     // THE GRAPPLE IS PRESSED LIKE A DRAW. One press reaches for the body; a second
     // lets go. Once the hands are on each other the direction control is not a walk,
     // it is weight: push in to load the hold, lean back to resist.
@@ -1084,13 +1111,11 @@ export class Fighter {
 
     if (this.drawing) {
       const d = this.drawing;
-      // NO WHEEL, AND NOTHING TO AIM. A draw is already going to the sheath its
-      // hand's own side of the belt allows (`start_draw` -> `default_slot`), and
-      // nothing about the direction control changes where it lands: a belt that
-      // arranges itself under a yaw is a menu with a thumb on it. What the press
+      // THE HAND IS STILL TRAVELLING, AND NOTHING TURNS IT. The point was chosen
+      // before the reach left, and the arm goes where it was sent. What the press
       // still does is bank an iaijutsu hand's angle — the stick is the cut, and
       // nothing on the body moves while that angle is being chosen.
-      if (d.t <= Math.min(d.retarget, d.total)) {
+      if (d.t <= d.travel) {
         if (this.cls.ability.id === 'iai' && (Math.abs(a.x || 0) > 0.2 || Math.abs(a.y || 0) > 0.2)) {
           this.iai_pending[d.hand] = { x: a.x, y: a.y };
         }
