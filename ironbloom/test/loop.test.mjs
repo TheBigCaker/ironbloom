@@ -9,7 +9,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { STEPS, RANGE, pick } from '../src/loop.js';
+import { STEPS, RANGE, SHAPE, pick } from '../src/loop.js';
 import { Match } from '../src/match.js';
 import { CLASSES, WORLD, RULES } from '../src/config.js';
 import { Brain } from '../src/brain.js';
@@ -78,6 +78,23 @@ test('no state holds more than half the sweep', () => {
   const { n, total } = sweep();
   for (const s of STEPS) {
     assert.ok(n[s] / total <= 0.5, `${s} takes ${(100 * n[s] / total).toFixed(1)}% of the sweep`);
+  }
+});
+
+test('advance is forward for the body, not a direction in the world', () => {
+  // a.x is a world direction, so a Tend on the body that faces −x has to walk at
+  // −x. Getting this wrong made the right-hand bot press away from its foe.
+  const inner = { axes: () => ({ x: 0 }) };
+  const cases = [
+    ['Tend', 1, 1], ['Tend', -1, -1],
+    ['Submit', 1, -1], ['Submit', -1, 1],
+    ['Repose', 1, -1], ['Repose', -1, 1], ['Rebuke', -1, -1],
+  ];
+  for (const [step, facing, sign] of cases) {
+    const b = new LoopBrain(inner);
+    b.loop = { ...b.loop, step, shape: SHAPE[step] };
+    const a = b.axes({ facing, hands_idle: true, lane: 0, snare: 0, roll: null, tissue: null }, null, 0.016);
+    assert.equal(Math.sign(a.x), sign, `${step} on facing ${facing} walked ${a.x}`);
   }
 });
 

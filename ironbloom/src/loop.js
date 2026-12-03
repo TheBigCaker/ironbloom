@@ -375,9 +375,58 @@ export class LoopBrain {
     }
 
     const s = this.loop.shape;
-    if (a && self && self.hands_idle && !self.roll) {
+    if (a && self && !self.roll && self.snare <= 0) {
+      // THE FEET ARE NOT THE HANDS.
+      //
+      // This used to run only while the hands were idle, so on screen a body in
+      // Tend or Rebuke stood still for the whole exchange: a cut occupies the hands
+      // for windup, extend and recovery almost back to back, and the loop's feet
+      // were locked out of exactly the frames the decision was about. Only a roll or
+      // a snare stops the loop reaching the feet now.
+      const clampx = (v) => (v < -1 ? -1 : v > 1 ? 1 : v);
+      // ADVANCE IS FORWARD, AND FORWARD IS THE BODY'S WAY, NOT THE WORLD'S.
+      //
+      // `a.x` is a world direction: the brain writes "the foe is at +x, walk at +x".
+      // `s.advance` means "walk in" — toward the foe — so on the body that faces −x
+      // the two are opposite. Without this multiplication the right-hand bot walked
+      // away from its foe whenever the loop told it to press, and into its foe when
+      // the loop told it to yield: measured in the ring, `Submit vs Submit` closed
+      // the gap at 0.79 m/s while both bodies were ordered to back off.
+      const fwd = self.facing === -1 ? -1 : 1;
       // guard: a guarding state does not lunge into the exchange
-      a.x = Math.max(-1, Math.min(1, (a.x || 0) + s.advance * 0.45 * (1 - 0.45 * s.guard)));
+      const want = s.advance * fwd * (1 - 0.45 * s.guard);
+      // THE STATE OWNS MOST OF THE STRIDE — BUT NOT ALL OF IT.
+      //
+      // A nudge was invisible: a brain walking in at +1.0 with a Submit −0.9 nudge
+      // still walks in at 0.6, and the ring measured exactly that, both bodies
+      // "yielding" while the gap closed at 0.79 m/s. Three quarters of the command,
+      // measured next, froze the fight instead: two bodies in Submit stood at 3.1 m
+      // for a whole round because neither brain could close at all. What is left is
+      // a state that clearly changes the range without cancelling the brain's own
+      // spacing: 60% of the walk while the hands are free, 65% of it while they are
+      // committed — so the same body closes on a Tend and gives ground on a Submit
+      // inside the same exchange.
+      const share = self.hands_idle ? 0.40 : 0.65;
+      a.x = clampx((a.x || 0) * (1 - share) + want * share);
+
+      // A BODY TRAVELS ON ITS FEET, NOT ON ITS INTENT.
+      //
+      // body.js moves the mass inside `if (!f.planted)` — the stride is the free
+      // leg dragging the chassis after it, and a planted body goes nowhere however
+      // the stick is held. A brain that is mid-cut is not lifting feet, so the loop
+      // could set a.x to anything at all during an exchange and the bodies would
+      // stand still: measured in the ring, `Submit vs Submit` still closed at
+      // 0.79 m/s because both were walking in on the inner brain's own gait. So
+      // while the hands are committed the loop walks the body itself, one foot at a
+      // time, at the cadence the state asks for.
+      if (!a.lf && !a.rf && Math.abs(want) > 0.25) {
+        this.gait_t = (this.gait_t || 0) + dt;
+        if (this.gait_t >= 0.17) {
+          this.gait_t = 0;
+          this.gait_foot = this.gait_foot === 1 ? 0 : 1;
+          if (this.gait_foot === 1) a.lf = true; else a.rf = true;
+        }
+      }
       if (this.loop.step === 'Realign') {
         // realign walks BACK TO THE MIDDLE, never further out: a body left to
         // step away from its own lane never comes back, and the loop then keeps
