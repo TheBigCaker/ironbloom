@@ -1,0 +1,31 @@
+name: stance readout labels
+on:
+  push:
+    paths:
+      - .github/workflows/stance-labels.yml
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: apply and check
+        run: |
+          set -euo pipefail
+          python3 .stance-labels.py
+          node --check ironbloom/src/body.js
+          node --check ironbloom/src/main.js
+          node --check ironbloom/test/stance-guard.test.mjs
+          (cd ironbloom && node --test test/*.test.mjs)
+          node tools/mend-guard-trial.mjs --toggle 2 1000 | tail -4
+          git config user.name 'ironbloom'
+          git config user.email 'ironbloom@users.noreply.github.com'
+          git rm --quiet .stance-labels.py .github/workflows/stance-labels.yml
+          git add ironbloom/src/body.js ironbloom/src/main.js ironbloom/test/stance-guard.test.mjs
+          git commit -m 'body: the readout names the guard that held the blow' -m 'The stance getter is pinned by a test - nothing with a hand busy or drawing, 0.30 of the command with the hands free, and the damage taken equal to the guard it prints - and take_hit records which of board, wing or stance won the cover, so the ?chem line reads `last 0.24 (stance)` instead of a bare number.'
+          git push
