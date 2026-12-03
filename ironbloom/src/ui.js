@@ -276,73 +276,112 @@ export function draw_select(ctx, view, pick, pointer = null) {
   ctx.fillStyle = '#07090c';
   ctx.fillRect(0, 0, w, h);
 
+  // Four in a row is the design, and it holds while a card can still carry its
+  // own name: below roughly 985px the four columns are narrower than the tallest
+  // names, so the row becomes two rows of two. That trades width for height, so
+  // it needs a window tall enough to give each card a readable body — a phone
+  // held upright has it, a phone on its side does not, and a short wide window
+  // keeps the single row and takes the smaller cards instead.
+  const stacked = w < 985 && h >= 620;
+  const cols = stacked ? 2 : CLASSES.length;
+  const rows = Math.ceil(CLASSES.length / cols);
+  const gap = stacked ? 12 : 18;
+  const margin = stacked ? 16 : 64;
+
   ctx.textAlign = 'center';
   ctx.fillStyle = PALETTE.ink;
-  ctx.font = `700 38px ${FONT}`;
-  ctx.fillText('IRONBLOOM', w / 2, 62);
+  ctx.font = `700 ${stacked ? 30 : 38}px ${FONT}`;
+  ctx.fillText('IRONBLOOM', w / 2, stacked ? 46 : 62);
   ctx.fillStyle = PALETTE.ink_dim;
-  ctx.font = `500 12px ${FONT}`;
-  ctx.fillText('FOUR TITAN CHASSIS · ONE ARENA · NO BLOCK', w / 2, 86);
+  ctx.font = `500 ${stacked ? 10 : 12}px ${FONT}`;
+  ctx.fillText('FOUR TITAN CHASSIS · ONE ARENA · NO BLOCK', w / 2, stacked ? 66 : 86);
 
-  const n = CLASSES.length;
-  const gap = 18;
-  const margin = 64;
-  const cardW = Math.min(286, (w - margin * 2 - (n - 1) * gap) / n);
-  const totalW = n * cardW + (n - 1) * gap;
+  const cardW = Math.min(286, (w - margin * 2 - (cols - 1) * gap) / cols);
+  const totalW = cols * cardW + (cols - 1) * gap;
   const x0 = (w - totalW) / 2;
-  const top = 116;
-  const bottom = h - 92;
-  const cardH = bottom - top;
+  const top = stacked ? 96 : 116;
+  const bottom = h - (stacked ? 56 : 92);
+  const cardH = (bottom - top - (rows - 1) * gap) / rows;
 
   const cards = [];
 
   CLASSES.forEach((cls, i) => {
-    const x = x0 + i * (cardW + gap);
+    const x = x0 + (i % cols) * (cardW + gap);
+    const y = top + Math.floor(i / cols) * (cardH + gap);
     const on = i === pick;
-    const r = { x, y: top, w: cardW, h: cardH, i };
+    const r = { x, y, w: cardW, h: cardH, i };
     cards.push(r);
 
     ctx.fillStyle = on ? 'rgba(255,255,255,0.075)' : 'rgba(255,255,255,0.022)';
-    ctx.fillRect(x, top, cardW, cardH);
+    ctx.fillRect(x, y, cardW, cardH);
     ctx.strokeStyle = on ? cls.accent : 'rgba(255,255,255,0.12)';
     ctx.lineWidth = on ? 2 : 1;
-    ctx.strokeRect(x + 0.5, top + 0.5, cardW - 1, cardH - 1);
+    ctx.strokeRect(x + 0.5, y + 0.5, cardW - 1, cardH - 1);
     if (on) {
       ctx.fillStyle = cls.accent;
-      ctx.fillRect(x, top, 3, cardH);
+      ctx.fillRect(x, y, 3, cardH);
     }
 
     ctx.textAlign = 'left';
     ctx.fillStyle = on ? cls.accent : PALETTE.ink_dim;
     ctx.font = `700 12px ${FONT}`;
-    ctx.fillText(`0${i + 1}`, x + 16, top + 26);
+    ctx.fillText(`0${i + 1}`, x + 16, y + 26);
 
+    // The name is the one line that must not be cut, so it is sized to the room
+    // the card has: at 22px PERSEPHONE is 6px too wide for a card at 360px. The
+    // mono face is 0.6em a character, which is enough to size it without drawing.
+    const room = cardW - 32;
+    // A card this short cannot carry everything a tall one can, and dropping a
+    // line is better than stacking the belt on top of the ability block.
+    const short = cardH < 260;
+    const tight = cardH < 300;
+    const name_size = Math.min(22, Math.floor(room / (cls.name.length * 0.6)));
     ctx.fillStyle = PALETTE.ink;
-    ctx.font = `700 22px ${FONT}`;
-    ctx.fillText(cls.name, x + 16, top + 54);
+    ctx.font = `700 ${name_size}px ${FONT}`;
+    ctx.fillText(cls.name, x + 16, y + 54);
     ctx.fillStyle = cls.accent;
-    ctx.font = `500 11px ${FONT}`;
-    ctx.fillText(cls.epithet, x + 16, top + 72);
+    // the epithet drops a pixel before it is cut: at 360px "the storm that draws"
+    // is six pixels too wide at 11px and fits whole at 10.
+    let epithet_size = 11;
+    ctx.font = `500 ${epithet_size}px ${FONT}`;
+    if (ctx.measureText(cls.epithet).width > room) {
+      epithet_size = 10;
+      ctx.font = `500 ${epithet_size}px ${FONT}`;
+    }
+    ctx.fillText(cut(ctx, cls.epithet, room), x + 16, y + 72);
     ctx.fillStyle = PALETTE.ink_dim;
     ctx.font = `500 10px ${FONT}`;
-    ctx.fillText(cls.origin, x + 16, top + 87);
+    // "titan chassis · storm load" is 24 characters: wider than a two-column
+    // card, and the eyebrow above already says there are four titan chassis, so
+    // the narrow card keeps the part that differs.
+    if (!short) {
+      const origin = ctx.measureText(cls.origin).width <= room
+        ? cls.origin
+        : cls.origin.split('·').pop().trim();
+      ctx.fillText(cut(ctx, origin, room), x + 16, y + 87);
+    }
 
-    rule(ctx, x + 16, top + 98, cardW - 32);
+    rule(ctx, x + 16, y + (short ? 78 : 98), cardW - 32);
 
     // the sigil scales with the card so a short window never pushes the weapon
     // list into the ability block. A four-weapon belt needs the room back.
     const many = cls.loadout.length > 3;
-    const sig_h = Math.max(56, Math.min(many ? 96 : 118, cardH * (many ? 0.19 : 0.26)));
-    const sig_top = top + 104;
+    // The art is the first thing to give up its room: it is the only block here
+    // that is decoration rather than information, and a card too short for it
+    // does without rather than push the belt down into the ability block.
+    const sig_h = short ? 0
+      : Math.max(28, Math.min(many ? 96 : 118, cardH * (tight ? 0.16 : many ? 0.19 : 0.26)));
+    const sig_top = y + 104;
     // the art fills the band it is given: its top edge is put on the band's top
     // edge, so the bottom of the band is the bottom of the figure.
     const sig_size = (sig_h * 100) / (SIGIL_BOT - SIGIL_TOP);
-    mech_sigil(ctx, x + cardW / 2, sig_top - (SIGIL_TOP * sig_size) / 100, sig_size,
-      cls.accent, cls.decor);
+    if (sig_h > 0) {
+      mech_sigil(ctx, x + cardW / 2, sig_top - (SIGIL_TOP * sig_size) / 100, sig_size,
+        cls.accent, cls.decor);
+    }
 
-    const wy = sig_top + sig_h + (many ? 12 : 20);
+    const wy = short ? y + 92 : sig_top + sig_h + (tight ? 8 : many ? 12 : 20);
     const row_h = many ? 14 : 18;
-    const room = cardW - 32;
     cls.loadout.forEach((id, k) => {
       const wd = WEAPONS[id];
       const tag = wd.type === 'bow' ? 'bow' : wd.type === 'throw' ? '1 throw' : wd.kind;
@@ -372,31 +411,38 @@ export function draw_select(ctx, view, pick, pointer = null) {
     const ax = x + 16;
     const lines = wrap_lines(ctx, cls.ability.text, room, `500 10px ${FONT}`);
     const list_bottom = wy + (cls.loadout.length - 1) * row_h;
-    const last = top + cardH - 16;
-    const fit = Math.max(1, Math.floor((last - list_bottom - 42) / 13) + 1);
-    if (lines.length > fit) {
-      lines.length = fit;
-      lines[fit - 1] = cut(ctx, `${lines[fit - 1]} …`, room);
-    }
-    const ab = last - (lines.length - 1) * 13 - 8;
-    rule(ctx, ax, ab - 28, cardW - 32);
-    ctx.fillStyle = cls.accent;
-    ctx.font = `700 11px ${FONT}`;
-    ctx.fillText(cls.ability.label, ax, ab - 10);
-    ctx.fillStyle = PALETTE.ink_dim;
-    ctx.font = `500 10px ${FONT}`;
-    lines.forEach((line, k) => ctx.fillText(line, ax, ab + 8 + k * 13));
+    const last = y + cardH - 16;
+    // 46px is the least that holds a rule, a label and one line without the rule
+    // landing on the belt; below that the block is left out rather than stacked.
+    const fit = Math.floor((last - list_bottom - 46) / 13) + 1;
+    if (fit >= 1) {
+      if (lines.length > fit) {
+        lines.length = fit;
+        lines[fit - 1] = cut(ctx, `${lines[fit - 1]} …`, room);
+      }
+      const ab = last - (lines.length - 1) * 13 - 8;
+      rule(ctx, ax, ab - 28, cardW - 32);
+      ctx.fillStyle = cls.accent;
+      ctx.font = `700 11px ${FONT}`;
+      ctx.fillText(cls.ability.label, ax, ab - 10);
+      ctx.fillStyle = PALETTE.ink_dim;
+      ctx.font = `500 10px ${FONT}`;
+      lines.forEach((line, k) => ctx.fillText(line, ax, ab + 8 + k * 13));
 
-    // what is left between the belt and the ability: the hover label goes here
-    cards[i].gap_top = list_bottom + 24;
-    cards[i].gap_bottom = ab - 32;
+      // what is left between the belt and the ability: the hover label goes here
+      cards[i].gap_top = list_bottom + 24;
+      cards[i].gap_bottom = ab - 32;
+    } else {
+      cards[i].gap_top = list_bottom + 12;
+      cards[i].gap_bottom = last;
+    }
   });
 
   // hover affordance
   const hovered = pointer && pointer.x >= 0 ? cards.find((r) => hit(r, pointer)) : null;
   if (hovered) {
     const cls = CLASSES[hovered.i];
-    const label = 'CLICK TO LAUNCH';
+    const label = stacked ? 'TAP TO LAUNCH' : 'CLICK TO LAUNCH';
     ctx.textAlign = 'center';
     ctx.font = `700 10px ${FONT}`;
     const lw = ctx.measureText(label).width + 20;
@@ -415,8 +461,10 @@ export function draw_select(ctx, view, pick, pointer = null) {
 
   ctx.textAlign = 'center';
   ctx.fillStyle = PALETTE.ink_dim;
-  ctx.font = `500 12px ${FONT}`;
-  ctx.fillText('click a chassis · or 1 – 4 then ENTER', w / 2, h - 40);
+  ctx.font = `500 ${stacked ? 11 : 12}px ${FONT}`;
+  ctx.fillText(
+    stacked ? 'tap a chassis' : 'click a chassis · or 1 – 4 then ENTER',
+    w / 2, h - (stacked ? 26 : 40));
   ctx.textAlign = 'left';
 
   return { cards, launch: null };
@@ -441,29 +489,39 @@ export function draw_bracket(ctx, view, tour) {
   ctx.fillStyle = '#07090c';
   ctx.fillRect(0, 0, w, h);
 
+  // The bracket is two columns at any width, but a phone cannot hold a 400px
+  // column: the names and the four-weapon belt run into the next card. Narrow
+  // windows get shorter columns, taller cards and a stacked opponent panel.
+  const narrow = w < 700;
+
   ctx.textAlign = 'center';
   ctx.fillStyle = st.accent;
   ctx.font = `600 12px ${FONT}`;
-  ctx.fillText(st.name, w / 2, 42);
+  ctx.fillText(st.name, w / 2, narrow ? 34 : 42);
   ctx.fillStyle = PALETTE.ink;
-  ctx.font = `700 36px ${FONT}`;
-  ctx.fillText(tour.round_name, w / 2, 84);
+  ctx.font = `700 ${narrow ? 28 : 36}px ${FONT}`;
+  ctx.fillText(tour.round_name, w / 2, narrow ? 66 : 84);
   ctx.fillStyle = PALETTE.ink_dim;
-  ctx.font = `500 12px ${FONT}`;
-  ctx.fillText('best of three · no block · the line that survives owns the air', w / 2, 106);
+  ctx.font = `500 ${narrow ? 10 : 12}px ${FONT}`;
+  ctx.fillText(narrow
+    ? 'best of three · no block'
+    : 'best of three · no block · the line that survives owns the air', w / 2, narrow ? 86 : 106);
 
-  const colW = Math.min(400, (w - 160) / 2 - 30);
-  const x0 = w / 2 - colW - 26;
-  const rowH = 74;
+  const gutter = narrow ? 26 : 52;
+  const colW = narrow ? (w - 32 - gutter) / 2 : Math.min(400, (w - 160) / 2 - 30);
+  const x0 = (w - (colW * 2 + gutter)) / 2;
+  const rowH = narrow ? 92 : 74;
   const gap = 14;
-  const top = Math.max(140, (h - (rowH * 2 + gap + 210)) / 2 + 40);
+  const top = narrow
+    ? Math.max(110, (h - (rowH * 2 + gap + 34 + 160 + 70)) / 2)
+    : Math.max(140, (h - (rowH * 2 + gap + 210)) / 2 + 40);
 
   const cards = [];
   tour.alive.forEach((ci, i) => {
     const cls = CLASSES[ci];
     const side = i % 2;
     const pair = Math.floor(i / 2);
-    const x = side === 0 ? x0 : x0 + colW + 52;
+    const x = side === 0 ? x0 : x0 + colW + gutter;
     const y = top + pair * (rowH + gap);
     const is_player = ci === tour.player;
     const is_foe = i === 1;
@@ -476,16 +534,32 @@ export function draw_bracket(ctx, view, tour) {
     ctx.strokeRect(x + 0.5, y + 0.5, colW - 1, rowH - 1);
 
     ctx.textAlign = 'left';
+    // the player's own card carries YOU on its right, so its name has less room;
+    // the others keep the full width and their names whole at 360px
+    const name_room = colW - (is_player ? 62 : 32);
+    const name_size = Math.min(narrow ? 15 : 16,
+      Math.floor(name_room / (cls.name.length * 0.6)));
     ctx.fillStyle = is_player ? PALETTE.ink : PALETTE.ink_dim;
-    ctx.font = `700 16px ${FONT}`;
-    ctx.fillText(cls.name, x + 16, y + 30);
+    ctx.font = `700 ${name_size}px ${FONT}`;
+    ctx.fillText(cut(ctx, cls.name, name_room), x + 16, y + 30);
     ctx.fillStyle = cls.accent;
     ctx.font = `500 10px ${FONT}`;
-    ctx.fillText(cls.epithet, x + 16, y + 48);
+    ctx.fillText(cut(ctx, cls.epithet, colW - 32), x + 16, y + 48);
 
     ctx.fillStyle = PALETTE.ink_dim;
-    ctx.font = `500 10px ${FONT}`;
-    ctx.fillText(cls.loadout.map((id) => WEAPONS[id].label).join(' · '), x + 16, y + 64);
+    ctx.font = `500 ${narrow ? 9 : 10}px ${FONT}`;
+    const belt = cls.loadout.map((id) => WEAPONS[id].label).join(' · ');
+    if (narrow) {
+      // four weapons in a 165px card: the belt takes two lines rather than
+      // running out of the card and over its neighbour
+      const rows = wrap_lines(ctx, belt, colW - 32);
+      rows.slice(0, 2).forEach((row, k) => {
+        const line = k === 1 && rows.length > 2 ? cut(ctx, `${row} …`, colW - 32) : row;
+        ctx.fillText(line, x + 16, y + 64 + k * 12);
+      });
+    } else {
+      ctx.fillText(belt, x + 16, y + 64);
+    }
 
     if (is_player) {
       ctx.textAlign = 'right';
@@ -504,9 +578,9 @@ export function draw_bracket(ctx, view, tour) {
   // next opponent panel
   const foe = tour.opponent !== null ? CLASSES[tour.opponent] : null;
   const panelY = top + rowH * 2 + gap + 34;
-  const pw = Math.min(660, w - 160);
+  const pw = narrow ? w - 32 : Math.min(660, w - 160);
   const px = (w - pw) / 2;
-  const ph = 132;
+  const ph = narrow ? 160 : 132;
   if (foe) {
     ctx.fillStyle = 'rgba(255,255,255,0.03)';
     ctx.fillRect(px, panelY, pw, ph);
@@ -514,29 +588,58 @@ export function draw_bracket(ctx, view, tour) {
     ctx.lineWidth = 1;
     ctx.strokeRect(px + 0.5, panelY + 0.5, pw - 1, ph - 1);
 
-    ctx.textAlign = 'left';
-    ctx.fillStyle = PALETTE.ink_dim;
-    ctx.font = `600 10px ${FONT}`;
-    ctx.fillText('NEXT CHASSIS', px + 18, panelY + 24);
-    ctx.fillStyle = PALETTE.ink;
-    ctx.font = `700 22px ${FONT}`;
-    ctx.fillText(foe.name, px + 18, panelY + 50);
-    ctx.fillStyle = foe.accent;
-    ctx.font = `500 11px ${FONT}`;
-    ctx.fillText(foe.ability.label, px + 18, panelY + 70);
-    ctx.fillStyle = PALETTE.ink_dim;
-    ctx.font = `500 10px ${FONT}`;
-    wrap(ctx, foe.ability.text, px + 18, panelY + 88, pw - 36, 13);
+    if (narrow) {
+      // the panel is the width of the page here, so the loadout moves up beside
+      // the name and the ability keeps a column of its own instead of running
+      // under the weapon list
+      const text_w = pw - 140;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = PALETTE.ink_dim;
+      ctx.font = `600 10px ${FONT}`;
+      ctx.fillText('NEXT CHASSIS', px + 18, panelY + 22);
+      ctx.fillStyle = PALETTE.ink;
+      ctx.font = `700 20px ${FONT}`;
+      ctx.fillText(cut(ctx, foe.name, text_w), px + 18, panelY + 46);
+      ctx.fillStyle = foe.accent;
+      ctx.font = `500 11px ${FONT}`;
+      ctx.fillText(cut(ctx, foe.ability.label, text_w), px + 18, panelY + 64);
+      ctx.fillStyle = PALETTE.ink_dim;
+      ctx.font = `500 10px ${FONT}`;
+      wrap(ctx, foe.ability.text, px + 18, panelY + 82, text_w, 13);
 
-    ctx.textAlign = 'right';
-    ctx.fillStyle = PALETTE.ink_dim;
-    ctx.font = `500 10px ${FONT}`;
-    ctx.fillText('LOADOUT', px + pw - 18, panelY + 24);
-    ctx.fillStyle = PALETTE.ink;
-    ctx.font = `600 11px ${FONT}`;
-    foe.loadout.forEach((id, k) => {
-      ctx.fillText(WEAPONS[id].label, px + pw - 18, panelY + 44 + k * 18);
-    });
+      ctx.textAlign = 'right';
+      ctx.fillStyle = PALETTE.ink_dim;
+      ctx.font = `500 10px ${FONT}`;
+      ctx.fillText('LOADOUT', px + pw - 18, panelY + 22);
+      ctx.fillStyle = PALETTE.ink;
+      foe.loadout.forEach((id, k) => {
+        ctx.fillText(WEAPONS[id].label, px + pw - 18, panelY + 44 + k * 16);
+      });
+    } else {
+      ctx.textAlign = 'left';
+      ctx.fillStyle = PALETTE.ink_dim;
+      ctx.font = `600 10px ${FONT}`;
+      ctx.fillText('NEXT CHASSIS', px + 18, panelY + 24);
+      ctx.fillStyle = PALETTE.ink;
+      ctx.font = `700 22px ${FONT}`;
+      ctx.fillText(foe.name, px + 18, panelY + 50);
+      ctx.fillStyle = foe.accent;
+      ctx.font = `500 11px ${FONT}`;
+      ctx.fillText(foe.ability.label, px + 18, panelY + 70);
+      ctx.fillStyle = PALETTE.ink_dim;
+      ctx.font = `500 10px ${FONT}`;
+      wrap(ctx, foe.ability.text, px + 18, panelY + 88, pw - 36, 13);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = PALETTE.ink_dim;
+      ctx.font = `500 10px ${FONT}`;
+      ctx.fillText('LOADOUT', px + pw - 18, panelY + 24);
+      ctx.fillStyle = PALETTE.ink;
+      ctx.font = `600 11px ${FONT}`;
+      foe.loadout.forEach((id, k) => {
+        ctx.fillText(WEAPONS[id].label, px + pw - 18, panelY + 44 + k * 18);
+      });
+    }
   }
 
   const launch = { x: w / 2 - 220, y: h - 74, w: 440, h: 44 };
