@@ -93,8 +93,8 @@ import { LoopBrain } from '../ironbloom/src/loop.js';
 const argv = process.argv.slice(2);
 const TOGGLE = argv.includes('--toggle');
 const nums = argv.filter((a) => !a.startsWith('--')).map(Number);
-const N = nums[0] || (TOGGLE ? 24 : 8);   // matches per arm, or rounds of the one fight
-const SEED = nums[1] || 1000;              // the toggle's fight; a different seed is another fight
+const N = Math.max(1, Math.floor(nums[0] || (TOGGLE ? 24 : 8)));  // matches per arm, or rounds of one fight
+const SEED = Math.floor(nums[1] || 1000);   // the toggle's fight; another seed is another fight
 const dt = WORLD.dt;
 
 const cls = (id) => CLASSES.find((c) => c.id === id) || CLASSES[0];
@@ -140,7 +140,7 @@ function watch_hits(body, rec) {
 // Both brains pinned, one seed for the whole match.
 function pinned(config, seed, rounds = RULES.rounds_to_win) {
   Math.random = seeded(seed);
-  const ids = PAIRS[seed % PAIRS.length];
+  const ids = PAIRS[((seed % PAIRS.length) + PAIRS.length) % PAIRS.length];
   const match = new Match(cls(ids[0]), cls(ids[1]), null, { level: 3, player_side: -1, rounds });
   match.brains = match.brains.map((b) => new LoopBrain(b || new Brain(3), { pin: null }));
   match.brains[0].pin = config.mine;
@@ -181,7 +181,7 @@ function run_pair(config, arm, seed) {
       if (was !== 'fight') rounds++;
     }
   }
-  return { ...rec, fightTime, rounds };
+  return { ...rec, time: fightTime, rounds };   // agg() reads `time`, so name it that
 }
 
 // One fight. The guard is decided per round, at the bell, and holds for the round.
@@ -215,6 +215,12 @@ function run_toggle(config, rounds_wanted, seed, watch = true) {
       rec.ended = match.timer <= 0 ? 'time' : watched.hp <= 0 || watched.ko ? 'ko' : 'foe down';
     }
   }
+  // a round the cap stopped before the bell never ended: count what it took and
+  // say so, rather than leaving it looking like a round that lost nothing
+  if (rec && match.state === 'fight' && rec.round === match.round) {
+    rec.hp_end = watched.hp;
+    rec.ended = 'cut';
+  }
   return recs;
 }
 
@@ -234,7 +240,12 @@ const agg = (recs) => {
     covered: sum(recs.map((r) => r.covered)),
   };
 };
-const less = (on, off, key) => (off[key] ? `${(100 * (1 - on[key] / off[key])).toFixed(1)}%` : 'n/a');
+// a guarded round also lasts longer, so per second can go either way: say which
+const less = (on, off, key) => {
+  if (!off[key]) return 'n/a';
+  const d = 100 * (1 - on[key] / off[key]);
+  return d >= 0 ? `${d.toFixed(1)}% less` : `${(-d).toFixed(1)}% more`;
+};
 const f = (n, w = 6, d = 2) => Number(n).toFixed(d).padStart(w);
 // an aggregate carries a hit count, a round carries the hits themselves
 const share = (a) => {
@@ -268,8 +279,8 @@ function pair_trial() {
     const on = get(c.name, 'on'), off = get(c.name, 'off');
     console.log(
       `  ${c.name.padEnd(7)} dmg/hit ${on.perHit.toFixed(2)} vs ${off.perHit.toFixed(2)}  `
-      + `(${less(on, off, 'perHit')} less per blow)   dmg/s ${on.perSec.toFixed(2)} vs ${off.perSec.toFixed(2)}  `
-      + `(${less(on, off, 'perSec')} less per second)   hits ${on.hits} vs ${off.hits}`,
+      + `(${less(on, off, 'perHit')} per blow)   dmg/s ${on.perSec.toFixed(2)} vs ${off.perSec.toFixed(2)}  `
+      + `(${less(on, off, 'perSec')} per second)   hits ${on.hits} vs ${off.hits}`,
     );
   }
 }
@@ -284,10 +295,11 @@ function toggle_trial() {
     console.log(`${config.name}: ${config.mine} held against ${config.foe}`);
     console.log('  round   guard   blows   dmg taken   dmg/blow   dmg/s   stance-bound   end');
     for (const r of recs) {
+      const perHit = r.hits.length ? r.damage / r.hits.length : 0;
+      const perSec = r.time ? r.damage / r.time : 0;
       console.log(
         `  ${String(r.round).padStart(5)}   ${r.arm.padEnd(6)} ${String(r.hits.length).padStart(6)} ${f(r.damage, 11, 0)} `
-        + `${f(r.perHit = r.hits.length ? r.damage / r.hits.length : 0, 10)} ${f(r.time ? r.damage / r.time : 0, 7)} `
-        + `${share(r).padStart(13)}   ${r.ended}`,
+        + `${f(perHit, 10)} ${f(perSec, 7)} ${share(r).padStart(13)}   ${r.ended}`,
       );
     }
     const on = agg(recs.filter((r) => r.arm === 'on'));
@@ -296,7 +308,7 @@ function toggle_trial() {
       `  same fight: on ${on.rounds} rounds ${on.hits} blows ${on.dmg.toFixed(0)} dmg (${on.perHit.toFixed(2)}/blow, ${on.perSec.toFixed(2)}/s, stance-bound ${share(on)})`
       + `   off ${off.rounds} rounds ${off.hits} blows ${off.dmg.toFixed(0)} dmg (${off.perHit.toFixed(2)}/blow, ${off.perSec.toFixed(2)}/s)`,
     );
-    console.log(`  worth: ${less(on, off, 'perHit')} less per blow, ${less(on, off, 'perSec')} less per second\n`);
+    console.log(`  worth: ${less(on, off, 'perHit')} per blow, ${less(on, off, 'perSec')} per second\n`);
   }
 
   // A check the tool can make on itself: the same seed must reproduce the fight,
