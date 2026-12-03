@@ -102,8 +102,9 @@ export class Input {
       return k;
     }
     // THE PAD IS THE PRIMARY INPUT. Two sticks are the two columns; the triggers are
-    // the hands, the bumpers the feet, the face buttons the elbows and knees, the
-    // d-pad the regalia, and a stick click digs that heel in. No menu, no wheel.
+    // the hands, the bumpers the feet (tap lifts, hold presses), the face buttons and
+    // the d-pad the elbows and knees, and the stick clicks the regalia. No menu, no
+    // wheel.
     const out = channels(this.rig.read(pad, dt));
     // the keys that have no button on the pad keep working: a pad is an addition to
     // the controls, not a wall around them
