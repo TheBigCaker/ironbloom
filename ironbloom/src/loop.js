@@ -21,7 +21,13 @@
 // solution is every state at zero: there is no weight vector to solve for, and
 // the earlier table of "solved weights" was fiction. What the relations do give
 // is a decision rule with no free parameters: a state's score is its own reading
-// plus the readings of the two states it is made of.
+// plus the readings of the two states it is made of. That is the algebra choosing
+// — every state is scored the same way, from the same measurement, in one pass.
+//
+// `guard` and `cut` are terms in each state's own reading (a defensive state
+// reads stronger while the foe winds, a throwing one while the foe is open), and
+// the switch counter is the margin a change of state has to beat, so the loop
+// commits instead of chattering.
 
 const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
 
@@ -46,8 +52,17 @@ export const ROWS = {
   Realign: ['Submit', 'Subvert'],
 };
 
+// The algebra's coefficients are all 1, so the only free number is how much the
+// two terms of a state's own sum count against its direct reading. One third:
+// the reading leads, and the two parts decide between states the reading cannot
+// separate.
 export const TERM = 1 / 3;
 
+// How each half of a pair moves a body.
+//   advance  +1 walks in, -1 walks out
+//   lateral  0 or +1 (side-step; Realign recentres instead, see LoopBrain)
+//   guard    how much the step is a defensive one
+//   cut      how much the step wants to throw
 export const SHAPE = {
   Tend: { advance: 0.9, lateral: 0, guard: 0.1, cut: 0.7 },
   Mend: { advance: -0.7, lateral: 0, guard: 0.8, cut: 0.1 },
@@ -143,7 +158,7 @@ const CHANNELS = ['arousal', 'stress', 'uninhibited', 'detached', 'sluggish', 'u
 //
 //   no live frame has heat without a drive deficit — every cluster with arousal up
 //   also has the drive deficit up, so a row that asks for arousal 0.9 AND sluggish
-//   0.1 cannot be reached at all, and that is exactly why Rebuke never fired;
+//   0.1 cannot be reached at all;
 //
 //   the live vectors are all non-negative, so a negative weight is not "the low
 //   side of this channel", it is a pure penalty that can only be overcome when the
@@ -157,19 +172,27 @@ export const PULL = {
   // the extreme of. Set at 0.45, not 0.8: at 0.8 it sat on top of Rebuke and held
   // 2.2% of the sweep while Rebuke took the hot frames.
   Tend: { arousal: 0.45, stress: 0.0, uninhibited: 0.0, detached: 0.0, sluggish: 0.8, unsteady: 0.0 },
-  // repair and recover: everything up at once, stress and detachment included
+  // repair and recover: the only region where stress and detachment move at all,
+  // and they move with everything else — in play this is the fully overtaxed
+  // frame, not the hurt-and-calm one the old comment described, because the body
+  // never gets stressed without also getting hot.
   Mend: { arousal: 1.0, stress: 0.9, uninhibited: 0.8, detached: 0.6, sluggish: 0.9, unsteady: 0.6 },
   // strike the line: the hottest the body gets, drive deficit still with it
   Rebuke: { arousal: 0.9, stress: 0.0, uninhibited: 0.0, detached: 0.0, sluggish: 0.5, unsteady: 0.0 },
   // hold and let them come: inhibition released on top of the drive deficit
   Repose: { arousal: 0.0, stress: 0.0, uninhibited: 0.7, detached: 0.0, sluggish: 0.8, unsteady: 0.0 },
-  // go round the line: hot, unbound and slack at once
+  // go round the line: heat and released inhibition together on top of the drive
+  // deficit, with stability still intact — the body that is still on its feet
+  // while it is hot and unbound, which is what stepping round the line needs.
   Subvert: { arousal: 0.8, stress: 0.0, uninhibited: 0.7, detached: 0.0, sluggish: 0.9, unsteady: 0.0 },
   // yield the line: overtaxed on every channel, detachment included
   Submit: { arousal: 0.9, stress: 0.8, uninhibited: 0.9, detached: 0.9, sluggish: 0.8, unsteady: 0.9 },
   // correct the stance: hot, unbound, slack and unsteady together
   Redress: { arousal: 0.7, stress: 0.0, uninhibited: 0.8, detached: 0.0, sluggish: 0.9, unsteady: 0.8 },
-  // correct the position: the drive deficit on its own, nothing else up
+  // correct the position: the drive deficit and nothing else. This is the largest
+  // region a fight produces — the body under load with every other channel at
+  // rest — so Realign is the state a working body holds between exchanges: no
+  // heat, no release, just the ongoing cost of standing and moving.
   Realign: { arousal: 0.0, stress: 0.0, uninhibited: 0.0, detached: 0.0, sluggish: 0.5, unsteady: 0.0 },
 };
 
@@ -228,9 +251,22 @@ export function pick(affect, ctx = {}) {
     if (v[s] > top + 1e-9) { top = v[s]; step = s; }
   }
 
+  // A QUIET FRAME IS NOT A DECISION.
+  //
+  // Most frames of a fight read zero on all six channels — the body is between
+  // exchanges, and every channel is at or below where a resting body sits. There
+  // is no direction in a zero vector, so every state ties, and the tie-break above
+  // handed those frames to Repose: 44% of the fight, which made the rest state look
+  // like half the vocabulary. Nothing in a quiet frame says Repose, so the loop
+  // reports the frame as quiet and the brain holds the state it is already in.
+  let magnitude = 0;
+  for (const k of CHANNELS) magnitude += a[k] * a[k];
+  const quiet = magnitude < 1e-6;
+
   const pair = PAIRS.find((p) => p.includes(step)) || [step, step];
   return {
     step,
+    quiet,
     pair: `${pair[0]}/${pair[1]}`,
     complement: pair[0] === step ? pair[1] : pair[0],
     shape: SHAPE[step],
@@ -250,6 +286,11 @@ export function pick(affect, ctx = {}) {
 }
 
 // A brain that runs the loop over another brain.
+//
+// It does not replace the bot: it reads the bot's own command object and bends
+// the feet with it. A body that has decided to Repose or Submit backs out of the
+// exchange, which is the movement the ring was missing. A body that decides to
+// Subvert steps round the line instead of into it.
 export class LoopBrain {
   constructor(inner) {
     this.inner = inner;
@@ -266,6 +307,7 @@ export class LoopBrain {
     this.holds = { step: this.holds.step, since: 0, switches: 0 };
   }
 
+  // how often this body has changed state in the loop
   get committed() { return this.holds.switches; }
 
   axes(self, foe, dt) {
@@ -289,10 +331,16 @@ export class LoopBrain {
         foe_open: open,
       });
 
+      // The switch counter: a body that has changed state does not change again
+      // for a smaller reason than it changed last time. Without this the loop
+      // flickers between two states whose scores are within noise of each other.
       const incumbent = this.loop.step;
       const now = incumbent === next.step ? this.loop.vote : 0;
       const margin = 0.04 * Math.min(this.holds.switches, 4);
-      if (next.step !== incumbent && next.vote > now + margin) {
+      if (next.quiet) {
+        // nothing is up: hold the state the body is already in, and keep its
+        // reading so the vote walk stays where the last real decision left it
+      } else if (next.step !== incumbent && next.vote > now + margin) {
         this.holds = { step: next.step, since: this.t, switches: this.holds.switches + 1 };
         this.loop = next;
       } else if (next.step === incumbent) {
@@ -302,8 +350,12 @@ export class LoopBrain {
 
     const s = this.loop.shape;
     if (a && self && self.hands_idle && !self.roll) {
+      // guard: a guarding state does not lunge into the exchange
       a.x = Math.max(-1, Math.min(1, (a.x || 0) + s.advance * 0.45 * (1 - 0.45 * s.guard)));
       if (this.loop.step === 'Realign') {
+        // realign walks BACK TO THE MIDDLE, never further out: a body left to
+        // step away from its own lane never comes back, and the loop then keeps
+        // picking Realign — which is how both bots ended up circling each other
         const lane = self.lane || 0;
         if (Math.abs(lane) > 0.08) { a.sx = -Math.sign(lane); a.strafe = true; }
       } else if (s.lateral && Math.abs(self.lane || 0) < 0.55) {
