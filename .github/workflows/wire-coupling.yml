@@ -3,7 +3,7 @@ name: wire-coupling
 on:
   push:
     paths:
-      - 'ironbloom/tools/wire-coupling.patch'
+      - 'ironbloom/tools/wire-coupling.json'
 
 permissions:
   contents: write
@@ -18,21 +18,38 @@ jobs:
         with:
           node-version: '20'
 
-      - name: apply the wiring
-        run: git apply --verbose ironbloom/tools/wire-coupling.patch
+      - name: splice the wiring in
+        run: |
+          node -e '
+          const { readFileSync, writeFileSync } = require("node:fs");
+          const spec = JSON.parse(readFileSync("ironbloom/tools/wire-coupling.json", "utf8"));
+          let bad = 0;
+          for (const e of spec.edits) {
+            const src = readFileSync(e.file, "utf8");
+            const hits = src.split(e.find).length - 1;
+            if (hits !== 1) {
+              console.error("ANCHOR " + hits + "x in " + e.file + ": " + JSON.stringify(e.find.slice(0, 60)));
+              bad++;
+              continue;
+            }
+            writeFileSync(e.file, src.replace(e.find, e.replace));
+            console.log("patched " + e.file);
+          }
+          if (bad) process.exit(1);
+          '
 
-      - name: the loop and its tests still parse
+      - name: still parses
         run: |
           node --check ironbloom/src/loop.js
           node --check ironbloom/test/loop.test.mjs
 
-      - name: the coupling is wired in
+      - name: wired in
         run: |
           grep -q 'PRIOR_W' ironbloom/src/loop.js
           grep -q 'belief.observe' ironbloom/src/loop.js
           grep -q 'Mend overrules a brain walking in' ironbloom/test/loop.test.mjs
 
-      - name: the loop still holds its guards, against the new code
+      - name: the guards still hold, against the new code
         working-directory: ironbloom
         run: node --test test/coupling.test.mjs test/controls.test.mjs test/hinge.test.mjs test/loop.test.mjs
 
