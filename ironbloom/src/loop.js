@@ -208,6 +208,9 @@ export function pick(affect, ctx = {}) {
     weight: WEIGHT[step],
     shape: SHAPE[step],
     vote: +top.toFixed(3),
+    // the readout prints this as `pressure`: the algebra's own score for the
+    // state the body is in, not a separate quantity
+    pressure: +top.toFixed(3),
     read: {
       arousal: +a.arousal.toFixed(3),
       stress: +a.stress.toFixed(3),
@@ -233,7 +236,7 @@ export class LoopBrain {
     this.t = 0;
     this.affect = affect_of(null);
     const first = pick(this.affect, {});
-    this.loop = { ...first, pressure: 0 };
+    this.loop = { ...first };
     this.holds = { step: first.step, since: 0, switches: 0 };
   }
 
