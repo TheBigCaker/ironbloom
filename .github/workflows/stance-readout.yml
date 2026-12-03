@@ -1,0 +1,34 @@
+name: stance readout
+on:
+  push:
+    paths:
+      - .github/workflows/stance-readout.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: apply, check, commit
+        run: |
+          set -euo pipefail
+          python3 .stance-readout.py
+          node --check ironbloom/src/body.js
+          node --check ironbloom/src/main.js
+          grep -q 'get stance_guard()' ironbloom/src/body.js
+          grep -q 'const stance_guard = this.stance_guard;' ironbloom/src/body.js
+          grep -q 'guard: want' ironbloom/src/main.js
+          grep -q 'stance: +f.stance_guard.toFixed(3)' ironbloom/src/main.js
+          (cd ironbloom && node --test test/*.test.mjs)
+          git config user.name 'ironbloom'
+          git config user.email 'ironbloom@users.noreply.github.com'
+          git rm --quiet .stance-readout.py .github/workflows/stance-readout.yml
+          git add ironbloom/src
+          git commit -m 'src: print the stance where the body applies it' -m 'want_guard, the stance it is worth with the hands free, and the cover the last blow met are in the ?chem readout per body. The 0.30 that turns a command into a forearm is one getter on the body (stance_guard), read by take_hit, the readout and the trial, instead of a number spelled in two places.'
+          git push
