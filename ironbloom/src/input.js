@@ -69,7 +69,12 @@ export class Input {
       lf: this.has(KEYS.lf), rf: this.has(KEYS.rf),
       lk: this.has(KEYS.lk), rk: this.has(KEYS.rk),
       le: this.has(KEYS.le), re: this.has(KEYS.re),
-      next: edge(KEYS.next),
+      // THE BELT WHEEL. Tab is not a drum any more: held, it stands the belt up as a
+      // ring of sockets, and the hand reaches the lit one when it is let go. The pad
+      // keeps `next`, because a stick has no ring to hold.
+      next: false,
+      wheel: this.has(KEYS.wheel),
+      wheel_step: (this.hit(KEYS.yaw_r) ? 1 : 0) - (this.hit(KEYS.yaw_l) ? 1 : 0),
       sheathe: edge(KEYS.sheathe),
       off_draw: edge(KEYS.off_draw),
       strafe: edge(KEYS.strafe),

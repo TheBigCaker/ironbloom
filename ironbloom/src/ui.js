@@ -2,6 +2,7 @@
 // No world drawing happens here — that is three.js now.
 
 import { PALETTE, WEAPONS, CLASSES, ANODOS } from './config.js';
+import { WHEEL, wheel_angle, wheel_sockets } from './wheel.js';
 
 const FONT = '"IBM Plex Mono", ui-monospace, monospace';
 
@@ -49,6 +50,7 @@ export function draw_hud(ctx, view, match, ui = {}) {
 
   draw_belt(ctx, a, pad, h - 126, false, false);
   draw_belt(ctx, b, w - pad, h - 126, true, true);
+  if (ui.wheel) draw_wheel(ctx, a, pad, h - 126, ui.wheel.pick);
 
   const wd = a.weapon;
   ctx.fillStyle = PALETTE.ink;
@@ -161,6 +163,55 @@ function bar(ctx, x, y, w, h, fill, color, back = 'rgba(255,255,255,0.08)') {
   ctx.fillRect(x, y, w, h);
   ctx.fillStyle = color;
   ctx.fillRect(x, y, w * Math.max(0, Math.min(1, fill)), h);
+}
+
+// THE BELT AS A RING. Hold the wheel key and the sockets come up on an arc above the
+// belt, the one the hand would have taken lit first. Every socket the belt still has
+// is on the ring — the board is a socket like the hammer, and it is drawn like one.
+function draw_wheel(ctx, f, x, y, pick) {
+  const sockets = wheel_sockets(f);
+  if (!sockets.length) return;
+  // the ring sits ABOVE the belt it belongs to: the belt row stays readable under it,
+  // and the sockets have room for a label, a charge bar and the light
+  const cx = x + 172;
+  const cy = y - 176;
+  const disc = WHEEL.radius + 30;
+  ctx.save();
+  ctx.fillStyle = 'rgba(4,6,9,0.78)';
+  ctx.beginPath();
+  ctx.arc(cx, cy, disc, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(cx, cy, disc, 0, Math.PI * 2);
+  ctx.stroke();
+  sockets.forEach((slot, k) => {
+    const ang = wheel_angle(k, sockets.length);
+    const sx = cx + Math.sin(ang) * WHEEL.radius;
+    const sy = cy - Math.cos(ang) * WHEEL.radius;
+    const lit = slot === pick;
+    const wd = WEAPONS[f.slots[slot].id];
+    const bw = 74;
+    const bh = 30;
+    ctx.fillStyle = lit ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.05)';
+    ctx.fillRect(sx - bw / 2, sy - bh / 2, bw, bh);
+    ctx.strokeStyle = lit ? f.cls.accent : 'rgba(255,255,255,0.14)';
+    ctx.lineWidth = lit ? 2 : 1;
+    ctx.strokeRect(sx - bw / 2 + 0.5, sy - bh / 2 + 0.5, bw - 1, bh - 1);
+    ctx.fillStyle = lit ? PALETTE.ink : PALETTE.ink_dim;
+    ctx.font = `700 10px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.fillText(wd.label, sx, sy + 3);
+    bar(ctx, sx - bw / 2 + 6, sy + bh / 2 - 6, bw - 12, 3, f.slots[slot].joules / wd.joules,
+      lit ? f.cls.accent : '#5c6675', 'rgba(255,255,255,0.06)');
+  });
+  ctx.textAlign = 'center';
+  ctx.fillStyle = PALETTE.ink_dim;
+  ctx.font = `500 10px ${FONT}`;
+  ctx.fillText('LET GO TO DRAW', cx, cy + disc - 16);
+  ctx.textAlign = 'left';
+  ctx.restore();
 }
 
 export function draw_belt(ctx, f, x, y, right, compact) {

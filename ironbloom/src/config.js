@@ -331,6 +331,9 @@ export const KEYS = {
   lh: 'KeyQ', rh: 'KeyE', lf: 'KeyZ', rf: 'KeyC',
   lk: 'Digit1', rk: 'Digit3', le: 'Digit2', re: 'Digit4',
   next: 'Tab', sheathe: 'KeyG', off_draw: 'KeyF', strafe: 'KeyV',
+  // the belt wheel: hold it and the belt stands up as a ring of sockets, let it go
+  // and the hand reaches the lit one. `next` stays for the pad, which has no wheel.
+  wheel: 'Tab',
   // the grab: the same reach as a draw, aimed at the body instead of the belt
   grab: 'KeyR',
   // the draw wheel's own fine axis; the direction control also aims it

@@ -14,8 +14,12 @@ the build is wrong (or this section is still open — see §12).
 
 ## 1. What this replaces
 
-- `ui.js draw_wheel` — the overlay that lists a hand's sheaths on an arc. It is a
-  menu wearing a stick's clothes, and it is deleted, not resized.
+- `ui.js draw_wheel` — *the first deletion was wrong.* The belt is a ring of sockets
+  and a hand has to be able to name one; without the ring the belt becomes a drum that
+  only cycles, and a socket at the end of the drum (Jupiter's board) is a socket no
+  hand ever reaches. The ring is back (`src/wheel.js`, `ui.js draw_wheel`): hold the
+  wheel key, steer, let go. What is still deleted is the idea that the ring is a
+  *list* — it shows the sockets this body can reach right now, nothing else.
 - `body.start_draw`'s slot choice, `HANDS.wheel.retarget`, and `this.drawing.total`
   — a draw is not a timer with an aim window. It is a hand moving to an anchor and
   closing on it, and how long that takes is how far the anchor is.
@@ -440,10 +444,15 @@ The scheme is in the code as of this pass. What exists:
   rig and produces the same channels the keyboard does, and it imports `pad.js`, so
   loading the input layer is what attaches the pad's verbs to a body. The keyboard
   keeps its own named keys beside it and still works with a pad plugged in.
-- **`src/ui.js`** — the draw wheel overlay is **gone**: the two draws, the function
-  that drew them and the help line that named them are deleted, so the HUD has no
-  menu on it at all. The overlay was the only thing the scheme needed deleted from
-  the screen, and nothing replaced it.
+- **`src/wheel.js`** — the belt as a ring: `wheel_sockets` (what this body can still
+  reach), `wheel_default` (the socket the hand would take anyway, so opening and
+  closing the ring changes nothing), `wheel_turn` (one socket round, wrapping) and
+  `wheel_angle` (where a socket sits on the arc). Nothing here knows what a shield is:
+  the aegis is a socket like the hammer.
+- **`src/ui.js`** — `draw_wheel`: hold the wheel key and the belt stands up as a ring
+  of sockets above it, the default one lit, the label under each, and the charge bar
+  in it. Let go and the hand reaches the lit socket (`want_slot`, the body's own
+  "reach for this sheath"), so the draw itself is unchanged.
 - **`src/config.js`** — the corrected `HANDS.lead` / `HANDS.off` (§6.1) is applied at
   import time in `controls.js` with a `TODO(config)`, because that file is the one
   that owns the numbers and the split does not belong in the control layer.
