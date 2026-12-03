@@ -358,14 +358,18 @@ export function draw_select(ctx, view, pick, pointer = null) {
     // "titan chassis · storm load" is 24 characters: wider than a two-column
     // card, and the eyebrow above already says there are four titan chassis, so
     // the narrow card keeps the part that differs.
-    if (!short) {
+    // A phone card spends its header on the name and the epithet. The load line
+    // is the one thing up here the card can do without, and the rule underneath
+    // needs its 20px more than the header does.
+    const compact_head = short || phone;
+    if (!compact_head) {
       const origin = ctx.measureText(cls.origin).width <= room
         ? cls.origin
         : cls.origin.split('·').pop().trim();
       ctx.fillText(cut(ctx, origin, room), x + 16, y + 87);
     }
 
-    rule(ctx, x + 16, y + (short ? 78 : 98), cardW - 32);
+    rule(ctx, x + 16, y + (compact_head ? 78 : 98), cardW - 32);
 
     // the sigil scales with the card so a short window never pushes the weapon
     // list into the ability block. A four-weapon belt needs the room back.
@@ -388,7 +392,7 @@ export function draw_select(ctx, view, pick, pointer = null) {
 
     // the belt clears whatever band is actually drawn: a stacked card with no art
     // has nothing to clear, so its belt goes straight under the rule
-    const wy = short ? y + 92
+    const wy = compact_head ? y + 92
       : sig_h > 0 ? sig_top + sig_h + (tight ? 8 : many ? 12 : 20)
         : sig_top + (stacked ? 10 : tight ? 8 : many ? 12 : 20);
     const row_h = many ? 14 : 18;
@@ -419,6 +423,10 @@ export function draw_select(ctx, view, pick, pointer = null) {
     // lines are measured first, and if even the space above the belt is not
     // enough the block is cut where it has to be, with a mark that says so.
     const ax = x + 16;
+    // a phone card sets its rule at 12px leading rather than 13: on a 308px card
+    // that is what puts the tenth line inside the card, and 1.2 is still a
+    // readable measure for a ten-pixel face
+    const lh = phone ? 12 : 13;
     // the rules that are paragraphs carry a narrow version for this card
     // (ability.narrow in the config); the wide card keeps the full text
     const rule_text = phone && cls.ability.narrow ? cls.ability.narrow : cls.ability.text;
@@ -427,7 +435,7 @@ export function draw_select(ctx, view, pick, pointer = null) {
     const last = y + cardH - 16;
     // 46px is the least that holds a rule, a label and one line without the rule
     // landing on the belt; below that the block is left out rather than stacked.
-    const fit = Math.floor((last - list_bottom - 46) / 13) + 1;
+    const fit = Math.floor((last - list_bottom - 46) / lh) + 1;
     if (fit >= 1) {
       if (lines.length > fit) {
         lines.length = fit;
@@ -441,17 +449,17 @@ export function draw_select(ctx, view, pick, pointer = null) {
       const hung = stacked && lines.length < fit;
       const ab = hung
         ? list_bottom + 38
-        : last - (lines.length - 1) * 13 - 8;
+        : last - (lines.length - 1) * lh - 8;
       rule(ctx, ax, ab - 28, cardW - 32);
       ctx.fillStyle = cls.accent;
       ctx.font = `700 11px ${FONT}`;
       ctx.fillText(cls.ability.label, ax, ab - 10);
       ctx.fillStyle = PALETTE.ink_dim;
       ctx.font = `500 10px ${FONT}`;
-      lines.forEach((line, k) => ctx.fillText(line, ax, ab + 8 + k * 13));
+      lines.forEach((line, k) => ctx.fillText(line, ax, ab + 8 + k * lh));
 
       // what is left between the belt and the ability: the hover label goes here
-      cards[i].gap_top = hung ? ab + 8 + (lines.length - 1) * 13 + 16 : list_bottom + 24;
+      cards[i].gap_top = hung ? ab + 8 + (lines.length - 1) * lh + 16 : list_bottom + 24;
       cards[i].gap_bottom = hung ? last - 4 : ab - 32;
     } else {
       cards[i].gap_top = list_bottom + 12;
