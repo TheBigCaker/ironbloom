@@ -138,6 +138,31 @@ test('the point a hold is at is what the hold is worth', () => {
   assert.ok(Math.abs(back / hip - ANCHORS.back.lever) < 1e-9);
 });
 
+test('a stolen weapon hangs at a real point, and the HUD can name it', () => {
+  const { f } = body('jupiter');
+  f.slots.push({ id: 'gladius', joules: WEAPONS.gladius.joules, heat: 0, edge: 99, spent: false, on: 'worn', stolen: true });
+  const k = f.slots.length - 1;
+  const name = f.anchor_of(k);
+  assert.ok(ANCHORS[name], `a stolen slot hangs at ${name}, which is not a point`);
+  // this is the lookup ui.js does while a draw is in flight
+  assert.equal(typeof ANCHORS[f.anchor_of(k)].label, 'string');
+});
+
+test('the off hand can be sent to a point, and putting steel away pays the same travel', () => {
+  const { f } = body('jupiter');
+  f.off_want = 'shoulder';
+  assert.ok(f.start_draw(1), 'the off hand refused the point it was sent to');
+  assert.equal(f.drawing.slot, f.shield_slot, 'the off hand did not take what hangs at the shoulder');
+  assert.equal(f.drawing.travel, reach_time(1, 'shoulder'));
+  // a sheathe is a hand travelling back to the point, not a free put-down
+  f.drawing = null;
+  f.hand_slot = f.shield_slot;             // the board is in the hand
+  const w = WEAPONS.aegis;
+  assert.ok(f.start_sheathe(0));
+  assert.ok(f.sheathe_t > w.sheathe, 'the sheathe did not pay for the hand travel');
+  assert.equal(f.sheathe_t, w.sheathe + reach_time(0, 'shoulder'));
+});
+
 test('there is no menu to select a draw', () => {
   assert.equal(existsSync(new URL('../src/wheel.js', import.meta.url)), false, 'the wheel still exists');
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');

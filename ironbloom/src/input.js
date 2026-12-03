@@ -88,7 +88,7 @@ export class Input {
       // THE DIRECTION CONTROL AIMS THE HAND: the same stick that walks the body, and
       // `,` / `.` are its fine axis. Forward sends the reach to the hip, back to the
       // back, and centred to the nearest point it can take something from.
-      yaw: turn !== 0 ? turn : Math.abs(x) > 0.2 ? x : 0,
+      yaw: turn,
       pad: false,
     };
     return out;

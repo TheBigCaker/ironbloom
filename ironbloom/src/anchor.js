@@ -64,12 +64,6 @@ export function anchor_names() { return Object.keys(ANCHORS); }
 
 export function anchor_of(name) { return ANCHORS[name] || ANCHORS.hip_r; }
 
-// The point in the body's own frame.
-export function local_point(name) {
-  const a = anchor_of(name);
-  return { f: a.f, r: a.r, u: a.u };
-}
-
 // The point in the world. The body's own x is the pelvis, `facing` turns `f`, and
 // `lift` is the wings' height. `u` is measured from the pelvis: hip_h of the chassis.
 export function world_point(b, name) {
@@ -96,7 +90,6 @@ export function reach_time(hand, name) {
 // the hand best matches it is the one the hand reaches. A centred control has no
 // direction to give, so the hand goes to the nearest point instead.
 export function point_in_direction(hand, names, dir) {
-  const h = HAND[hand === 1 ? 1 : 0];
   const mag = Math.hypot(dir.f || 0, dir.r || 0);
   if (mag < 0.25 || !names.length) {
     return names.slice().sort((x, y) => reach_time(hand, x) - reach_time(hand, y))[0] || null;
