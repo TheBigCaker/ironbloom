@@ -1,0 +1,37 @@
+name: apply-mend-guard
+
+on:
+  push:
+    paths:
+      - 'ironbloom/tools/mend-guard.patch'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: apply the patch
+        run: git apply --verbose ironbloom/tools/mend-guard.patch
+
+      - name: the test file still parses
+        run: node --check ironbloom/test/loop.test.mjs
+
+      - name: the guard is the gap one
+        run: |
+          grep -q 'MEND_GAP' ironbloom/test/loop.test.mjs
+          grep -q 'Mend does not give ground' ironbloom/test/loop.test.mjs
+          echo 'the Realign and Mend conversion guards are in place'
+
+      - name: commit it
+        run: |
+          git config user.name 'ironbloom build'
+          git config user.email 'actions@users.noreply.github.com'
+          git add ironbloom/test/loop.test.mjs
+          git diff --cached --quiet && { echo 'nothing to commit'; exit 0; }
+          git commit -m "Measure Mend by the ground it gives, not by its share of the fight"
+          git push
