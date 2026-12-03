@@ -19,6 +19,13 @@ import { GripLatch, PAD } from './controls.js';
 const P = Fighter.prototype;
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const lerp = (a, b, t) => a + (b - a) * t;
+// OPEN — how fast a hinge pulls the body back onto the distance it is holding, in
+// units/s. A hinge is a constraint, not a snap: the body is dragged onto it at a
+// finite rate, so a body driven away from its foot strains and is pulled, and the
+// refusal is visible instead of the body teleporting onto the leg.
+// TODO(PAD): this belongs in `PAD` beside `pivot`; it is here because the file the
+// pad's numbers live in is not the file this constraint is enforced in.
+const HINGE_PULL = 2.4;
 const approach = (a, b, r) => {
   const d = b - a;
   return Math.abs(d) <= r ? b : a + Math.sign(d) * r;
@@ -143,10 +150,22 @@ P.stability = function () {
   if (!(sum > 1e-6)) return { left: 0.5, right: 0.5 };
   return { left: l / sum, right: r / sum };
 };
+// WHICH SIDE MAY LIFT. A side carrying no more than its half of the load may take
+// its foot off the ground; a side carrying more is locked, and the only key that
+// frees it is bending that knee — which is why the knee is load-bearing and not a
+// decoration. A body standing evenly is free on both sides: it is the weight that
+// locks a heel, not the pose.
 P.heel_free = function (i) {
   const s = this.stability();
-  if ((i === 0 ? s.left : s.right) < PAD.heel) return true;
-  return this.knees[i] > 0.5 || this.knees[1 - i] > 0.5;
+  const share = i === 0 ? s.left : s.right;
+  if (share <= 0.5 + 1e-6) return true;
+  return this.knees[i] > 0.5;
+};
+// A foot you are not standing on cannot be pivoted on: the ball takes the weight or
+// there is nothing to turn over. This is the other half of the same rule.
+P.heel_loaded = function (i) {
+  const s = this.stability();
+  return (i === 0 ? s.left : s.right) >= PAD.heel;
 };
 
 // THE ARM, WITH THE CAM AND THE EXTENSION. The body's own arm solver bends the elbow
@@ -238,10 +257,24 @@ P.press_hand = function (i, a, opts = {}) {
 const body_update = P.update;
 P.update = function (a, target) {
   const pad = !!(a && a.seg);
+  // HEEL-LOCK GATES THE WALK. The body takes any raised foot key as "that foot is
+  // wanted", so a locked heel has to be refused before the body sees it: the tap is
+  // handed over only on a side that is free to lift. Bending that knee is the key.
+  let axes = a;
+  if (pad) {
+    pad_state(this);
+    const free = [this.heel_free(0), this.heel_free(1)];
+    if (!free[0] || !free[1]) {
+      axes = { ...a };
+      if (!free[0]) axes.lf = false;
+      if (!free[1]) axes.rf = false;
+    }
+  }
   // the body reads this inside its own update, before it would put a free hand on
-  // the haft; a player's hand only goes there if it was sent
+  // the haft; a player's hand only goes there if it was sent. It is set AFTER
+  // `pad_state`, because creating the state is what puts the flag at its default.
   this.pad_grip_manual = pad;
-  const out = body_update.call(this, a, target);
+  const out = body_update.call(this, axes, target);
   if (!pad) return out;
   pad_state(this);
 
@@ -269,9 +302,11 @@ P.update = function (a, target) {
   }
 
   // THE FOOT HELD DOWN. The ball is pressed, the heel and the toes come up, and the
-  // body may turn on it: the foot stays put while the hips open over it.
+  // body may turn on it: the foot stays put while the hips open over it. A foot that
+  // is not carrying the weight has nothing to press, so it is not a pivot.
   for (let i = 0; i < 2; i++) {
     if (!a.foot_hold || !a.foot_hold[i]) continue;
+    if (!this.heel_loaded(i)) continue;
     const f = this.feet[i];
     f.planted = true;
     f.lift = 0;
@@ -281,6 +316,12 @@ P.update = function (a, target) {
 
   // THE HINGE ON THE LEG: the hips keep their distance from the foot and the leg is
   // free to rotate about it. Held is a lock, released is a leg again.
+  //
+  // The constraint is solved by PULLING the body at a finite rate, never by writing
+  // `this.x` from the foot. A plant is a hard write — the hips go where the foot is
+  // — and that is exactly what a hinge is not: a hinge holds a distance, so a body
+  // shoved away from its foot is dragged back over a few frames and the strain is
+  // what the player sees, instead of the body teleporting onto the leg in one frame.
   for (let i = 0; i < 2; i++) {
     const want = !!(a.hinge_leg && a.hinge_leg[i]);
     if (want && this.pad_lock_foot[i] == null) {
@@ -289,9 +330,15 @@ P.update = function (a, target) {
       this.pad_lock_foot[i] = null;
     }
     if (this.pad_lock_foot[i] != null) {
-      this.feet[i].planted = true;
-      this.feet[i].lift = 0;
-      this.x = this.feet[i].x - this.pad_lock_foot[i];
+      const f = this.feet[i];
+      f.planted = true;
+      f.lift = 0;
+      f.y = 0;
+      // where the hips have to be for the distance to hold, and the pull towards it
+      const rest = f.x - this.pad_lock_foot[i];
+      const err = rest - this.x;
+      const step = HINGE_PULL * WORLD.dt;
+      if (Math.abs(err) > 1e-9) this.x += clamp(err, -step, step);
     }
     const hand = !!(a.hinge_hand && a.hinge_hand[i]);
     if (!hand) this.pad_lock_reach[i] = null;
