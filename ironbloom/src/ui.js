@@ -2,7 +2,6 @@
 // No world drawing happens here — that is three.js now.
 
 import { PALETTE, WEAPONS, CLASSES, ANODOS } from './config.js';
-import { WHEEL, wheel_angle, wheel_sockets } from './wheel.js';
 
 const FONT = '"IBM Plex Mono", ui-monospace, monospace';
 
@@ -48,10 +47,6 @@ export function draw_hud(ctx, view, match, ui = {}) {
   ctx.fillText('INTEGRITY', w - pad, h - 158);
   ctx.textAlign = 'left';
 
-  draw_belt(ctx, a, pad, h - 126, false, false);
-  draw_belt(ctx, b, w - pad, h - 126, true, true);
-  if (ui.wheel) draw_wheel(ctx, a, pad, h - 126, ui.wheel.pick);
-
   const wd = a.weapon;
   ctx.fillStyle = PALETTE.ink;
   ctx.font = `700 16px ${FONT}`;
@@ -75,6 +70,15 @@ export function draw_hud(ctx, view, match, ui = {}) {
   if (hint) {
     ctx.fillStyle = wd.nova && a.nova_ready ? PALETTE.good : PALETTE.ink_dim;
     ctx.fillText(hint, pad + 268, h - 34);
+  }
+  // THE OTHER HAND. There is no belt row: what a body carries is where its hands
+  // are and what they took. The front hand's weapon is the line above; this is the
+  // one the back hand drew for itself.
+  if (a.hold[1].state === 'held' && a.hold[1].slot >= 0) {
+    const ow = WEAPONS[a.slots[a.hold[1].slot].id];
+    ctx.fillStyle = PALETTE.ink_dim;
+    ctx.font = `500 11px ${FONT}`;
+    ctx.fillText(`O ${ow.label}`, pad, h - 18);
   }
 
   // the aura is a stance, so it is always readable; the regalia are one use each
@@ -163,102 +167,6 @@ function bar(ctx, x, y, w, h, fill, color, back = 'rgba(255,255,255,0.08)') {
   ctx.fillRect(x, y, w, h);
   ctx.fillStyle = color;
   ctx.fillRect(x, y, w * Math.max(0, Math.min(1, fill)), h);
-}
-
-// THE BELT AS A RING. Hold the wheel key and the sockets come up on an arc above the
-// belt, the one the hand would have taken lit first. Every socket the belt still has
-// is on the ring — the board is a socket like the hammer, and it is drawn like one.
-function draw_wheel(ctx, f, x, y, pick) {
-  const sockets = wheel_sockets(f);
-  if (!sockets.length) return;
-  // the ring sits ABOVE the belt it belongs to: the belt row stays readable under it,
-  // and the sockets have room for a label, a charge bar and the light
-  const cx = x + 172;
-  const cy = y - 176;
-  const disc = WHEEL.radius + 30;
-  ctx.save();
-  ctx.fillStyle = 'rgba(4,6,9,0.78)';
-  ctx.beginPath();
-  ctx.arc(cx, cy, disc, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.10)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.arc(cx, cy, disc, 0, Math.PI * 2);
-  ctx.stroke();
-  sockets.forEach((slot, k) => {
-    const ang = wheel_angle(k, sockets.length);
-    const sx = cx + Math.sin(ang) * WHEEL.radius;
-    const sy = cy - Math.cos(ang) * WHEEL.radius;
-    const lit = slot === pick;
-    const wd = WEAPONS[f.slots[slot].id];
-    const bw = 74;
-    const bh = 30;
-    ctx.fillStyle = lit ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.05)';
-    ctx.fillRect(sx - bw / 2, sy - bh / 2, bw, bh);
-    ctx.strokeStyle = lit ? f.cls.accent : 'rgba(255,255,255,0.14)';
-    ctx.lineWidth = lit ? 2 : 1;
-    ctx.strokeRect(sx - bw / 2 + 0.5, sy - bh / 2 + 0.5, bw - 1, bh - 1);
-    ctx.fillStyle = lit ? PALETTE.ink : PALETTE.ink_dim;
-    ctx.font = `700 10px ${FONT}`;
-    ctx.textAlign = 'center';
-    ctx.fillText(wd.label, sx, sy + 3);
-    bar(ctx, sx - bw / 2 + 6, sy + bh / 2 - 6, bw - 12, 3, f.slots[slot].joules / wd.joules,
-      lit ? f.cls.accent : '#5c6675', 'rgba(255,255,255,0.06)');
-  });
-  ctx.textAlign = 'center';
-  ctx.fillStyle = PALETTE.ink_dim;
-  ctx.font = `500 10px ${FONT}`;
-  ctx.fillText('LET GO TO DRAW', cx, cy + disc - 16);
-  ctx.textAlign = 'left';
-  ctx.restore();
-}
-
-export function draw_belt(ctx, f, x, y, right, compact) {
-  const slot_w = compact ? 78 : 96;
-  const slot_h = compact ? 24 : 40;
-  const gap = 7;
-  f.slots.forEach((slot, i) => {
-    const wd = WEAPONS[slot.id];
-    const bx = right ? x - (i + 1) * (slot_w + gap) : x + i * (slot_w + gap);
-    // a slot is "out" if either hand is on it: a grip counts, because the hand
-    // that is on the haft is on that weapon
-    const held = !!f.hold && f.hold.some((h) => h.slot === i && (h.state === 'held' || h.state === 'grip'));
-    const out = held;
-    const dragging = f.drawing && f.drawing.slot === i;
-
-    ctx.fillStyle = out ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.04)';
-    ctx.fillRect(bx, y, slot_w, slot_h);
-    ctx.strokeStyle = slot.spent ? 'rgba(255,90,77,0.5)' : out ? f.cls.accent : dragging ? PALETTE.warn : 'rgba(255,255,255,0.12)';
-    ctx.lineWidth = out || dragging ? 2 : 1;
-    ctx.strokeRect(bx + 0.5, y + 0.5, slot_w - 1, slot_h - 1);
-
-    ctx.fillStyle = slot.spent ? PALETTE.warn : out ? PALETTE.ink : PALETTE.ink_dim;
-    ctx.font = `600 ${compact ? 9 : 11}px ${FONT}`;
-    ctx.fillText(slot.spent ? 'SPENT' : wd.label, bx + 6, y + 15);
-    if (!compact && f.hold) {
-      // M is the front hand and O the back one: the game's own words for them.
-      // A '+' means that hand is on the haft, not on a weapon of its own.
-      const tag = f.hold[0].slot === i ? 'M' : f.hold[1].slot === i ? (f.hold[1].state === 'grip' ? '+' : 'O') : '';
-      if (tag) {
-        ctx.fillStyle = f.cls.accent;
-        ctx.font = `700 9px ${FONT}`;
-        ctx.fillText(tag, bx + slot_w - 11, y + 15);
-      }
-    }
-
-    if (!compact) {
-      bar(ctx, bx + 6, y + 22, slot_w - 12, 5, slot.joules / wd.joules,
-        slot.joules >= wd.cut ? (out ? f.cls.accent : '#7f8a99') : PALETTE.warn);
-      if (slot.edge !== Infinity) {
-        ctx.fillStyle = slot.edge > 0 ? '#9fd8ff' : PALETTE.warn;
-        for (let e = 0; e < slot.edge; e++) ctx.fillRect(bx + 6 + e * 6, y + 32, 4, 3);
-      }
-      if (dragging) bar(ctx, bx, y + slot_h, slot_w, 3, f.drawing.t / f.drawing.total, PALETTE.warn, 'rgba(255,255,255,0.06)');
-    } else {
-      bar(ctx, bx + 6, y + 18, slot_w - 12, 3, slot.joules / wd.joules, out ? f.cls.accent : '#5c6675');
-    }
-  });
 }
 
 // ---- a front-view mech sigil, drawn in line art -------------------------

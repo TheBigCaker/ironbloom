@@ -575,10 +575,9 @@ export class Brain {
     const cur = self.weapon;
     // A BOARD IN THE HAND IS A WEAPON. This used to swap off a shield the moment any
     // steel was back on its charge: a board was a last resort, not a plan. Between
-    // that rule and the draw's own refusal, the aegis was a socket the belt could not
-    // hand over — the wheel could light it and the policy put it back. There is no
-    // shield branch left here; the bands below are about reach, and the board's reach
-    // is 0.78 like anything else's.
+    // that rule and the draw's own refusal, the aegis was the one weapon the body
+    // could not hand over. There is no shield branch left here; the bands below are
+    // about reach, and the board's reach is 0.78 like anything else's.
     // PERSEPHONE'S RANGE IS HER KIT'S, NOT ONE WEAPON'S. The whip is what she has
     // at distance — and while the bramble stands it is thrown from the bramble. The
     // hook is what she has inside it. The scepter is the middle, and the one line

@@ -11,7 +11,6 @@ import { World3D } from './world3d.js';
 import { bench_matmul } from './spectral.js';
 import { LoopBrain } from './loop.js';
 import * as UI from './ui.js';
-import { wheel_default, wheel_turn } from './wheel.js';
 
 const world_canvas = document.getElementById('world');
 const ui_canvas = document.getElementById('ui');
@@ -165,34 +164,10 @@ function on_click() {
   }
 }
 
-// THE BELT WHEEL. Hold the key and the belt comes up as a ring of sockets; steer to
-// light one, let go, and the hand goes to it. The pick is a socket number, so the
-// aegis is lit and drawn exactly like the hammer: `want_slot` is the body's own "reach
-// for this sheath" state, and the body draws it as soon as the hands are idle.
-const wheel = { open: false, pick: -1 };
-function wheel_input(a) {
-  const f = match && match.a;
-  if (!f) return;
-  if (!a.wheel) {
-    if (wheel.open) {
-      if (wheel.pick >= 0 && wheel.pick !== f.hand_slot) f.want_slot = wheel.pick;
-      wheel.open = false;
-      wheel.pick = -1;
-    }
-    return;
-  }
-  if (!wheel.open) {
-    wheel.open = true;
-    wheel.pick = wheel_default(f);
-  }
-  if (a.wheel_step) wheel.pick = wheel_turn(f, wheel.pick, a.wheel_step);
-}
-
 function step() {
   if (sim_paused) { last = performance.now(); return; }
   if (scene === 'fight' && match) {
     const held = input.axes();
-    wheel_input(held);
     acc += Math.min(0.1, (performance.now() - last) / 1000) * speed;
     last = performance.now();
     let steps = 0;
@@ -217,7 +192,7 @@ function draw() {
     const mid = match ? (match.a.x + match.b.x) / 2 : 0;
     world.update(match, 1 / 60, mid);
     if (scene === 'fight') {
-      UI.draw_hud(ctx, view, match, { help: input.help, wheel: wheel.open ? { pick: wheel.pick } : null });
+      UI.draw_hud(ctx, view, match, { help: input.help });
       if (CHEM_ON) draw_chem(ctx, view);
     }
     else hits = UI.draw_result(ctx, view, match);

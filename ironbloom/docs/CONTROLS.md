@@ -14,15 +14,20 @@ the build is wrong (or this section is still open — see §12).
 
 ## 1. What this replaces
 
-- `ui.js draw_wheel` — *the first deletion was wrong.* The belt is a ring of sockets
-  and a hand has to be able to name one; without the ring the belt becomes a drum that
-  only cycles, and a socket at the end of the drum (Jupiter's board) is a socket no
-  hand ever reaches. The ring is back (`src/wheel.js`, `ui.js draw_wheel`): hold the
-  wheel key, steer, let go. What is still deleted is the idea that the ring is a
-  *list* — it shows the sockets this body can reach right now, nothing else.
-- `body.start_draw`'s slot choice, `HANDS.wheel.retarget`, and `this.drawing.total`
-  — a draw is not a timer with an aim window. It is a hand moving to an anchor and
-  closing on it, and how long that takes is how far the anchor is.
+- **The belt, the sockets and the wheel.** They existed, and every version of them
+  was a menu: a ring of sockets to steer, a drum to cycle, a row of boxes on the HUD.
+  All of it is deleted, and so is `src/wheel.js`. What replaces it is one table of
+  points on the body (`src/anchor.js`): each weapon hangs at a point — the hip, the
+  back, the far shoulder — and a hand takes it by travelling there and closing on it.
+  The direction control says *which way* the hand reaches (forward to the hip, back
+  behind you, centred to the nearest point); nothing on screen is selected, because
+  there is nothing on screen to select. The HUD shows the hands and what they took.
+- `body.start_draw`'s slot choice is gone too: the hand's point *is* its choice, and
+  `this.drawing.total` is now the weapon's own draw plus the distance the hand
+  travels to reach it. A hip draw is quick; the board on the far shoulder is a
+  commitment. The same points are what a grapple takes hold of (`grab_point`): a hip
+  is the strongest grip on a body, a shoulder is a handle on its posture, and a hand
+  behind it can be turned out.
 - `windup / extend / recover` as authored phases. Those three words name the shape
   of a cut, and the shape is now what the body does when the segments are driven in
   a particular order. The phases are emergent, not scheduled.
@@ -176,7 +181,7 @@ The anchors are places, and every one of them is the same act:
 
 | anchor | on | what closing on it does |
 | --- | --- | --- |
-| the sheath's mouth | the belt | draws that weapon |
+| a weapon's point | the hip, the back, the far shoulder | draws that weapon |
 | the haft / grip / pommel | a weapon already out | puts this hand on that weapon |
 | the far socket | the same haft, further up | **changes the grip's orientation** (see below) |
 | the strapped arm | a board on a forearm | takes the board's hand, frees it for a haft |
@@ -444,15 +449,16 @@ The scheme is in the code as of this pass. What exists:
   rig and produces the same channels the keyboard does, and it imports `pad.js`, so
   loading the input layer is what attaches the pad's verbs to a body. The keyboard
   keeps its own named keys beside it and still works with a pad plugged in.
-- **`src/wheel.js`** — the belt as a ring: `wheel_sockets` (what this body can still
-  reach), `wheel_default` (the socket the hand would take anyway, so opening and
-  closing the ring changes nothing), `wheel_turn` (one socket round, wrapping) and
-  `wheel_angle` (where a socket sits on the arc). Nothing here knows what a shield is:
-  the aegis is a socket like the hammer.
-- **`src/ui.js`** — `draw_wheel`: hold the wheel key and the belt stands up as a ring
-  of sockets above it, the default one lit, the label under each, and the charge bar
-  in it. Let go and the hand reaches the lit socket (`want_slot`, the body's own
-  "reach for this sheath"), so the draw itself is unchanged.
+- **`src/anchor.js`** — the body as a rack: `ANCHORS` (hip, back, shoulder; each a
+  point in the body's frame with a grab radius and what a hold there is worth),
+  `HAND` (where each hand hangs), `reach_distance` / `reach_time` (the hand's travel
+  is a speed, not a timer), `world_point` (where a point is in the world) and
+  `grab_point` (the point on the other body a reaching hand lands on). Nothing here
+  knows what a shield is: the aegis hangs on the shoulder like the hammer hangs on
+  the hip.
+- **`src/ui.js`** — no belt row and no ring: the HUD shows the front hand's weapon,
+  its charge and the hands' grip, and a single line for the weapon the back hand drew
+  for itself. A body's state is its hands, not a list of what it owns.
 - **`src/config.js`** — the corrected `HANDS.lead` / `HANDS.off` (§6.1) is applied at
   import time in `controls.js` with a `TODO(config)`, because that file is the one
   that owns the numbers and the split does not belong in the control layer.
@@ -517,7 +523,7 @@ implementation:
 7. ~~Elbow as a second trigger stage~~ — settled: layout A with the d-pad
    duplicate (§2). Live again only if a two-stage trigger is re-priced against a
    grip that has to be held at half.
-8. **Rest pose** — armed rests in a guard, empty rests at the belt; whether the
+8. **Rest pose** — armed rests in a guard, empty hands rest at the hips; whether the
    rest is a pose the body holds or a state it falls into.
 9. **The double-tap window** — the grammar is settled (a pair lets go, a landed cut
    stays landed); 0.16 s is not, and should be measured against the cut's cancel
