@@ -1,0 +1,30 @@
+name: stance trial fixes
+on:
+  push:
+    paths:
+      - .github/workflows/stance-fixes.yml
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: apply and check
+        run: |
+          set -euo pipefail
+          python3 .stance-fixes.py
+          node --check tools/mend-guard-trial.mjs
+          (cd ironbloom && node --test test/*.test.mjs)
+          node tools/mend-guard-trial.mjs 2 | tail -9
+          node tools/mend-guard-trial.mjs --toggle 2 1000 | tail -8
+          git config user.name 'ironbloom'
+          git config user.email 'ironbloom@users.noreply.github.com'
+          git rm --quiet .stance-fixes.py .github/workflows/stance-fixes.yml
+          git add tools/mend-guard-trial.mjs
+          git commit -m 'trial: the two-arm damage per second names the time it measured' -m 'The two-arm run divided damage by a `time` field it never set, so every dmg/s printed 0.00; it now names the fight time it measures. Arguments are clamped to whole numbers, a pair index can no longer fall through to side 0, a run stopped by the cap reports its round as cut instead of as a round that never lost hp, and a per-second figure that goes the other way says more instead of less.'
+          git push
