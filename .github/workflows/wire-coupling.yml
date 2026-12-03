@@ -1,0 +1,46 @@
+name: wire-coupling
+
+on:
+  push:
+    paths:
+      - 'ironbloom/tools/wire-coupling.patch'
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: apply the wiring
+        run: git apply --verbose ironbloom/tools/wire-coupling.patch
+
+      - name: the loop and its tests still parse
+        run: |
+          node --check ironbloom/src/loop.js
+          node --check ironbloom/test/loop.test.mjs
+
+      - name: the coupling is wired in
+        run: |
+          grep -q 'PRIOR_W' ironbloom/src/loop.js
+          grep -q 'belief.observe' ironbloom/src/loop.js
+          grep -q 'Mend overrules a brain walking in' ironbloom/test/loop.test.mjs
+
+      - name: the loop still holds its guards, against the new code
+        working-directory: ironbloom
+        run: node --test test/coupling.test.mjs test/controls.test.mjs test/hinge.test.mjs test/loop.test.mjs
+
+      - name: commit it
+        run: |
+          git config user.name 'ironbloom build'
+          git config user.email 'actions@users.noreply.github.com'
+          git add ironbloom/src/loop.js ironbloom/test/loop.test.mjs
+          git diff --cached --quiet && { echo 'nothing to commit'; exit 0; }
+          git commit -m "Close the loop: the state a body holds writes back into its chemistry"
+          git push
