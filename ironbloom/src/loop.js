@@ -206,6 +206,13 @@ export function evidence(affect, ctx = {}) {
   const a = deficits(affect);
   const demand = ctx.foe_winding ? 1 : 0;
   const opening = ctx.foe_open ? 1 : 0;
+  // HOW HURT THIS BODY IS. `hp` has been handed to pick() since the loop was
+  // written and never read, which left the one state whose whole meaning is
+  // repair reading nothing about damage: Mend held the overtaxed corner of the
+  // chemistry instead, so a body that gave ground and cooled down never read as
+  // Mend at all (0% of one side's frames in three matches). Damage is the signal
+  // that state is named for.
+  const hurt = clamp01((70 - (typeof ctx.hp === 'number' ? ctx.hp : 100)) / 70);
   let an = 0;
   for (const k of CHANNELS) an += a[k] * a[k];
   an = Math.sqrt(an);
@@ -222,6 +229,8 @@ export function evidence(affect, ctx = {}) {
     // reads stronger while the foe is winding, a throwing one while they are open
     e += (shape.guard - 0.35) * demand * 0.30;
     e += (shape.cut - 0.35) * opening * 0.30;
+    // small on purpose: at 0.30 damaged bodies read Mend for a third of a fight
+    if (s === 'Mend') e += hurt * 0.10;
     out[s] = clamp01(e);
   }
   return out;
@@ -421,7 +430,34 @@ export class LoopBrain {
       // inside the same exchange. At 40% the loop lost every open-range argument to
       // a brain walking in at full stick and the ordering came out scrambled.
       const share = self.hands_idle ? 0.55 : 0.65;
-      a.x = clampx((a.x || 0) * (1 - share) + want * share);
+      const walk = a.x || 0;
+      // A YIELD GIVES GROUND; IT DOES NOT MERELY CANCEL THE APPROACH.
+      //
+      // Blending left 45% of a brain walking in at full stick in the command, and
+      // that is enough to cancel a −0.7 advance outright. Pinned, Mend measured
+      // −0.02 m/s and Submit −0.04: the two states whose whole point is to give
+      // ground stood still, because 0.45 × (+1.0) eats 0.55 × (−0.45) and leaves a
+      // fifth of a step forward. So in a state that means give up the line the
+      // brain's walk IN is not a vote at all — only its walk OUT is kept — and the
+      // state's own sign decides the stride.
+      //
+      // WHICH STATES GIVE GROUND IS NOT "ALL OF THE NEGATIVE ONES". Repose's
+      // advance is -0.3 but its name is hold-and-let-them-come: sending it into
+      // this branch disengaged both bots, and the ring ran the full 94 s clock with
+      // no KO, Repose at 69.5% of frames and Mend and Rebuke never picked at all.
+      // Mend (-0.7) and Submit (-0.9) are the two that mean give up the line, so
+      // they are the two that may overrule a brain walking in.
+      //
+      // …and kept on the side the body is on. `walk` is a world direction, so a
+      // bare Math.min(0, walk) throws away the LEFT body's walk in and the RIGHT
+      // body's walk out: measured pinned, the left retreated at -0.11 m/s while the
+      // same state on the right retreated at +0.14. Rotating into the body's own
+      // side before the clamp and back out after it is what makes a mirror a
+      // mirror.
+      const back = Math.min(0, walk * fwd) * fwd;
+      a.x = clampx(s.advance <= -0.5
+        ? (back * 0.25 + want * 0.9)
+        : (walk * (1 - share) + want * share));
 
       // A BODY TRAVELS ON ITS FEET, NOT ON ITS INTENT.
       //
