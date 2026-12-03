@@ -1,0 +1,41 @@
+name: drop-draw-wheel
+
+# The body is 88 KB and the file API takes whole contents, so the edit is made
+# here on the runner instead: the patch is applied, the result is syntax-checked,
+# and the commit is made by the runner with the repo's own token.
+on:
+  push:
+    paths:
+      - 'ironbloom/tools/drop-draw-wheel.patch'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: apply the patch
+        run: git apply --verbose ironbloom/tools/drop-draw-wheel.patch
+
+      - name: the file still parses
+        run: node --check ironbloom/src/body.js
+
+      - name: the wheel is gone from the source
+        run: |
+          if grep -n 'wheel_pick' ironbloom/src/body.js; then
+            echo 'wheel_pick is still in body.js'; exit 1
+          fi
+          echo 'no wheel_pick in body.js'
+
+      - name: commit it
+        run: |
+          git config user.name 'ironbloom build'
+          git config user.email 'actions@users.noreply.github.com'
+          git add ironbloom/src/body.js
+          git diff --cached --quiet && { echo 'nothing to commit'; exit 0; }
+          git commit -m "Cut the draw wheel's pick out of the body"
+          git push
