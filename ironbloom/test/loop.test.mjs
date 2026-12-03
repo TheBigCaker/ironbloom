@@ -1,0 +1,129 @@
+// Guards on the dual loop's decision.
+//
+//   node --test test/loop.test.mjs
+//
+// Two things have gone wrong here before: a state that could never be picked
+// (four of the eight, then two of them again once the channels were measured), and
+// one state swallowing a fight because it held through every quiet frame. Both are
+// cheap to catch, so they are asserted rather than eyeballed.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { STEPS, RANGE, pick } from '../src/loop.js';
+import { Match } from '../src/match.js';
+import { CLASSES, WORLD, RULES } from '../src/config.js';
+import { Brain } from '../src/brain.js';
+import { LoopBrain, deficits, affect_of } from '../src/loop.js';
+
+// A state must hold at least this much of a fight, or it is not in the vocabulary.
+const MATCH_FLOOR = 0.005;
+// No state may hold more than this of the frames the loop actually decided on. The
+// ceiling is on DECIDED frames on purpose: about a third of a fight reads zero on
+// every channel, and whichever state owns rest inherits those lulls, so a pooled
+// ceiling would be measuring how much of a fight is quiet rather than whether the
+// loop still discriminates.
+const MATCH_CEIL = 0.35;
+
+const LEVELS = [0, 0.45, 0.9];
+
+// the same inverse of the loop's own read() that tools/loop-sweep.mjs uses
+const quantile = (q, x) => {
+  if (x <= q[0]) return 0;
+  for (let i = 1; i < q.length; i++) {
+    if (x <= q[i]) {
+      const span = q[i] - q[i - 1];
+      return (i - 1 + (span > 1e-9 ? (x - q[i - 1]) / span : 1)) / (q.length - 1);
+    }
+  }
+  return 1;
+};
+const inverse = (q, lv) => {
+  const base = quantile(q, 0);
+  const target = base + lv * (1 - base);
+  for (let i = 1; i < q.length; i++) {
+    if (target <= i / (q.length - 1)) {
+      const f = target * (q.length - 1) - (i - 1);
+      return q[i - 1] + f * (q[i] - q[i - 1]);
+    }
+  }
+  return q[q.length - 1];
+};
+
+function sweep() {
+  const n = Object.fromEntries(STEPS.map((s) => [s, 0]));
+  let total = 0;
+  for (const a of LEVELS) for (const b of LEVELS) for (const c of LEVELS)
+    for (const d of LEVELS) for (const e of LEVELS) for (const f of LEVELS) {
+      n[pick({
+        a_arous: inverse(RANGE.arousal, a),
+        c_str: inverse(RANGE.stress, b),
+        g_inh: 1 - inverse(RANGE.uninhibited, c),
+        o_bond: 1 - inverse(RANGE.detached, d),
+        d_drv: 1 - inverse(RANGE.sluggish, e),
+        s_stab: 1 - inverse(RANGE.unsteady, f),
+        b_body: 0,
+      }, {}).step]++;
+      total++;
+    }
+  return { n, total };
+}
+
+test('every one of the eight states is reachable in the sweep', () => {
+  const { n } = sweep();
+  const dead = STEPS.filter((s) => n[s] === 0);
+  assert.deepEqual(dead, [], `states never picked by the sweep: ${dead.join(', ')}`);
+});
+
+test('no state holds more than half the sweep', () => {
+  const { n, total } = sweep();
+  for (const s of STEPS) {
+    assert.ok(n[s] / total <= 0.5, `${s} takes ${(100 * n[s] / total).toFixed(1)}% of the sweep`);
+  }
+});
+
+test('a full match uses every state and no state runs away with it', () => {
+  const cls = (id) => CLASSES.find((c) => c.id === id) || CLASSES[0];
+  const count = [Object.fromEntries(STEPS.map((s) => [s, 0])), Object.fromEntries(STEPS.map((s) => [s, 0]))];
+  const active = [Object.fromEntries(STEPS.map((s) => [s, 0])), Object.fromEntries(STEPS.map((s) => [s, 0]))];
+  const dt = WORLD.dt;
+  const cap = RULES.round_time * 4 + 20;
+
+  for (const [A, B] of [['susanoo', 'jupiter'], ['jupiter', 'apollo']]) {
+    const match = new Match(cls(A), cls(B), null, { level: 3, player_side: -1 });
+    match.brains = match.brains.map((b) => new LoopBrain(b || new Brain(3)));
+    for (const b of match.brains) b.reset();
+    let t = 0;
+    while (match.state !== 'done' && t < cap) {
+      match.step(dt);
+      t += dt;
+      if (match.state !== 'fight') continue;
+      for (let i = 0; i < 2; i++) {
+        const br = match.brains[i];
+        if (br && br.loop) count[i][br.loop.step] = (count[i][br.loop.step] || 0) + 1;
+        const chem = match.fighters[i] && match.fighters[i].tissue && match.fighters[i].tissue.chem;
+        if (!br || !br.loop || !chem || !chem.metrics) continue;
+        const d = deficits(affect_of(chem));
+        let mag = 0;
+        for (const k of Object.keys(d)) mag += d[k] * d[k];
+        if (mag >= 1e-6) active[i][br.loop.step] = (active[i][br.loop.step] || 0) + 1;
+      }
+    }
+  }
+
+  const pooled = Object.fromEntries(STEPS.map((s) => [s, count[0][s] + count[1][s]]));
+  const total = STEPS.reduce((n, s) => n + pooled[s], 0);
+  assert.ok(total > 1000, `match produced only ${total} fight frames`);
+
+  const shares = STEPS.map((s) => [s, pooled[s] / total]);
+  const dead = shares.filter(([, v]) => v < MATCH_FLOOR).map(([s]) => s);
+
+  const decided = Object.fromEntries(STEPS.map((s) => [s, active[0][s] + active[1][s]]));
+  const decidedTotal = STEPS.reduce((n, s) => n + decided[s], 0);
+  const decidedShares = STEPS.map((s) => [s, decidedTotal ? decided[s] / decidedTotal : 0]);
+  const greedy = decidedShares.filter(([, v]) => v > MATCH_CEIL).map(([s, v]) => `${s} ${(100 * v).toFixed(1)}%`);
+
+  assert.deepEqual(dead, [], `states almost never picked in a match: ${dead.join(', ')}`);
+  assert.deepEqual(greedy, [], `states over the ${100 * MATCH_CEIL}% ceiling on decided frames: ${greedy.join(', ')}`);
+  console.log('      pooled :', shares.map(([s, v]) => `${s} ${(100 * v).toFixed(1)}%`).join('  '));
+  console.log('      decided:', decidedShares.map(([s, v]) => `${s} ${(100 * v).toFixed(1)}%`).join('  '));
+});

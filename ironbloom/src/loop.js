@@ -262,7 +262,8 @@ export function pick(affect, ctx = {}) {
   // is no direction in a zero vector, so every state ties, and the tie-break above
   // handed those frames to Repose: 44% of the fight, which made the rest state look
   // like half the vocabulary. Nothing in a quiet frame says Repose, so the loop
-  // reports the frame as quiet and the brain holds the state it is already in.
+  // reports the frame as quiet and the brain holds the state it is already in,
+  // decaying back to rest (see LoopBrain).
   let magnitude = 0;
   for (const k of CHANNELS) magnitude += a[k] * a[k];
   const quiet = magnitude < 1e-6;
@@ -297,9 +298,11 @@ export function pick(affect, ctx = {}) {
 // trading cuts until the bell. A body that decides to Subvert steps round the
 // line instead of into it.
 export class LoopBrain {
-  constructor(inner) {
+  constructor(inner, { decay = 0.6 } = {}) {
     this.inner = inner;
     this.t = 0;
+    // how fast a held state loses commitment while nothing is up, per second
+    this.decay = decay;
     this.affect = affect_of(null);
     const first = pick(this.affect, {});
     this.loop = { ...first };
@@ -343,8 +346,26 @@ export class LoopBrain {
       const now = incumbent === next.step ? this.loop.vote : 0;
       const margin = 0.04 * Math.min(this.holds.switches, 4);
       if (next.quiet) {
-        // nothing is up: hold the state the body is already in, and keep its
-        // reading so the vote walk stays where the last real decision left it
+        // NOTHING IS UP, SO COMMITMENT DECAYS.
+        //
+        // A quiet stretch holds the last state, which is right for the second
+        // after an exchange ends and wrong for a whole lull: held indefinitely it
+        // became the biggest single share of a fight (Realign, 37% against its own
+        // 13% of the sweep). The held vote decays toward the rest state's own
+        // reading at this.decay per second, and when it reaches it the body settles
+        // into rest instead of carrying the last decision through the lull.
+        if (this.loop.step === next.step) {
+          // already settled: nothing to decay toward, and re-settling every frame
+          // is how the switch counter walked up into the thousands
+        } else {
+          const held = Math.max(0, (this.loop.vote || 0) - this.decay * dt);
+          if (held <= next.vote) {
+            this.loop = next;
+            this.holds = { step: next.step, since: this.t, switches: this.holds.switches + 1 };
+          } else {
+            this.loop = { ...this.loop, vote: held };
+          }
+        }
       } else if (next.step !== incumbent && next.vote > now + margin) {
         this.holds = { step: next.step, since: this.t, switches: this.holds.switches + 1 };
         this.loop = next;
