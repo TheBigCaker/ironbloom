@@ -5,7 +5,7 @@
 import { Match } from '../ironbloom/src/match.js';
 import { CLASSES, WORLD, RULES } from '../ironbloom/src/config.js';
 import { Brain } from '../ironbloom/src/brain.js';
-import { LoopBrain, STEPS } from '../ironbloom/src/loop.js';
+import { LoopBrain, STEPS, deficits, affect_of } from '../ironbloom/src/loop.js';
 
 const MT = Number(process.argv[2] || 3);
 const A = process.argv[3] || 'susanoo';
@@ -23,6 +23,8 @@ for (let m = 0; m < MT; m++) {
   for (const b of match.brains) b.reset();
 
   const count = [{}, {}];
+  const quietN = [0, 0];
+  const framesN = [0, 0];
   const seenOn = [];
   for (const s of STEPS) { count[0][s] = 0; count[1][s] = 0; }
   let t = 0, frames = 0;
@@ -43,6 +45,16 @@ for (let m = 0; m < MT; m++) {
         ranges[i][k][0] = Math.min(ranges[i][k][0], v);
         ranges[i][k][1] = Math.max(ranges[i][k][1], v);
       }
+      // a quiet frame is one where no channel is above where a resting body sits:
+      // the loop holds rather than decides there, so it is worth reporting apart
+      const ch = match.fighters[i] && match.fighters[i].tissue && match.fighters[i].tissue.chem;
+      if (ch && ch.metrics) {
+        const d = deficits(affect_of(ch));
+        let mag = 0;
+        for (const k of Object.keys(d)) mag += d[k] * d[k];
+        if (mag < 1e-6) quietN[i]++;
+      }
+      framesN[i]++;
       count[i][step] = (count[i][step] || 0) + 1;
       total[i][step]++;
     }
@@ -56,6 +68,7 @@ for (let m = 0; m < MT; m++) {
     match: m + 1, rounds: match.round, seconds: +t.toFixed(1), frames,
     winner: match.winner, hp: [+match.a.hp.toFixed(1), +match.b.hp.toFixed(1)],
     switches: [+(br[0].holds.switches || 0), +(br[1].holds.switches || 0)],
+    quiet: [+(100 * quietN[0] / Math.max(1, framesN[0])).toFixed(1), +(100 * quietN[1] / Math.max(1, framesN[1])).toFixed(1)],
     a: count[0], b: count[1],
   });
 }
@@ -67,7 +80,7 @@ const pct = (i) => {
 
 console.log(`${A} (side 0, bot A) vs ${B} (side 1, bot B) — ${MT} full matches, dt ${dt}`);
 for (const r of runs) {
-  console.log(`\nmatch ${r.match}: ${r.rounds} rounds, ${r.seconds}s, winner side ${r.winner}, hp ${r.hp.join('/')}, state changes ${r.switches.join('/')}`);
+  console.log(`\nmatch ${r.match}: ${r.rounds} rounds, ${r.seconds}s, winner side ${r.winner}, hp ${r.hp.join('/')}, state changes ${r.switches.join('/')}, quiet frames ${r.quiet.join('/')}%`);
   console.log('  A ', STEPS.map((s) => `${s} ${r.a[s]}`).join('  '));
   console.log('  B ', STEPS.map((s) => `${s} ${r.b[s]}`).join('  '));
 }
