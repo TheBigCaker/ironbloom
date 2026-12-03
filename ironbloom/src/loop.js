@@ -416,10 +416,14 @@ export class LoopBrain {
       // the stick is held. A brain that is mid-cut is not lifting feet, so the loop
       // could set a.x to anything at all during an exchange and the bodies would
       // stand still: measured in the ring, `Submit vs Submit` still closed at
-      // 0.79 m/s because both were walking in on the inner brain's own gait. So
-      // while the hands are committed the loop walks the body itself, one foot at a
-      // time, at the cadence the state asks for.
-      if (!a.lf && !a.rf && Math.abs(want) > 0.25) {
+      // 0.79 m/s because both were walking in on the inner brain's own gait.
+      //
+      // ONLY WHILE THE HANDS ARE BUSY. While they are free the brain is walking on
+      // its own, and a second gait on top of it double-steps the stance: loop and
+      // brain pull the same planted foot in the same frame and the body stutters
+      // instead of striding. The loop only needs to supply a step in the frames the
+      // brain supplies none — which are exactly the committed ones.
+      if (!self.hands_idle && !a.lf && !a.rf && Math.abs(want) > 0.25) {
         this.gait_t = (this.gait_t || 0) + dt;
         if (this.gait_t >= 0.17) {
           this.gait_t = 0;
