@@ -558,12 +558,37 @@ export class World3D {
     return out.sort((a, b) => b.len - a.len).slice(0, 8);
   }
 
-  bone_to(g, a, b, z = 0) {
+  // A member is authored along +y with its front on +z: its profile offsets are
+  // anterior/posterior and its x offsets are lateral. up_quat alone cannot carry
+  // that front, because a shortest-arc turn from +y leaves the twist free, and on
+  // a bone that hangs downward the front can land facing either way — which is how
+  // the femora and humeri ended up posterior-first. So the frame is built from the
+  // two axes the member actually has: the bone, and the way the body faces.
+  bone_frame(a, b, front) {
+    const Y = new THREE.Vector3().subVectors(b, a).normalize();
+    // the front axis, made perpendicular to the bone: a member that runs along
+    // that axis itself keeps its own vertical as the front
+    const Z = new THREE.Vector3().copy(front);
+    Z.addScaledVector(Y, -Z.dot(Y));
+    if (Z.lengthSq() < 1e-6) { Z.set(0, 1, 0); Z.addScaledVector(Y, -Z.dot(Y)); }
+    if (Z.lengthSq() < 1e-6) Z.set(0, 0, 1);
+    Z.normalize();
+    const X = new THREE.Vector3().crossVectors(Y, Z);
+    return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z));
+  }
+
+  // `front` is the world direction the member's authored +z should face: a
+  // vector for a member whose front is not the body's facing (a palm faces the
+  // midline), or the facing sign for everything else.
+  bone_to(g, a, b, z = 0, front = 0) {
     const A = new THREE.Vector3((a.x - this.root_x) * VIS, a.y * VIS, z);
     const B = new THREE.Vector3((b.x - this.root_x) * VIS, b.y * VIS, z);
     const len = A.distanceTo(B) || 1e-3;
     g.position.copy(A);
-    g.quaternion.copy(up_quat(new THREE.Vector3().subVectors(B, A)));
+    const dir = front instanceof THREE.Vector3 ? front : (front ? new THREE.Vector3(front, 0, 0) : null);
+    g.quaternion.copy(dir
+      ? this.bone_frame(A, B, dir)
+      : up_quat(new THREE.Vector3().subVectors(B, A)));
     g.scale.set(1, len, 1);
     g.visible = true;
   }
@@ -582,11 +607,25 @@ export class World3D {
     const far = -DEPTH;
     const W = (c, z) => new THREE.Vector3((c.x - this.root_x) * VIS, c.y * VIS, z);
     const lean = (a, b) => -Math.atan2(a.x - b.x, a.y - b.y);
+    // The frame is authored facing +z: the skull's face, the ribcage, the toes and
+    // the heel offsets all read on that axis, and x is the member's own lateral
+    // axis. The simulation is planar along x and the body faces +/-x, so every
+    // member is turned a quarter turn on its own vertical axis before the lean is
+    // put on it. Without this the rig answers the camera instead of the opponent:
+    // the ribcage opens at the lens and the feet point sideways.
+    const Y = new THREE.Vector3(0, 1, 0);
+    const Z = new THREE.Vector3(0, 0, 1);
+    const yaw = f.facing * Math.PI / 2;
+    const face = (g, tilt = 0) => {
+      g.quaternion.setFromAxisAngle(Y, yaw);
+      if (tilt) g.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(Z, tilt));
+      return g;
+    };
 
     const armJ = [], legJ = [];
 
     S.torso.position.copy(W(p.chest, 0));
-    S.torso.rotation.z = lean(p.chest, p.hips);
+    face(S.torso, lean(p.chest, p.hips));
     // The column is authored 0.755 long inside a 1.5-scaled torso, pivoting at C1
     // (local 0.335). Stretch it so the lumbar reaches the pelvis of this chassis:
     // chest-to-hips is the class's own torso, in sim units.
@@ -594,10 +633,15 @@ export class World3D {
     S.trunk.scale.y = K;
     S.trunk.position.y = (1 - K) * 0.335;
     S.pelvis.position.copy(W(p.hips, 0));
-    S.pelvis.rotation.z = lean(p.hips, p.chest) * 0.5;
+    // lean() is a turn toward the facing side, so it is taken from the chest down
+    // to the hips, the same way the torso takes it: hips-to-chest points down, and
+    // atan2 of a downward pair answers ~pi, which stood the pelvis on its ear.
+    face(S.pelvis, -lean(p.chest, p.hips) * 0.5);
     S.head.position.copy(W({ x: p.head.x, y: p.head.y + HEAD_LIFT }, 0));
-    S.head.rotation.z = lean(p.head, p.chest) * 0.85;
-    this.bone_to(S.neck, { x: p.chest.x, y: p.chest.y + 0.21 }, { x: p.head.x, y: p.head.y + 0.01 }, 0);
+    face(S.head, lean(p.head, p.chest) * 0.85);
+    // the neck's own front is its hyoid side
+    this.bone_to(S.neck, { x: p.chest.x, y: p.chest.y + 0.21 }, { x: p.head.x, y: p.head.y + 0.01 }, 0,
+      f.facing);
 
     for (let i = 0; i < 2; i++) {
       const z = i === 0 ? far : near;
@@ -610,12 +654,16 @@ export class World3D {
       const hip = { x: p.hips.x + (i === 0 ? -1 : 1) * 0.11 * hipw, y: p.hips.y };
       const ankle = { x: leg.foot.x, y: leg.foot.y + 0.055 };
       legJ.push({ hip, knee: leg.knee, ankle, foot: leg.foot });
-      this.bone_to(L.thigh, hip, leg.knee, z);
-      this.bone_to(L.shin, leg.knee, ankle, z);
+      // the femur's bow and the tibia's crest are anterior, so the bone frame is
+      // told which way the body faces
+      this.bone_to(L.thigh, hip, leg.knee, z, f.facing);
+      this.bone_to(L.shin, leg.knee, ankle, z, f.facing);
       L.knee.position.copy(W(leg.knee, z));
+      face(L.knee);                      // the patella sits on the front of the joint
       L.ankle.position.copy(W(ankle, z));
       L.foot.position.set((leg.foot.x - this.root_x) * VIS, leg.foot.y * VIS, z);
-      L.foot.rotation.y = i === 0 ? 0.0 : 0.0;
+      // the foot is authored toes-forward on +z: turn it to the way the body faces
+      face(L.foot);
 
       // The chassis arm reaches along the weapon tip; a skeleton cannot, because a
       // femur-length forearm is not an arm. The frame keeps human proportions and
@@ -642,10 +690,13 @@ export class World3D {
       const UPPER = 0.40, FORE = 0.36;
       const elbow = { x: sh.x + dx * UPPER - dy * 0.035 * side, y: sh.y + dy * UPPER + dx * 0.035 * side };
       const wrist = { x: elbow.x + dx * FORE, y: elbow.y + dy * FORE };
-      this.bone_to(A.upper, sh, elbow, z);
-      this.bone_to(A.fore, elbow, wrist, z);
-      // the hand is a bone like the rest: 0..1 with fingertips past the end
-      this.bone_to(A.hand, wrist, { x: wrist.x + dx * 0.21, y: wrist.y + dy * 0.21 }, z);
+      this.bone_to(A.upper, sh, elbow, z, f.facing);
+      this.bone_to(A.fore, elbow, wrist, z, f.facing);
+      // the hand is a bone like the rest: 0..1 with fingertips past the end. Its
+      // fingers run on +y and its palm on +z, so its front is the midline: the
+      // palm faces the body, and the back of the hand faces out.
+      this.bone_to(A.hand, wrist, { x: wrist.x + dx * 0.21, y: wrist.y + dy * 0.21 }, z,
+        new THREE.Vector3(0, 0, z > 0 ? -1 : 1));
       A.shoulder.position.copy(W(sh, z));
       A.elbow.position.copy(W(elbow, z));
       A.wrist.position.copy(W(wrist, z));
