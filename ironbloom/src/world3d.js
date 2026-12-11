@@ -671,13 +671,21 @@ export class World3D {
       const arm = p.arms[i];
       const A = S.arms[i];
       const side = i === 0 ? -1 : 1;
-      // The shoulder is the glenoid cup's own position, not a guess in front of
-      // the chest: the cup is the clavicle's outer end, at local x 0.525 and
-      // y 0.405 in the 1.5-scaled torso, and the arm hangs by it. Placed at
-      // chest + (0.335, 0.26) the arm stood 0.6 in front of and 0.4 above the
-      // cup, so the arm's mesh never met the body.
-      const sh = { x: p.chest.x - 0.067, y: p.chest.y + 0.25 };
-      const az = side * 0.68;
+      // The shoulder is the glenoid cup itself, read after the torso is placed:
+      // the arm hangs by the cup's own numbers, not a copy of them that can
+      // drift. Placed at chest + (0.335, 0.26) the arm stood 0.6 in front of and
+      // 0.4 above the cup, so the arm's mesh never met the body.
+      S.torso.updateMatrixWorld(true);
+      rig.group.updateMatrixWorld(true);
+      const cup = new THREE.Vector3();
+      // The girdle loop runs s = -1 then +1, and the yaw turns local x onto the
+      // world z, so the arm on side -1 hangs by the second cup.
+      S.glenoids[1 - i].getWorldPosition(cup);
+      // The arm's mesh is a child of the rig, so the cup goes into the rig's own
+      // space: the same space W() writes the arm's joints in.
+      rig.group.worldToLocal(cup);
+      const sh = { x: cup.x / VIS + this.root_x, y: cup.y / VIS };
+      const az = cup.z;
       let dx = arm.tip.x - sh.x, dy = arm.tip.y - sh.y;
       const L2 = Math.hypot(dx, dy) || 1;
       dx /= L2;

@@ -422,6 +422,7 @@ export function build_skeleton(cls = {}, renderer = null, tissue = null) {
   block(trunk, 0.020, 0.24, 0.022, mats.carbide, 0, 0.105, 0.112);
 
   // clavicles and scapulae
+  const glenoids = [];
   for (const s of [-1, 1]) {
     const cl = B(torso, loft([[0, 0.030, 0.028, 0, 0, 2.8], [0.5, 0.026, 0.024, 0, 0, 2.8], [1, 0.034, 0.030, 0, 0, 2.8]], 8), mats.carbide);
     cl.scale.set(1, 0.40, 1);
@@ -454,6 +455,7 @@ export function build_skeleton(cls = {}, renderer = null, tissue = null) {
     gl.position.set(s * 0.525 * ST.shoulder, 0.405, 0.0);
     gl.rotation.z = s * -0.35;
     torso.add(gl);
+    glenoids.push(gl);
     const cup = add(gl, new THREE.CylinderGeometry(0.058, 0.050, 0.045, 12), mats.carbide);
     cup.rotation.z = Math.PI / 2;
     cup.userData.bone = cl.userData.bone;
@@ -752,7 +754,7 @@ export function build_skeleton(cls = {}, renderer = null, tissue = null) {
   });
 
   return {
-    group, parts: { torso, trunk, pelvis, head, neck, arms, legs }, mats,
+    group, parts: { torso, trunk, pelvis, head, neck, arms, legs, glenoids }, mats,
     tris: Math.round(tris), bones,
     frame: { id: FRAME.id, sex: FRAME.sex, build: FRAME.build, label: FRAME.label },
     hip,
