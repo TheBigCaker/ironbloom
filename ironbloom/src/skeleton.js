@@ -435,11 +435,19 @@ export function build_skeleton(cls = {}, renderer = null, tissue = null) {
     sc.rotation.set(0.08, s * 0.30, s * 0.10 + 0.2);
     const spn = block(torso, 0.026, 0.17, 0.05, mats.steel, s * 0.235, 0.12, -0.140);
     spn.rotation.set(0.10, s * 0.28, s * 0.12);
-    block(torso, 0.10, 0.045, 0.05, mats.steel, s * 0.455 * ST.shoulder, 0.392, -0.105);
-    block(torso, 0.075, 0.030, 0.055, mats.dark, s * 0.495 * ST.shoulder, 0.372, 0.0);
+    spn.userData.bone = sc.userData.bone;
+    // The girdle's outer end is the clavicle's own bone, not loose hardware: the
+    // arm hangs by the glenoid cup, so the cup and the blocks that carry it out
+    // must belong to the clavicle. Left as hardware they carry no bone id, the
+    // torso's bone mesh stops at the ribcage, and the arm reads as detached.
+    const girdle_a = block(torso, 0.10, 0.045, 0.05, mats.steel, s * 0.455 * ST.shoulder, 0.392, -0.105);
+    girdle_a.userData.bone = cl.userData.bone;
+    const girdle_b = block(torso, 0.075, 0.030, 0.055, mats.dark, s * 0.495 * ST.shoulder, 0.372, 0.0);
+    girdle_b.userData.bone = cl.userData.bone;
     // clavicles carry the girdle out to each shoulder; nothing spans the chest
     const clav = block(torso, 0.30, 0.048, 0.070, mats.carbide, s * 0.185, 0.398, -0.005);
     clav.rotation.set(0.04, 0, s * 0.06);
+    clav.userData.bone = cl.userData.bone;
     block(torso, 0.16, 0.09, 0.10, mats.dark, 0, 0.352, 0.02);
     // glenoid socket
     const gl = new THREE.Group();
@@ -448,8 +456,10 @@ export function build_skeleton(cls = {}, renderer = null, tissue = null) {
     torso.add(gl);
     const cup = add(gl, new THREE.CylinderGeometry(0.058, 0.050, 0.045, 12), mats.carbide);
     cup.rotation.z = Math.PI / 2;
+    cup.userData.bone = cl.userData.bone;
     const rim = add(gl, new THREE.TorusGeometry(0.056, 0.011, 6, 14), mats.steel, s * 0.022, 0, 0);
     rim.rotation.y = Math.PI / 2;
+    rim.userData.bone = cl.userData.bone;
   }
 
   // ---- pelvis: two hip bones, sacrum, coccyx -------------------------------

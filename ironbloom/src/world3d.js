@@ -671,7 +671,13 @@ export class World3D {
       const arm = p.arms[i];
       const A = S.arms[i];
       const side = i === 0 ? -1 : 1;
-      const sh = { x: p.chest.x + side * 0.335, y: p.chest.y + 0.26 };
+      // The shoulder is the glenoid cup's own position, not a guess in front of
+      // the chest: the cup is the clavicle's outer end, at local x 0.525 and
+      // y 0.405 in the 1.5-scaled torso, and the arm hangs by it. Placed at
+      // chest + (0.335, 0.26) the arm stood 0.6 in front of and 0.4 above the
+      // cup, so the arm's mesh never met the body.
+      const sh = { x: p.chest.x - 0.067, y: p.chest.y + 0.25 };
+      const az = side * 0.68;
       let dx = arm.tip.x - sh.x, dy = arm.tip.y - sh.y;
       const L2 = Math.hypot(dx, dy) || 1;
       dx /= L2;
@@ -690,16 +696,16 @@ export class World3D {
       const UPPER = 0.40, FORE = 0.36;
       const elbow = { x: sh.x + dx * UPPER - dy * 0.035 * side, y: sh.y + dy * UPPER + dx * 0.035 * side };
       const wrist = { x: elbow.x + dx * FORE, y: elbow.y + dy * FORE };
-      this.bone_to(A.upper, sh, elbow, z, f.facing);
-      this.bone_to(A.fore, elbow, wrist, z, f.facing);
+      this.bone_to(A.upper, sh, elbow, az, f.facing);
+      this.bone_to(A.fore, elbow, wrist, az, f.facing);
       // the hand is a bone like the rest: 0..1 with fingertips past the end. Its
       // fingers run on +y and its palm on +z, so its front is the midline: the
       // palm faces the body, and the back of the hand faces out.
-      this.bone_to(A.hand, wrist, { x: wrist.x + dx * 0.21, y: wrist.y + dy * 0.21 }, z,
-        new THREE.Vector3(0, 0, z > 0 ? -1 : 1));
-      A.shoulder.position.copy(W(sh, z));
-      A.elbow.position.copy(W(elbow, z));
-      A.wrist.position.copy(W(wrist, z));
+      this.bone_to(A.hand, wrist, { x: wrist.x + dx * 0.21, y: wrist.y + dy * 0.21 }, az,
+        new THREE.Vector3(0, 0, az > 0 ? -1 : 1));
+      A.shoulder.position.copy(W(sh, az));
+      A.elbow.position.copy(W(elbow, az));
+      A.wrist.position.copy(W(wrist, az));
       armJ.push({ sh, elbow, wrist });
     }
 
