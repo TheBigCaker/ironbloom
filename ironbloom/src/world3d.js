@@ -116,9 +116,11 @@ export class World3D {
     this.scene.environment = env_texture();
     this.scene.environmentIntensity = 0.55;
 
+    // Aimed low enough that the soles clear the bottom HUD band: the frame is
+    // 3.9 m tall, and a head-high aim put its feet behind the weapon row.
     this.camera = new THREE.PerspectiveCamera(36, 16 / 9, 0.1, 140);
-    this.camera.position.set(0, 2.75, 11.7);
-    this.camera.lookAt(0, 2.55, 0);
+    this.camera.position.set(0, 2.35, 11.7);
+    this.camera.lookAt(0, 1.55, 0);
 
     this.hemi = new THREE.HemisphereLight(0xa8c2dc, 0x1b222a, 1.25);
     this.scene.add(this.hemi);
@@ -655,7 +657,12 @@ export class World3D {
     const knee = { x: stance.knee.x, y: stance.knee.y };
     const foot = { x: stance.foot.x, y: stance.foot.y };
     const hip = { x: p.hips.x, y: p.hips.y };
-    const ankle = { x: foot.x, y: foot.y + 0.055 };
+    // The foot is built to hang from its ankle: its own sole sits 0.079 body
+    // units below the joint. Placed on the contact point, the whole foot sank
+    // under the floor and only the ankle dome showed. The joint goes that far
+    // above the sole, and the shin ends on it.
+    const FOOT_HANG = 0.079;
+    const ankle = { x: foot.x, y: foot.y + FOOT_HANG };
 
     // The shoulder is the glenoid cup itself, read after the torso is placed:
     // the arm hangs by the cup's own numbers, not a copy of them that can drift.
@@ -716,7 +723,7 @@ export class World3D {
       L.knee.position.copy(W(knee, z));
       face(L.knee);                      // the patella sits on the front of the joint
       L.ankle.position.copy(W(ankle, z));
-      L.foot.position.set((foot.x - this.root_x) * VIS, foot.y * VIS, z);
+      L.foot.position.set((foot.x - this.root_x) * VIS, ankle.y * VIS, z);
       // the foot is authored toes-forward on +z: turn it to the way the body faces
       face(L.foot);
 
@@ -1214,8 +1221,8 @@ export class World3D {
 
     const mid = camx * VIS;
     if (!this.cam_lock) {
-      this.camera.position.set(mid, 2.75, 11.7);
-      this.camera.lookAt(mid, 2.55, 0);
+      this.camera.position.set(mid, 2.35, 11.7);
+      this.camera.lookAt(mid, 1.55, 0);
     }
     this.pick_pauldron_lod();
     this.renderer.render(this.scene, this.camera);
