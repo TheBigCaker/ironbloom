@@ -203,8 +203,8 @@ export function pose_kit(w, rig, f, p) {
     seg(S.forearm[i], J.elbow, J.wrist, 0.30, side, z, rx);
     put(S.hand[i], J.wrist.x, J.wrist.y, z);
 
-    // the thigh socket rides on the hip bone, so its offset is the hip's own width
-    seg(S.thigh[i], { x: p.hips.x + side * 0.11 * hip.w, y: p.hips.y }, leg.knee, 0.36, side, z, rx);
+    // the thigh socket rides on the hip bone, on the pair's one forward position
+    seg(S.thigh[i], { x: p.hips.x, y: p.hips.y }, leg.knee, 0.36, side, z, rx);
     seg(S.shin[i], leg.knee, leg.foot, 0.32, side, z, rx);
     put(S.foot[i], leg.foot.x + f.facing * 0.03, leg.foot.y + 0.02, z);
   }

@@ -599,8 +599,8 @@ export class World3D {
     mesh.visible = true;
   }
 
-  pose_endoframe(f, rig) {
-    const p = f.parts;
+  pose_endoframe(f, rig, parts) {
+    const p = parts || f.parts;
     if (!p || !rig.skel) return;
     const S = rig.skel.parts;
     const near = DEPTH;
@@ -643,40 +643,28 @@ export class World3D {
     this.bone_to(S.neck, { x: p.chest.x, y: p.chest.y + 0.21 }, { x: p.head.x, y: p.head.y + 0.01 }, 0,
       f.facing);
 
-    for (let i = 0; i < 2; i++) {
-      const z = i === 0 ? far : near;
-      const leg = p.legs[i];
-      const L = S.legs[i];
-      // the femur hangs from the acetabulum: a wider female pelvis puts the hip
-      // joints further apart, which is what gives her the Q-angle instead of a
-      // male stance with different armour on it
-      const hipw = (rig.skel.hip && rig.skel.hip.w) || 1;
-      const hip = { x: p.hips.x + (i === 0 ? -1 : 1) * 0.11 * hipw, y: p.hips.y };
-      const ankle = { x: leg.foot.x, y: leg.foot.y + 0.055 };
-      legJ.push({ hip, knee: leg.knee, ankle, foot: leg.foot });
-      // the femur's bow and the tibia's crest are anterior, so the bone frame is
-      // told which way the body faces
-      this.bone_to(L.thigh, hip, leg.knee, z, f.facing);
-      this.bone_to(L.shin, leg.knee, ankle, z, f.facing);
-      L.knee.position.copy(W(leg.knee, z));
-      face(L.knee);                      // the patella sits on the front of the joint
-      L.ankle.position.copy(W(ankle, z));
-      L.foot.position.set((leg.foot.x - this.root_x) * VIS, leg.foot.y * VIS, z);
-      // the foot is authored toes-forward on +z: turn it to the way the body faces
-      face(L.foot);
+    // A PAIR IS ONE POSE. The frame is one body, so the two members of a pair
+    // differ only in depth: one forward position, one height, one on each side of
+    // the body's plane. The simulation is planar — its two legs and two arms sit
+    // at different x, one ahead of the other — so read straight into the frame
+    // each pair came in as a forward stagger and the pair stood as two bodies
+    // beside each other. The stance is settled here once: both legs stand on the
+    // foot that is down, and both arms hang from one shoulder on one aim, so
+    // every pair mirrors in the world and not just in the frame's own plane.
+    const stance = p.legs[0].foot.y <= p.legs[1].foot.y ? p.legs[0] : p.legs[1];
+    const knee = { x: stance.knee.x, y: stance.knee.y };
+    const foot = { x: stance.foot.x, y: stance.foot.y };
+    const hip = { x: p.hips.x, y: p.hips.y };
+    const ankle = { x: foot.x, y: foot.y + 0.055 };
 
-      // The chassis arm reaches along the weapon tip; a skeleton cannot, because a
-      // femur-length forearm is not an arm. The frame keeps human proportions and
-      // only uses the tip for direction.
-      const arm = p.arms[i];
-      const A = S.arms[i];
-      const side = i === 0 ? -1 : 1;
-      // The shoulder is the glenoid cup itself, read after the torso is placed:
-      // the arm hangs by the cup's own numbers, not a copy of them that can
-      // drift. Placed at chest + (0.335, 0.26) the arm stood 0.6 in front of and
-      // 0.4 above the cup, so the arm's mesh never met the body.
-      S.torso.updateMatrixWorld(true);
-      rig.group.updateMatrixWorld(true);
+    // The shoulder is the glenoid cup itself, read after the torso is placed:
+    // the arm hangs by the cup's own numbers, not a copy of them that can drift.
+    // Placed at chest + (0.335, 0.26) the arm stood 0.6 in front of and 0.4 above
+    // the cup, so the arm's mesh never met the body. Both cups are settled onto
+    // one forward position and one height, so the pair is a mirror.
+    S.torso.updateMatrixWorld(true);
+    rig.group.updateMatrixWorld(true);
+    const cups = [0, 1].map((i) => {
       const cup = new THREE.Vector3();
       // The girdle loop runs s = -1 then +1, and the yaw turns local x onto the
       // world z, so the arm on side -1 hangs by the second cup.
@@ -684,8 +672,19 @@ export class World3D {
       // The arm's mesh is a child of the rig, so the cup goes into the rig's own
       // space: the same space W() writes the arm's joints in.
       rig.group.worldToLocal(cup);
-      const sh = { x: cup.x / VIS + this.root_x, y: cup.y / VIS };
-      const az = cup.z;
+      return cup;
+    });
+    const sh = {
+      x: (cups[0].x + cups[1].x) / 2 / VIS + this.root_x,
+      y: (cups[0].y + cups[1].y) / 2 / VIS,
+    };
+    const az = (Math.abs(cups[0].z) + Math.abs(cups[1].z)) / 2;
+    // The chassis arm reaches along the weapon tip; a skeleton cannot, because a
+    // femur-length forearm is not an arm. The frame keeps human proportions and
+    // only uses the tip for direction. One aim is taken for the pair — the mean
+    // of the two hands' — so both arms hang the same way and the pair mirrors.
+    const aims = [0, 1].map((i) => {
+      const arm = p.arms[i];
       let dx = arm.tip.x - sh.x, dy = arm.tip.y - sh.y;
       const L2 = Math.hypot(dx, dy) || 1;
       dx /= L2;
@@ -694,26 +693,46 @@ export class World3D {
       // whole arm out like a signpost. Blend toward a hanging arm as it goes out
       // of reach, so the frame keeps human proportions and only leans at the cut.
       const aim = Math.min(1, L2 / 1.45);
-      const hx = side * 0.30, hy = -0.96;
+      const hx = (i === 0 ? -1 : 1) * 0.30, hy = -0.96;
       const hl = Math.hypot(hx, hy) || 1;
-      dx = dx * aim + (hx / hl) * (1 - aim);
-      dy = dy * aim + (hy / hl) * (1 - aim);
-      const dl = Math.hypot(dx, dy) || 1;
-      dx /= dl;
-      dy /= dl;
-      const UPPER = 0.40, FORE = 0.36;
-      const elbow = { x: sh.x + dx * UPPER - dy * 0.035 * side, y: sh.y + dy * UPPER + dx * 0.035 * side };
-      const wrist = { x: elbow.x + dx * FORE, y: elbow.y + dy * FORE };
-      this.bone_to(A.upper, sh, elbow, az, f.facing);
-      this.bone_to(A.fore, elbow, wrist, az, f.facing);
+      return { dx: dx * aim + (hx / hl) * (1 - aim), dy: dy * aim + (hy / hl) * (1 - aim) };
+    });
+    let dx = (aims[0].dx + aims[1].dx) / 2, dy = (aims[0].dy + aims[1].dy) / 2;
+    const dl = Math.hypot(dx, dy) || 1;
+    dx /= dl;
+    dy /= dl;
+    const UPPER = 0.40, FORE = 0.36;
+    const elbow = { x: sh.x + dx * UPPER - dy * 0.035, y: sh.y + dy * UPPER + dx * 0.035 };
+    const wrist = { x: elbow.x + dx * FORE, y: elbow.y + dy * FORE };
+
+    for (let i = 0; i < 2; i++) {
+      const z = i === 0 ? far : near;
+      const L = S.legs[i];
+      legJ.push({ hip, knee, ankle, foot });
+      // the femur's bow and the tibia's crest are anterior, so the bone frame is
+      // told which way the body faces
+      this.bone_to(L.thigh, hip, knee, z, f.facing);
+      this.bone_to(L.shin, knee, ankle, z, f.facing);
+      L.knee.position.copy(W(knee, z));
+      face(L.knee);                      // the patella sits on the front of the joint
+      L.ankle.position.copy(W(ankle, z));
+      L.foot.position.set((foot.x - this.root_x) * VIS, foot.y * VIS, z);
+      // the foot is authored toes-forward on +z: turn it to the way the body faces
+      face(L.foot);
+
+      const A = S.arms[i];
+      // this side's own cup depth, at the pair's one magnitude
+      const azc = cups[i].z < 0 ? -az : az;
+      this.bone_to(A.upper, sh, elbow, azc, f.facing);
+      this.bone_to(A.fore, elbow, wrist, azc, f.facing);
       // the hand is a bone like the rest: 0..1 with fingertips past the end. Its
       // fingers run on +y and its palm on +z, so its front is the midline: the
       // palm faces the body, and the back of the hand faces out.
-      this.bone_to(A.hand, wrist, { x: wrist.x + dx * 0.21, y: wrist.y + dy * 0.21 }, az,
-        new THREE.Vector3(0, 0, az > 0 ? -1 : 1));
-      A.shoulder.position.copy(W(sh, az));
-      A.elbow.position.copy(W(elbow, az));
-      A.wrist.position.copy(W(wrist, az));
+      this.bone_to(A.hand, wrist, { x: wrist.x + dx * 0.21, y: wrist.y + dy * 0.21 }, azc,
+        new THREE.Vector3(0, 0, azc > 0 ? -1 : 1));
+      A.shoulder.position.copy(W(sh, azc));
+      A.elbow.position.copy(W(elbow, azc));
+      A.wrist.position.copy(W(wrist, azc));
       armJ.push({ sh, elbow, wrist });
     }
 
@@ -777,8 +796,21 @@ export class World3D {
     pose_muscle_layer(rig.muscles, J, { root_x: this.root_x, VIS, depth: DEPTH });
   }
 
+  // A pair of legs is one stance. The simulation is planar, so its two feet sit
+  // at different x — one ahead of the other — and read into the frame that is a
+  // forward stagger, not a stance. Both legs stand on the foot that is down, at
+  // one forward position and one height, so the pair mirrors and the armature,
+  // the plates and the bones all hang from the same joints.
+  mirror_legs(p) {
+    const legs = p.legs;
+    const stand = legs[0].foot.y <= legs[1].foot.y ? legs[0] : legs[1];
+    const leg = { knee: { x: stand.knee.x, y: stand.knee.y },
+      foot: { x: stand.foot.x, y: stand.foot.y } };
+    return { ...p, legs: [leg, leg] };
+  }
+
   pose_mech(f, rig) {
-    const p = f.parts;
+    const p = f.parts && this.mirror_legs(f.parts);
     if (!p) return;
     this.root_x = f.x;
     // a roll is a tumble over the feet, not a slide: the chassis turns end over end
@@ -840,7 +872,7 @@ export class World3D {
     for (let i = 0; i < 2; i++) {
       const leg = p.legs[i];
       const z = i === 0 ? far : near;
-      const hip = { x: p.hips.x + (i === 0 ? -0.11 : 0.11), y: p.hips.y };
+      const hip = { x: p.hips.x, y: p.hips.y };
       const L = rig.legs[i];
       this.seg(L.thigh, hip, leg.knee, 0.07 * VIS, z);
       this.plate(L.thigh_armor, hip, leg.knee, 0.15 * VIS, 0.17 * VIS, z, 0.7);
@@ -871,7 +903,7 @@ export class World3D {
       }
     }
     // the frame under the armour, posed from the same joints the sim solved
-    if (rig.skel) this.pose_endoframe(f, rig);
+    if (rig.skel) this.pose_endoframe(f, rig, p);
 
     // forged armour sits on the joints, not beside them
     if (rig.kit) pose_kit(this, rig, f, p);
