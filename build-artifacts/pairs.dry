@@ -1,0 +1,535 @@
+/* pairs.dry -- the numbers for each limb pair in a dumped frame.
+ *
+ * Reads the point cloud the game dumps and the member table build_bones writes,
+ * the same two files build-artifacts/pairs.py read, and prints the same table:
+ * the body's midline fitted from the frame's own core, then each pair read
+ * against that plane -- height, distance to the plane, position along the body's
+ * forward axis, and the mirror error.
+ *
+ *   drygon build-artifacts/pairs.dry -o /tmp/pairs.elf
+ *   /tmp/pairs.elf <cloud.bin> <members.json> <name> [class]
+ *
+ * <cloud.bin> is the dump (int32 n, then n xyz, n rgb, n radii, all float32);
+ * its bone sidecar is <cloud>.bone.bin (n int32). <members.json> is one run of
+ * build_bones.py --out. No Python measures anything here.
+ *
+ * The members are held in flat arrays, not a struct: this compiler mis-sizes a
+ * struct and a heap pointer to one faults (proved with a three-line program).
+ */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+
+#define MAXM 400
+#define CELL 0.05
+#define GRID 20          /* 1 << GRID slots in the cell hash */
+
+/* ---- the members, flat --------------------------------------------------- */
+
+enum { G_NONE, G_TORSO, G_PELVIS, G_NECK, G_HEAD, G_UPPER, G_FORE, G_HAND,
+       G_THIGH, G_SHIN, G_FOOT, G_KNEE };
+
+static const char *GNAME[] = { "", "torso", "pelvis", "neck", "head", "upper",
+  "fore", "hand", "thigh", "shin", "foot", "knee" };
+static const char *ANAME[] = { "None", "head", "tail" };
+
+static int nmem = 0;
+static int mid_[MAXM], mpar[MAXM], mgrp[MAXM], matt[MAXM];
+static double mh[MAXM * 3], mt[MAXM * 3], mc[MAXM * 3], mlen[MAXM], mth[MAXM];
+
+static double *H(int i) { return &mh[i * 3]; }
+static double *T(int i) { return &mt[i * 3]; }
+static double *C(int i) { return &mc[i * 3]; }
+
+static double N[3], DD, F[3];   /* midline normal, plane offset, forward axis */
+
+static int group_code(const char *s) {
+  int i;
+  for (i = 1; i <= G_KNEE; i++) if (!strcmp(s, GNAME[i])) return i;
+  return G_NONE;
+}
+
+/* ---- small text helpers -------------------------------------------------- */
+
+static char *skip_ws(char *p) {
+  while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') p++;
+  return p;
+}
+
+static char *rd_str(char *p, char *out, int cap) {
+  int k = 0;
+  if (*p == '"') p++;
+  while (*p && *p != '"') {
+    if (*p == '\\' && p[1]) p++;
+    if (k < cap - 1) out[k++] = *p;
+    p++;
+  }
+  out[k] = 0;
+  if (*p == '"') p++;
+  return p;
+}
+
+static char *rd_num(char *p, double *v) {
+  int neg = 0;
+  double x = 0.0, fr = 0.0, p10 = 1.0;
+  p = skip_ws(p);
+  if (*p == '-') { neg = 1; p++; }
+  else if (*p == '+') p++;
+  while (*p >= '0' && *p <= '9') { x = x * 10.0 + (*p - '0'); p++; }
+  if (*p == '.') {
+    p++;
+    while (*p >= '0' && *p <= '9') { fr = fr * 10.0 + (*p - '0'); p10 *= 10.0; p++; }
+  }
+  x += fr / p10;
+  if (*p == 'e' || *p == 'E') {
+    int es = 1, e = 0;
+    double m = 1.0;
+    int i;
+    p++;
+    if (*p == '-') { es = -1; p++; }
+    else if (*p == '+') p++;
+    while (*p >= '0' && *p <= '9') { e = e * 10 + (*p - '0'); p++; }
+    for (i = 0; i < e; i++) m *= 10.0;
+    x = es > 0 ? x * m : x / m;
+  }
+  *v = neg ? -x : x;
+  return p;
+}
+
+static char *skip_val(char *p) {
+  p = skip_ws(p);
+  if (*p == '"') { p++; while (*p && *p != '"') { if (*p == '\\' && p[1]) p++; p++; } if (*p) p++; return p; }
+  if (*p == '[' || *p == '{') {
+    int depth = 0;
+    while (*p) {
+      if (*p == '"') { p++; while (*p && *p != '"') { if (*p == '\\' && p[1]) p++; p++; } if (*p) p++; continue; }
+      if (*p == '[' || *p == '{') depth++;
+      else if (*p == ']' || *p == '}') { depth--; if (depth == 0) { p++; return p; } }
+      p++;
+    }
+    return p;
+  }
+  while (*p && *p != ',' && *p != '}' && *p != ']') p++;
+  return p;
+}
+
+static char *rd_vec(char *p, double *v) {
+  int k = 0;
+  p = skip_ws(p);
+  if (*p != '[') return skip_val(p);
+  p++;
+  while (*p && *p != ']') {
+    p = skip_ws(p);
+    if (*p == ',') { p++; continue; }
+    if (*p == ']') break;
+    if (k < 3) { p = rd_num(p, &v[k]); k++; }
+    else p = skip_val(p);
+  }
+  if (*p == ']') p++;
+  return p;
+}
+
+static void read_members(const char *path) {
+  FILE *f = fopen(path, "rb");
+  long sz;
+  char *s, *p;
+  if (!f) { printf("pairs: cannot open %s\n", path); exit(1); }
+  fseek(f, 0, SEEK_END);
+  sz = ftell(f);
+  fseek(f, 0, SEEK_SET);
+  s = (char *)malloc((size_t)sz + 1);
+  if (!s) { printf("pairs: out of memory reading %s\n", path); exit(1); }
+  if (fread(s, 1, (size_t)sz, f) != (size_t)sz) { printf("pairs: short read on %s\n", path); exit(1); }
+  s[sz] = 0;
+  fclose(f);
+  p = strstr(s, "\"members\"");
+  if (!p) { printf("pairs: no members in %s\n", path); exit(1); }
+  p = strchr(p, '[');
+  if (!p) { printf("pairs: no member list in %s\n", path); exit(1); }
+  p++;
+  for (;;) {
+    p = skip_ws(p);
+    if (!*p || *p == ']') break;
+    if (*p == ',') { p++; continue; }
+    if (*p != '{') { p++; continue; }
+    p++;
+    if (nmem < MAXM) {
+      int i = nmem;
+      char group[24], attach[16];
+      double d;
+      double *hh, *tt, *cc;
+      group[0] = 0;
+      attach[0] = 0;
+      hh = &mh[i * 3];
+      tt = &mt[i * 3];
+      cc = &mc[i * 3];
+      hh[0] = 0.0; hh[1] = 0.0; hh[2] = 0.0;
+      tt[0] = 0.0; tt[1] = 0.0; tt[2] = 0.0;
+      cc[0] = 0.0; cc[1] = 0.0; cc[2] = 0.0;
+      mid_[i] = 0;
+      mpar[i] = 0;
+      mlen[i] = 0.0;
+      mth[i] = 0.0;
+      for (;;) {
+        char key[64];
+        p = skip_ws(p);
+        if (!*p || *p == '}') { if (*p) p++; break; }
+        if (*p == ',') { p++; continue; }
+        if (*p != '"') { p++; continue; }
+        p = rd_str(p, key, (int)sizeof key);
+        p = skip_ws(p);
+        if (*p == ':') p++;
+        p = skip_ws(p);
+        if (!strcmp(key, "id")) { p = rd_num(p, &d); mid_[i] = (int)d; }
+        else if (!strcmp(key, "parent")) {
+          if (*p == 'n') { p = skip_val(p); mpar[i] = 0; }
+          else { p = rd_num(p, &d); mpar[i] = (int)d; }
+        }
+        else if (!strcmp(key, "group")) { p = rd_str(p, group, (int)sizeof group); mgrp[i] = group_code(group); }
+        else if (!strcmp(key, "attach")) {
+          if (*p == 'n') { p = skip_val(p); matt[i] = 0; }
+          else { p = rd_str(p, attach, (int)sizeof attach); matt[i] = !strcmp(attach, "head") ? 1 : 2; }
+        }
+        else if (!strcmp(key, "centroid")) p = rd_vec(p, cc);
+        else if (!strcmp(key, "head")) p = rd_vec(p, hh);
+        else if (!strcmp(key, "tail")) p = rd_vec(p, tt);
+        else if (!strcmp(key, "length")) p = rd_num(p, &mlen[i]);
+        else if (!strcmp(key, "thickness")) p = rd_num(p, &mth[i]);
+        else p = skip_val(p);
+      }
+      nmem++;
+    }
+  }
+  free(s);
+}
+
+/* ---- the dumped cloud ---------------------------------------------------- */
+
+static int npt = 0;
+static double *px, *py, *pz;
+static int *bid;
+
+static void read_cloud(const char *path) {
+  FILE *f = fopen(path, "rb");
+  char bpath[512];
+  int n, i;
+  float *flat;
+  if (!f) { printf("pairs: cannot open %s\n", path); exit(1); }
+  if (fread(&n, 4, 1, f) != 1) { printf("pairs: %s holds no count\n", path); exit(1); }
+  flat = (float *)malloc((size_t)n * 7 * sizeof(float));
+  if (!flat) { printf("pairs: out of memory on %s\n", path); exit(1); }
+  if (fread(flat, sizeof(float), (size_t)n * 7, f) != (size_t)n * 7) { printf("pairs: short read on %s\n", path); exit(1); }
+  fclose(f);
+  npt = n;
+  px = (double *)malloc((size_t)n * sizeof(double));
+  py = (double *)malloc((size_t)n * sizeof(double));
+  pz = (double *)malloc((size_t)n * sizeof(double));
+  bid = (int *)malloc((size_t)n * sizeof(int));
+  if (!px || !py || !pz || !bid) { printf("pairs: out of memory\n"); exit(1); }
+  for (i = 0; i < n; i++) {
+    px[i] = flat[3 * i];
+    py[i] = flat[3 * i + 1];
+    pz[i] = flat[3 * i + 2];
+  }
+  free(flat);
+  strcpy(bpath, path);
+  if (strlen(bpath) > 4 && !strcmp(bpath + strlen(bpath) - 4, ".bin")) bpath[strlen(bpath) - 4] = 0;
+  strcat(bpath, ".bone.bin");
+  f = fopen(bpath, "rb");
+  if (!f) { printf("pairs: cannot open %s\n", bpath); exit(1); }
+  if (fread(bid, sizeof(int), (size_t)n, f) != (size_t)n) { printf("pairs: short read on %s\n", bpath); exit(1); }
+  fclose(f);
+}
+
+/* ---- the midline --------------------------------------------------------- */
+
+static int by_id(int id) {
+  int i;
+  for (i = 0; i < nmem; i++) if (mid_[i] == id) return i;
+  return -1;
+}
+
+static int is_core(int g) { return g == G_TORSO || g == G_PELVIS || g == G_NECK || g == G_HEAD; }
+
+static void sortd(double *v, int n) {
+  int i, j;
+  for (i = 1; i < n; i++) {
+    double x = v[i];
+    for (j = i - 1; j >= 0 && v[j] > x; j--) v[j + 1] = v[j];
+    v[j + 1] = x;
+  }
+}
+
+static int *gh = NULL, *gn = NULL;
+
+static unsigned hash3(int i, int j, int k) {
+  unsigned h = ((unsigned)i * 73856093u) ^ ((unsigned)j * 19349663u) ^ ((unsigned)k * 83492791u);
+  return h & ((1u << GRID) - 1u);
+}
+
+/* the core points mirrored in the plane: the median and the mean distance from
+   each to the nearest core point, for one offset of the plane */
+static void fit_err(double *cx, double *cy, double *cz, int nc, int *ci, int *cj, int *ck,
+                    double off, double *med, double *mean) {
+  double d = DD + off;
+  double *ds = (double *)malloc((size_t)nc * sizeof(double));
+  int t, i, j, k;
+  if (!ds) { printf("pairs: out of memory\n"); exit(1); }
+  for (t = 0; t < nc; t++) {
+    double s = N[0] * cx[t] + N[1] * cy[t] + N[2] * cz[t] - d;
+    double qx = cx[t] - 2.0 * s * N[0], qy = cy[t] - 2.0 * s * N[1], qz = cz[t] - 2.0 * s * N[2];
+    double best = 9.0;
+    int qi = (int)floor(qx / CELL), qj = (int)floor(qy / CELL), qk = (int)floor(qz / CELL);
+    for (i = qi - 2; i <= qi + 2; i++) {
+      for (j = qj - 2; j <= qj + 2; j++) {
+        for (k = qk - 2; k <= qk + 2; k++) {
+          unsigned slot = hash3(i, j, k);
+          int u = gh[slot];
+          while (u) {
+            int p = u - 1;
+            u = gn[p];
+            if (ci[p] != i || cj[p] != j || ck[p] != k) continue;
+            {
+              double dx = qx - cx[p], dy = qy - cy[p], dz = qz - cz[p];
+              double dd = sqrt(dx * dx + dy * dy + dz * dz);
+              if (dd < best) best = dd;
+            }
+          }
+        }
+      }
+    }
+    ds[t] = best;
+  }
+  sortd(ds, nc);
+  *med = ds[nc / 2];
+  {
+    double sum = 0.0;
+    for (t = 0; t < nc; t++) sum += ds[t];
+    *mean = sum / nc;
+  }
+  free(ds);
+}
+
+/* ---- the pair table ------------------------------------------------------ */
+
+static double sd(const double *p) { return N[0] * p[0] + N[1] * p[1] + N[2] * p[2] - DD; }
+static double fw(const double *p) { return F[0] * p[0] + F[1] * p[1] + F[2] * p[2]; }
+
+static void mir(const double *p, double *out) {
+  double s = sd(p);
+  int k;
+  for (k = 0; k < 3; k++) out[k] = p[k] - 2.0 * s * N[k];
+}
+
+static const double *pick(int i, const char *pt) {
+  if (!strcmp(pt, "head")) return H(i);
+  if (!strcmp(pt, "tail")) return T(i);
+  return C(i);
+}
+
+static void show(const char *tag, int i, const char *pt) {
+  const double *p = pick(i, pt);
+  printf("  %-6s bone %3d %-5s %-4s (%.4f, %.4f, %.4f)  y %.4f  lateral %+0.4f  forward %+0.4f  len %.4f thick %.4f\n",
+         tag, mid_[i], GNAME[mgrp[i]], pt, p[0], p[1], p[2], p[1], sd(p), fw(p), mlen[i], mth[i]);
+}
+
+static double merr(const double *a, const double *c) {
+  double m[3];
+  mir(a, m);
+  return sqrt((m[0] - c[0]) * (m[0] - c[0]) + (m[1] - c[1]) * (m[1] - c[1]) + (m[2] - c[2]) * (m[2] - c[2]));
+}
+
+static void pair(const char *tag, int L, int R, const char *pt) {
+  const double *a = pick(L, pt), *c = pick(R, pt);
+  printf("  %-6s dy %.4f   |lat L|-|lat R| %.4f   forward offset %.4f   mirror error %.4f\n",
+         tag, fabs(a[1] - c[1]), fabs(fabs(sd(a)) - fabs(sd(c))), fabs(fw(a) - fw(c)), merr(a, c));
+}
+
+static double avg3(int *idx, int n, int k, int tail) {
+  double s = 0.0;
+  int i;
+  for (i = 0; i < n; i++) s += tail ? mt[idx[i] * 3 + k] : mc[idx[i] * 3 + k];
+  return s / n;
+}
+
+/* ---- one fighter --------------------------------------------------------- */
+
+static void run(const char *cloud, const char *json, const char *name, const char *cls) {
+  int i, nc = 0, nup = 0, nth = 0, nkn = 0;
+  int up[2], th[2], kn[2];
+  double ax[3], midp[3], off = 0.0, best = 0.0, p50 = 0.0, mn = 0.0;
+  double *cx, *cy, *cz;
+  int *ci, *cj, *ck;
+  int left = -1, right = -1, lh = -1, rh = -1;
+
+  read_members(json);
+  read_cloud(cloud);
+  for (i = 0; i < nmem; i++) {
+    if (mgrp[i] == G_UPPER && nup < 2) up[nup++] = i;
+  }
+  if (nup < 2) { printf("pairs: fewer than two upper arms in %s\n", json); exit(1); }
+  if (mid_[up[0]] > mid_[up[1]]) { int t = up[0]; up[0] = up[1]; up[1] = t; }
+  for (i = 0; i < 3; i++) {
+    ax[i] = mh[up[1] * 3 + i] - mh[up[0] * 3 + i];
+    midp[i] = (mh[up[0] * 3 + i] + mh[up[1] * 3 + i]) / 2.0;
+  }
+  {
+    double l = sqrt(ax[0] * ax[0] + ax[1] * ax[1] + ax[2] * ax[2]);
+    if (l < 1e-9) { printf("pairs: the two shoulder mounts are one point\n"); exit(1); }
+    for (i = 0; i < 3; i++) N[i] = ax[i] / l;
+  }
+  DD = N[0] * midp[0] + N[1] * midp[1] + N[2] * midp[2];
+  F[0] = -N[2]; F[1] = 0.0; F[2] = N[0];
+
+  cx = (double *)malloc((size_t)npt * sizeof(double));
+  cy = (double *)malloc((size_t)npt * sizeof(double));
+  cz = (double *)malloc((size_t)npt * sizeof(double));
+  ci = (int *)malloc((size_t)npt * sizeof(int));
+  cj = (int *)malloc((size_t)npt * sizeof(int));
+  ck = (int *)malloc((size_t)npt * sizeof(int));
+  gh = (int *)calloc((size_t)1 << GRID, sizeof(int));
+  gn = (int *)calloc((size_t)npt, sizeof(int));
+  if (!cx || !cy || !cz || !ci || !cj || !ck || !gh || !gn) { printf("pairs: out of memory\n"); exit(1); }
+  for (i = 0; i < npt; i++) {
+    int m = by_id(bid[i]);
+    if (m < 0 || !is_core(mgrp[m])) continue;
+    cx[nc] = px[i]; cy[nc] = py[i]; cz[nc] = pz[i];
+    ci[nc] = (int)floor(px[i] / CELL);
+    cj[nc] = (int)floor(py[i] / CELL);
+    ck[nc] = (int)floor(pz[i] / CELL);
+    {
+      unsigned slot = hash3(ci[nc], cj[nc], ck[nc]);
+      gn[nc] = gh[slot];
+      gh[slot] = nc + 1;
+    }
+    nc++;
+  }
+  for (i = 0; i < 11; i++) {
+    double o = (i - 5) * 0.01, med, mean;
+    fit_err(cx, cy, cz, nc, ci, cj, ck, o, &med, &mean);
+    if (i == 0 || mean < best) { best = mean; off = o; p50 = med; mn = mean; }
+  }
+  DD += off;
+
+  printf("==============================================================================\n");
+  printf("%s  (%s)\n", name, cls);
+  printf("midline normal [%.4f %.4f %.4f]  offset %.4f from the shoulder plane  core mirror err p50 %.4f mean %.4f\n",
+         N[0], N[1], N[2], off, p50, mn);
+
+  printf("\nshoulders (the upper arm heads, for reference)\n");
+  show("head", up[0], "head");
+  show("head", up[1], "head");
+  pair("shoulder", up[0], up[1], "head");
+
+  printf("\nhips (thigh heads; the hip mounts)\n");
+  for (i = 0; i < nmem; i++) {
+    if (mgrp[i] == G_THIGH && nth < 2) th[nth++] = i;
+  }
+  if (nth == 2 && sd(&mh[th[0] * 3]) > sd(&mh[th[1] * 3])) { int t = th[0]; th[0] = th[1]; th[1] = t; }
+  for (i = 0; i < nth; i++) show("head", th[i], "head");
+  pair("hips", th[0], th[1], "head");
+
+  printf("\nknees (the two knee bars)\n");
+  for (i = 0; i < nmem; i++) {
+    if (mgrp[i] == G_KNEE && nkn < 2) kn[nkn++] = i;
+  }
+  if (nkn == 2 && sd(&mh[kn[0] * 3]) > sd(&mh[kn[1] * 3])) { int t = kn[0]; kn[0] = kn[1]; kn[1] = t; }
+  for (i = 0; i < nkn; i++) {
+    show("head", kn[i], "head");
+    show("tail", kn[i], "tail");
+    printf("     centre y %.4f  lateral %+0.4f  forward %+0.4f  attach %s  parent %d\n",
+           (mh[kn[i] * 3 + 1] + mt[kn[i] * 3 + 1]) / 2.0, sd(&mc[kn[i] * 3]), fw(&mc[kn[i] * 3]),
+           ANAME[matt[kn[i]]], mpar[kn[i]]);
+  }
+  pair("knee head", kn[0], kn[1], "head");
+  pair("knee tail", kn[0], kn[1], "tail");
+  printf("  knee centre dy %.4f  forward offset %.4f\n",
+         fabs(mc[kn[0] * 3 + 1] - mc[kn[1] * 3 + 1]), fabs(fw(&mc[kn[0] * 3]) - fw(&mc[kn[1] * 3])));
+
+  printf("\nfeet (the main foot bone of each side, longest in 'foot')\n");
+  for (i = 0; i < nmem; i++) {
+    if (mgrp[i] != G_FOOT) continue;
+    if (sd(&mc[i * 3]) < 0) { if (left < 0 || mlen[i] > mlen[left]) left = i; }
+    else { if (right < 0 || mlen[i] > mlen[right]) right = i; }
+  }
+  {
+    int nl = 0, nr = 0, *li, *ri, k;
+    double cl[3], cr[3];
+    li = (int *)malloc((size_t)nmem * sizeof(int));
+    ri = (int *)malloc((size_t)nmem * sizeof(int));
+    if (!li || !ri) { printf("pairs: out of memory\n"); exit(1); }
+    for (i = 0; i < nmem; i++) {
+      if (mgrp[i] != G_FOOT) continue;
+      if (sd(&mc[i * 3]) < 0) li[nl++] = i;
+      else ri[nr++] = i;
+    }
+    for (k = 0; k < 3; k++) { cl[k] = avg3(li, nl, k, 0); cr[k] = avg3(ri, nr, k, 0); }
+    show("head", left, "head");
+    show("tail", left, "tail");
+    show("head", right, "head");
+    show("tail", right, "tail");
+    pair("foot", left, right, "head");
+    pair("toe", left, right, "tail");
+    printf("  foot group centroid L (%0.4f, %0.4f, %0.4f)  lateral %+0.4f  forward %+0.4f\n",
+           cl[0], cl[1], cl[2], sd(cl), fw(cl));
+    printf("  foot group centroid R (%0.4f, %0.4f, %0.4f)  lateral %+0.4f  forward %+0.4f\n",
+           cr[0], cr[1], cr[2], sd(cr), fw(cr));
+    printf("  foot groups dy %.4f  |lat| difference %.4f  forward offset %.4f  mirror error %.4f\n",
+           fabs(cl[1] - cr[1]), fabs(fabs(sd(cl)) - fabs(sd(cr))), fabs(fw(cl) - fw(cr)), merr(cl, cr));
+    free(li);
+    free(ri);
+  }
+
+  printf("\nhands (the palm plate of each side, longest in 'hand')\n");
+  for (i = 0; i < nmem; i++) {
+    if (mgrp[i] != G_HAND) continue;
+    if (sd(&mc[i * 3]) < 0) { if (lh < 0 || mlen[i] > mlen[lh]) lh = i; }
+    else { if (rh < 0 || mlen[i] > mlen[rh]) rh = i; }
+  }
+  show("head", lh, "head");
+  show("tail", lh, "tail");
+  show("head", rh, "head");
+  show("tail", rh, "tail");
+  pair("hand", lh, rh, "head");
+  pair("fingers", lh, rh, "tail");
+  {
+    int nl = 0, nr = 0, k, nfl = 0, nfr = 0;
+    int *li = (int *)malloc((size_t)nmem * sizeof(int));
+    int *ri = (int *)malloc((size_t)nmem * sizeof(int));
+    double wl[3], wr[3], cl[3], cr[3];
+    if (!li || !ri) { printf("pairs: out of memory\n"); exit(1); }
+    for (i = 0; i < nmem; i++) {
+      if (mgrp[i] != G_FORE) continue;
+      if (sd(&mc[i * 3]) < 0) li[nl++] = i;
+      else ri[nr++] = i;
+    }
+    for (k = 0; k < 3; k++) { wl[k] = avg3(li, nl, k, 1); wr[k] = avg3(ri, nr, k, 1); }
+    printf("  wrist L  (%0.4f, %0.4f, %0.4f)  y %.4f  lateral %+0.4f  forward %+0.4f  from %d fore tails\n",
+           wl[0], wl[1], wl[2], wl[1], sd(wl), fw(wl), nl);
+    printf("  wrist R  (%0.4f, %0.4f, %0.4f)  y %.4f  lateral %+0.4f  forward %+0.4f  from %d fore tails\n",
+           wr[0], wr[1], wr[2], wr[1], sd(wr), fw(wr), nr);
+    printf("  wrists dy %.4f  |lat| difference %.4f  forward offset %.4f  mirror error %.4f\n",
+           fabs(wl[1] - wr[1]), fabs(fabs(sd(wl)) - fabs(sd(wr))), fabs(fw(wl) - fw(wr)), merr(wl, wr));
+    nl = nr = 0;
+    for (i = 0; i < nmem; i++) {
+      if (mgrp[i] != G_HAND) continue;
+      if (sd(&mc[i * 3]) < 0) li[nl++] = i;
+      else ri[nr++] = i;
+    }
+    for (k = 0; k < 3; k++) { cl[k] = avg3(li, nl, k, 0); cr[k] = avg3(ri, nr, k, 0); }
+    printf("  hand groups dy %.4f  |lat| difference %.4f  forward offset %.4f  mirror error %.4f\n",
+           fabs(cl[1] - cr[1]), fabs(fabs(sd(cl)) - fabs(sd(cr))), fabs(fw(cl) - fw(cr)), merr(cl, cr));
+    free(li);
+    free(ri);
+  }
+}
+
+int main(int argc, char **argv) {
+  if (argc < 4) {
+    printf("usage: pairs <cloud.bin> <members.json> <name> [class]\n");
+    return 2;
+  }
+  run(argv[1], argv[2], argv[3], argc > 4 ? argv[4] : argv[3]);
+  return 0;
+}
