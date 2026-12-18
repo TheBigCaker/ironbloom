@@ -1,0 +1,50 @@
+direct_compiler: expected kind=10 got kind=50 text='' line=15134 pos=632550 snip=s.c_ubyte) * (long long)(8))})});|            g.Data1 = int.from_bytes(bytes(dry
+direct_compiler: expected kind=10 got kind=50 text='' line=15135 pos=632629 snip=ygon_substr(b, 0, 4)), "little");|            g.Data2 = int.from_bytes(bytes(dry
+direct_compiler: expected kind=10 got kind=50 text='' line=15136 pos=632708 snip=ygon_substr(b, 4, 6)), "little");|            g.Data3 = int.from_bytes(bytes(dry
+direct_compiler: expected kind=10 got kind=8 text='' line=15154 pos=633824 snip= vtable = ctypes.cast(ptr, ctypes.POINTER(ctypes.c_void_p))[0];|        if (pyx_
+direct_compiler: expected kind=10 got kind=4 text='' line=15158 pos=634131 snip=c_uint32, ctypes.c_uint32, ctypes.POINTER(ctypes.c_void_p))(vtable_arr[3]);|    
+direct_compiler: expected kind=10 got kind=8 text='' line=15173 pos=634968 snip= = ctypes.cast(device_ptr, ctypes.POINTER(ctypes.c_void_p))[0];|        if (pyx_
+direct_compiler: expected kind=10 got kind=4 text='' line=15177 pos=635296 snip=c_uint32, ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p))(dev_vtable_arr[3]);|
+direct_compiler: expected kind=10 got kind=8 text='' line=15222 pos=637809 snip=ctypes.cast(render_ac_ptr, ctypes.POINTER(ctypes.c_void_p))[0];|        if (pyx_
+direct_compiler: expected kind=10 got kind=4 text='' line=15226 pos=638082 snip=_long, ctypes.c_void_p, ctypes.POINTER(WAVEFORMATEX_clsid))(rac_vtable_arr[8]);|
+direct_compiler: expected kind=10 got kind=4 text='' line=15249 pos=639486 snip=int64, ctypes.POINTER(WAVEFORMATEX_clsid), ctypes.c_void_p)(rac_vtable_arr[3]);|
+direct_compiler: expected kind=10 got kind=8 text='' line=15260 pos=640122 snip=types.cast(capture_ac_ptr, ctypes.POINTER(ctypes.c_void_p))[0];|        if (pyx_
+direct_compiler: expected kind=10 got kind=4 text='' line=15264 pos=640461 snip=int64, ctypes.POINTER(WAVEFORMATEX_clsid), ctypes.c_void_p)(cac_vtable_arr[3]);|
+direct_compiler: expected kind=10 got kind=4 text='' line=15279 pos=641321 snip=s.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32))(rac_vtable_arr[4]);|
+direct_compiler: expected kind=10 got kind=4 text='' line=15295 pos=642306 snip=types.POINTER(GUID_clsid), ctypes.POINTER(ctypes.c_void_p))(rac_vtable_arr[10]);
+direct_compiler: expected kind=10 got kind=4 text='' line=15310 pos=643265 snip=types.POINTER(GUID_clsid), ctypes.POINTER(ctypes.c_void_p))(cac_vtable_arr[10]);
+direct_compiler: expected kind=10 got kind=8 text='' line=15323 pos=644103 snip=types.cast(render_svc_ptr, ctypes.POINTER(ctypes.c_void_p))[0];|        if (pyx_
+direct_compiler: expected kind=10 got kind=8 text='' line=15327 pos=644316 snip=ypes.cast(capture_svc_ptr, ctypes.POINTER(ctypes.c_void_p))[0];|        if (pyx_
+direct_compiler: expected kind=10 got kind=4 text='' line=15331 pos=644507 snip= Start = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p)(rac_vtable_arr[9]);|
+direct_compiler: expected kind=10 got kind=4 text='' line=15333 pos=644633 snip=Start2 = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p)(cac_vtable_arr[9]);|
+direct_compiler: expected kind=10 got kind=4 text='' line=15385 pos=646846 snip=c_void_p, ctypes.c_uint32, ctypes.POINTER(ctypes.c_void_p))(self->_rs_vtable_arr
+direct_compiler: expected kind=10 got kind=4 text='' line=15397 pos=647776 snip=.c_long, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32)(self->_rs_vtable_arr
+direct_compiler: expected kind=10 got kind=4 text='' line=15433 pos=649371 snip=.POINTER(ctypes.c_uint64), ctypes.POINTER(ctypes.c_uint64))(self->_cs_vtable_arr
+direct_compiler: expected kind=10 got kind=4 text='' line=15451 pos=650966 snip=INFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32)(self->_cs_vtable_arr
+direct_compiler: expected kind=9 got kind=23 text='' line=15502 pos=652841 snip=tal_direct_n_frames, bridge.channels}));|    test_signal[] = (0.5 * cygemm.snumb
+direct_compiler: expected kind=10 got kind=37 text='if' line=15503 pos=653004 snip= long)(440)) * t)).astype(cygemm.snumblits.float32));|    if ((bridge.channels >
+direct_compiler: front-end errors=25
+drygon: link error: undefined symbol 'b' (kind=3 widx=1393229)
+drygon: link error: undefined symbol 'guid_from_bytes' (kind=1 widx=1393773)
+drygon: link error: undefined symbol 'guid_from_bytes' (kind=1 widx=1393977)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1394436)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1396199)
+drygon: link error: undefined symbol 'guid_from_bytes' (kind=1 widx=1397805)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1398312)
+drygon: link error: undefined symbol 'guid_from_bytes' (kind=1 widx=1398821)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1399328)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1402207)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1404273)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1405957)
+drygon: link error: undefined symbol 'guid_from_bytes' (kind=1 widx=1408399)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1408854)
+drygon: link error: undefined symbol 'guid_from_bytes' (kind=1 widx=1409820)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1410275)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1411874)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1412286)
+drygon: link error: undefined symbol 'GetBuffer' (kind=1 widx=1414307)
+drygon: link error: undefined symbol 'ReleaseBuffer' (kind=1 widx=1415260)
+drygon: link error: undefined symbol 'GetBuffer' (kind=1 widx=1417918)
+drygon: link error: undefined symbol 'ReleaseBuffer' (kind=1 widx=1419548)
+drygon: link error: 22 unresolved symbol(s) detected
+drygon: compile failed: source has errors

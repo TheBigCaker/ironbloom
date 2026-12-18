@@ -1,0 +1,15 @@
+drygon: warning: import 'array' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'List' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'Dict' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'Optional' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'sgemm_f32' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'softmax_f32' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'TriCorePimDispatcher' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'initialize_tricore_dispatch' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'pin_model_weights_to_vram' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'TriHNSWNode' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'ResonanceVector12' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'AsioBufferPacker' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'AsioBufferReceiver' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'HnswGeDriver' could not be resolved; a stub returning 0 is used
+translated /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.pyx (py) -> /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c (c)

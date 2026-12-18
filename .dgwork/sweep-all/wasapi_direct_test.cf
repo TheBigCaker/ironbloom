@@ -1,0 +1,152 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:449:13: error: ‘ctypes’ undeclared (first use in this function)
+  449 |     ole32 = ctypes.windll.ole32;
+      |             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:449:13: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:450:10: error: request for member ‘CoInitializeEx’ in something not a structure or union
+  450 |     ole32.CoInitializeEx(NULL, 0x2);
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:451:32: error: too many arguments to function ‘GUID’
+  451 |     CLSID_MMDeviceEnumerator = GUID("{BCDE0395-E52F-467C-8E3D-C4579291692E}");
+      |                                ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:178:5: note: declared here
+  178 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:460:22: error: too many arguments to function ‘CoCreateInstance’
+  460 |         enumerator = CoCreateInstance(CLSID_MMDeviceEnumerator);
+      |                      ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:182:5: note: declared here
+  182 | int CoCreateInstance(void) { return 0; }
+      |     ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:476:28: error: request for member ‘GetDefaultAudioEndpoint’ in something not a structure or union
+  476 |     device_ptr = enumerator.GetDefaultAudioEndpoint(0, 0);
+      |                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:478:17: error: too many arguments to function ‘GUID’
+  478 |     iid_audio = GUID("{1CB9AD4C-DBFA-4C32-B178-C2F568A703B2}");
+      |                 ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:178:5: note: declared here
+  178 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:479:32: error: request for member ‘Activate’ in something not a structure or union
+  479 |     render_ac_unkn = device_ptr.Activate(byref(iid_audio), CLSCTX_ALL, NULL);
+      |                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:479:42: error: too many arguments to function ‘byref’
+  479 |     render_ac_unkn = device_ptr.Activate(byref(iid_audio), CLSCTX_ALL, NULL);
+      |                                          ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:190:5: note: declared here
+  190 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:481:31: error: request for member ‘QueryInterface’ in something not a structure or union
+  481 |     render_ac = render_ac_unkn.QueryInterface(IAudioClient_clsid);
+      |                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:483:33: error: request for member ‘Activate’ in something not a structure or union
+  483 |     capture_ac_unkn = device_ptr.Activate(byref(iid_audio), CLSCTX_ALL, NULL);
+      |                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:483:43: error: too many arguments to function ‘byref’
+  483 |     capture_ac_unkn = device_ptr.Activate(byref(iid_audio), CLSCTX_ALL, NULL);
+      |                                           ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:190:5: note: declared here
+  190 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:484:33: error: request for member ‘QueryInterface’ in something not a structure or union
+  484 |     capture_ac = capture_ac_unkn.QueryInterface(IAudioClient_clsid);
+      |                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:486:31: error: request for member ‘GetMixFormat’ in something not a structure or union
+  486 |     mix_format_ptr = render_ac.GetMixFormat();
+      |                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:487:32: error: subscripted value is neither array nor pointer nor vector
+  487 |     mix_format = mix_format_ptr[0];
+      |                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:488:106: error: request for member ‘nSamplesPerSec’ in something not a structure or union
+  488 |     printf("%s\n", str_concat(str_concat(str_concat(str_concat("[WASAPI] Mix format: ", itoa10(mix_format.nSamplesPerSec)), "Hz, "), itoa10(mix_format.nChannels)), "ch"));
+      |                                                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:488:151: error: request for member ‘nChannels’ in something not a structure or union
+  488 |     printf("%s\n", str_concat(str_concat(str_concat(str_concat("[WASAPI] Mix format: ", itoa10(mix_format.nSamplesPerSec)), "Hz, "), itoa10(mix_format.nChannels)), "ch"));
+      |                                                                                                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:489:29: error: request for member ‘nSamplesPerSec’ in something not a structure or union
+  489 |     sample_rate = mix_format.nSamplesPerSec;
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:490:26: error: request for member ‘nChannels’ in something not a structure or union
+  490 |     channels = mix_format.nChannels;
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:491:29: error: request for member ‘nBlockAlign’ in something not a structure or union
+  491 |     block_align = mix_format.nBlockAlign;
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:492:14: error: request for member ‘Initialize’ in something not a structure or union
+  492 |     render_ac.Initialize(AUDCLNT_SHAREMODE_SHARED, 0, 0, 0, byref(mix_format), NULL);
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:492:61: error: too many arguments to function ‘byref’
+  492 |     render_ac.Initialize(AUDCLNT_SHAREMODE_SHARED, 0, 0, 0, byref(mix_format), NULL);
+      |                                                             ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:190:5: note: declared here
+  190 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:494:32: error: request for member ‘GetBufferSize’ in something not a structure or union
+  494 |     render_buf_size = render_ac.GetBufferSize();
+      |                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:496:15: error: request for member ‘Initialize’ in something not a structure or union
+  496 |     capture_ac.Initialize(AUDCLNT_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_LOOPBACK, 0, 0, byref(mix_format), NULL);
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:496:89: error: too many arguments to function ‘byref’
+  496 |     capture_ac.Initialize(AUDCLNT_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_LOOPBACK, 0, 0, byref(mix_format), NULL);
+      |                                                                                         ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:190:5: note: declared here
+  190 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:498:34: error: request for member ‘GetBufferSize’ in something not a structure or union
+  498 |     capture_buf_size = capture_ac.GetBufferSize();
+      |                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:500:27: error: request for member ‘QueryInterface’ in something not a structure or union
+  500 |     render_svc = render_ac.QueryInterface(IAudioRenderClient_clsid);
+      |                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:501:29: error: request for member ‘QueryInterface’ in something not a structure or union
+  501 |     capture_svc = capture_ac.QueryInterface(IAudioCaptureClient_clsid);
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:502:14: error: request for member ‘Start’ in something not a structure or union
+  502 |     render_ac.Start();
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:503:15: error: request for member ‘Start’ in something not a structure or union
+  503 |     capture_ac.Start();
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:507:15: error: ‘cygemm’ undeclared (first use in this function)
+  507 |     t_audio = cygemm.snumblits.linspace(0, duration, n_frames);
+      |               ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:511:17: error: expected expression before ‘]’ token
+  511 |     test_signal[] = (0.3 * cygemm.snumblits.sin((((long long)(((long long)(2) * (long long)(cygemm.snumblits.pi))) * (long long)(440)) * t_audio)));
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:513:21: error: expected expression before ‘]’ token
+  513 |         test_signal[] = (0.3 * cygemm.snumblits.sin((((long long)(((long long)(2) * (long long)(cygemm.snumblits.pi))) * (long long)(880)) * t_audio)));
+      |                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:521:32: error: request for member ‘GetBuffer’ in something not a structure or union
+  521 |         buffer_ptr = render_svc.GetBuffer(frames_to_write);
+      |                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:522:59: error: request for member ‘flatten’ in something not a structure or union
+  522 |         data_to_write = drygon_substr(test_signal, i, end).flatten();
+      |                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:523:49: error: request for member ‘ctypes’ in something not a structure or union
+  523 |         ctypes.memmove(buffer_ptr, data_to_write.ctypes.data, (frames_to_write * block_align));
+      |                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:524:19: error: request for member ‘ReleaseBuffer’ in something not a structure or union
+  524 |         render_svc.ReleaseBuffer(frames_to_write, 0);
+      |                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:528:12: error: missing terminating " character
+  528 |     printf("
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:529:1: error: expected expression before ‘[’ token
+  529 | [WASAPI] Reading from DSP loopback...\n");
+      | ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:529:2: error: ‘WASAPI’ undeclared (first use in this function)
+  529 | [WASAPI] Reading from DSP loopback...\n");
+      |  ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:529:38: error: stray ‘\’ in program
+  529 | [WASAPI] Reading from DSP loopback...\n");
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:529:40: error: missing terminating " character
+  529 | [WASAPI] Reading from DSP loopback...\n");
+      |                                        ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_direct_test.c:604:14: error: expected ‘;’ before ‘}’ token
+  604 |     return 0;
+      |              ^
+      |              ;
+  605 | }
+      | ~             

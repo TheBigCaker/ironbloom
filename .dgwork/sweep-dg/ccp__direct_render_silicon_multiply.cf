@@ -1,0 +1,49 @@
+direct_compiler: expected kind=10 got kind=4 text='' line=15564 pos=644200 snip=CTYPE(c_long, c_void_p, c_int, c_uint32, POINTER(c_void_p))(_get_loopback_device
+direct_compiler: expected kind=10 got kind=4 text='' line=15574 pos=644860 snip=o = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(c_uint32))(coll_arr[3]);|    co
+direct_compiler: expected kind=10 got kind=4 text='' line=15577 pos=645022 snip=.WINFUNCTYPE(c_long, c_void_p, c_uint32, POINTER(c_void_p))(coll_arr[4]);|    dr
+direct_compiler: expected kind=10 got kind=4 text='' line=15627 pos=647293 snip=id_p, POINTER(GUID), c_uint32, c_void_p, POINTER(c_void_p))(_activate_audio_clie
+direct_compiler: expected kind=10 got kind=4 text='' line=15641 pos=648194 snip=ng, c_void_p, POINTER(POINTER(WAVEFORMATEXTENSIBLE_clsid)))(_get_mix_format_vtab
+direct_compiler: expected kind=10 got kind=4 text='' line=15657 pos=649236 snip=64, c_int64, POINTER(WAVEFORMATEXTENSIBLE_clsid), c_void_p)(_init_audio_client_v
+direct_compiler: expected kind=10 got kind=4 text='' line=15688 pos=651293 snip=UNCTYPE(c_long, c_void_p, POINTER(GUID), POINTER(c_void_p))(_get_service_vtable_
+direct_compiler: expected kind=10 got kind=4 text='' line=15701 pos=652109 snip=p));|    Start_proto = ctypes.WINFUNCTYPE(c_long, c_void_p)(_start_audio_client_
+direct_compiler: expected kind=10 got kind=4 text='' line=15712 pos=652684 snip=_p));|    Stop_proto = ctypes.WINFUNCTYPE(c_long, c_void_p)(_stop_audio_client_v
+direct_compiler: expected kind=10 got kind=4 text='' line=15718 pos=653003 snip=o = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(c_uint32))(_get_buffer_size_vta
+direct_compiler: expected kind=10 got kind=4 text='' line=15727 pos=653514 snip=TYPE(c_long, c_void_p, c_uint32, POINTER(POINTER(c_ubyte)))(_render_get_buffer_v
+direct_compiler: expected kind=10 got kind=4 text='' line=15741 pos=654401 snip= = ctypes.WINFUNCTYPE(c_long, c_void_p, c_uint32, c_uint32)(_render_release_buff
+direct_compiler: expected kind=10 got kind=4 text='' line=15752 pos=655113 snip=o = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(c_uint32))(_capture_get_next_pa
+direct_compiler: expected kind=10 got kind=4 text='' line=15761 pos=655706 snip=ER(POINTER(c_ubyte)), POINTER(c_uint32), POINTER(c_uint32))(_capture_get_buffer_
+direct_compiler: expected kind=10 got kind=4 text='' line=15781 pos=656753 snip=ffer_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, c_uint32)(_capture_release_buf
+direct_compiler: expected kind=10 got kind=50 text='' line=15843 pos=661272 snip=umblits.random.default_rng();|    A = rng.uniform(0.1, 1.0).astype(cygemm.snumbl
+direct_compiler: expected kind=10 got kind=50 text='' line=15844 pos=661336 snip=pe(cygemm.snumblits.float32);|    B = rng.uniform(0.1, 1.0).astype(cygemm.snumbl
+direct_compiler: expected kind=10 got kind=50 text='' line=15934 pos=665127 snip=       chunk_arr = cygemm.snumblits.frombuffer(chunk_bytes).reshape((- 1), ch);|
+direct_compiler: front-end errors=18
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1483975)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1484123)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1485245)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1485393)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1490347)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1490495)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1491747)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1491895)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1495401)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1495549)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1497001)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1497273)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1498130)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1498278)
+drygon: link error: undefined symbol 'GetBuffer_proto' (kind=1 widx=1500760)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1500864)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1501012)
+drygon: link error: undefined symbol 'ReleaseBuffer_proto' (kind=1 widx=1501850)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1501954)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1502102)
+drygon: link error: undefined symbol 'GetBuffer_proto' (kind=1 widx=1504381)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1504485)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1504633)
+drygon: link error: undefined symbol 'ReleaseBuffer_proto' (kind=1 widx=1505703)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1505807)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1505955)
+drygon: link error: undefined symbol 'astype' (kind=1 widx=1523663)
+drygon: link error: undefined symbol 'result' (kind=3 widx=1535877)
+drygon: link error: 28 unresolved symbol(s) detected
+drygon: compile failed: source has errors

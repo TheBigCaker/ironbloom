@@ -1,0 +1,6 @@
+drygon: warning: import 'Dict' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'Any' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'List' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'Callable' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'Optional' could not be resolved; a stub returning 0 is used
+translated /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-dg/ccp__scriptographs.pyx (py) -> /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-dg/ccp__scriptographs.c (c)

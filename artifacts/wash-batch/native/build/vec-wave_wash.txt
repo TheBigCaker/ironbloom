@@ -1,0 +1,36 @@
+wave_wash.c:83:14: optimized: basic block part vectorized using 32 byte vectors
+wave_wash.c:83:14: optimized: basic block part vectorized using 32 byte vectors
+wave_wash.c:83:14: optimized: basic block part vectorized using 32 byte vectors
+wave_wash.c:83:14: optimized: basic block part vectorized using 32 byte vectors
+wave_wash.c:83:14: optimized: basic block part vectorized using 32 byte vectors
+wave_wash.c:242:12: optimized: basic block part vectorized using 32 byte vectors
+wave_wash.c:23:10: optimized: basic block part vectorized using 32 byte vectors
+wave_wash.c:23:10: optimized: basic block part vectorized using 32 byte vectors
+wave_wash.c:23:10: optimized: basic block part vectorized using 32 byte vectors
+wave_wash.c:372:71: optimized: basic block part vectorized using 32 byte vectors
+wave_wash.c:372:71: optimized: basic block part vectorized using 32 byte vectors
+wave_wash.c:372:71: optimized: basic block part vectorized using 32 byte vectors
+wave_wash.c:372:71: optimized: basic block part vectorized using 32 byte vectors
+wave_wash.c:372:71: optimized: basic block part vectorized using 32 byte vectors
+wave_wash.c:529:19: optimized: loop vectorized using 32 byte vectors
+wave_wash.c:529:19: optimized: loop vectorized using 16 byte vectors
+wave_wash.c:699:31: optimized: loop vectorized using 32 byte vectors
+wave_wash.c:675:27: optimized: loop vectorized using 32 byte vectors
+wave_wash.c:675:27: optimized: loop vectorized using 16 byte vectors
+wave_wash.c:730:25: optimized: basic block part vectorized using 32 byte vectors
+wave_wash.c:730:25: optimized: basic block part vectorized using 32 byte vectors
+wave_wash.c:730:25: optimized: basic block part vectorized using 32 byte vectors
+wave_wash.c:730:25: optimized: basic block part vectorized using 32 byte vectors
+wave_wash.c:730:25: optimized: basic block part vectorized using 32 byte vectors
+wave_wash.c:730:25: optimized: basic block part vectorized using 32 byte vectors
+wave_wash.c:730:25: optimized: basic block part vectorized using 32 byte vectors
+wave_wash.c:730:25: optimized: basic block part vectorized using 32 byte vectors
+wave_wash.c:797:25: optimized: loop vectorized using 8 byte vectors
+wave_wash.c:21:10: optimized: basic block part vectorized using 32 byte vectors
+wave_wash.c:21:10: optimized: basic block part vectorized using 32 byte vectors
+wave_wash.c:21:10: optimized: basic block part vectorized using 32 byte vectors
+wave_wash.c:21:10: optimized: basic block part vectorized using 32 byte vectors
+wave_wash.c:21:10: optimized: basic block part vectorized using 32 byte vectors
+wave_wash.c:21:10: optimized: basic block part vectorized using 32 byte vectors
+wave_wash.c:21:10: optimized: basic block part vectorized using 32 byte vectors
+wave_wash.c:21:10: optimized: basic block part vectorized using 32 byte vectors

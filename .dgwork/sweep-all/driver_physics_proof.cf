@@ -1,0 +1,79 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_physics_proof.c: In function ‘main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_physics_proof.c:275:12: error: missing terminating " character
+  275 |     printf("
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_physics_proof.c:276:1: error: expected expression before ‘[’ token
+  276 | [1] Building physics scene...\n");
+      | ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_physics_proof.c:276:30: error: stray ‘\’ in program
+  276 | [1] Building physics scene...\n");
+      |                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_physics_proof.c:276:32: error: missing terminating " character
+  276 | [1] Building physics scene...\n");
+      |                                ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_physics_proof.c:367:12: error: missing terminating " character
+  367 |     printf("
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_physics_proof.c:368:59: error: stray ‘\’ in program
+  368 | [2] Running physics math (GEMM superposition + softmax)...\n");
+      |                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_physics_proof.c:368:61: error: missing terminating " character
+  368 | [2] Running physics math (GEMM superposition + softmax)...\n");
+      |                                                             ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_physics_proof.c:381:12: error: missing terminating " character
+  381 |     printf("
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_physics_proof.c:382:62: error: stray ‘\’ in program
+  382 | [3] Encoding field state as audio (12 strings -> 12 tones)...\n");
+      |                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_physics_proof.c:382:64: error: missing terminating " character
+  382 | [3] Encoding field state as audio (12 strings -> 12 tones)...\n");
+      |                                                                ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_physics_proof.c:402:12: error: missing terminating " character
+  402 |     printf("
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_physics_proof.c:403:34: error: stray ‘\’ in program
+  403 | [4] Opening HnswGeAudio driver...\n");
+      |                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_physics_proof.c:403:36: error: missing terminating " character
+  403 | [4] Opening HnswGeAudio driver...\n");
+      |                                    ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_physics_proof.c:429:16: error: missing terminating " character
+  429 |         printf("
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_physics_proof.c:430:38: error: stray ‘\’ in program
+  430 | [5] Pushing audio to kernel driver...\n");
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_physics_proof.c:430:40: error: missing terminating " character
+  430 | [5] Pushing audio to kernel driver...\n");
+      |                                        ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_physics_proof.c:438:16: error: missing terminating " character
+  438 |         printf("
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_physics_proof.c:439:38: error: stray ‘\’ in program
+  439 | [6] Pulling audio back from driver...\n");
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_physics_proof.c:439:40: error: missing terminating " character
+  439 | [6] Pulling audio back from driver...\n");
+      |                                        ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_physics_proof.c:445:16: error: missing terminating " character
+  445 |         printf("
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_physics_proof.c:446:56: error: stray ‘\’ in program
+  446 | [7] Decoding captured audio back to 12-string vector...\n");
+      |                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_physics_proof.c:446:58: error: missing terminating " character
+  446 | [7] Decoding captured audio back to 12-string vector...\n");
+      |                                                          ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_physics_proof.c:454:16: error: missing terminating " character
+  454 |         printf("
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_physics_proof.c:455:53: error: stray ‘\’ in program
+  455 | [8] Comparing pre-DSP vs post-DSP 12-string vectors:\n");
+      |                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_physics_proof.c:455:55: error: missing terminating " character
+  455 | [8] Comparing pre-DSP vs post-DSP 12-string vectors:\n");
+      |                                                       ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_physics_proof.c:547:1: error: expected declaration or statement at end of input
+  547 | }
+      | ^

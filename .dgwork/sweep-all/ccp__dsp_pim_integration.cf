@@ -1,0 +1,199 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c: In function ‘DSPPIMResonanceField__dsp_matmul’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:329:9: error: ‘result’ undeclared (first use in this function); did you mean ‘result_n’?
+  329 |         result = dsp_transport_and_multiply(A.astype(cygemm.snumblits.float32), B.astype(cygemm.snumblits.float32));
+      |         ^~~~~~
+      |         result_n
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:329:9: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:329:46: error: request for member ‘astype’ in something not a structure or union
+  329 |         result = dsp_transport_and_multiply(A.astype(cygemm.snumblits.float32), B.astype(cygemm.snumblits.float32));
+      |                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:329:54: error: ‘cygemm’ undeclared (first use in this function)
+  329 |         result = dsp_transport_and_multiply(A.astype(cygemm.snumblits.float32), B.astype(cygemm.snumblits.float32));
+      |                                                      ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:329:82: error: request for member ‘astype’ in something not a structure or union
+  329 |         result = dsp_transport_and_multiply(A.astype(cygemm.snumblits.float32), B.astype(cygemm.snumblits.float32));
+      |                                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:329:18: error: too many arguments to function ‘dsp_transport_and_multiply’
+  329 |         result = dsp_transport_and_multiply(A.astype(cygemm.snumblits.float32), B.astype(cygemm.snumblits.float32));
+      |                  ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:181:5: note: declared here
+  181 | int dsp_transport_and_multiply(void) { return 0; }
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:335:78: error: request for member ‘astype’ in something not a structure or union
+  335 |                 int _ryv = drygon_dgeta_is(result_k, result_v, result_n, "C").astype(cygemm.snumblits.float64);
+      |                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:347:25: error: request for member ‘astype’ in something not a structure or union
+  347 |                 return A.astype(cygemm.snumblits.float64);
+      |                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c: In function ‘DSPPIMResonanceField_apply_superposition’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:354:36: error: ‘DSPPIMResonanceField’ has no member named ‘node_map’
+  354 |     n_nodes = drygon_bytes_len(self->node_map);
+      |                                    ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:358:17: error: ‘cygemm’ undeclared (first use in this function)
+  358 |     out_field = cygemm.snumblits.zeros(((long long)(n_nodes) * (long long)(12)));
+      |                 ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:370:30: error: subscripted value is neither array nor pointer nor vector
+  370 |                     n = nodes[_dyi2];
+      |                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:371:27: error: request for member ‘node_id’ in something not a structure or union
+  371 |                     if ((n.node_id == node_id)) {
+      |                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:379:35: error: request for member ‘material_id’ in something not a structure or union
+  379 |             m_id = ((node) ? (node.material_id) : ("default"));
+      |                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:396:34: error: request for member ‘material_library’ in something not a structure or union
+  396 |                 matrix = compiler.material_library.get(m_id);
+      |                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:401:51: error: request for member ‘flatten’ in something not a structure or union
+  401 |                 group_in_block = group_in[indices].flatten();
+      |                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:403:48: error: request for member ‘reshape’ in something not a structure or union
+  403 |                 group_in_block = group_in_block.reshape(indices_n, 12);
+      |                                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:404:33: error: void value not ignored as it ought to be
+  404 |                 group_out_block = DSPPIMResonanceField__dsp_matmul(self, group_in_block, matrix_tensor);
+      |                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:414:38: error: subscripted value is neither array nor pointer nor vector
+  414 |                             out_field[(((long long)(idx) * (long long)(12)) + j)] = group_out_block[drygon_igv(i, j, 2)];
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:432:13: error: too many arguments to function ‘softmax_f32’
+  432 |             softmax_f32(tmp_in, tmp_out, 12);
+      |             ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:182:5: note: declared here
+  182 | int softmax_f32(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:448:32: error: ‘tmp_in_n’ undeclared (first use in this function); did you mean ‘tmp_in’?
+  448 |                 while (_dyi5 < tmp_in_n) {
+      |                                ^~~~~~~~
+      |                                tmp_in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:449:31: error: subscripted value is neither array nor pointer nor vector
+  449 |                     v = tmp_in[_dyi5];
+      |                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:459:28: error: subscripted value is neither array nor pointer nor vector
+  459 |                     tmp_out[j] = drygon_pdiv((double)(exps[(j) < 0 ? exps_n + (j) : (j)]), (double)(sum_exps));
+      |                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:465:28: error: subscripted value is neither array nor pointer nor vector
+  465 |                     tmp_out[j] = drygon_pdiv((double)(1.0), (double)(12.0));
+      |                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:471:22: error: subscripted value is neither array nor pointer nor vector
+  471 |             out_field[(((long long)(i) * (long long)(12)) + j)] = tmp_out[j];
+      |                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:471:74: error: subscripted value is neither array nor pointer nor vector
+  471 |             out_field[(((long long)(i) * (long long)(12)) + j)] = tmp_out[j];
+      |                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:478:26: error: subscripted value is neither array nor pointer nor vector
+  478 |                 n = nodes[_dyi6];
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:479:23: error: request for member ‘node_id’ in something not a structure or union
+  479 |                 if ((n.node_id == self->node_map.keys()[i])) {
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:479:39: error: ‘DSPPIMResonanceField’ has no member named ‘node_map’
+  479 |                 if ((n.node_id == self->node_map.keys()[i])) {
+      |                                       ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:488:24: error: request for member ‘material_id’ in something not a structure or union
+  488 |             m_id = node.material_id;
+      |                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:489:32: error: request for member ‘peak_library’ in something not a structure or union
+  489 |             peak_vec = compiler.peak_library.get(m_id);
+      |                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:491:38: error: request for member ‘tolist’ in something not a structure or union
+  491 |                 current_vec = tmp_out.tolist();
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:498:90: error: invalid operands to binary * (have ‘char *’ and ‘char *’)
+  498 |                         _dycp2[(_dycp2_n) < 0 ? _dycp2_n + (_dycp2_n) : (_dycp2_n)] = (a * b);
+      |                                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:508:36: error: ‘current_vec_n’ undeclared (first use in this function); did you mean ‘current_vec’?
+  508 |                     while (_dyi8 < current_vec_n) {
+      |                                    ^~~~~~~~~~~~~
+      |                                    current_vec
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:509:40: error: subscripted value is neither array nor pointer nor vector
+  509 |                         a = current_vec[_dyi8];
+      |                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:520:36: error: ‘peak_vec_n’ undeclared (first use in this function); did you mean ‘peak_vec’?
+  520 |                     while (_dyi9 < peak_vec_n) {
+      |                                    ^~~~~~~~~~
+      |                                    peak_vec
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:521:37: error: subscripted value is neither array nor pointer nor vector
+  521 |                         b = peak_vec[_dyi9];
+      |                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:530:125: error: request for member ‘node_id’ in something not a structure or union
+  530 |                     printf("%s\n", str_concat(str_concat(str_concat(str_concat("  🔔 SYMPHONIC PEAK HIT: Node ", itoa10(node.node_id)), " resonated at material "), itoa10(m_id)), " peak!"));
+      |                                                                                                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:531:25: error: request for member ‘blackboard’ in something not a structure or union
+  531 |                     node.blackboard.set("harmonic_hit", 1);
+      |                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:532:25: error: request for member ‘blackboard’ in something not a structure or union
+  532 |                     node.blackboard.set("last_peak_sim", similarity);
+      |                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:538:13: error: ‘DSPPIMResonanceField’ has no member named ‘packer’
+  538 |     if (self->packer) {
+      |             ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:541:17: error: ‘DSPPIMResonanceField’ has no member named ‘packer’
+  541 |             self->packer.pack(self->current_field);
+      |                 ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c: In function ‘make_dsp_pim_resonance_field’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:567:13: error: ‘ctypes’ undeclared (first use in this function)
+  567 |     ole32 = ctypes.windll.ole32;
+      |             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:568:10: error: request for member ‘CoInitialize’ in something not a structure or union
+  568 |     ole32.CoInitialize(NULL);
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:575:18: error: request for member ‘available’ in something not a structure or union
+  575 |         if ((!dsp.available)) {
+      |                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:577:36: error: called object ‘fallback_resonance_field_class’ is not a function or function pointer
+  577 |                         int _ryv = fallback_resonance_field_class(shard_id);
+      |                                    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:564:60: note: declared here
+  564 | double make_dsp_pim_resonance_field(char* shard_id, double fallback_resonance_field_class) {
+      |                                                     ~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:593:24: error: called object ‘fallback_resonance_field_class’ is not a function or function pointer
+  593 |                 return fallback_resonance_field_class(shard_id);
+      |                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:564:60: note: declared here
+  564 | double make_dsp_pim_resonance_field(char* shard_id, double fallback_resonance_field_class) {
+      |                                                     ~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:596:16: error: incompatible types when returning type ‘void *’ but ‘double’ was expected
+  596 |         return ((void*)1);
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c: In function ‘cpu_field’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:631:20: error: too many arguments to function ‘ResonanceField’
+  631 |             return ResonanceField(shard_id);
+      |                    ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:186:5: note: declared here
+  186 | int ResonanceField(void) { return 0; }
+      |     ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:633:73: error: incompatible type for argument 2 of ‘make_dsp_pim_resonance_field’
+  633 |                 { int _drc = make_dsp_pim_resonance_field("test_shard", cpu_field); field_n = drygon_rdn; int _drl = 0;
+      |                                                                         ^~~~~~~~~
+      |                                                                         |
+      |                                                                         int (*)(int)
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:564:60: note: expected ‘double’ but argument is of type ‘int (*)(int)’
+  564 | double make_dsp_pim_resonance_field(char* shard_id, double fallback_resonance_field_class) {
+      |                                                     ~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:639:17: error: request for member ‘generate_material_matrix’ in something not a structure or union
+  639 |         compiler.generate_material_matrix("steel", 0);
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:644:17: error: too many arguments to function ‘TriHNSWNode’
+  644 |             n = TriHNSWNode(str_concat("node_", itoa10(i)));
+      |                 ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:183:5: note: declared here
+  183 | int TriHNSWNode(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:645:14: error: request for member ‘material_id’ in something not a structure or union
+  645 |             n.material_id = "steel";
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:646:14: error: request for member ‘resonance_vector’ in something not a structure or union
+  646 |             n.resonance_vector = ResonanceVector12(_dysq1);
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:646:34: error: too many arguments to function ‘ResonanceVector12’
+  646 |             n.resonance_vector = ResonanceVector12(_dysq1);
+      |                                  ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:184:5: note: declared here
+  184 | int ResonanceVector12(void) { return 0; }
+      |     ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_integration.c:651:9: error: ‘field’ undeclared (first use in this function); did you mean ‘field_n’?
+  651 |         field.sync_nodes(nodes);
+      |         ^~~~~
+      |         field_n

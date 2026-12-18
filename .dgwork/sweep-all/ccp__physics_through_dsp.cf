@@ -1,0 +1,188 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c: In function ‘Thread_start’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:413:13: error: called object is not a function or function pointer
+  413 |             _targets[drygon_lidx((self->_tid - 1), _targets_n)]();
+      |             ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:417:17: error: called object is not a function or function pointer
+  417 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:420:17: error: called object is not a function or function pointer
+  420 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0], self->args[1]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c: In function ‘encode_resonance_as_audio’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:726:30: error: ‘cygemm’ undeclared (first use in this function)
+  726 |     t = drygon_pdiv((double)(cygemm.snumblits.arange(n_samples)), (double)(sample_rate));
+      |                              ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:726:30: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:737:42: error: subscripted value is neither array nor pointer nor vector
+  737 |                 value = (double)(node_vec[_encode_resonance_as_audio_s]);
+      |                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:751:14: error: expected expression before ‘]’ token
+  751 |         mono[] = 0;
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c: In function ‘decode_audio_to_resonance’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:763:15: error: request for member ‘ndim’ in something not a structure or union
+  763 |     if ((audio.ndim == 2)) {
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:773:16: error: ‘cygemm’ undeclared (first use in this function)
+  773 |         astype(cygemm.snumblits.float64);
+      |                ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:776:23: error: request for member ‘astype’ in something not a structure or union
+  776 |         sig[0] = audio.astype(cygemm.snumblits.float64);
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:793:19: error: request for member ‘any’ in something not a structure or union
+  793 |         if ((!mask.any())) {
+      |                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:797:78: error: subscripted value is neither array nor pointer nor vector
+  797 |         energy = drygon_powf((double)(cygemm.snumblits.sum(drygon_pow(fft_mag[mask], 2))), 0.5);
+      |                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c: In function ‘decode_audio_to_resonance__0’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:820:15: error: request for member ‘ndim’ in something not a structure or union
+  820 |     if ((audio.ndim == 2)) {
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:830:16: error: ‘cygemm’ undeclared (first use in this function)
+  830 |         astype(cygemm.snumblits.float64);
+      |                ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:833:23: error: request for member ‘astype’ in something not a structure or union
+  833 |         sig[0] = audio.astype(cygemm.snumblits.float64);
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:840:16: error: incompatible types when returning type ‘int *’ but ‘double’ was expected
+  840 |         return drygon_rl;
+      |                ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:850:19: error: request for member ‘any’ in something not a structure or union
+  850 |         if ((!mask.any())) {
+      |                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:854:78: error: subscripted value is neither array nor pointer nor vector
+  854 |         energy = drygon_powf((double)(cygemm.snumblits.sum(drygon_pow(fft_mag[mask], 2))), 0.5);
+      |                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:873:12: error: incompatible types when returning type ‘int *’ but ‘double’ was expected
+  873 |     return drygon_rl;
+      |            ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c: In function ‘run_physics_through_dsp’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:905:15: error: redeclaration of ‘name’ with no linkage
+  905 |         char* name;
+      |               ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:903:15: note: previous definition of ‘name’ with type ‘char *’
+  903 |         char* name = 0;
+      |               ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:906:15: error: conflicting types for ‘props’; have ‘char *’
+  906 |         char* props;
+      |               ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:904:13: note: previous definition of ‘props’ with type ‘int’
+  904 |         int props = 0;
+      |             ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:918:21: error: request for member ‘generate_material_matrix’ in something not a structure or union
+  918 |             compiler.generate_material_matrix(name, props);
+      |                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:968:38: error: too many arguments to function ‘TriHNSWNode’
+  968 |         _run_physics_through_dsp_n = TriHNSWNode(str_concat("node_", itoa10(i)));
+      |                                      ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:184:5: note: declared here
+  184 | int TriHNSWNode(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:969:35: error: request for member ‘material_id’ in something not a structure or union
+  969 |         _run_physics_through_dsp_n.material_id = material_specs_s0[i];
+      |                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:970:35: error: request for member ‘resonance_vector’ in something not a structure or union
+  970 |         _run_physics_through_dsp_n.resonance_vector = ResonanceVector12(base_vectors[(i) < 0 ? base_vectors_n + (i) : (i)]);
+      |                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:970:55: error: too many arguments to function ‘ResonanceVector12’
+  970 |         _run_physics_through_dsp_n.resonance_vector = ResonanceVector12(base_vectors[(i) < 0 ? base_vectors_n + (i) : (i)]);
+      |                                                       ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:185:5: note: declared here
+  185 | int ResonanceVector12(void) { return 0; }
+      |     ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:975:13: error: too many arguments to function ‘ResonanceField’
+  975 |     field = ResonanceField("physics_dsp_shard");
+      |             ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:186:5: note: declared here
+  186 | int ResonanceField(void) { return 0; }
+      |     ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:976:10: error: request for member ‘sync_nodes’ in something not a structure or union
+  976 |     field.sync_nodes(nodes);
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:988:149: error: request for member ‘get_node_resonance’ in something not a structure or union
+  988 |             pre_superposition[(pre_superposition_n) < 0 ? pre_superposition_n + (pre_superposition_n) : (pre_superposition_n)] = drygon_substr(field.get_node_resonance(_run_physics_through_dsp_n.node_id), 0, 2147483647);
+      |                                                                                                                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:988:195: error: request for member ‘node_id’ in something not a structure or union
+  988 |             pre_superposition[(pre_superposition_n) < 0 ? pre_superposition_n + (pre_superposition_n) : (pre_superposition_n)] = drygon_substr(field.get_node_resonance(_run_physics_through_dsp_n.node_id), 0, 2147483647);
+      |                                                                                                                                                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:1002:115: error: request for member ‘node_id’ in something not a structure or union
+ 1002 |             printf("%s\n", str_concat(str_concat(str_concat(str_concat("      ", itoa10(_run_physics_through_dsp_n.node_id)), " ("), itoa10(_run_physics_through_dsp_n.material_id)), "): "));
+      |                                                                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:1002:167: error: request for member ‘material_id’ in something not a structure or union
+ 1002 |             printf("%s\n", str_concat(str_concat(str_concat(str_concat("      ", itoa10(_run_physics_through_dsp_n.node_id)), " ("), itoa10(_run_physics_through_dsp_n.material_id)), "): "));
+      |                                                                                                                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:1008:10: error: request for member ‘apply_superposition’ in something not a structure or union
+ 1008 |     field.apply_superposition(compiler, nodes);
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:1015:154: error: request for member ‘get_node_resonance’ in something not a structure or union
+ 1015 |             post_superposition[(post_superposition_n) < 0 ? post_superposition_n + (post_superposition_n) : (post_superposition_n)] = drygon_substr(field.get_node_resonance(_run_physics_through_dsp_n.node_id), 0, 2147483647);
+      |                                                                                                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:1015:200: error: request for member ‘node_id’ in something not a structure or union
+ 1015 |             post_superposition[(post_superposition_n) < 0 ? post_superposition_n + (post_superposition_n) : (post_superposition_n)] = drygon_substr(field.get_node_resonance(_run_physics_through_dsp_n.node_id), 0, 2147483647);
+      |                                                                                                                                                                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:1029:115: error: request for member ‘node_id’ in something not a structure or union
+ 1029 |             printf("%s\n", str_concat(str_concat(str_concat(str_concat("      ", itoa10(_run_physics_through_dsp_n.node_id)), " ("), itoa10(_run_physics_through_dsp_n.material_id)), "): "));
+      |                                                                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:1029:167: error: request for member ‘material_id’ in something not a structure or union
+ 1029 |             printf("%s\n", str_concat(str_concat(str_concat(str_concat("      ", itoa10(_run_physics_through_dsp_n.node_id)), " ("), itoa10(_run_physics_through_dsp_n.material_id)), "): "));
+      |                                                                                                                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:1038:82: error: request for member ‘shape’ in something not a structure or union
+ 1038 |     printf("%s\n", str_concat(str_concat("    Audio shape: ", itoa10(audio_signal.shape)), ", "));
+      |                                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:1039:64: error: ‘cygemm’ undeclared (first use in this function)
+ 1039 |     str_concat("peak=", drygon_ftoa_prec(drygon_dbits((double)(cygemm.snumblits.max(cygemm.snumblits.abs(audio_signal)))), 4));
+      |                                                                ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:1070:25: error: ‘sc’ undeclared (first use in this function)
+ 1070 |                     m = sc.get_microphone();
+      |                         ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:1073:32: error: request for member ‘recorder’ in something not a structure or union
+ 1073 |                         rec = m.recorder();
+      |                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:1075:36: error: request for member ‘currentpadding’ in something not a structure or union
+ 1075 |                             _ = rec.currentpadding;
+      |                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:1105:74: error: request for member ‘name’ in something not a structure or union
+ 1105 |     printf("%s\n", str_concat("    Using endpoint: ", itoa10(loop_speaker.name)));
+      |                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:1120:26: error: ‘_play’ undeclared (first use in this function)
+ 1120 |     Thread___init__(&pt, _play, _dydf0, _dydf0_n, "Thread", 1);
+      |                          ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:1126:27: error: request for member ‘recorder’ in something not a structure or union
+ 1126 |             rec = loop_mic.recorder();
+      |                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:1128:31: error: request for member ‘record’ in something not a structure or union
+ 1128 |                 captured = rec.record();
+      |                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:1156:103: error: request for member ‘shape’ in something not a structure or union
+ 1156 |     printf("%s\n", str_concat(str_concat(str_concat(str_concat("    Captured shape: ", itoa10(captured.shape)), ", wall time: "), drygon_ftoa_prec(drygon_dbits(wall_ms), 1)), "ms"));
+      |                                                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:1193:26: error: subscripted value is neither array nor pointer nor vector
+ 1193 |         ratio = (((in_vec[_run_physics_through_dsp_s] > 1e-9)) ? (drygon_pdiv((double)(out_vec[_run_physics_through_dsp_s]), (double)(in_vec[_run_physics_through_dsp_s]))) : (0.0));
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:1193:95: error: subscripted value is neither array nor pointer nor vector
+ 1193 |         ratio = (((in_vec[_run_physics_through_dsp_s] > 1e-9)) ? (drygon_pdiv((double)(out_vec[_run_physics_through_dsp_s]), (double)(in_vec[_run_physics_through_dsp_s]))) : (0.0));
+      |                                                                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:1193:141: error: subscripted value is neither array nor pointer nor vector
+ 1193 |         ratio = (((in_vec[_run_physics_through_dsp_s] > 1e-9)) ? (drygon_pdiv((double)(out_vec[_run_physics_through_dsp_s]), (double)(in_vec[_run_physics_through_dsp_s]))) : (0.0));
+      |                                                                                                                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:1235:33: error: request for member ‘name’ in something not a structure or union
+ 1235 |     drygon_rdv[1] = loop_speaker.name;
+      |                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c: In function ‘_play’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:1253:21: error: request for member ‘play’ in something not a structure or union
+ 1253 |         loop_speaker.play(audio_signal);
+      |                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:1341:62: error: incompatible type for argument 3 of ‘run_physics_through_dsp’
+ 1341 |                 { int _drc = run_physics_through_dsp(3, 0.5, "Line (Realtek USB", 48000); result_n = drygon_rdn; int _drl = 0;
+      |                                                              ^~~~~~~~~~~~~~~~~~~
+      |                                                              |
+      |                                                              char *
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:875:80: note: expected ‘double’ but argument is of type ‘char *’
+  875 | double run_physics_through_dsp(double n_nodes, double duration_seconds, double target_endpoint_substring, double sample_rate) {
+      |                                                                         ~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__physics_through_dsp.c:1346:53: error: ‘result’ undeclared (first use in this function); did you mean ‘result_n’?
+ 1346 |         printf("%s\n", str_concat("FINAL: ", itoa10(result)));
+      |                                                     ^~~~~~
+      |                                                     result_n

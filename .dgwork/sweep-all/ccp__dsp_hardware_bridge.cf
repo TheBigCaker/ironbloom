@@ -1,0 +1,60 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_hardware_bridge.c: In function ‘DSPHardwareBridge_send_through_dsp’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_hardware_bridge.c:293:13: error: ‘cygemm’ undeclared (first use in this function)
+  293 |     field = cygemm.snumblits.array(resonance_field);
+      |             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_hardware_bridge.c:293:13: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_hardware_bridge.c:316:31: error: too many arguments to function ‘sin’
+  316 |                 wave = (amp * sin(((((long long)(2) * (long long)(pi)) * freq) * t)));
+      |                               ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_hardware_bridge.c:187:5: note: declared here
+  187 | int sin(void) { return 0; }
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_hardware_bridge.c:318:22: error: subscripted value is neither array nor pointer nor vector
+  318 |                 audio[idx] += wave;
+      |                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_hardware_bridge.c:319:22: error: subscripted value is neither array nor pointer nor vector
+  319 |                 audio[(idx + 1)] += wave;
+      |                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_hardware_bridge.c:327:26: error: request for member ‘reshape’ in something not a structure or union
+  327 |     output_buffer = audio.reshape((- 1), 2);
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_hardware_bridge.c:332:20: error: ‘sd’ undeclared (first use in this function)
+  332 |     write_stream = sd.OutputStream();
+      |                    ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_hardware_bridge.c:335:17: error: request for member ‘start’ in something not a structure or union
+  335 |     write_stream.start();
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_hardware_bridge.c:336:16: error: request for member ‘start’ in something not a structure or union
+  336 |     read_stream.start();
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_hardware_bridge.c:342:21: error: request for member ‘write’ in something not a structure or union
+  342 |         write_stream.write(chunk);
+      |                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_hardware_bridge.c:343:52: error: request for member ‘read’ in something not a structure or union
+  343 |         long long* _tup1 = (long long*)(read_stream.read(samples_per_vector));
+      |                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_hardware_bridge.c:346:17: error: subscripted value is neither array nor pointer nor vector
+  346 |         captured[(i * samples_per_vector)] = read_chunk;
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_hardware_bridge.c:349:17: error: request for member ‘stop’ in something not a structure or union
+  349 |     write_stream.stop();
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_hardware_bridge.c:350:17: error: request for member ‘close’ in something not a structure or union
+  350 |     write_stream.close();
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_hardware_bridge.c:351:16: error: request for member ‘stop’ in something not a structure or union
+  351 |     read_stream.stop();
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_hardware_bridge.c:352:16: error: request for member ‘close’ in something not a structure or union
+  352 |     read_stream.close();
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_hardware_bridge.c:354:29: error: request for member ‘flatten’ in something not a structure or union
+  354 |     captured_flat = captured.flatten();
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_hardware_bridge.c:365:51: error: subscripted value is neither array nor pointer nor vector
+  365 |             _DSPHardwareBridge_send_thro_processed[(((long long)(_DSPHardwareBridge_send_thro_v) * (long long)(12)) + _DSPHardwareBridge_send_thro_s)] = (double)(cygemm.snumblits.mean(cygemm.snumblits.abs(chunk)));
+      |                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_hardware_bridge.c: In function ‘prove_dsp_works’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_hardware_bridge.c:400:19: error: ‘cygemm’ undeclared (first use in this function)
+  400 |     input_array = cygemm.snumblits.array(_dysq0);
+      |                   ^~~~~~

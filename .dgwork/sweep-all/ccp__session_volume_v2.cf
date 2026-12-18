@@ -1,0 +1,465 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c: In function ‘Thread_start’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:378:13: error: called object is not a function or function pointer
+  378 |             _targets[drygon_lidx((self->_tid - 1), _targets_n)]();
+      |             ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:382:17: error: called object is not a function or function pointer
+  382 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:385:17: error: called object is not a function or function pointer
+  385 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0], self->args[1]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c: In function ‘get_default_render_device’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:701:42: error: request for member ‘CoCreateInstance’ in something not a structure or union
+  701 |     _get_default_render_device_hr = ole32.CoCreateInstance(byref(CLSID_MMDeviceEnumerator), NULL, CLSCTX_ALL, byref(IID_IMMDeviceEnumerator), byref(pEnum));
+      |                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:701:60: error: too many arguments to function ‘byref’
+  701 |     _get_default_render_device_hr = ole32.CoCreateInstance(byref(CLSID_MMDeviceEnumerator), NULL, CLSCTX_ALL, byref(IID_IMMDeviceEnumerator), byref(pEnum));
+      |                                                            ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:187:5: note: declared here
+  187 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:701:111: error: too many arguments to function ‘byref’
+  701 |     _get_default_render_device_hr = ole32.CoCreateInstance(byref(CLSID_MMDeviceEnumerator), NULL, CLSCTX_ALL, byref(IID_IMMDeviceEnumerator), byref(pEnum));
+      |                                                                                                               ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:187:5: note: declared here
+  187 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:701:143: error: too many arguments to function ‘byref’
+  701 |     _get_default_render_device_hr = ole32.CoCreateInstance(byref(CLSID_MMDeviceEnumerator), NULL, CLSCTX_ALL, byref(IID_IMMDeviceEnumerator), byref(pEnum));
+      |                                                                                                                                               ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:187:5: note: declared here
+  187 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:702:100: error: request for member ‘value’ in something not a structure or union
+  702 |     if ((((_get_default_render_device_hr != 0)) ? ((_get_default_render_device_hr != 0)) : ((!pEnum.value)))) {
+      |                                                                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:704:70: error: ‘hr’ undeclared (first use in this function)
+  704 |         pyx_addarg(str_concat("CoCreateInstance failed: 0x", itoa10((hr & 0xFFFFFFFF))));
+      |                                                                      ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:704:70: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:707:41: error: ‘ctypes’ undeclared (first use in this function)
+  707 |     _get_default_render_device_vtable = ctypes.cast(pEnum, POINTER(c_void_p))[0];
+      |                                         ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:707:60: error: too many arguments to function ‘POINTER’
+  707 |     _get_default_render_device_vtable = ctypes.cast(pEnum, POINTER(c_void_p))[0];
+      |                                                            ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:186:5: note: declared here
+  186 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:708:92: error: too many arguments to function ‘POINTER’
+  708 |     _get_default_render_device_vtable_arr = ctypes.cast(_get_default_render_device_vtable, POINTER(c_void_p));
+      |                                                                                            ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:186:5: note: declared here
+  186 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:709:88: error: too many arguments to function ‘POINTER’
+  709 |     GetDefaultAudioEndpoint_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, c_int, c_int, POINTER(c_void_p))(_get_default_render_device_vtable_arr[4]);
+      |                                                                                        ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:186:5: note: declared here
+  186 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:709:144: error: subscripted value is neither array nor pointer nor vector
+  709 |     GetDefaultAudioEndpoint_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, c_int, c_int, POINTER(c_void_p))(_get_default_render_device_vtable_arr[4]);
+      |                                                                                                                                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:711:80: error: too many arguments to function ‘byref’
+  711 |     _get_default_render_device_hr = GetDefaultAudioEndpoint_proto(pEnum, 0, 0, byref(_get_default_render_device_pDevice));
+      |                                                                                ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:187:5: note: declared here
+  187 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:711:37: error: called object ‘GetDefaultAudioEndpoint_proto’ is not a function or function pointer
+  711 |     _get_default_render_device_hr = GetDefaultAudioEndpoint_proto(pEnum, 0, 0, byref(_get_default_render_device_pDevice));
+      |                                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:207:5: note: declared here
+  207 | int GetDefaultAudioEndpoint_proto;
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:712:129: error: request for member ‘value’ in something not a structure or union
+  712 |     if ((((_get_default_render_device_hr != 0)) ? ((_get_default_render_device_hr != 0)) : ((!_get_default_render_device_pDevice.value)))) {
+      |                                                                                                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:717:66: error: too many arguments to function ‘POINTER’
+  717 |     dev_vtable = ctypes.cast(_get_default_render_device_pDevice, POINTER(c_void_p))[0];
+      |                                                                  ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:186:5: note: declared here
+  186 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:718:46: error: too many arguments to function ‘POINTER’
+  718 |     dev_vtable_arr = ctypes.cast(dev_vtable, POINTER(c_void_p));
+      |                                              ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:186:5: note: declared here
+  186 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:719:56: error: too many arguments to function ‘POINTER’
+  719 |     GetId_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(c_void_p))(dev_vtable_arr[5]);
+      |                                                        ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:186:5: note: declared here
+  186 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:719:89: error: subscripted value is neither array nor pointer nor vector
+  719 |     GetId_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(c_void_p))(dev_vtable_arr[5]);
+      |                                                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:721:85: error: too many arguments to function ‘byref’
+  721 |     _get_default_render_device_hr = GetId_proto(_get_default_render_device_pDevice, byref(pIdStr));
+      |                                                                                     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:187:5: note: declared here
+  187 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:721:37: error: called object ‘GetId_proto’ is not a function or function pointer
+  721 |     _get_default_render_device_hr = GetId_proto(_get_default_render_device_pDevice, byref(pIdStr));
+      |                                     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:211:5: note: declared here
+  211 | int GetId_proto;
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:722:58: error: request for member ‘value’ in something not a structure or union
+  722 |     if ((((_get_default_render_device_hr == 0)) ? (pIdStr.value) : ((_get_default_render_device_hr == 0)))) {
+      |                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:725:43: error: request for member ‘value’ in something not a structure or union
+  725 |             wid = ctypes.wstring_at(pIdStr.value);
+      |                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:737:75: error: request for member ‘value’ in something not a structure or union
+  737 |             printf("%s\n", str_concat("    Device ID ptr: ", itoa10(pIdStr.value)));
+      |                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:740:14: error: request for member ‘CoTaskMemFree’ in something not a structure or union
+  740 |         ole32.CoTaskMemFree(pIdStr);
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c: In function ‘get_session_volume_interface’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:746:43: error: ‘ctypes’ undeclared (first use in this function)
+  746 |     _get_session_volume_interfac_vtable = ctypes.cast(pDevice, POINTER(c_void_p))[0];
+      |                                           ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:746:64: error: too many arguments to function ‘POINTER’
+  746 |     _get_session_volume_interfac_vtable = ctypes.cast(pDevice, POINTER(c_void_p))[0];
+      |                                                                ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:186:5: note: declared here
+  186 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:747:96: error: too many arguments to function ‘POINTER’
+  747 |     _get_session_volume_interfac_vtable_arr = ctypes.cast(_get_session_volume_interfac_vtable, POINTER(c_void_p));
+      |                                                                                                ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:186:5: note: declared here
+  186 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:748:59: error: too many arguments to function ‘POINTER’
+  748 |     Activate_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), c_uint32, c_void_p, POINTER(c_void_p))(_get_session_volume_interfac_vtable_arr[3]);
+      |                                                           ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:186:5: note: declared here
+  186 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:748:94: error: too many arguments to function ‘POINTER’
+  748 |     Activate_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), c_uint32, c_void_p, POINTER(c_void_p))(_get_session_volume_interfac_vtable_arr[3]);
+      |                                                                                              ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:186:5: note: declared here
+  186 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:748:152: error: subscripted value is neither array nor pointer nor vector
+  748 |     Activate_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), c_uint32, c_void_p, POINTER(c_void_p))(_get_session_volume_interfac_vtable_arr[3]);
+      |                                                                                                                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:750:63: error: too many arguments to function ‘byref’
+  750 |     _get_session_volume_interfac_hr = Activate_proto(pDevice, byref(IID_IAudioSessionManager), CLSCTX_ALL, NULL, byref(pSessionMgr));
+      |                                                               ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:187:5: note: declared here
+  187 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:750:114: error: too many arguments to function ‘byref’
+  750 |     _get_session_volume_interfac_hr = Activate_proto(pDevice, byref(IID_IAudioSessionManager), CLSCTX_ALL, NULL, byref(pSessionMgr));
+      |                                                                                                                  ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:187:5: note: declared here
+  187 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:750:39: error: called object ‘Activate_proto’ is not a function or function pointer
+  750 |     _get_session_volume_interfac_hr = Activate_proto(pDevice, byref(IID_IAudioSessionManager), CLSCTX_ALL, NULL, byref(pSessionMgr));
+      |                                       ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:216:5: note: declared here
+  216 | int Activate_proto;
+      |     ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:751:110: error: request for member ‘value’ in something not a structure or union
+  751 |     if ((((_get_session_volume_interfac_hr != 0)) ? ((_get_session_volume_interfac_hr != 0)) : ((!pSessionMgr.value)))) {
+      |                                                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:753:95: error: ‘hr’ undeclared (first use in this function)
+  753 |         pyx_addarg(str_concat("IMMDevice::Activate(IAudioSessionManager) failed: 0x", itoa10((hr & 0xFFFFFFFF))));
+      |                                                                                               ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:756:42: error: too many arguments to function ‘POINTER’
+  756 |     sm_vtable = ctypes.cast(pSessionMgr, POINTER(c_void_p))[0];
+      |                                          ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:186:5: note: declared here
+  186 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:757:44: error: too many arguments to function ‘POINTER’
+  757 |     sm_vtable_arr = ctypes.cast(sm_vtable, POINTER(c_void_p));
+      |                                            ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:186:5: note: declared here
+  186 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:758:71: error: too many arguments to function ‘POINTER’
+  758 |     GetSimpleAudioVolume_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), c_ulong, POINTER(c_void_p))(sm_vtable_arr[4]);
+      |                                                                       ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:186:5: note: declared here
+  186 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:758:95: error: too many arguments to function ‘POINTER’
+  758 |     GetSimpleAudioVolume_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), c_ulong, POINTER(c_void_p))(sm_vtable_arr[4]);
+      |                                                                                               ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:186:5: note: declared here
+  186 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:758:127: error: subscripted value is neither array nor pointer nor vector
+  758 |     GetSimpleAudioVolume_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), c_ulong, POINTER(c_void_p))(sm_vtable_arr[4]);
+      |                                                                                                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:761:79: error: too many arguments to function ‘byref’
+  761 |     _get_session_volume_interfac_hr = GetSimpleAudioVolume_proto(pSessionMgr, byref(_get_session_volume_interfac_guid_null), 0, byref(_get_session_volume_interfac_pSimpleVol));
+      |                                                                               ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:187:5: note: declared here
+  187 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:761:129: error: too many arguments to function ‘byref’
+  761 |     _get_session_volume_interfac_hr = GetSimpleAudioVolume_proto(pSessionMgr, byref(_get_session_volume_interfac_guid_null), 0, byref(_get_session_volume_interfac_pSimpleVol));
+      |                                                                                                                                 ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:187:5: note: declared here
+  187 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:761:39: error: called object ‘GetSimpleAudioVolume_proto’ is not a function or function pointer
+  761 |     _get_session_volume_interfac_hr = GetSimpleAudioVolume_proto(pSessionMgr, byref(_get_session_volume_interfac_guid_null), 0, byref(_get_session_volume_interfac_pSimpleVol));
+      |                                       ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:221:5: note: declared here
+  221 | int GetSimpleAudioVolume_proto;
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:762:138: error: request for member ‘value’ in something not a structure or union
+  762 |     if ((((_get_session_volume_interfac_hr != 0)) ? ((_get_session_volume_interfac_hr != 0)) : ((!_get_session_volume_interfac_pSimpleVol.value)))) {
+      |                                                                                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c: In function ‘set_session_volume’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:771:34: error: ‘ctypes’ undeclared (first use in this function)
+  771 |     _set_session_volume_vtable = ctypes.cast(pSimpleVol, POINTER(c_void_p))[0];
+      |                                  ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:771:58: error: too many arguments to function ‘POINTER’
+  771 |     _set_session_volume_vtable = ctypes.cast(pSimpleVol, POINTER(c_void_p))[0];
+      |                                                          ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:186:5: note: declared here
+  186 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:772:78: error: too many arguments to function ‘POINTER’
+  772 |     _set_session_volume_vtable_arr = ctypes.cast(_set_session_volume_vtable, POINTER(c_void_p));
+      |                                                                              ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:186:5: note: declared here
+  186 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:773:75: error: too many arguments to function ‘POINTER’
+  773 |     SetMasterVolume_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, c_float, POINTER(GUID))(_set_session_volume_vtable_arr[3]);
+      |                                                                           ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:186:5: note: declared here
+  186 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:773:120: error: subscripted value is neither array nor pointer nor vector
+  773 |     SetMasterVolume_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, c_float, POINTER(GUID))(_set_session_volume_vtable_arr[3]);
+      |                                                                                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:775:64: error: too many arguments to function ‘c_float’
+  775 |     _set_session_volume_hr = SetMasterVolume_proto(pSimpleVol, c_float(level), byref(_set_session_volume_guid_null));
+      |                                                                ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:181:5: note: declared here
+  181 | int c_float(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:775:80: error: too many arguments to function ‘byref’
+  775 |     _set_session_volume_hr = SetMasterVolume_proto(pSimpleVol, c_float(level), byref(_set_session_volume_guid_null));
+      |                                                                                ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:187:5: note: declared here
+  187 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:775:30: error: called object ‘SetMasterVolume_proto’ is not a function or function pointer
+  775 |     _set_session_volume_hr = SetMasterVolume_proto(pSimpleVol, c_float(level), byref(_set_session_volume_guid_null));
+      |                              ^~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:226:5: note: declared here
+  226 | int SetMasterVolume_proto;
+      |     ^~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:778:69: error: ‘hr’ undeclared (first use in this function)
+  778 |         pyx_addarg(str_concat("SetMasterVolume failed: 0x", itoa10((hr & 0xFFFFFFFF))));
+      |                                                                     ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c: In function ‘set_session_volume__0_2’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:784:34: error: ‘ctypes’ undeclared (first use in this function)
+  784 |     _set_session_volume_vtable = ctypes.cast(pSimpleVol, POINTER(c_void_p))[0];
+      |                                  ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:784:58: error: too many arguments to function ‘POINTER’
+  784 |     _set_session_volume_vtable = ctypes.cast(pSimpleVol, POINTER(c_void_p))[0];
+      |                                                          ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:186:5: note: declared here
+  186 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:785:78: error: too many arguments to function ‘POINTER’
+  785 |     _set_session_volume_vtable_arr = ctypes.cast(_set_session_volume_vtable, POINTER(c_void_p));
+      |                                                                              ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:186:5: note: declared here
+  186 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:786:75: error: too many arguments to function ‘POINTER’
+  786 |     SetMasterVolume_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, c_float, POINTER(GUID))(_set_session_volume_vtable_arr[3]);
+      |                                                                           ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:186:5: note: declared here
+  186 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:786:120: error: subscripted value is neither array nor pointer nor vector
+  786 |     SetMasterVolume_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, c_float, POINTER(GUID))(_set_session_volume_vtable_arr[3]);
+      |                                                                                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:788:64: error: too many arguments to function ‘c_float’
+  788 |     _set_session_volume_hr = SetMasterVolume_proto(pSimpleVol, c_float(level), byref(_set_session_volume_guid_null));
+      |                                                                ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:181:5: note: declared here
+  181 | int c_float(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:788:80: error: too many arguments to function ‘byref’
+  788 |     _set_session_volume_hr = SetMasterVolume_proto(pSimpleVol, c_float(level), byref(_set_session_volume_guid_null));
+      |                                                                                ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:187:5: note: declared here
+  187 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:788:30: error: called object ‘SetMasterVolume_proto’ is not a function or function pointer
+  788 |     _set_session_volume_hr = SetMasterVolume_proto(pSimpleVol, c_float(level), byref(_set_session_volume_guid_null));
+      |                              ^~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:226:5: note: declared here
+  226 | int SetMasterVolume_proto;
+      |     ^~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:791:69: error: ‘hr’ undeclared (first use in this function)
+  791 |         pyx_addarg(str_concat("SetMasterVolume failed: 0x", itoa10((hr & 0xFFFFFFFF))));
+      |                                                                     ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c: In function ‘get_session_volume’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:796:34: error: ‘ctypes’ undeclared (first use in this function)
+  796 |     _get_session_volume_vtable = ctypes.cast(pSimpleVol, POINTER(c_void_p))[0];
+      |                                  ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:796:58: error: too many arguments to function ‘POINTER’
+  796 |     _get_session_volume_vtable = ctypes.cast(pSimpleVol, POINTER(c_void_p))[0];
+      |                                                          ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:186:5: note: declared here
+  186 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:797:78: error: too many arguments to function ‘POINTER’
+  797 |     _get_session_volume_vtable_arr = ctypes.cast(_get_session_volume_vtable, POINTER(c_void_p));
+      |                                                                              ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:186:5: note: declared here
+  186 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:798:66: error: too many arguments to function ‘POINTER’
+  798 |     GetMasterVolume_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(c_float))(_get_session_volume_vtable_arr[4]);
+      |                                                                  ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:186:5: note: declared here
+  186 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:798:114: error: subscripted value is neither array nor pointer nor vector
+  798 |     GetMasterVolume_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(c_float))(_get_session_volume_vtable_arr[4]);
+      |                                                                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:800:64: error: too many arguments to function ‘byref’
+  800 |     _get_session_volume_hr = GetMasterVolume_proto(pSimpleVol, byref(level));
+      |                                                                ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:187:5: note: declared here
+  187 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:800:30: error: called object ‘GetMasterVolume_proto’ is not a function or function pointer
+  800 |     _get_session_volume_hr = GetMasterVolume_proto(pSimpleVol, byref(level));
+      |                              ^~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:231:5: note: declared here
+  231 | int GetMasterVolume_proto;
+      |     ^~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:801:26: error: request for member ‘value’ in something not a structure or union
+  801 |     return (double)(level.value);
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c: In function ‘encode_constant_tone’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:806:30: error: ‘cygemm’ undeclared (first use in this function)
+  806 |     t = drygon_pdiv((double)(cygemm.snumblits.arange(n_samples)), (double)(sample_rate));
+      |                              ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c: In function ‘decode_amplitude’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:823:13: error: request for member ‘ndim’ in something not a structure or union
+  823 |     (((audio.ndim == 2)) ? (astype(cygemm.snumblits.float64)) : (audio.astype(cygemm.snumblits.float64)));
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:823:36: error: ‘cygemm’ undeclared (first use in this function)
+  823 |     (((audio.ndim == 2)) ? (astype(cygemm.snumblits.float64)) : (audio.astype(cygemm.snumblits.float64)));
+      |                                    ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:823:71: error: request for member ‘astype’ in something not a structure or union
+  823 |     (((audio.ndim == 2)) ? (astype(cygemm.snumblits.float64)) : (audio.astype(cygemm.snumblits.float64)));
+      |                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:831:54: error: subscripted value is neither array nor pointer nor vector
+  831 |         return drygon_pdiv((double)(((double)(fft_mag[bin_i]) * 2.0)), (double)(_decode_amplitude_n));
+      |                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c: In function ‘decode_amplitude__0’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:846:13: error: request for member ‘ndim’ in something not a structure or union
+  846 |     (((audio.ndim == 2)) ? (astype(cygemm.snumblits.float64)) : (audio.astype(cygemm.snumblits.float64)));
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:846:36: error: ‘cygemm’ undeclared (first use in this function)
+  846 |     (((audio.ndim == 2)) ? (astype(cygemm.snumblits.float64)) : (audio.astype(cygemm.snumblits.float64)));
+      |                                    ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:846:71: error: request for member ‘astype’ in something not a structure or union
+  846 |     (((audio.ndim == 2)) ? (astype(cygemm.snumblits.float64)) : (audio.astype(cygemm.snumblits.float64)));
+      |                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:854:54: error: subscripted value is neither array nor pointer nor vector
+  854 |         return drygon_pdiv((double)(((double)(fft_mag[bin_i]) * 2.0)), (double)(_decode_amplitude_n));
+      |                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c: In function ‘run_session_volume_proof’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:868:94: error: request for member ‘value’ in something not a structure or union
+  868 |     printf("%s\n", str_concat("    Got IMMDevice: ", itoa10(_run_session_volume_proof_pDevice.value)));
+      |                                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:871:106: error: request for member ‘value’ in something not a structure or union
+  871 |     printf("%s\n", str_concat("    Got ISimpleAudioVolume: ", itoa10(_run_session_volume_proof_pSimpleVol.value)));
+      |                                                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:882:25: error: ‘sc’ undeclared (first use in this function)
+  882 |                     m = sc.get_microphone();
+      |                         ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:910:74: error: request for member ‘name’ in something not a structure or union
+  910 |     printf("%s\n", str_concat("    Using endpoint: ", itoa10(loop_speaker.name)));
+      |                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:915:90: error: ‘cygemm’ undeclared (first use in this function)
+  915 |     printf("%s\n", str_concat("    Audio peak: ", drygon_ftoa_prec(drygon_dbits((double)(cygemm.snumblits.max(cygemm.snumblits.abs(audio)))), 4)));
+      |                                                                                          ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c: In function ‘_play’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:947:31: error: ‘ctypes’ undeclared (first use in this function)
+  947 |                 ole32_local = ctypes.windll.ole32;
+      |                               ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:948:28: error: request for member ‘CoInitialize’ in something not a structure or union
+  948 |                 ole32_local.CoInitialize(NULL);
+      |                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:951:33: error: request for member ‘play’ in something not a structure or union
+  951 |                     loop_speaker.play(audio);
+      |                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:965:32: error: request for member ‘CoUninitialize’ in something not a structure or union
+  965 |                     ole32_local.CoUninitialize();
+      |                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c: In function ‘run_session_volume_proof’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:977:35: error: request for member ‘recorder’ in something not a structure or union
+  977 |                     rec = loop_mic.recorder();
+      |                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:979:39: error: request for member ‘record’ in something not a structure or union
+  979 |                         captured = rec.record();
+      |                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:1132:32: error: too many arguments to function ‘GUID’
+ 1132 |     CLSID_MMDeviceEnumerator = GUID("{BCDE0395-E52F-467C-8E3D-C4579291692E}");
+      |                                ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:189:5: note: declared here
+  189 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:1133:31: error: too many arguments to function ‘GUID’
+ 1133 |     IID_IMMDeviceEnumerator = GUID("{A95664D2-9614-4F35-A746-DE8DB63617E6}");
+      |                               ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:189:5: note: declared here
+  189 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:1134:21: error: too many arguments to function ‘GUID’
+ 1134 |     IID_IMMDevice = GUID("{D666063F-1587-4E43-81F1-B948E807363F}");
+      |                     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:189:5: note: declared here
+  189 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:1135:32: error: too many arguments to function ‘GUID’
+ 1135 |     IID_IAudioSessionManager = GUID("{BFA971F1-4D5E-40BB-935E-967039BFBEE4}");
+      |                                ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:189:5: note: declared here
+  189 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:1136:30: error: too many arguments to function ‘GUID’
+ 1136 |     IID_ISimpleAudioVolume = GUID("{87CE5498-68D6-44E5-9215-6DA47CC8832D}");
+      |                              ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:189:5: note: declared here
+  189 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:1138:13: error: ‘ctypes’ undeclared (first use in this function)
+ 1138 |     ole32 = ctypes.windll.ole32;
+      |             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:1139:10: error: request for member ‘CoInitialize’ in something not a structure or union
+ 1139 |     ole32.CoInitialize(NULL);
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_v2.c:1145:53: error: ‘result’ undeclared (first use in this function); did you mean ‘results’?
+ 1145 |         printf("%s\n", str_concat("FINAL: ", itoa10(result)));
+      |                                                     ^~~~~~
+      |                                                     results

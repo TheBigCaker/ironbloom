@@ -1,0 +1,23 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__build_wdac_policy.c: In function ‘build_policy’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__build_wdac_policy.c:666:66: error: invalid operands to binary + (have ‘char *’ and ‘char *’)
+  666 |     signer = der_seq__0((der_utf8("HNSW-GE Test Driver Signing") + der_ctx(1, der_octet_string(cert_bytes), 0)));
+      |                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ^ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                          |                                         |
+      |                          char *                                    char *
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__build_wdac_policy.c:667:62: error: invalid operands to binary + (have ‘char *’ and ‘char *’)
+  667 |     file_rule = der_seq(((der_utf8("ID_ALLOW_HNSWGE_DRIVER") + der_utf8("HnswGeAudio Driver")) + der_seq(der_octet_string(driver_hash_sha256))));
+      |                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ^ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                           |                                    |
+      |                           char *                               char *
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__build_wdac_policy.c:681:55: error: invalid operands to binary + (have ‘char *’ and ‘char *’)
+  681 |     policy = der_seq((der_tlv(0x06, pkcs7_signed_oid) + der_ctx(0, der_seq(content), 1)));
+      |                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ^ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                       |                                 |
+      |                       char *                            char *
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__build_wdac_policy.c: At top level:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__build_wdac_policy.c:708:7: error: conflicting types for ‘rule_option’; have ‘char *(int,  int)’
+  708 | char* rule_option(int opt_type, int opt_value) {
+      |       ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__build_wdac_policy.c:678:29: note: previous implicit declaration of ‘rule_option’ with type ‘int()’
+  678 |     rules = der_seq__0((((((rule_option(OPTION_TYPE_UMCI, OPTION_ENABLED) + rule_option(OPTION_TYPE_BOOTMENU, OPTION_ENABLED)) + rule_option(OPTION_TYPE_WHQL, OPTION_DISABLED)) + rule_option(OPTION_TYPE_MS_INTERNAL, OPTION_ENABLED)) + rule_option(OPTION_TYPE_ALLOW_SUPPL, OPTION_ENABLED)) + rule_option(OPTION_TYPE_FLIGHT, OPTION_ENABLED)));
+      |                             ^~~~~~~~~~~

@@ -1,0 +1,67 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__cognition__aism_aizen.c: In function ‘AISMBlackboard_set’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__cognition__aism_aizen.c:265:104: error: subscripted value is neither array nor pointer nor vector
+  265 |                 cb = drygon_dget_is(self->subscribers_k, self->subscribers_v, self->subscribers_n, key)[_dyi1];
+      |                                                                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__cognition__aism_aizen.c:266:17: error: called object ‘cb’ is not a function or function pointer
+  266 |                 cb(key, value);
+      |                 ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__cognition__aism_aizen.c:262:17: note: declared here
+  262 |             int cb;
+      |                 ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__cognition__aism_aizen.c: At top level:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__cognition__aism_aizen.c:272:69: error: expected ‘;’, ‘,’ or ‘)’ before ‘default’
+  272 | static int AISMBlackboard_get(AISMBlackboard* self, char* key, long default) {
+      |                                                                     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__cognition__aism_aizen.c: In function ‘AISMBlackboard___repr__’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__cognition__aism_aizen.c:276:72: error: ‘AISMBlackboard’ has no member named ‘data’; did you mean ‘data_k’?
+  276 |     return str_concat(str_concat("<AISMBlackboard keys=", itoa10(self->data.keys())), ">");
+      |                                                                        ^~~~
+      |                                                                        data_k
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__cognition__aism_aizen.c: In function ‘AISM_Aizen___init__’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__cognition__aism_aizen.c:308:15: error: request for member ‘blackboard’ in something not a structure or union
+  308 |     self->node.blackboard = self->blackboard;
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__cognition__aism_aizen.c:309:22: error: too many arguments to function ‘DragonRuntimeRegistry’
+  309 |     self->registry = DragonRuntimeRegistry(create_default_dragon_registry());
+      |                      ^~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__cognition__aism_aizen.c:186:5: note: declared here
+  186 | int DragonRuntimeRegistry(void) { return 0; }
+      |     ^~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__cognition__aism_aizen.c:345:74: error: request for member ‘node_id’ in something not a structure or union
+  345 |     self->state_v[self->state_n] = str_concat("aizen-brain-", itoa10(node.node_id));
+      |                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__cognition__aism_aizen.c: In function ‘AISM_Aizen_tick’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__cognition__aism_aizen.c:370:38: error: request for member ‘node_id’ in something not a structure or union
+  370 |             payload_v[0] = self->node.node_id;
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__cognition__aism_aizen.c:373:38: error: request for member ‘resonance_vector’ in something not a structure or union
+  373 |             payload_v[1] = self->node.resonance_vector.to_list();
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__cognition__aism_aizen.c:382:13: error: ‘result’ undeclared (first use in this function); did you mean ‘result_n’?
+  382 |             result = scriptograph_execute_dragon_step();
+      |             ^~~~~~
+      |             result_n
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__cognition__aism_aizen.c:382:13: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__cognition__aism_aizen.c:385:27: error: request for member ‘update_resonance’ in something not a structure or union
+  385 |                 self->node.update_resonance(ResonanceVector12(new_res));
+      |                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__cognition__aism_aizen.c:385:45: error: too many arguments to function ‘ResonanceVector12’
+  385 |                 self->node.update_resonance(ResonanceVector12(new_res));
+      |                                             ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__cognition__aism_aizen.c:185:5: note: declared here
+  185 | int ResonanceVector12(void) { return 0; }
+      |     ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__cognition__aism_aizen.c:387:156: error: request for member ‘get’ in something not a structure or union
+  387 |             AISMBlackboard_set(self->blackboard, str_concat(str_concat("state_", state_id), "_out"), drygon_dgeta_is(result_k, result_v, result_n, "event").get("result"));
+      |                                                                                                                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__cognition__aism_aizen.c: At top level:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__cognition__aism_aizen.c:392:12: error: static declaration of ‘AISM_Aizen__resolve_provider_for_state’ follows non-static declaration
+  392 | static int AISM_Aizen__resolve_provider_for_state(AISM_Aizen* self, char* state_id) {
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__cognition__aism_aizen.c:368:29: note: previous implicit declaration of ‘AISM_Aizen__resolve_provider_for_state’ with type ‘int()’
+  368 |             provider_name = AISM_Aizen__resolve_provider_for_state(self, state_id);
+      |                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__cognition__aism_aizen.c: In function ‘AISM_Aizen___repr__’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__cognition__aism_aizen.c:445:93: error: request for member ‘node_id’ in something not a structure or union
+  445 |     return str_concat(str_concat(str_concat(str_concat("AISM_Aizen(node=", itoa10(self->node.node_id)), ", status="), itoa10(drygon_dget_ss(self->state_k, self->state_v, self->state_n, "status"))), ")");
+      |                                                                                             ^

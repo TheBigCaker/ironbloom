@@ -1,0 +1,290 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:353:13: error: ‘ctypes’ undeclared (first use in this function)
+  353 |     ole32 = ctypes.windll.ole32;
+      |             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:353:13: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:354:15: error: request for member ‘CoInitializeEx’ in something not a structure or union
+  354 |     hr = ole32.CoInitializeEx(NULL, 0x2);
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:376:15: error: request for member ‘CoCreateInstance’ in something not a structure or union
+  376 |     hr = ole32.CoCreateInstance(CLSID_MMDeviceEnumerator_bytes, NULL, CLSCTX_ALL, IID_IMMDeviceEnumerator_bytes, ctypes.byref(ptr));
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:382:26: error: request for member ‘value’ in something not a structure or union
+  382 |     device_enum_ptr = ptr.value;
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:388:165: error: subscripted value is neither array nor pointer nor vector
+  388 |     GetDefaultAudioEndpoint_proto = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.POINTER(ctypes.c_void_p))(vtable_arr[4]);
+      |                                                                                                                                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:390:10: error: called object ‘GetDefaultAudioEndpoint_proto’ is not a function or function pointer
+  390 |     hr = GetDefaultAudioEndpoint_proto(device_enum_ptr, 0, 0, ctypes.byref(device_ptr));
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:204:5: note: declared here
+  204 | int GetDefaultAudioEndpoint_proto;
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:392:51: error: request for member ‘value’ in something not a structure or union
+  392 |     if ((((hr != 0)) ? ((hr != 0)) : ((!device_ptr.value)))) {
+      |                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:396:28: error: request for member ‘value’ in something not a structure or union
+  396 |     device_ptr = device_ptr.value;
+      |                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:400:171: error: subscripted value is neither array nor pointer nor vector
+  400 |     Activate_proto = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_char_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p))(dev_vtable_arr[3]);
+      |                                                                                                                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:402:10: error: called object ‘Activate_proto’ is not a function or function pointer
+  402 |     hr = Activate_proto(device_ptr, IID_IAudioClient_bytes, CLSCTX_ALL, NULL, ctypes.byref(render_ac));
+      |          ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:208:5: note: declared here
+  208 | int Activate_proto;
+      |     ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:404:50: error: request for member ‘value’ in something not a structure or union
+  404 |     if ((((hr != 0)) ? ((hr != 0)) : ((!render_ac.value)))) {
+      |                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:408:26: error: request for member ‘value’ in something not a structure or union
+  408 |     render_ac = render_ac.value;
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:411:10: error: called object ‘Activate_proto’ is not a function or function pointer
+  411 |     hr = Activate_proto(device_ptr, IID_IAudioClient_bytes, CLSCTX_ALL, NULL, ctypes.byref(capture_ac));
+      |          ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:208:5: note: declared here
+  208 | int Activate_proto;
+      |     ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:413:51: error: request for member ‘value’ in something not a structure or union
+  413 |     if ((((hr != 0)) ? ((hr != 0)) : ((!capture_ac.value)))) {
+      |                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:417:28: error: request for member ‘value’ in something not a structure or union
+  417 |     capture_ac = capture_ac.value;
+      |                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:422:142: error: subscripted value is neither array nor pointer nor vector
+  422 |     GetMixFormat_proto = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.POINTER(WAVEFORMATEX_clsid)))(ac_vtable_arr[8]);
+      |                                                                                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:423:10: error: called object ‘GetMixFormat_proto’ is not a function or function pointer
+  423 |     hr = GetMixFormat_proto(render_ac, ctypes.byref(mix_format_ptr));
+      |          ^~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:214:5: note: declared here
+  214 | int GetMixFormat_proto;
+      |     ^~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:429:32: error: subscripted value is neither array nor pointer nor vector
+  429 |     mix_format = mix_format_ptr[0];
+      |                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:430:29: error: request for member ‘nSamplesPerSec’ in something not a structure or union
+  430 |     sample_rate = mix_format.nSamplesPerSec;
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:431:26: error: request for member ‘nChannels’ in something not a structure or union
+  431 |     channels = mix_format.nChannels;
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:432:29: error: request for member ‘nBlockAlign’ in something not a structure or union
+  432 |     block_align = mix_format.nBlockAlign;
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:433:33: error: request for member ‘wBitsPerSample’ in something not a structure or union
+  433 |     bits_per_sample = mix_format.wBitsPerSample;
+      |                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:436:207: error: subscripted value is neither array nor pointer nor vector
+  436 |     Initialize_proto = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_int64, ctypes.c_int64, ctypes.POINTER(WAVEFORMATEX_clsid), ctypes.c_void_p)(ac_vtable_arr[3]);
+      |                                                                                                                                                                                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:437:10: error: called object ‘Initialize_proto’ is not a function or function pointer
+  437 |     hr = Initialize_proto(render_ac, AUDCLNT_SHAREMODE_SHARED, 0, 0, 0, ctypes.byref(mix_format), NULL);
+      |          ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:220:5: note: declared here
+  220 | int Initialize_proto;
+      |     ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:447:47: error: request for member ‘wFormatTag’ in something not a structure or union
+  447 |     mix_format_capture.wFormatTag = mix_format.wFormatTag;
+      |                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:448:46: error: request for member ‘nChannels’ in something not a structure or union
+  448 |     mix_format_capture.nChannels = mix_format.nChannels;
+      |                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:449:51: error: request for member ‘nSamplesPerSec’ in something not a structure or union
+  449 |     mix_format_capture.nSamplesPerSec = mix_format.nSamplesPerSec;
+      |                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:450:52: error: request for member ‘nAvgBytesPerSec’ in something not a structure or union
+  450 |     mix_format_capture.nAvgBytesPerSec = mix_format.nAvgBytesPerSec;
+      |                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:451:48: error: request for member ‘nBlockAlign’ in something not a structure or union
+  451 |     mix_format_capture.nBlockAlign = mix_format.nBlockAlign;
+      |                                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:452:51: error: request for member ‘wBitsPerSample’ in something not a structure or union
+  452 |     mix_format_capture.wBitsPerSample = mix_format.wBitsPerSample;
+      |                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:453:43: error: request for member ‘cbSize’ in something not a structure or union
+  453 |     mix_format_capture.cbSize = mix_format.cbSize;
+      |                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:454:124: error: subscripted value is neither array nor pointer nor vector
+  454 |     GetBufferSize_proto = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32))(ac_vtable_arr[4]);
+      |                                                                                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:456:10: error: called object ‘GetBufferSize_proto’ is not a function or function pointer
+  456 |     hr = GetBufferSize_proto(render_ac, ctypes.byref(render_buf_frames));
+      |          ^~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:222:5: note: declared here
+  222 | int GetBufferSize_proto;
+      |     ^~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:457:89: error: request for member ‘value’ in something not a structure or union
+  457 |     printf("%s\n", str_concat(str_concat("    Render buffer: ", itoa10(render_buf_frames.value)), " frames"));
+      |                                                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:460:216: error: subscripted value is neither array nor pointer nor vector
+  460 |     Initialize_capture_proto = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_int64, ctypes.c_int64, ctypes.POINTER(WAVEFORMATEX_clsid), ctypes.c_void_p)(cac_vtable_arr[3]);
+      |                                                                                                                                                                                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:461:10: error: called object ‘Initialize_capture_proto’ is not a function or function pointer
+  461 |     hr = Initialize_capture_proto(capture_ac, AUDCLNT_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_LOOPBACK, 10000000, 0, ctypes.byref(mix_format_capture), NULL);
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:226:5: note: declared here
+  226 | int Initialize_capture_proto;
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:467:14: error: request for member ‘CoUninitialize’ in something not a structure or union
+  467 |         ole32.CoUninitialize();
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:477:10: error: called object ‘GetBufferSize_proto’ is not a function or function pointer
+  477 |     hr = GetBufferSize_proto(capture_ac, ctypes.byref(capture_buf_frames));
+      |          ^~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:222:5: note: declared here
+  222 | int GetBufferSize_proto;
+      |     ^~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:478:91: error: request for member ‘value’ in something not a structure or union
+  478 |     printf("%s\n", str_concat(str_concat("    Capture buffer: ", itoa10(capture_buf_frames.value)), " frames"));
+      |                                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:479:138: error: subscripted value is neither array nor pointer nor vector
+  479 |     GetService_proto = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_char_p, ctypes.POINTER(ctypes.c_void_p))(ac_vtable_arr[14]);
+      |                                                                                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:481:10: error: called object ‘GetService_proto’ is not a function or function pointer
+  481 |     hr = GetService_proto(render_ac, IID_IAudioRenderClient_bytes, ctypes.byref(render_svc));
+      |          ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:228:5: note: declared here
+  228 | int GetService_proto;
+      |     ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:483:51: error: request for member ‘value’ in something not a structure or union
+  483 |     if ((((hr != 0)) ? ((hr != 0)) : ((!render_svc.value)))) {
+      |                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:487:28: error: request for member ‘value’ in something not a structure or union
+  487 |     render_svc = render_svc.value;
+      |                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:489:10: error: called object ‘GetService_proto’ is not a function or function pointer
+  489 |     hr = GetService_proto(capture_ac, IID_IAudioCaptureClient_bytes, ctypes.byref(capture_svc));
+      |          ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:228:5: note: declared here
+  228 | int GetService_proto;
+      |     ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:491:52: error: request for member ‘value’ in something not a structure or union
+  491 |     if ((((hr != 0)) ? ((hr != 0)) : ((!capture_svc.value)))) {
+      |                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:495:30: error: request for member ‘value’ in something not a structure or union
+  495 |     capture_svc = capture_svc.value;
+      |                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:496:83: error: subscripted value is neither array nor pointer nor vector
+  496 |     Start_proto = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p)(ac_vtable_arr[10]);
+      |                                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:497:82: error: subscripted value is neither array nor pointer nor vector
+  497 |     Stop_proto = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p)(ac_vtable_arr[11]);
+      |                                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:498:11: error: called object ‘Start_proto’ is not a function or function pointer
+  498 |     hr1 = Start_proto(render_ac);
+      |           ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:231:5: note: declared here
+  231 | int Start_proto;
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:499:11: error: called object ‘Start_proto’ is not a function or function pointer
+  499 |     hr2 = Start_proto(capture_ac);
+      |           ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:231:5: note: declared here
+  231 | int Start_proto;
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:507:9: error: ‘cygemm’ undeclared (first use in this function)
+  507 |     t = cygemm.snumblits.linspace(0, duration, n_frames);
+      |         ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:511:17: error: expected expression before ‘]’ token
+  511 |     test_signal[] = (0.5 * cygemm.snumblits.sin((((long long)(((long long)(2) * (long long)(cygemm.snumblits.pi))) * (long long)(440)) * t)));
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:513:21: error: expected expression before ‘]’ token
+  513 |         test_signal[] = (0.5 * cygemm.snumblits.sin((((long long)(((long long)(2) * (long long)(cygemm.snumblits.pi))) * (long long)(880)) * t)));
+      |                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:520:134: error: subscripted value is neither array nor pointer nor vector
+  520 |     GetBuffer_rc = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32, ctypes.POINTER(ctypes.c_void_p))(rs_vtable_arr[3]);
+      |                                                                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:521:122: error: subscripted value is neither array nor pointer nor vector
+  521 |     ReleaseBuffer_rc = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32)(rs_vtable_arr[4]);
+      |                                                                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:522:37: error: request for member ‘value’ in something not a structure or union
+  522 |     chunk_size = ((render_buf_frames.value < 1024) ? render_buf_frames.value : 1024);
+      |                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:522:71: error: request for member ‘value’ in something not a structure or union
+  522 |     chunk_size = ((render_buf_frames.value < 1024) ? render_buf_frames.value : 1024);
+      |                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:529:14: error: called object ‘GetBuffer_rc’ is not a function or function pointer
+  529 |         hr = GetBuffer_rc(render_svc, frames_to_write, ctypes.byref(data_ptr));
+      |              ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:242:5: note: declared here
+  242 | int GetBuffer_rc;
+      |     ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:530:53: error: request for member ‘value’ in something not a structure or union
+  530 |         if ((((hr != 0)) ? ((hr != 0)) : ((!data_ptr.value)))) {
+      |                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:534:50: error: request for member ‘flatten’ in something not a structure or union
+  534 |         data = drygon_substr(test_signal, i, end).flatten();
+      |                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:535:32: error: request for member ‘value’ in something not a structure or union
+  535 |         ctypes.memmove(data_ptr.value, data.ctypes.data, (frames_to_write * block_align));
+      |                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:535:44: error: request for member ‘ctypes’ in something not a structure or union
+  535 |         ctypes.memmove(data_ptr.value, data.ctypes.data, (frames_to_write * block_align));
+      |                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:536:14: error: called object ‘ReleaseBuffer_rc’ is not a function or function pointer
+  536 |         hr = ReleaseBuffer_rc(render_svc, frames_to_write, 0);
+      |              ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:243:5: note: declared here
+  243 | int ReleaseBuffer_rc;
+      |     ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:546:249: error: subscripted value is neither array nor pointer nor vector
+  546 |     GetBuffer_cc = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p), ctypes.POINTER(ctypes.c_uint32), ctypes.POINTER(ctypes.c_uint32), ctypes.POINTER(ctypes.c_uint64), ctypes.POINTER(ctypes.c_uint64))(cs_vtable_arr[3]);
+      |                                                                                                                                                                                                                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:547:105: error: subscripted value is neither array nor pointer nor vector
+  547 |     ReleaseBuffer_cc = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32)(cs_vtable_arr[4]);
+      |                                                                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:550:46: error: request for member ‘value’ in something not a structure or union
+  550 |     chunk_size_capture = ((capture_buf_frames.value < 1024) ? capture_buf_frames.value : 1024);
+      |                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:550:81: error: request for member ‘value’ in something not a structure or union
+  550 |     chunk_size_capture = ((capture_buf_frames.value < 1024) ? capture_buf_frames.value : 1024);
+      |                                                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:560:14: error: called object ‘GetBuffer_cc’ is not a function or function pointer
+  560 |         hr = GetBuffer_cc(capture_svc, ctypes.byref(data_ptr), ctypes.byref(num_frames), ctypes.byref(flags), ctypes.byref(dev_pos), ctypes.byref(qpc_pos));
+      |              ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:253:5: note: declared here
+  253 | int GetBuffer_cc;
+      |     ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:561:53: error: request for member ‘value’ in something not a structure or union
+  561 |         if ((((hr != 0)) ? ((hr != 0)) : ((!data_ptr.value)))) {
+      |                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:567:24: error: request for member ‘value’ in something not a structure or union
+  567 |         if ((num_frames.value > 0)) {
+      |                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:568:34: error: request for member ‘value’ in something not a structure or union
+  568 |             actual = ((num_frames.value < frames_to_read) ? num_frames.value : frames_to_read);
+      |                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:568:71: error: request for member ‘value’ in something not a structure or union
+  568 |             actual = ((num_frames.value < frames_to_read) ? num_frames.value : frames_to_read);
+      |                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:569:68: error: request for member ‘ctypes’ in something not a structure or union
+  569 |             ctypes.memmove(drygon_substr(captured, i, (i + actual)).ctypes.data, data_ptr.value, (actual * block_align));
+      |                                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:569:90: error: request for member ‘value’ in something not a structure or union
+  569 |             ctypes.memmove(drygon_substr(captured, i, (i + actual)).ctypes.data, data_ptr.value, (actual * block_align));
+      |                                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:570:13: error: called object ‘ReleaseBuffer_cc’ is not a function or function pointer
+  570 |             ReleaseBuffer_cc(capture_svc, actual);
+      |             ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:254:5: note: declared here
+  254 | int ReleaseBuffer_cc;
+      |     ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:595:5: error: called object ‘Stop_proto’ is not a function or function pointer
+  595 |     Stop_proto(render_ac);
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:232:5: note: declared here
+  232 | int Stop_proto;
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:596:5: error: called object ‘Stop_proto’ is not a function or function pointer
+  596 |     Stop_proto(capture_ac);
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:232:5: note: declared here
+  232 | int Stop_proto;
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_real_hardware.c:597:10: error: request for member ‘CoUninitialize’ in something not a structure or union
+  597 |     ole32.CoUninitialize();
+      |          ^

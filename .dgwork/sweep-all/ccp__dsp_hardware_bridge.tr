@@ -1,0 +1,8 @@
+drygon: warning: import 'annotations' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'array' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'List' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'Tuple' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'Optional' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'sin' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'pi' could not be resolved; a stub returning 0 is used
+translated /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_hardware_bridge.pyx (py) -> /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_hardware_bridge.c (c)

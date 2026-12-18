@@ -1,0 +1,23 @@
+header 321
+api 1.4 4210688
+sizeof VkApplicationInfo 48
+sizeof VkInstanceCreateInfo 64
+sizeof VkBufferCreateInfo 56
+sizeof VkImageCreateInfo 88
+sizeof VkSubmitInfo 72
+sizeof VkPhysicalDeviceFeatures 220
+sizeof VkAllocationCallbacks 48
+sizeof VkMemoryHeap 16
+sizeof VkDeviceSize 8
+sizeof VkResult 4
+sizeof PFN_vkAllocationFunction 8
+sizeof PFN_vkCreateInstance 8
+sizeof &vkCreateInstance 8
+sizeof &vkAllocateMemory 8
+enum APP_INFO 0
+enum BUFFER_CREATE 12
+enum SUCCESS 0
+enum ERROR_OUT_OF_HOST_MEMORY -1
+sizeof VkClearColorValue 16
+sizeof VkVertexInputAttributeDescription 16
+sizeof VkVideoDecodeH264PictureInfoKHR 40

@@ -1,0 +1,225 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:205:7: error: expected identifier or ‘(’ before ‘char’
+  205 | char* char;
+      |       ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c: In function ‘NativeViewport_init_engine’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:371:11: error: ‘glfw’ undeclared (first use in this function)
+  371 |     if ((!glfw.init())) {
+      |           ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:371:11: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:387:52: error: ‘NativeViewport’ has no member named ‘mouse_callback’
+  387 |     glfw.set_cursor_pos_callback(self->window, self->mouse_callback);
+      |                                                    ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:388:45: error: ‘NativeViewport’ has no member named ‘key_callback’
+  388 |     glfw.set_key_callback(self->window, self->key_callback);
+      |                                             ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:390:14: error: ‘GL_DEPTH_TEST’ undeclared (first use in this function)
+  390 |     glEnable(GL_DEPTH_TEST);
+      |              ^~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:391:14: error: ‘GL_PROGRAM_POINT_SIZE’ undeclared (first use in this function)
+  391 |     glEnable(GL_PROGRAM_POINT_SIZE);
+      |              ^~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:392:14: error: ‘GL_BLEND’ undeclared (first use in this function)
+  392 |     glEnable(GL_BLEND);
+      |              ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:393:17: error: ‘GL_SRC_ALPHA’ undeclared (first use in this function)
+  393 |     glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+      |                 ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:393:31: error: ‘GL_ONE’ undeclared (first use in this function)
+  393 |     glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+      |                               ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:394:64: error: ‘GL_VERTEX_SHADER’ undeclared (first use in this function); did you mean ‘VERTEX_SHADER’?
+  394 |     self->shader = compileProgram(compileShader(VERTEX_SHADER, GL_VERTEX_SHADER), compileShader(FRAGMENT_SHADER, GL_FRAGMENT_SHADER));
+      |                                                                ^~~~~~~~~~~~~~~~
+      |                                                                VERTEX_SHADER
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:394:35: error: too many arguments to function ‘compileShader’
+  394 |     self->shader = compileProgram(compileShader(VERTEX_SHADER, GL_VERTEX_SHADER), compileShader(FRAGMENT_SHADER, GL_FRAGMENT_SHADER));
+      |                                   ^~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:179:5: note: declared here
+  179 | int compileShader(void) { return 0; }
+      |     ^~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:394:114: error: ‘GL_FRAGMENT_SHADER’ undeclared (first use in this function); did you mean ‘FRAGMENT_SHADER’?
+  394 |     self->shader = compileProgram(compileShader(VERTEX_SHADER, GL_VERTEX_SHADER), compileShader(FRAGMENT_SHADER, GL_FRAGMENT_SHADER));
+      |                                                                                                                  ^~~~~~~~~~~~~~~~~~
+      |                                                                                                                  FRAGMENT_SHADER
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:394:83: error: too many arguments to function ‘compileShader’
+  394 |     self->shader = compileProgram(compileShader(VERTEX_SHADER, GL_VERTEX_SHADER), compileShader(FRAGMENT_SHADER, GL_FRAGMENT_SHADER));
+      |                                                                                   ^~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:179:5: note: declared here
+  179 | int compileShader(void) { return 0; }
+      |     ^~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:394:20: error: too many arguments to function ‘compileProgram’
+  394 |     self->shader = compileProgram(compileShader(VERTEX_SHADER, GL_VERTEX_SHADER), compileShader(FRAGMENT_SHADER, GL_FRAGMENT_SHADER));
+      |                    ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:178:5: note: declared here
+  178 | int compileProgram(void) { return 0; }
+      |     ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c: In function ‘NativeViewport_update_vram_buffer’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:402:22: error: request for member ‘render_frame_legacy’ in something not a structure or union
+  402 |     voxels = renderer.render_frame_legacy(field, world);
+      |                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:410:24: error: ‘voxels_n’ undeclared (first use in this function); did you mean ‘voxels’?
+  410 |         while (_dyi1 < voxels_n) {
+      |                        ^~~~~~~~
+      |                        voxels
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:411:23: error: subscripted value is neither array nor pointer nor vector
+  411 |             v = voxels[_dyi1];
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:412:46: error: request for member ‘extend’ in something not a structure or union
+  412 |             _NativeViewport_update_vram__data.extend(drygon_dgeta_is(v_k, v_v, v_n, "pos"));
+      |                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:418:64: error: subscripted value is neither array nor pointer nor vector
+  418 |                     c = drygon_dgeta_is(v_k, v_v, v_n, "color")[_dyi2];
+      |                                                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:433:49: error: ‘ctypes’ undeclared (first use in this function)
+  433 |     _NativeViewport_update_vram__vertex_data = (ctypes.c_float * _NativeViewport_update_vram__data_n)();
+      |                                                 ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:435:18: error: ‘GL_ARRAY_BUFFER’ undeclared (first use in this function)
+  435 |     glBindBuffer(GL_ARRAY_BUFFER, self->vbo);
+      |                  ^~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:436:42: error: expected identifier before ‘sizeof’
+  436 |     glBufferData(GL_ARRAY_BUFFER, ctypes.sizeof(_NativeViewport_update_vram__vertex_data), _NativeViewport_update_vram__vertex_data, GL_DYNAMIC_DRAW);
+      |                                          ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:438:33: error: ‘GL_FLOAT’ undeclared (first use in this function)
+  438 |     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, _NativeViewport_update_vram__stride, ctypes.c_void_p(0));
+      |                                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:438:43: error: ‘GL_FALSE’ undeclared (first use in this function)
+  438 |     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, _NativeViewport_update_vram__stride, ctypes.c_void_p(0));
+      |                                           ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c: In function ‘NativeViewport_key_callback’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:481:19: error: ‘glfw’ undeclared (first use in this function)
+  481 |     if ((((key == glfw.KEY_ESCAPE)) ? ((action == glfw.PRESS)) : ((key == glfw.KEY_ESCAPE)))) {
+      |                   ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c: In function ‘NativeViewport_process_input’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:500:15: error: ‘NativeViewport’ has no member named ‘keys’; did you mean ‘keys_k’?
+  500 |     if (self->keys.get(glfw.KEY_W)) {
+      |               ^~~~
+      |               keys_k
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:500:24: error: ‘glfw’ undeclared (first use in this function)
+  500 |     if (self->keys.get(glfw.KEY_W)) {
+      |                        ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:505:15: error: ‘NativeViewport’ has no member named ‘keys’; did you mean ‘keys_k’?
+  505 |     if (self->keys.get(glfw.KEY_S)) {
+      |               ^~~~
+      |               keys_k
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:510:17: error: ‘NativeViewport’ has no member named ‘keys’; did you mean ‘keys_k’?
+  510 |     if (((self->keys.get(glfw.KEY_A)) ? (self->keys.get(glfw.KEY_A)) : (self->keys.get(glfw.KEY_D)))) {
+      |                 ^~~~
+      |                 keys_k
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:510:48: error: ‘NativeViewport’ has no member named ‘keys’; did you mean ‘keys_k’?
+  510 |     if (((self->keys.get(glfw.KEY_A)) ? (self->keys.get(glfw.KEY_A)) : (self->keys.get(glfw.KEY_D)))) {
+      |                                                ^~~~
+      |                                                keys_k
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:510:79: error: ‘NativeViewport’ has no member named ‘keys’; did you mean ‘keys_k’?
+  510 |     if (((self->keys.get(glfw.KEY_A)) ? (self->keys.get(glfw.KEY_A)) : (self->keys.get(glfw.KEY_D)))) {
+      |                                                                               ^~~~
+      |                                                                               keys_k
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:521:19: error: ‘NativeViewport’ has no member named ‘keys’; did you mean ‘keys_k’?
+  521 |         if (self->keys.get(glfw.KEY_A)) {
+      |                   ^~~~
+      |                   keys_k
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:526:19: error: ‘NativeViewport’ has no member named ‘keys’; did you mean ‘keys_k’?
+  526 |         if (self->keys.get(glfw.KEY_D)) {
+      |                   ^~~~
+      |                   keys_k
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c: In function ‘NativeViewport_draw_frame’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:541:9: error: ‘glfw’ undeclared (first use in this function)
+  541 |         glfw.swap_buffers(self->window);
+      |         ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:546:14: error: ‘GL_COLOR_BUFFER_BIT’ undeclared (first use in this function)
+  546 |     glClear((GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT));
+      |              ^~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:546:36: error: ‘GL_DEPTH_BUFFER_BIT’ undeclared (first use in this function)
+  546 |     glClear((GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT));
+      |                                    ^~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:549:11: error: ‘cygemm’ undeclared (first use in this function)
+  549 |     eye = cygemm.snumblits.array(self->camera_pos);
+      |           ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:592:77: error: ‘GL_FALSE’ undeclared (first use in this function)
+  592 |     glUniformMatrix4fv(glGetUniformLocation(self->shader, "projection"), 1, GL_FALSE, projection.T);
+      |                                                                             ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:592:97: error: request for member ‘T’ in something not a structure or union
+  592 |     glUniformMatrix4fv(glGetUniformLocation(self->shader, "projection"), 1, GL_FALSE, projection.T);
+      |                                                                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:593:85: error: request for member ‘T’ in something not a structure or union
+  593 |     glUniformMatrix4fv(glGetUniformLocation(self->shader, "view"), 1, GL_FALSE, view.T);
+      |                                                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:594:87: error: request for member ‘T’ in something not a structure or union
+  594 |     glUniformMatrix4fv(glGetUniformLocation(self->shader, "model"), 1, GL_FALSE, model.T);
+      |                                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:596:18: error: ‘GL_POINTS’ undeclared (first use in this function)
+  596 |     glDrawArrays(GL_POINTS, 0, num_points);
+      |                  ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c: In function ‘NativeViewport_draw_dsp_text’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:655:28: error: request for member ‘upper’ in something not a structure or union
+  655 |         char* _dyst3 = text.upper();
+      |                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:656:15: error: expected identifier or ‘(’ before ‘char’
+  656 |         char* char;
+      |               ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:661:18: error: expected identifier or ‘(’ before ‘=’ token
+  661 |             char = drygon_substr(_dyst3, _dyi3, _dyi3 + 1);
+      |                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:662:61: error: expected expression before ‘char’
+  662 |             pixels = (drygon_dhas_s(font_map_k, font_map_n, char) ? drygon_dget_ss(font_map_k, font_map_v, font_map_n, char) : ((int[]){0}));
+      |                                                             ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:662:120: error: expected expression before ‘char’
+  662 |             pixels = (drygon_dhas_s(font_map_k, font_map_n, char) ? drygon_dget_ss(font_map_k, font_map_v, font_map_n, char) : ((int[]){0}));
+      |                                                                                                                        ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:667:32: error: ‘pixels_n’ undeclared (first use in this function); did you mean ‘pixels’?
+  667 |                 while (_dyi4 < pixels_n) {
+      |                                ^~~~~~~~
+      |                                pixels
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:668:21: error: ‘TUPLE’ undeclared (first use in this function)
+  668 |                     TUPLE = pixels[_dyi4];
+      |                     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:668:35: error: subscripted value is neither array nor pointer nor vector
+  668 |                     TUPLE = pixels[_dyi4];
+      |                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:669:65: error: invalid operands to binary * (have ‘char *’ and ‘double’)
+  669 |                     vx = (((x_start + (i * char_spacing)) + (px * 0.008)) + jitter_x);
+      |                                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:670:42: error: invalid operands to binary * (have ‘char *’ and ‘double’)
+  670 |                     vy = ((y_start - (py * 0.012)) + jitter_y);
+      |                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:708:49: error: ‘ctypes’ undeclared (first use in this function)
+  708 |     _NativeViewport_draw_dsp_tex_vertex_data = (ctypes.c_float * _NativeViewport_draw_dsp_tex_data_n)();
+      |                                                 ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:710:18: error: ‘GL_ARRAY_BUFFER’ undeclared (first use in this function)
+  710 |     glBindBuffer(GL_ARRAY_BUFFER, self->text_vbo);
+      |                  ^~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:711:42: error: expected identifier before ‘sizeof’
+  711 |     glBufferData(GL_ARRAY_BUFFER, ctypes.sizeof(_NativeViewport_draw_dsp_tex_vertex_data), _NativeViewport_draw_dsp_tex_vertex_data, GL_DYNAMIC_DRAW);
+      |                                          ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:713:33: error: ‘GL_FLOAT’ undeclared (first use in this function)
+  713 |     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, _NativeViewport_draw_dsp_tex_stride, ctypes.c_void_p(0));
+      |                                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:713:43: error: ‘GL_FALSE’ undeclared (first use in this function)
+  713 |     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, _NativeViewport_draw_dsp_tex_stride, ctypes.c_void_p(0));
+      |                                           ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:720:13: error: ‘cygemm’ undeclared (first use in this function)
+  720 |     ident = cygemm.snumblits.identity(4);
+      |             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:722:92: error: request for member ‘T’ in something not a structure or union
+  722 |     glUniformMatrix4fv(glGetUniformLocation(self->shader, "projection"), 1, GL_FALSE, ident.T);
+      |                                                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:723:86: error: request for member ‘T’ in something not a structure or union
+  723 |     glUniformMatrix4fv(glGetUniformLocation(self->shader, "view"), 1, GL_FALSE, ident.T);
+      |                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:724:87: error: request for member ‘T’ in something not a structure or union
+  724 |     glUniformMatrix4fv(glGetUniformLocation(self->shader, "model"), 1, GL_FALSE, ident.T);
+      |                                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:725:18: error: ‘GL_POINTS’ undeclared (first use in this function)
+  725 |     glDrawArrays(GL_POINTS, 0, drygon_floordiv(_NativeViewport_draw_dsp_tex_data_n, 7));
+      |                  ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c: In function ‘NativeViewport_present’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:728:5: error: ‘glfw’ undeclared (first use in this function)
+  728 |     glfw.swap_buffers(self->window);
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c: In function ‘NativeViewport_should_close’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:732:12: error: ‘glfw’ undeclared (first use in this function)
+  732 |     return glfw.window_should_close(self->window);
+      |            ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c: In function ‘NativeViewport_close’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__native_viewport.c:735:5: error: ‘glfw’ undeclared (first use in this function)
+  735 |     glfw.terminate();
+      |     ^~~~

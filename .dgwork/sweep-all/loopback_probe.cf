@@ -1,0 +1,164 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c: In function ‘vt’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:279:12: error: ‘ctypes’ undeclared (first use in this function)
+  279 |     return ctypes.cast(ptr, ctypes.POINTER(ctypes.c_void_p))[0];
+      |            ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:279:12: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c: In function ‘vf’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:282:10: error: ‘ctypes’ undeclared (first use in this function); did you mean ‘argtypes’?
+  282 |     fn = ctypes.cast(vt(ptr), ctypes.POINTER(ctypes.c_void_p))[idx];
+      |          ^~~~~~
+      |          argtypes
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:283:57: error: expected expression before ‘)’ token
+  283 |     return ctypes.WINFUNCTYPE(restype, ctypes.c_void_p, )(fn);
+      |                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:313:13: error: ‘ctypes’ undeclared (first use in this function)
+  313 |     ole32 = ctypes.windll.ole32;
+      |             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:314:10: error: request for member ‘CoInitializeEx’ in something not a structure or union
+  314 |     ole32.CoInitializeEx(NULL, 0x0);
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:325:15: error: request for member ‘CoCreateInstance’ in something not a structure or union
+  325 |     hr = ole32.CoCreateInstance(CLSID_MMDevEnum, NULL, CLSCTX_ALL, IID_MMDevEnum, ctypes.byref(pEnum));
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:330:10: error: called object ‘GetDef’ is not a function or function pointer
+  330 |     hr = GetDef(pEnum, 0, 0, ctypes.byref(pDev));
+      |          ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:192:5: note: declared here
+  192 | int GetDef;
+      |     ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:335:10: error: called object ‘Activate’ is not a function or function pointer
+  335 |     hr = Activate(pDev, IID_IAudioClient, CLSCTX_ALL, NULL, ctypes.byref(pACR));
+      |          ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:194:5: note: declared here
+  194 | int Activate;
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:339:10: error: called object ‘Activate’ is not a function or function pointer
+  339 |     hr = Activate(pDev, IID_IAudioClient, CLSCTX_ALL, NULL, ctypes.byref(pACC));
+      |          ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:194:5: note: declared here
+  194 | int Activate;
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:344:10: error: called object ‘GetMixFmt’ is not a function or function pointer
+  344 |     hr = GetMixFmt(pACR, ctypes.byref(pFmt));
+      |          ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:197:5: note: declared here
+  197 | int GetMixFmt;
+      |     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:346:75: error: request for member ‘value’ in something not a structure or union
+  346 |     wfx = ((long long)(ctypes.c_byte) * (long long)(18)).from_address(pFmt.value);
+      |                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:357:50: error: invalid suffix "_000_000" on integer constant
+  357 |     hr = Init(pACR, AUDCLNT_SHAREMODE_SHARED, 0, 10_000_000, 0, pFmt, NULL);
+      |                                                  ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:357:10: error: called object ‘Init’ is not a function or function pointer
+  357 |     hr = Init(pACR, AUDCLNT_SHAREMODE_SHARED, 0, 10_000_000, 0, pFmt, NULL);
+      |          ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:206:5: note: declared here
+  206 | int Init;
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:361:5: error: called object ‘GetBufSz’ is not a function or function pointer
+  361 |     GetBufSz(pACR, ctypes.byref(bufSz));
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:207:5: note: declared here
+  207 | int GetBufSz;
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:362:73: error: request for member ‘value’ in something not a structure or union
+  362 |     printf("%s\n", str_concat("    Render buffer frames: ", itoa10(bufSz.value)));
+      |                                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:366:10: error: called object ‘GetSvc’ is not a function or function pointer
+  366 |     hr = GetSvc(pACR, IID_IRenderCl, ctypes.byref(pRC));
+      |          ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:209:5: note: declared here
+  209 | int GetSvc;
+      |     ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:370:78: error: invalid suffix "_000_000" on integer constant
+  370 |     hr = InitC(pACC, AUDCLNT_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_LOOPBACK, 10_000_000, 0, pFmt, NULL);
+      |                                                                              ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:370:10: error: called object ‘InitC’ is not a function or function pointer
+  370 |     hr = InitC(pACC, AUDCLNT_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_LOOPBACK, 10_000_000, 0, pFmt, NULL);
+      |          ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:211:5: note: declared here
+  211 | int InitC;
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:372:10: error: request for member ‘CoTaskMemFree’ in something not a structure or union
+  372 |     ole32.CoTaskMemFree(ctypes.c_void_p(pFmt.value));
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:372:45: error: request for member ‘value’ in something not a structure or union
+  372 |     ole32.CoTaskMemFree(ctypes.c_void_p(pFmt.value));
+      |                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:376:10: error: called object ‘GetSvcC’ is not a function or function pointer
+  376 |     hr = GetSvcC(pACC, IID_ICaptureCl, ctypes.byref(pCC));
+      |          ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:212:5: note: declared here
+  212 | int GetSvcC;
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:383:30: error: ‘cygemm’ undeclared (first use in this function)
+  383 |     t = drygon_pdiv((double)(cygemm.snumblits.arange(n)), (double)(sr));
+      |                              ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:388:10: error: called object ‘Start’ is not a function or function pointer
+  388 |     hr = Start(pACC);
+      |          ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:219:5: note: declared here
+  219 | int Start;
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:393:10: error: called object ‘StartR’ is not a function or function pointer
+  393 |     hr = StartR(pACR);
+      |          ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:220:5: note: declared here
+  220 | int StartR;
+      |     ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:400:24: error: request for member ‘value’ in something not a structure or union
+  400 |         chunk = ((bufSz.value < (n - written)) ? bufSz.value : (n - written));
+      |                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:400:55: error: request for member ‘value’ in something not a structure or union
+  400 |         chunk = ((bufSz.value < (n - written)) ? bufSz.value : (n - written));
+      |                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:402:14: error: called object ‘GBuf’ is not a function or function pointer
+  402 |         hr = GBuf(pRC, chunk, ctypes.byref(ppData));
+      |              ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:221:5: note: declared here
+  221 | int GBuf;
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:408:80: error: request for member ‘ctypes’ in something not a structure or union
+  408 |         ctypes.memmove(ppData, drygon_substr(audio, written, (written + chunk)).ctypes.data, nbytes);
+      |                                                                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:409:9: error: called object ‘RBuf’ is not a function or function pointer
+  409 |         RBuf(pRC, chunk, 0);
+      |         ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:222:5: note: declared here
+  222 | int RBuf;
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:433:14: error: called object ‘GetNextPktSz’ is not a function or function pointer
+  433 |         hr = GetNextPktSz(pCC, ctypes.byref(pktSz));
+      |              ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:227:5: note: declared here
+  227 | int GetNextPktSz;
+      |     ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:438:19: error: request for member ‘value’ in something not a structure or union
+  438 |         if ((pktSz.value == 0)) {
+      |                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:445:14: error: called object ‘GetCBuf’ is not a function or function pointer
+  445 |         hr = GetCBuf(pCC, ctypes.byref(ppData), ctypes.byref(nFrames), ctypes.byref(flags), NULL, NULL);
+      |              ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:228:5: note: declared here
+  228 | int GetCBuf;
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:450:39: error: request for member ‘value’ in something not a structure or union
+  450 |         nbytes = ((long long)((nFrames.value * ch)) * (long long)(4));
+      |                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:455:29: error: request for member ‘value’ in something not a structure or union
+  455 |         RelCBuf(pCC, nFrames.value);
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:455:9: error: called object ‘RelCBuf’ is not a function or function pointer
+  455 |         RelCBuf(pCC, nFrames.value);
+      |         ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:229:5: note: declared here
+  229 | int RelCBuf;
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:486:68: error: subscripted value is neither array nor pointer nor vector
+  486 |         snr = (20 * cygemm.snumblits.log10(drygon_pdiv((double)(fft[bin_1k]), (double)((cygemm.snumblits.median(fft) + 1e-12)))));
+      |                                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/loopback_probe.c:488:75: error: subscripted value is neither array nor pointer nor vector
+  488 |         printf("%s\n", str_concat("         1kHz bin power : ", itoa10(fft[bin_1k])));
+      |                                                                           ^

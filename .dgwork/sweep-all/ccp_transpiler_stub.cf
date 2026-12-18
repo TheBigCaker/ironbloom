@@ -1,0 +1,33 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp_transpiler_stub.c: In function ‘transpile’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp_transpiler_stub.c:490:56: error: request for member ‘Path’ in something not a structure or union
+  490 |     transpile_file(drygon_py_missing_builtin("pathlib").Path(src_path));
+      |                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp_transpiler_stub.c:490:5: error: too many arguments to function ‘transpile_file’
+  490 |     transpile_file(drygon_py_missing_builtin("pathlib").Path(src_path));
+      |     ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp_transpiler_stub.c:183:5: note: declared here
+  183 | int transpile_file(void) { return 0; }
+      |     ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp_transpiler_stub.c: In function ‘main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp_transpiler_stub.c:494:22: error: request for member ‘parent’ in something not a structure or union
+  494 |     root = ((void*)1).parent;
+      |                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp_transpiler_stub.c:497:27: error: request for member ‘rglob’ in something not a structure or union
+  497 |         char** _mfl = root.rglob("*.ccp");
+      |                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp_transpiler_stub.c:520:13: error: pointer value used where a floating-point was expected
+  520 |             dest = drygon_pdiv((double)(drygon_pdiv((double)(root), (double)("temp_run"))), (double)(src.relative_to(root).with_suffix(".py")));
+      |             ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp_transpiler_stub.c:520:105: error: request for member ‘relative_to’ in something not a structure or union
+  520 |             dest = drygon_pdiv((double)(drygon_pdiv((double)(root), (double)("temp_run"))), (double)(src.relative_to(root).with_suffix(".py")));
+      |                                                                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp_transpiler_stub.c:522:13: error: too many arguments to function ‘transpile_file’
+  522 |             transpile_file(src);
+      |             ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp_transpiler_stub.c:183:5: note: declared here
+  183 | int transpile_file(void) { return 0; }
+      |     ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp_transpiler_stub.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp_transpiler_stub.c:549:17: error: request for member ‘insert’ in something not a structure or union
+  549 |         sys_path.insert(0, drygon_path_normalize(drygon_path_join(drygon_fs_getcwd(), _CCP_ROOT)));
+      |                 ^

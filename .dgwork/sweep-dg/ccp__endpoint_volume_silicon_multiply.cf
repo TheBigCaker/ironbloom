@@ -1,0 +1,28 @@
+direct_compiler: expected kind=10 got kind=8 text='' line=15449 pos=641145 snip=der_device_w_vtable = ctypes.cast(pEnum, POINTER(c_void_p))[0];|    _get_default
+direct_compiler: expected kind=10 got kind=4 text='' line=15451 pos=641370 snip=FUNCTYPE(c_long, c_void_p, c_int, c_int, POINTER(c_void_p))(_get_default_render_
+direct_compiler: expected kind=10 got kind=8 text='' line=15459 pos=641971 snip= }|    dev_vtable = ctypes.cast(pDevice, POINTER(c_void_p))[0];|    dev_vtable_a
+direct_compiler: expected kind=10 got kind=4 text='' line=15461 pos=642152 snip=id_p, POINTER(GUID), c_uint32, c_void_p, POINTER(c_void_p))(dev_vtable_arr[3]);|
+direct_compiler: expected kind=10 got kind=8 text='' line=15477 pos=643056 snip=olume_vtable = ctypes.cast(pEndpointVol, POINTER(c_void_p))[0];|    _set_endpoin
+direct_compiler: expected kind=10 got kind=4 text='' line=15479 pos=643259 snip=types.WINFUNCTYPE(c_long, c_void_p, c_float, POINTER(GUID))(_set_endpoint_volume
+direct_compiler: expected kind=10 got kind=8 text='' line=15490 pos=643944 snip=olume_vtable = ctypes.cast(pEndpointVol, POINTER(c_void_p))[0];|    _set_endpoin
+direct_compiler: expected kind=10 got kind=4 text='' line=15492 pos=644147 snip=types.WINFUNCTYPE(c_long, c_void_p, c_float, POINTER(GUID))(_set_endpoint_volume
+direct_compiler: expected kind=10 got kind=8 text='' line=15502 pos=644752 snip=olume_vtable = ctypes.cast(pEndpointVol, POINTER(c_void_p))[0];|    _get_endpoin
+direct_compiler: expected kind=10 got kind=4 text='' line=15504 pos=644949 snip=to = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(c_float))(_get_endpoint_volume
+direct_compiler: front-end errors=10
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1466441)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1466589)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1467761)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1467909)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1469228)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1469376)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1470750)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1470898)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1472080)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1472228)
+drygon: link error: undefined symbol 'astype' (kind=1 widx=1474579)
+drygon: link error: undefined symbol 'astype' (kind=1 widx=1475624)
+drygon: link error: undefined symbol 'astype' (kind=1 widx=1477898)
+drygon: link error: undefined symbol '_play' (kind=3 widx=1485774)
+drygon: link error: undefined symbol 'result' (kind=3 widx=1502535)
+drygon: link error: 15 unresolved symbol(s) detected
+drygon: compile failed: source has errors

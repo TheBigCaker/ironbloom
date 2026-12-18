@@ -1,0 +1,168 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c: In function ‘com_release’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:289:29: error: ‘ctypes’ undeclared (first use in this function)
+  289 |         _com_release_vtbl = ctypes.cast(ptr, ctypes.POINTER(ctypes.c_void_p))[0];
+      |                             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:289:29: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:291:92: error: subscripted value is neither array nor pointer nor vector
+  291 |         Release = ctypes.WINFUNCTYPE(ctypes.c_ulong, ctypes.c_void_p)(_com_release_vtbl_arr[2]);
+      |                                                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:292:9: error: called object ‘Release’ is not a function or function pointer
+  292 |         Release(ptr);
+      |         ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:188:5: note: declared here
+  188 | int Release;
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:398:13: error: ‘ctypes’ undeclared (first use in this function)
+  398 |     ole32 = ctypes.windll.ole32;
+      |             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:399:10: error: request for member ‘CoInitializeEx’ in something not a structure or union
+  399 |     ole32.CoInitializeEx(NULL, 0x2);
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:401:10: error: request for member ‘CoCreateInstance’ in something not a structure or union
+  401 |     ole32.CoCreateInstance(CLSID_MMDeviceEnumerator, NULL, CLSCTX_ALL, IID_IMMDeviceEnumerator, ctypes.byref(enum_ptr));
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:404:147: error: subscripted value is neither array nor pointer nor vector
+  404 |     EnumEndpoints = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.POINTER(ctypes.c_void_p))(vtbl_arr[3]);
+      |                                                                                                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:406:5: error: called object ‘EnumEndpoints’ is not a function or function pointer
+  406 |     EnumEndpoints(enum_ptr, 0, 1, ctypes.byref(coll_ptr));
+      |     ^~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:193:5: note: declared here
+  193 | int EnumEndpoints;
+      |     ^~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:409:113: error: subscripted value is neither array nor pointer nor vector
+  409 |     GetCount = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32))(coll_vtbl_arr[3]);
+      |                                                                                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:411:5: error: called object ‘GetCount’ is not a function or function pointer
+  411 |     GetCount(coll_ptr, ctypes.byref(count));
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:197:5: note: declared here
+  197 | int GetCount;
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:412:64: error: request for member ‘value’ in something not a structure or union
+  412 |     printf("%s\n", str_concat(str_concat("Found ", itoa10(count.value)), " render endpoints\n"));
+      |                                                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:413:103: error: ‘c_void_p’ undeclared (first use in this function)
+  413 |     Item = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32, ctypes.POINTER(((0) ? (c_void_p) : (ctypes.c_void_p))))(coll_vtbl_arr[4]);
+      |                                                                                                       ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:413:149: error: subscripted value is neither array nor pointer nor vector
+  413 |     Item = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32, ctypes.POINTER(((0) ? (c_void_p) : (ctypes.c_void_p))))(coll_vtbl_arr[4]);
+      |                                                                                                                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:418:39: error: request for member ‘value’ in something not a structure or union
+  418 |     for (i = (0 - 1); ((i + 1) < count.value); i = i) {
+      |                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:422:14: error: called object ‘Item’ is not a function or function pointer
+  422 |         hr = Item(coll_ptr, i, ctypes.byref(device_ptr));
+      |              ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:199:5: note: declared here
+  199 | int Item;
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:423:177: error: request for member ‘value’ in something not a structure or union
+  423 |         printf("%s\n", str_concat(str_concat(str_concat(str_concat(str_concat("  Item(", itoa10(i)), ") returned: 0x"), itoa10((hr & 0xFFFFFFFF))), ", ptr="), itoa10(device_ptr.value)));
+      |                                                                                                                                                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:424:55: error: request for member ‘value’ in something not a structure or union
+  424 |         if ((((hr != 0)) ? ((hr != 0)) : ((!device_ptr.value)))) {
+      |                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:429:72: error: request for member ‘value’ in something not a structure or union
+  429 |         printf("%s\n", str_concat("    Device ptr: ", itoa10(device_ptr.value)));
+      |                                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:433:167: error: subscripted value is neither array nor pointer nor vector
+  433 |         Activate = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_char_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p))(dev_vtbl_arr[3]);
+      |                                                                                                                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:435:14: error: called object ‘Activate’ is not a function or function pointer
+  435 |         hr = Activate(device_ptr, IID_IAudioClient, CLSCTX_ALL, NULL, ctypes.byref(render_ac));
+      |              ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:207:5: note: declared here
+  207 | int Activate;
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:436:155: error: request for member ‘value’ in something not a structure or union
+  436 |         printf("%s\n", str_concat(str_concat(str_concat("    Activate render: 0x", itoa10((hr & 0xFFFFFFFF))), ", ptr="), itoa10(((render_ac) ? (render_ac.value) : (NULL)))));
+      |                                                                                                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:437:54: error: request for member ‘value’ in something not a structure or union
+  437 |         if ((((hr != 0)) ? ((hr != 0)) : ((!render_ac.value)))) {
+      |                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:443:14: error: called object ‘Activate’ is not a function or function pointer
+  443 |         hr = Activate(device_ptr, IID_IAudioClient, CLSCTX_ALL, NULL, ctypes.byref(capture_ac));
+      |              ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:207:5: note: declared here
+  207 | int Activate;
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:444:158: error: request for member ‘value’ in something not a structure or union
+  444 |         printf("%s\n", str_concat(str_concat(str_concat("    Activate capture: 0x", itoa10((hr & 0xFFFFFFFF))), ", ptr="), itoa10(((capture_ac) ? (capture_ac.value) : (NULL)))));
+      |                                                                                                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:445:55: error: request for member ‘value’ in something not a structure or union
+  445 |         if ((((hr != 0)) ? ((hr != 0)) : ((!capture_ac.value)))) {
+      |                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:452:138: error: subscripted value is neither array nor pointer nor vector
+  452 |         GetMixFormat = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.POINTER(WAVEFORMATEX_clsid)))(ac_vtbl_arr[8]);
+      |                                                                                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:454:14: error: called object ‘GetMixFormat’ is not a function or function pointer
+  454 |         hr = GetMixFormat(render_ac, ctypes.byref(mix_fmt_ptr));
+      |              ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:212:5: note: declared here
+  212 | int GetMixFormat;
+      |     ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:462:25: error: subscripted value is neither array nor pointer nor vector
+  462 |         sr = mix_fmt_ptr[0].nSamplesPerSec;
+      |                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:463:25: error: subscripted value is neither array nor pointer nor vector
+  463 |         ch = mix_fmt_ptr[0].nChannels;
+      |                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:464:27: error: subscripted value is neither array nor pointer nor vector
+  464 |         bits = mix_fmt_ptr[0].wBitsPerSample;
+      |                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:465:25: error: subscripted value is neither array nor pointer nor vector
+  465 |         ba = mix_fmt_ptr[0].nBlockAlign;
+      |                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:466:29: error: subscripted value is neither array nor pointer nor vector
+  466 |         abs_sr = mix_fmt_ptr[0].nAvgBytesPerSec;
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:467:30: error: subscripted value is neither array nor pointer nor vector
+  467 |         fmt_tag = mix_fmt_ptr[0].wFormatTag;
+      |                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:471:18: error: request for member ‘CoTaskMemFree’ in something not a structure or union
+  471 |             ole32.CoTaskMemFree(mix_fmt_ptr);
+      |                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:477:184: error: subscripted value is neither array nor pointer nor vector
+  477 |         Initialize = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_int64, ctypes.c_int64, ctypes.c_void_p, ctypes.c_void_p)(ac_vtbl_arr[3]);
+      |                                                                                                                                                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:478:14: error: called object ‘Initialize’ is not a function or function pointer
+  478 |         hr = Initialize(render_ac, AUDCLNT_SHAREMODE_SHARED, 0, 10000000, 0, mix_fmt_ptr, NULL);
+      |              ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:220:5: note: declared here
+  220 | int Initialize;
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:482:187: error: subscripted value is neither array nor pointer nor vector
+  482 |             Init_cap = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_int64, ctypes.c_int64, ctypes.c_void_p, ctypes.c_void_p)(cac_vtbl_arr[3]);
+      |                                                                                                                                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:483:23: error: called object ‘Init_cap’ is not a function or function pointer
+  483 |             hr_loop = Init_cap(capture_ac, AUDCLNT_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_LOOPBACK, 10000000, 0, mix_fmt_ptr, NULL);
+      |                       ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:223:5: note: declared here
+  223 | int Init_cap;
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:488:14: error: request for member ‘CoTaskMemFree’ in something not a structure or union
+  488 |         ole32.CoTaskMemFree(mix_fmt_ptr);
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:513:29: error: subscripted value is neither array nor pointer nor vector
+  513 |             Stop(ac_vtbl_arr[11])(render_ac);
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:513:13: error: called object ‘Stop’ is not a function or function pointer
+  513 |             Stop(ac_vtbl_arr[11])(render_ac);
+      |             ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:227:5: note: declared here
+  227 | int Stop;
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:526:15: error: redeclaration of ‘ep_id’ with no linkage
+  526 |         char* ep_id;
+      |               ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:524:15: note: previous definition of ‘ep_id’ with type ‘char *’
+  524 |         char* ep_id = 0;
+      |               ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:527:15: error: conflicting types for ‘_’; have ‘char *’
+  527 |         char* _;
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_loopback.c:525:13: note: previous definition of ‘_’ with type ‘int’
+  525 |         int _ = 0;
+      |             ^

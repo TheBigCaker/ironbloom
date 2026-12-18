@@ -1,0 +1,5 @@
+wash_bridge.c:45:22: optimized: basic block part vectorized using 32 byte vectors
+wash_bridge.c:100:22: optimized: basic block part vectorized using 32 byte vectors
+wash_bridge.c:100:22: optimized: basic block part vectorized using 32 byte vectors
+wash_bridge.c:100:22: optimized: basic block part vectorized using 32 byte vectors
+wash_bridge.c:100:22: optimized: basic block part vectorized using 32 byte vectors

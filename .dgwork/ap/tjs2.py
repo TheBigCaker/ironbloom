@@ -1,0 +1,6 @@
+v = dgj_load("/tmp/sm.json")
+print("root", v)
+print("len", dgj_len(v))
+print("raw", len(drygon_fread("/tmp/sm.json")))
+t = drygon_fread("/tmp/sm.json")
+print("c0", t[0], "c1", t[1])

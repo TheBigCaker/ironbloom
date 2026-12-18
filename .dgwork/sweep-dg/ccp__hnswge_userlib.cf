@@ -1,0 +1,11 @@
+direct_compiler: sizeof of unknown type 'c_float'
+direct_compiler: sizeof of unknown type 'c_float'
+direct_compiler: front-end errors=2
+drygon: link error: undefined symbol 'err' (kind=3 widx=1410946)
+drygon: link error: undefined symbol 'err' (kind=3 widx=1411306)
+drygon: link error: undefined symbol 'err' (kind=3 widx=1411859)
+drygon: link error: undefined symbol 'err' (kind=3 widx=1412219)
+drygon: link error: undefined symbol 'cls' (kind=1 widx=1506677)
+drygon: link error: undefined symbol 'Session' (kind=1 widx=1509301)
+drygon: link error: 6 unresolved symbol(s) detected
+drygon: compile failed: source has errors

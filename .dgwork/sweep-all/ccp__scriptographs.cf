@@ -1,0 +1,67 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__scriptographs.c: In function ‘DragonRuntimeRegistry___new__’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__scriptographs.c:280:41: error: void value not ignored as it ought to be
+  280 |         DragonRuntimeRegistry__instance = ((void)0);
+      |                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__scriptographs.c:281:40: error: request for member ‘providers’ in something not a structure or union
+  281 |         DragonRuntimeRegistry__instance.providers = 0;
+      |                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__scriptographs.c: In function ‘DragonRuntimeRegistry_get_provider’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__scriptographs.c:298:18: error: ‘DragonRuntimeRegistry’ has no member named ‘providers’; did you mean ‘providers_k’?
+  298 |     return self->providers.get(name);
+      |                  ^~~~~~~~~
+      |                  providers_k
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__scriptographs.c: In function ‘SenryuuDragonProvider___init__’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__scriptographs.c:327:38: error: ‘SenryuuDragonProvider’ has no member named ‘hormones’; did you mean ‘hormones_k’?
+  327 |     for (i = (drygon_bytes_len(self->hormones) - 1); ((i + 1) < 48); i = i) {
+      |                                      ^~~~~~~~
+      |                                      hormones_k
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__scriptographs.c: In function ‘SenryuuDragonProvider_process’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__scriptographs.c:335:45: error: invalid operands to binary == (have ‘double’ and ‘char *’)
+  335 |     if ((_SenryuuDragonProvider_proce_state == "GENERATOR")) {
+      |                                             ^~
+      |                                             |
+      |                                             char *
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__scriptographs.c: In function ‘UrokomaDragonProvider_process’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__scriptographs.c:361:45: error: invalid operands to binary == (have ‘double’ and ‘char *’)
+  361 |     if ((_UrokomaDragonProvider_proce_state == "PLANNER")) {
+      |                                             ^~
+      |                                             |
+      |                                             char *
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__scriptographs.c: In function ‘SouryuuDragonProvider_process’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__scriptographs.c:388:45: error: invalid operands to binary == (have ‘double’ and ‘char *’)
+  388 |     if ((_SouryuuDragonProvider_proce_state == "FUZZY")) {
+      |                                             ^~
+      |                                             |
+      |                                             char *
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__scriptographs.c:390:11: error: request for member ‘set’ in something not a structure or union
+  390 |         bb.set("valence", _SouryuuDragonProvider_proce_res[drygon_lidx(6, _SouryuuDragonProvider_proce_res_n)]);
+      |           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__scriptographs.c: In function ‘RyujinDragonProvider_process’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__scriptographs.c:415:45: error: invalid operands to binary == (have ‘double’ and ‘char *’)
+  415 |     if ((_RyujinDragonProvider_proces_state == "MEMORY")) {
+      |                                             ^~
+      |                                             |
+      |                                             char *
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__scriptographs.c: In function ‘scriptograph_execute_dragon_step’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__scriptographs.c:431:5: error: ‘payload’ undeclared (first use in this function); did you mean ‘payload_n’?
+  431 |     payload = (drygon_dhas_s(kwargs_k, kwargs_n, "payload") ? drygon_dget_ds(kwargs_k, kwargs_v, kwargs_n, "payload") : 0);
+      |     ^~~~~~~
+      |     payload_n
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__scriptographs.c:431:5: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__scriptographs.c:432:24: error: request for member ‘get_provider’ in something not a structure or union
+  432 |     provider = registry.get_provider(provider_name);
+      |                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__scriptographs.c:434:38: error: request for member ‘process’ in something not a structure or union
+  434 |                 { int _drc = provider.process(payload); result_n = drygon_rdn; int _drl = 0;
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__scriptographs.c:439:25: error: ‘result’ undeclared (first use in this function); did you mean ‘result_n’?
+  439 |         drygon_rdv[0] = result;
+      |                         ^~~~~~
+      |                         result_n
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__scriptographs.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__scriptographs.c:467:5: error: too few arguments to function ‘DragonRuntimeRegistry___init__’
+  467 |     DragonRuntimeRegistry___init__(&registry);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__scriptographs.c:285:13: note: declared here
+  285 | static void DragonRuntimeRegistry___init__(DragonRuntimeRegistry* self, long args, char** kwargs_k, double* kwargs_v, int kwargs_n) {
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

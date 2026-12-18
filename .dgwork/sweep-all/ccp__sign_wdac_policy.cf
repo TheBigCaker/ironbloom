@@ -1,0 +1,4 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__sign_wdac_policy.c: In function ‘main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__sign_wdac_policy.c:499:130: error: request for member ‘st_size’ in something not a structure or union
+  499 |         printf("%s\n", str_concat(str_concat(str_concat(str_concat("Signed policy: ", itoa10(out)), " ("), itoa10(Path_stat(&out).st_size)), " bytes)"));
+      |                                                                                                                                  ^

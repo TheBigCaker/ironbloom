@@ -1,0 +1,37 @@
+        /* `for g, ms in sorted(d.items())` where `d` is a runtime-keyed dict
+         * of lists: sort the key indices by key text, then bind the key and a
+         * copy of its row.  The generic items path copies the pointer slot
+         * `_v` into the value name, which is not a list. */
+        if (is_dict_items && d_items_name && cg_dlk_on(d_items_name) &&
+            tup && tup->nchildren>=2 && tup->children[0]->value &&
+            tup->children[1]->value) {
+            const char* _dn = d_items_name;
+            const char* _kn = tup->children[0]->value;
+            const char* _vn = tup->children[1]->value;
+            cg_indent(g); cg_put(g, "{\n"); g->indent++;
+            cg_indent(g); cg_put(g, "int _si[DRYGON_SLOT_CAP]; int _sn = ");
+            cg_put(g, _dn); cg_put(g, "_n; int _i = 0;\n");
+            cg_indent(g); cg_put(g, "while (_i < _sn) { _si[_i] = _i; _i = _i + 1; }\n");
+            cg_indent(g); cg_put(g, "_i = 1; while (_i < _sn) { int _v = _si[_i]; int _j = _i - 1; int _done = 0;\n");
+            cg_indent(g); cg_put(g, "while (_done == 0) { if (_j >= 0) { if (drygon_strord(");
+            cg_put(g, _dn); cg_put(g, "_k[_si[_j]], "); cg_put(g, _dn);
+            cg_put(g, "_k[_v]) > 0) { _si[_j + 1] = _si[_j]; _j = _j - 1; } else { _done = 1; } } else { _done = 1; } }\n");
+            cg_indent(g); cg_put(g, "_si[_j + 1] = _v; _i = _i + 1; }\n");
+            cg_indent(g); cg_put(g, "int "); cg_put(g, _vn);
+            cg_put(g, "[DRYGON_SLOT_CAP]; int "); cg_put(g, _vn); cg_put(g, "_n;\n");
+            cg_indent(g); cg_put(g, "_i = 0; while (_i < _sn) {\n");
+            g->indent++;
+            cg_indent(g); cg_put(g, _kn); cg_put(g, " = "); cg_put(g, _dn);
+            cg_put(g, "_k[_si[_i]];\n");
+            cg_indent(g); cg_put(g, _vn); cg_put(g, "_n = "); cg_put(g, _dn);
+            cg_put(g, "_len[_si[_i]]; { int _j = 0; while (_j < "); cg_put(g, _vn);
+            cg_put(g, "_n) { "); cg_put(g, _vn); cg_put(g, "[_j] = "); cg_put(g, _dn);
+            cg_put(g, "_row[_si[_i]][_j]; _j = _j + 1; } }\n");
+            if (body) cg_loop_body(g, body);
+            cg_indent(g); cg_put(g, "_i = _i + 1;\n");
+            g->indent--;
+            cg_indent(g); cg_put(g, "}\n");
+            g->indent--;
+            cg_indent(g); cg_put(g, "}\n");
+            return;
+        }

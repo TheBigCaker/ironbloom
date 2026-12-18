@@ -1,0 +1,298 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c: In function ‘DigitalWASAPILoopback_open’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:330:17: error: ‘ctypes’ undeclared (first use in this function)
+  330 |         ole32 = ctypes.windll.ole32;
+      |                 ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:330:17: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:332:47: error: request for member ‘CoInitializeEx’ in something not a structure or union
+  332 |         _DigitalWASAPILoopback_open_hr = ole32.CoInitializeEx(NULL, 0x2);
+      |                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c: In function ‘guid_from_bytes’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:371:14: error: ‘GUID’ has no member named ‘Data1’
+  371 |             g.Data1 = int.from_bytes(bytes(drygon_substr(b, 0, 4)), "little");
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:371:23: error: expected expression before ‘int’
+  371 |             g.Data1 = int.from_bytes(bytes(drygon_substr(b, 0, 4)), "little");
+      |                       ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:372:14: error: ‘GUID’ has no member named ‘Data2’
+  372 |             g.Data2 = int.from_bytes(bytes(drygon_substr(b, 4, 6)), "little");
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:372:23: error: expected expression before ‘int’
+  372 |             g.Data2 = int.from_bytes(bytes(drygon_substr(b, 4, 6)), "little");
+      |                       ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:373:14: error: ‘GUID’ has no member named ‘Data3’
+  373 |             g.Data3 = int.from_bytes(bytes(drygon_substr(b, 6, 8)), "little");
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:373:23: error: expected expression before ‘int’
+  373 |             g.Data3 = int.from_bytes(bytes(drygon_substr(b, 6, 8)), "little");
+      |                       ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:374:14: error: ‘GUID’ has no member named ‘Data4’
+  374 |             g.Data4 = ((long long)(ctypes.c_ubyte) * (long long)(8)).from_buffer_copy(bytes(drygon_substr(b, 8, 16)));
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:375:36: error: incompatible types when initializing type ‘int’ using type ‘GUID’
+  375 |                         int _ryv = g;
+      |                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:376:13: error: label ‘_pyxL0’ used but not defined
+  376 |             if (pyx_pendq()) goto _pyxL0;
+      |             ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c: In function ‘DigitalWASAPILoopback_open’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:382:47: error: request for member ‘CoCreateInstance’ in something not a structure or union
+  382 |         _DigitalWASAPILoopback_open_hr = ole32.CoCreateInstance(ctypes.byref(guid_from_bytes(CLSID_MMDeviceEnumerator)), NULL, CLSCTX_ALL, ctypes.byref(guid_from_bytes(IID_IMMDeviceEnumerator)), ctypes.byref(ptr));
+      |                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:384:104: error: request for member ‘value’ in something not a structure or union
+  384 |         if ((((_DigitalWASAPILoopback_open_hr != 0)) ? ((_DigitalWASAPILoopback_open_hr != 0)) : ((!ptr.value)))) {
+      |                                                                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:385:87: error: ‘hr’ undeclared (first use in this function)
+  385 |             printf("%s\n", str_concat("[WASAPI] CoCreateInstance failed: 0x", itoa10((hr & 0xFFFFFFFF))));
+      |                                                                                       ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:395:163: error: subscripted value is neither array nor pointer nor vector
+  395 |         GetDefaultAudioEndpoint = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.POINTER(ctypes.c_void_p))(vtable_arr[3]);
+      |                                                                                                                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:399:69: error: request for member ‘value’ in something not a structure or union
+  399 |         _DigitalWASAPILoopback_open_hr = GetDefaultAudioEndpoint(ptr.value, 0, 0, ctypes.byref(device_ptr));
+      |                                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:399:42: error: called object ‘GetDefaultAudioEndpoint’ is not a function or function pointer
+  399 |         _DigitalWASAPILoopback_open_hr = GetDefaultAudioEndpoint(ptr.value, 0, 0, ctypes.byref(device_ptr));
+      |                                          ^~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:198:5: note: declared here
+  198 | int GetDefaultAudioEndpoint;
+      |     ^~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:401:111: error: request for member ‘value’ in something not a structure or union
+  401 |         if ((((_DigitalWASAPILoopback_open_hr != 0)) ? ((_DigitalWASAPILoopback_open_hr != 0)) : ((!device_ptr.value)))) {
+      |                                                                                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:414:180: error: subscripted value is neither array nor pointer nor vector
+  414 |         Activate = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(GUID_clsid), ctypes.c_uint32, ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p))(dev_vtable_arr[3]);
+      |                                                                                                                                                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:418:61: error: request for member ‘value’ in something not a structure or union
+  418 |         _DigitalWASAPILoopback_open_hr = Activate(device_ptr.value, ctypes.byref(guid_from_bytes(IID_IAudioClient)), CLSCTX_ALL, NULL, ctypes.byref(render_ac_ptr));
+      |                                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:418:42: error: called object ‘Activate’ is not a function or function pointer
+  418 |         _DigitalWASAPILoopback_open_hr = Activate(device_ptr.value, ctypes.byref(guid_from_bytes(IID_IAudioClient)), CLSCTX_ALL, NULL, ctypes.byref(render_ac_ptr));
+      |                                          ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:202:5: note: declared here
+  202 | int Activate;
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:420:114: error: request for member ‘value’ in something not a structure or union
+  420 |         if ((((_DigitalWASAPILoopback_open_hr != 0)) ? ((_DigitalWASAPILoopback_open_hr != 0)) : ((!render_ac_ptr.value)))) {
+      |                                                                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:431:61: error: request for member ‘value’ in something not a structure or union
+  431 |         _DigitalWASAPILoopback_open_hr = Activate(device_ptr.value, ctypes.byref(guid_from_bytes(IID_IAudioClient)), CLSCTX_ALL, NULL, ctypes.byref(capture_ac_ptr));
+      |                                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:431:42: error: called object ‘Activate’ is not a function or function pointer
+  431 |         _DigitalWASAPILoopback_open_hr = Activate(device_ptr.value, ctypes.byref(guid_from_bytes(IID_IAudioClient)), CLSCTX_ALL, NULL, ctypes.byref(capture_ac_ptr));
+      |                                          ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:202:5: note: declared here
+  202 | int Activate;
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:433:115: error: request for member ‘value’ in something not a structure or union
+  433 |         if ((((_DigitalWASAPILoopback_open_hr != 0)) ? ((_DigitalWASAPILoopback_open_hr != 0)) : ((!capture_ac_ptr.value)))) {
+      |                                                                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:463:125: error: subscripted value is neither array nor pointer nor vector
+  463 |         GetMixFormat = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(WAVEFORMATEX_clsid))(rac_vtable_arr[8]);
+      |                                                                                                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:465:68: error: request for member ‘value’ in something not a structure or union
+  465 |         _DigitalWASAPILoopback_open_hr = GetMixFormat(render_ac_ptr.value, ctypes.byref(mix_format));
+      |                                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:465:42: error: called object ‘GetMixFormat’ is not a function or function pointer
+  465 |         _DigitalWASAPILoopback_open_hr = GetMixFormat(render_ac_ptr.value, ctypes.byref(mix_format));
+      |                                          ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:208:5: note: declared here
+  208 | int GetMixFormat;
+      |     ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:474:39: error: ‘WAVEFORMATEX’ has no member named ‘nSamplesPerSec’
+  474 |         self->sample_rate = mix_format.nSamplesPerSec;
+      |                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:476:36: error: ‘WAVEFORMATEX’ has no member named ‘nChannels’
+  476 |         self->channels = mix_format.nChannels;
+      |                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:478:40: error: ‘WAVEFORMATEX’ has no member named ‘nBlockAlign’
+  478 |         self->_block_align = mix_format.nBlockAlign;
+      |                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:480:44: error: ‘WAVEFORMATEX’ has no member named ‘wBitsPerSample’
+  480 |         self->_bits_per_sample = mix_format.wBitsPerSample;
+      |                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:482:29: error: incompatible types when assigning to type ‘int’ from type ‘WAVEFORMATEX’
+  482 |         self->_mix_format = mix_format;
+      |                             ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:486:190: error: subscripted value is neither array nor pointer nor vector
+  486 |         Initialize = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_int64, ctypes.POINTER(WAVEFORMATEX_clsid), ctypes.c_void_p)(rac_vtable_arr[3]);
+      |                                                                                                                                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:488:66: error: request for member ‘value’ in something not a structure or union
+  488 |         _DigitalWASAPILoopback_open_hr = Initialize(render_ac_ptr.value, AUDCLNT_SHAREMODE_SHARED, 0, 0, ctypes.byref(mix_format), NULL);
+      |                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:488:42: error: called object ‘Initialize’ is not a function or function pointer
+  488 |         _DigitalWASAPILoopback_open_hr = Initialize(render_ac_ptr.value, AUDCLNT_SHAREMODE_SHARED, 0, 0, ctypes.byref(mix_format), NULL);
+      |                                          ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:209:5: note: declared here
+  209 | int Initialize;
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:501:191: error: subscripted value is neither array nor pointer nor vector
+  501 |         Initialize2 = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_int64, ctypes.POINTER(WAVEFORMATEX_clsid), ctypes.c_void_p)(cac_vtable_arr[3]);
+      |                                                                                                                                                                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:503:68: error: request for member ‘value’ in something not a structure or union
+  503 |         _DigitalWASAPILoopback_open_hr = Initialize2(capture_ac_ptr.value, AUDCLNT_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_LOOPBACK, 0, ctypes.byref(mix_format), NULL);
+      |                                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:503:42: error: called object ‘Initialize2’ is not a function or function pointer
+  503 |         _DigitalWASAPILoopback_open_hr = Initialize2(capture_ac_ptr.value, AUDCLNT_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_LOOPBACK, 0, ctypes.byref(mix_format), NULL);
+      |                                          ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:212:5: note: declared here
+  212 | int Initialize2;
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:516:123: error: subscripted value is neither array nor pointer nor vector
+  516 |         GetBufferSize = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32))(rac_vtable_arr[4]);
+      |                                                                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:518:36: error: request for member ‘value’ in something not a structure or union
+  518 |         GetBufferSize(render_ac_ptr.value, ctypes.byref(render_buf));
+      |                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:518:9: error: called object ‘GetBufferSize’ is not a function or function pointer
+  518 |         GetBufferSize(render_ac_ptr.value, ctypes.byref(render_buf));
+      |         ^~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:215:5: note: declared here
+  215 | int GetBufferSize;
+      |     ^~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:520:37: error: request for member ‘value’ in something not a structure or union
+  520 |         GetBufferSize(capture_ac_ptr.value, ctypes.byref(capture_buf));
+      |                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:520:9: error: called object ‘GetBufferSize’ is not a function or function pointer
+  520 |         GetBufferSize(capture_ac_ptr.value, ctypes.byref(capture_buf));
+      |         ^~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:215:5: note: declared here
+  215 | int GetBufferSize;
+      |     ^~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:522:49: error: request for member ‘value’ in something not a structure or union
+  522 |         self->_render_buffer_frames = render_buf.value;
+      |                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:524:51: error: request for member ‘value’ in something not a structure or union
+  524 |         self->_capture_buffer_frames = capture_buf.value;
+      |                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:526:91: error: request for member ‘value’ in something not a structure or union
+  526 |         printf("%s\n", str_concat(str_concat("[WASAPI] Render buffer: ", itoa10(render_buf.value)), " frames"));
+      |                                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:528:93: error: request for member ‘value’ in something not a structure or union
+  528 |         printf("%s\n", str_concat(str_concat("[WASAPI] Capture buffer: ", itoa10(capture_buf.value)), " frames"));
+      |                                                                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:532:148: error: subscripted value is neither array nor pointer nor vector
+  532 |         GetService = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(GUID_clsid), ctypes.POINTER(ctypes.c_void_p))(rac_vtable_arr[10]);
+      |                                                                                                                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:534:66: error: request for member ‘value’ in something not a structure or union
+  534 |         _DigitalWASAPILoopback_open_hr = GetService(render_ac_ptr.value, ctypes.byref(guid_from_bytes(IID_IAudioRenderClient)), ctypes.byref(render_svc_ptr));
+      |                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:534:42: error: called object ‘GetService’ is not a function or function pointer
+  534 |         _DigitalWASAPILoopback_open_hr = GetService(render_ac_ptr.value, ctypes.byref(guid_from_bytes(IID_IAudioRenderClient)), ctypes.byref(render_svc_ptr));
+      |                                          ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:217:5: note: declared here
+  217 | int GetService;
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:536:115: error: request for member ‘value’ in something not a structure or union
+  536 |         if ((((_DigitalWASAPILoopback_open_hr != 0)) ? ((_DigitalWASAPILoopback_open_hr != 0)) : ((!render_svc_ptr.value)))) {
+      |                                                                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:547:149: error: subscripted value is neither array nor pointer nor vector
+  547 |         GetService2 = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(GUID_clsid), ctypes.POINTER(ctypes.c_void_p))(cac_vtable_arr[10]);
+      |                                                                                                                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:549:68: error: request for member ‘value’ in something not a structure or union
+  549 |         _DigitalWASAPILoopback_open_hr = GetService2(capture_ac_ptr.value, ctypes.byref(guid_from_bytes(IID_IAudioCaptureClient)), ctypes.byref(capture_svc_ptr));
+      |                                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:549:42: error: called object ‘GetService2’ is not a function or function pointer
+  549 |         _DigitalWASAPILoopback_open_hr = GetService2(capture_ac_ptr.value, ctypes.byref(guid_from_bytes(IID_IAudioCaptureClient)), ctypes.byref(capture_svc_ptr));
+      |                                          ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:219:5: note: declared here
+  219 | int GetService2;
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:551:116: error: request for member ‘value’ in something not a structure or union
+  551 |         if ((((_DigitalWASAPILoopback_open_hr != 0)) ? ((_DigitalWASAPILoopback_open_hr != 0)) : ((!capture_svc_ptr.value)))) {
+      |                                                                                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:568:82: error: subscripted value is neither array nor pointer nor vector
+  568 |         Start = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p)(rac_vtable_arr[9]);
+      |                                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:570:83: error: subscripted value is neither array nor pointer nor vector
+  570 |         Start2 = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p)(cac_vtable_arr[9]);
+      |                                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:572:61: error: request for member ‘value’ in something not a structure or union
+  572 |         _DigitalWASAPILoopback_open_hr = Start(render_ac_ptr.value);
+      |                                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:572:42: error: called object ‘Start’ is not a function or function pointer
+  572 |         _DigitalWASAPILoopback_open_hr = Start(render_ac_ptr.value);
+      |                                          ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:220:5: note: declared here
+  220 | int Start;
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:581:63: error: request for member ‘value’ in something not a structure or union
+  581 |         _DigitalWASAPILoopback_open_hr = Start2(capture_ac_ptr.value);
+      |                                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:581:42: error: called object ‘Start2’ is not a function or function pointer
+  581 |         _DigitalWASAPILoopback_open_hr = Start2(capture_ac_ptr.value);
+      |                                          ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:221:5: note: declared here
+  221 | int Start2;
+      |     ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c: In function ‘DigitalWASAPILoopback_write_audio’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:618:51: error: ‘ctypes’ undeclared (first use in this function)
+  618 |         _DigitalWASAPILoopback_write_buffer_ptr = ctypes.c_void_p();
+      |                                                   ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:624:74: error: request for member ‘value’ in something not a structure or union
+  624 |         _DigitalWASAPILoopback_write_hr = GetBuffer(self->_render_svc_ptr.value, _DigitalWASAPILoopback_write_n_frames, ctypes.byref(_DigitalWASAPILoopback_write_buffer_ptr));
+      |                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:626:142: error: request for member ‘value’ in something not a structure or union
+  626 |         if ((((_DigitalWASAPILoopback_write_hr != 0)) ? ((_DigitalWASAPILoopback_write_hr != 0)) : ((!_DigitalWASAPILoopback_write_buffer_ptr.value)))) {
+      |                                                                                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:632:63: error: request for member ‘value’ in something not a structure or union
+  632 |         ctypes.memmove(_DigitalWASAPILoopback_write_buffer_ptr.value, audio_data.ctypes.data, (_DigitalWASAPILoopback_write_n_frames * self->_block_align));
+      |                                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:632:81: error: request for member ‘ctypes’ in something not a structure or union
+  632 |         ctypes.memmove(_DigitalWASAPILoopback_write_buffer_ptr.value, audio_data.ctypes.data, (_DigitalWASAPILoopback_write_n_frames * self->_block_align));
+      |                                                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:636:78: error: request for member ‘value’ in something not a structure or union
+  636 |         _DigitalWASAPILoopback_write_hr = ReleaseBuffer(self->_render_svc_ptr.value, _DigitalWASAPILoopback_write_n_frames, 0);
+      |                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c: In function ‘DigitalWASAPILoopback_read_audio’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:660:51: error: ‘ctypes’ undeclared (first use in this function)
+  660 |         _DigitalWASAPILoopback_read__buffer_ptr = ctypes.c_void_p();
+      |                                                   ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:672:75: error: request for member ‘value’ in something not a structure or union
+  672 |         _DigitalWASAPILoopback_read__hr = GetBuffer(self->_capture_svc_ptr.value, ctypes.byref(_DigitalWASAPILoopback_read__buffer_ptr), ctypes.byref(_DigitalWASAPILoopback_read__num_frames_available), ctypes.byref(flags), ctypes.byref(dev_pos), ctypes.byref(qpc_pos));
+      |                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:674:144: error: request for member ‘value’ in something not a structure or union
+  674 |         if ((((((_DigitalWASAPILoopback_read__hr != 0)) ? ((_DigitalWASAPILoopback_read__hr != 0)) : ((!_DigitalWASAPILoopback_read__buffer_ptr.value)))) ? ((((_DigitalWASAPILoopback_read__hr != 0)) ? ((_DigitalWASAPILoopback_read__hr != 0)) : ((!_DigitalWASAPILoopback_read__buffer_ptr.value)))) : ((_DigitalWASAPILoopback_read__num_frames_available.value == 0)))) {
+      |                                                                                                                                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:674:287: error: request for member ‘value’ in something not a structure or union
+  674 |         if ((((((_DigitalWASAPILoopback_read__hr != 0)) ? ((_DigitalWASAPILoopback_read__hr != 0)) : ((!_DigitalWASAPILoopback_read__buffer_ptr.value)))) ? ((((_DigitalWASAPILoopback_read__hr != 0)) ? ((_DigitalWASAPILoopback_read__hr != 0)) : ((!_DigitalWASAPILoopback_read__buffer_ptr.value)))) : ((_DigitalWASAPILoopback_read__num_frames_available.value == 0)))) {
+      |                                                                                                                                                                                                                                                                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:674:351: error: request for member ‘value’ in something not a structure or union
+  674 |         if ((((((_DigitalWASAPILoopback_read__hr != 0)) ? ((_DigitalWASAPILoopback_read__hr != 0)) : ((!_DigitalWASAPILoopback_read__buffer_ptr.value)))) ? ((((_DigitalWASAPILoopback_read__hr != 0)) ? ((_DigitalWASAPILoopback_read__hr != 0)) : ((!_DigitalWASAPILoopback_read__buffer_ptr.value)))) : ((_DigitalWASAPILoopback_read__num_frames_available.value == 0)))) {
+      |                                                                                                                                                                                                                                                                                                                                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:680:88: error: request for member ‘value’ in something not a structure or union
+  680 |         frames_to_read = ((n_frames < _DigitalWASAPILoopback_read__num_frames_available.value) ? n_frames : _DigitalWASAPILoopback_read__num_frames_available.value);
+      |                                                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:680:158: error: request for member ‘value’ in something not a structure or union
+  680 |         frames_to_read = ((n_frames < _DigitalWASAPILoopback_read__num_frames_available.value) ? n_frames : _DigitalWASAPILoopback_read__num_frames_available.value);
+      |                                                                                                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:684:17: error: ‘cygemm’ undeclared (first use in this function)
+  684 |         audio = cygemm.snumblits.zeros(((int[]){frames_to_read, self->channels}));
+      |                 ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:686:29: error: request for member ‘ctypes’ in something not a structure or union
+  686 |         ctypes.memmove(audio.ctypes.data, _DigitalWASAPILoopback_read__buffer_ptr.value, (frames_to_read * self->_block_align));
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:686:82: error: request for member ‘value’ in something not a structure or union
+  686 |         ctypes.memmove(audio.ctypes.data, _DigitalWASAPILoopback_read__buffer_ptr.value, (frames_to_read * self->_block_align));
+      |                                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:690:45: error: request for member ‘value’ in something not a structure or union
+  690 |         ReleaseBuffer(self->_capture_svc_ptr.value, frames_to_read);
+      |                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c: In function ‘prove_dsp_digital_direct’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:724:10: error: invalid use of void expression
+  724 |     if ((!DigitalWASAPILoopback_open(&bridge))) {
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:735:9: error: ‘cygemm’ undeclared (first use in this function)
+  735 |     t = cygemm.snumblits.linspace(0, duration, _prove_dsp_digital_direct_n_frames);
+      |         ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:739:17: error: expected expression before ‘]’ token
+  739 |     test_signal[] = (0.5 * cygemm.snumblits.sin((((long long)(((long long)(2) * (long long)(cygemm.snumblits.pi))) * (long long)(440)) * t)).astype(cygemm.snumblits.float32));
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:741:21: error: expected expression before ‘]’ token
+  741 |         test_signal[] = (0.5 * cygemm.snumblits.sin((((long long)(((long long)(2) * (long long)(cygemm.snumblits.pi))) * (long long)(880)) * t)).astype(cygemm.snumblits.float32));
+      |                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:744:13: error: void value not ignored as it ought to be
+  744 |     written = DigitalWASAPILoopback_write_audio(&bridge, test_signal);
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback.c:747:14: error: void value not ignored as it ought to be
+  747 |     captured = DigitalWASAPILoopback_read_audio(&bridge, _prove_dsp_digital_direct_n_frames);
+      |              ^

@@ -1,0 +1,36 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__verify_bones.c: In function ‘main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__verify_bones.c:272:10: error: ‘argparse’ undeclared (first use in this function)
+  272 |     ap = argparse.ArgumentParser();
+      |          ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__verify_bones.c:272:10: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__verify_bones.c:273:7: error: request for member ‘add_argument’ in something not a structure or union
+  273 |     ap.add_argument("frame");
+      |       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__verify_bones.c:274:14: error: request for member ‘parse_args’ in something not a structure or union
+  274 |     args = ap.parse_args();
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__verify_bones.c:275:16: error: request for member ‘frame’ in something not a structure or union
+  275 |     path = args.frame;
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__verify_bones.c:276:18: error: request for member ‘endswith’ in something not a structure or union
+  276 |     stem = ((path.endswith(".bin")) ? (drygon_substr(path, 0, (- 4))) : (path));
+      |                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__verify_bones.c:300:9: error: request for member ‘frombytes’ in something not a structure or union
+  300 |     side.frombytes(drygon_fread(side_path));
+      |         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__verify_bones.c:302:5: error: ‘meta’ undeclared (first use in this function); did you mean ‘meta_n’?
+  302 |     meta = json.load(dg_open(meta_path, "r"));
+      |     ^~~~
+      |     meta_n
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__verify_bones.c:302:12: error: ‘json’ undeclared (first use in this function)
+  302 |     meta = json.load(dg_open(meta_path, "r"));
+      |            ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__verify_bones.c:373:67: error: subscripted value is neither array nor pointer nor vector
+  373 |             m = drygon_dgeta_is(meta_k, meta_v, meta_n, "members")[_dyi5];
+      |                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__verify_bones.c:388:67: error: subscripted value is neither array nor pointer nor vector
+  388 |             m = drygon_dgeta_is(meta_k, meta_v, meta_n, "members")[_dyi6];
+      |                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__verify_bones.c:427:67: error: subscripted value is neither array nor pointer nor vector
+  427 |             m = drygon_dgeta_is(meta_k, meta_v, meta_n, "members")[_dyi9];
+      |                                                                   ^

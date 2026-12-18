@@ -1,0 +1,92 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c: In function ‘HolographicRenderer_dispatch_compute_shader’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c:322:37: error: request for member ‘node_map’ in something not a structure or union
+  322 |     n_nodes = drygon_bytes_len(field.node_map);
+      |                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c: In function ‘HolographicRenderer_render_frame_legacy’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c:337:53: error: request for member ‘get_node_resonance’ in something not a structure or union
+  337 |             _HolographicRenderer_render__res = field.get_node_resonance(node_id);
+      |                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c:342:32: error: ‘_HolographicRenderer_render__res_n’ undeclared (first use in this function); did you mean ‘_HolographicRenderer_render__pos_n’?
+  342 |                 while (_dyi2 < _HolographicRenderer_render__res_n) {
+      |                                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                _HolographicRenderer_render__pos_n
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c:342:32: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c:343:86: error: subscripted value is neither array nor pointer nor vector
+  343 |                     _HolographicRenderer_render__v = _HolographicRenderer_render__res[_dyi2];
+      |                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c:354:83: error: subscripted value is neither array nor pointer nor vector
+  354 |             _HolographicRenderer_render__pos[0] = _HolographicRenderer_render__res[0];
+      |                                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c:356:83: error: subscripted value is neither array nor pointer nor vector
+  356 |             _HolographicRenderer_render__pos[1] = _HolographicRenderer_render__res[1];
+      |                                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c:358:83: error: subscripted value is neither array nor pointer nor vector
+  358 |             _HolographicRenderer_render__pos[2] = _HolographicRenderer_render__res[2];
+      |                                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c:361:80: error: subscripted value is neither array nor pointer nor vector
+  361 |             color[0] = ((long long)(drygon_abs(_HolographicRenderer_render__res[6])) * (long long)(255));
+      |                                                                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c:363:80: error: subscripted value is neither array nor pointer nor vector
+  363 |             color[1] = ((long long)(drygon_abs(_HolographicRenderer_render__res[7])) * (long long)(255));
+      |                                                                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c:365:80: error: subscripted value is neither array nor pointer nor vector
+  365 |             color[2] = ((long long)(drygon_abs(_HolographicRenderer_render__res[8])) * (long long)(255));
+      |                                                                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c:367:73: error: subscripted value is neither array nor pointer nor vector
+  367 |             global_phase = drygon_m_sin(_HolographicRenderer_render__res[11]);
+      |                                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c: In function ‘HolographicRenderer_render_frame’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c:393:11: error: ‘HolographicRenderer’ has no member named ‘last_wash’; did you mean ‘last_wash_k’?
+  393 |     self->last_wash = HolographicRenderer_wash_frame(self, field, 480, 270);
+      |           ^~~~~~~~~
+      |           last_wash_k
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c: At top level:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c:399:12: error: static declaration of ‘HolographicRenderer_wash_frame’ follows non-static declaration
+  399 | static int HolographicRenderer_wash_frame(HolographicRenderer* self, long field, int width, int height) {
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c:393:23: note: previous implicit declaration of ‘HolographicRenderer_wash_frame’ with type ‘int()’
+  393 |     self->last_wash = HolographicRenderer_wash_frame(self, field, 480, 270);
+      |                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c: In function ‘HolographicRenderer_wash_frame’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c:401:12: error: too many arguments to function ‘array’
+  401 |     rows = array("f");
+      |            ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c:189:5: note: declared here
+  189 | int array(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c:405:24: error: ‘node_map_n’ undeclared (first use in this function)
+  405 |         while (_dyi3 < node_map_n) {
+      |                        ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c:406:28: error: request for member ‘node_map’ in something not a structure or union
+  406 |             node_id = field.node_map[_dyi3];
+      |                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c:407:17: error: request for member ‘extend’ in something not a structure or union
+  407 |             rows.extend(field.get_node_resonance(node_id));
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c:407:30: error: request for member ‘get_node_resonance’ in something not a structure or union
+  407 |             rows.extend(field.get_node_resonance(node_id));
+      |                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c:411:30: error: request for member ‘wash_field’ in something not a structure or union
+  411 |     result = wave_wash_native.wash_field(rows, drygon_bytes_len(field.node_map), width, height, self->saliency_threshold);
+      |                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c:411:70: error: request for member ‘node_map’ in something not a structure or union
+  411 |     result = wave_wash_native.wash_field(rows, drygon_bytes_len(field.node_map), width, height, self->saliency_threshold);
+      |                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c:420:5: error: ‘stats’ undeclared (first use in this function); did you mean ‘stats_n’?
+  420 |     stats = _tup2[1];
+      |     ^~~~~
+      |     stats_n
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c: In function ‘HolographicRenderer_generate_nerve_chains’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c:465:57: error: request for member ‘get_node_resonance’ in something not a structure or union
+  465 |                 _HolographicRenderer_generat_res = field.get_node_resonance(current);
+      |                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c:469:34: error: request for member ‘get_neighbors’ in something not a structure or union
+  469 |                 neighbors = world.get_neighbors(current);
+      |                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c:475:36: error: ‘neighbors_n’ undeclared (first use in this function); did you mean ‘neighbors’?
+  475 |                     while (_dyi7 < neighbors_n) {
+      |                                    ^~~~~~~~~~~
+      |                                    neighbors
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c:476:38: error: subscripted value is neither array nor pointer nor vector
+  476 |                         n = neighbors[_dyi7];
+      |                                      ^

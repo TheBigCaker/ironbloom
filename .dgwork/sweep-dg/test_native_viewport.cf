@@ -1,0 +1,6 @@
+direct_compiler: expected kind=5 got kind=50 text='' line=15048 pos=629722 snip=tension = ((0) ? (monolith.nodes.get("obsidian_spire_base").resonance_vector[7])
+direct_compiler: expected kind=52 got kind=1 text='gauge' line=15049 pos=629766 snip=an_spire_base").resonance_vector[7]) : (0.0));|        gauge = 1.0;|        view
+direct_compiler: expected kind=5 got kind=10 text='' line=15050 pos=629850 snip=.draw_dsp_text("DSP TENSION", (- 0.9), 0.8, tension, gauge);|        viewport.dr
+direct_compiler: expected kind=10 got kind=1 text='viewport' line=15051 pos=629867 snip=SP TENSION", (- 0.9), 0.8, tension, gauge);|        viewport.draw_dsp_text(str_c
+direct_compiler: front-end errors=4
+drygon: compile failed: source has errors

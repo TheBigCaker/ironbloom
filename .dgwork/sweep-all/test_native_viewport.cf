@@ -1,0 +1,85 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_native_viewport.c: In function ‘main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_native_viewport.c:231:13: error: request for member ‘generate_material_matrix’ in something not a structure or union
+  231 |     compiler.generate_material_matrix("brittle_crystal", 0);
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_native_viewport.c:233:13: error: request for member ‘generate_material_matrix’ in something not a structure or union
+  233 |     compiler.generate_material_matrix("steel", 0);
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_native_viewport.c:235:23: error: too many arguments to function ‘ResonanceField’
+  235 |     resonance_field = ResonanceField("test_shard");
+      |                       ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_native_viewport.c:179:5: note: declared here
+  179 | int ResonanceField(void) { return 0; }
+      |     ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_native_viewport.c:236:20: error: request for member ‘nodes’ in something not a structure or union
+  236 |     _ex0 = monolith.nodes.values();
+      |                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_native_viewport.c:237:20: error: request for member ‘sync_nodes’ in something not a structure or union
+  237 |     resonance_field.sync_nodes(_ex0);
+      |                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_native_viewport.c:239:16: error: too many arguments to function ‘NativeViewport’
+  239 |     viewport = NativeViewport(1280, 720, "HNSW-GE Autonomous GPU Viewport");
+      |                ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_native_viewport.c:182:5: note: declared here
+  182 | int NativeViewport(void) { return 0; }
+      |     ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_native_viewport.c:242:17: error: request for member ‘init_engine’ in something not a structure or union
+  242 |         viewport.init_engine();
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_native_viewport.c:258:25: error: request for member ‘nodes’ in something not a structure or union
+  258 |     base_node = monolith.nodes.get("obsidian_spire_base");
+      |                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_native_viewport.c:260:16: error: missing terminating " character
+  260 |         printf("
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_native_viewport.c:261:11: error: invalid suffix "dB" on integer constant
+  261 | Injecting 250dB Acoustic Shockwave into the base node...\n");
+      |           ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_native_viewport.c:261:1: error: ‘Injecting’ undeclared (first use in this function)
+  261 | Injecting 250dB Acoustic Shockwave into the base node...\n");
+      | ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_native_viewport.c:261:1: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_native_viewport.c:261:10: error: expected ‘)’ before numeric constant
+  261 | Injecting 250dB Acoustic Shockwave into the base node...\n");
+      |          ^~~~~~
+      |          )
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_native_viewport.c:260:15: note: to match this ‘(’
+  260 |         printf("
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_native_viewport.c:261:57: error: stray ‘\’ in program
+  261 | Injecting 250dB Acoustic Shockwave into the base node...\n");
+      |                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_native_viewport.c:261:59: error: missing terminating " character
+  261 | Injecting 250dB Acoustic Shockwave into the base node...\n");
+      |                                                           ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_native_viewport.c:264:58: error: expected ‘;’ before ‘}’ token
+  264 |         resonance_field.sync_nodes(((int[]){base_node}));
+      |                                                          ^
+      |                                                          ;
+  265 |     }
+      |     ~                                                     
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_native_viewport.c:266:12: error: missing terminating " character
+  266 |     printf("
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_native_viewport.c:267:1: error: expected expression before ‘[’ token
+  267 | [RENDER] Entering interactive physics loop. Close window to exit.\n");
+      | ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_native_viewport.c:267:2: error: ‘RENDER’ undeclared (first use in this function)
+  267 | [RENDER] Entering interactive physics loop. Close window to exit.\n");
+      |  ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_native_viewport.c:267:66: error: stray ‘\’ in program
+  267 | [RENDER] Entering interactive physics loop. Close window to exit.\n");
+      |                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_native_viewport.c:267:68: error: missing terminating " character
+  267 | [RENDER] Entering interactive physics loop. Close window to exit.\n");
+      |                                                                    ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_native_viewport.c:299:48: error: expected ‘;’ before ‘}’ token
+  299 |     printf("[GPU] Viewport closed cleanly.\n");
+      |                                                ^
+      |                                                ;
+  300 | }
+      | ~                                               
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_native_viewport.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_native_viewport.c:315:13: error: request for member ‘insert’ in something not a structure or union
+  315 |     sys_path.insert(0, drygon_path_join(drygon_path_parent(drygon_path_normalize(drygon_path_join(drygon_fs_getcwd(), __file__))), "temp_run"));
+      |             ^

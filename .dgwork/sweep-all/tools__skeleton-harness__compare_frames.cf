@@ -1,0 +1,91 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c: In function ‘read_png’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c:366:11: error: ‘zlib’ undeclared (first use in this function)
+  366 |     buf = zlib.decompress(bytes(idat));
+      |           ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c:366:11: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c:378:16: error: subscripted value is neither array nor pointer nor vector
+  378 |         f = buf[pos];
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c: In function ‘read_png__0’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c:492:11: error: ‘zlib’ undeclared (first use in this function)
+  492 |     buf = zlib.decompress(bytes(idat));
+      |           ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c:504:16: error: subscripted value is neither array nor pointer nor vector
+  504 |         f = buf[pos];
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c: In function ‘write_png’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c:571:44: error: ‘zlib’ undeclared (first use in this function)
+  571 |     png = str_concat(png, chunk__1("IDAT", zlib.compress(bytes(rows), 6)));
+      |                                            ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c: In function ‘content_box’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c:582:105: error: invalid operands to binary - (have ‘int’ and ‘char *’)
+  582 |             _dycp0[(_dycp0_n) < 0 ? _dycp0_n + (_dycp0_n) : (_dycp0_n)] = (((drygon_abs((_content_box_v - bg[(_content_box_c) < 0 ? bg_n + (_content_box_c) : (_content_box_c)])) > thresh)) ? (1) : (0));
+      |                                                                                                         ^ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                                                                                             |
+      |                                                                                                             char *
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c:604:18: error: expected expression before ‘int’
+  604 |             m |= int.from_bytes(drygon_translate(drygon_substr_step(_content_box_row, _content_box_c, 2147483647, bpp, 1, 0), tables[(_content_box_c) < 0 ? tables_n + (_content_box_c) : (_content_box_c)]), "little");
+      |                  ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c: In function ‘content_box__268439552’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c:642:105: error: invalid operands to binary - (have ‘int’ and ‘char *’)
+  642 |             _dycp0[(_dycp0_n) < 0 ? _dycp0_n + (_dycp0_n) : (_dycp0_n)] = (((drygon_abs((_content_box_v - bg[(_content_box_c) < 0 ? bg_n + (_content_box_c) : (_content_box_c)])) > thresh)) ? (1) : (0));
+      |                                                                                                         ^ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                                                                                             |
+      |                                                                                                             char *
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c:664:18: error: expected expression before ‘int’
+  664 |             m |= int.from_bytes(drygon_translate(drygon_substr_step(_content_box_row, _content_box_c, 2147483647, bpp, 1, 0), tables[(_content_box_c) < 0 ? tables_n + (_content_box_c) : (_content_box_c)]), "little");
+      |                  ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c: In function ‘main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c:813:15: error: conflicting types for ‘p’; have ‘char *’
+  813 |         char* p;
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c:811:13: note: previous definition of ‘p’ with type ‘int’
+  811 |         int p = 0;
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c:814:15: error: conflicting types for ‘w’; have ‘char *’
+  814 |         char* w;
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c:812:13: note: previous definition of ‘w’ with type ‘int’
+  812 |         int w = 0;
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c:848:82: error: subscripted value is neither array nor pointer nor vector
+  848 |             _dycp2[(_dycp2_n) < 0 ? _dycp2_n + (_dycp2_n) : (_dycp2_n)] = _main_b[0];
+      |                                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c:860:82: error: subscripted value is neither array nor pointer nor vector
+  860 |             _dycp3[(_dycp3_n) < 0 ? _dycp3_n + (_dycp3_n) : (_dycp3_n)] = _main_b[1];
+      |                                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c:872:82: error: subscripted value is neither array nor pointer nor vector
+  872 |             _dycp4[(_dycp4_n) < 0 ? _dycp4_n + (_dycp4_n) : (_dycp4_n)] = _main_b[2];
+      |                                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c:884:82: error: subscripted value is neither array nor pointer nor vector
+  884 |             _dycp5[(_dycp5_n) < 0 ? _dycp5_n + (_dycp5_n) : (_dycp5_n)] = _main_b[3];
+      |                                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c:910:44: error: invalid operands to binary * (have ‘char **’ and ‘int’)
+  910 |         rows = str_concat(rows, itoa10((bg * gap)));
+      |                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c: In function ‘chunk’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c:919:107: error: ‘zlib’ undeclared (first use in this function)
+  919 |     return (((drygon_struct_pack(">I", drygon_bytes_len(data)) + tag) + data) + drygon_struct_pack(">I", (zlib.crc32((tag + data)) & 0xFFFFFFFF)));
+      |                                                                                                           ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c: At top level:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c:921:7: error: conflicting types for ‘chunk__1’; have ‘char *(char *, int)’
+  921 | char* chunk__1(char* tag, int data) {
+      |       ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c:570:27: note: previous implicit declaration of ‘chunk__1’ with type ‘int()’
+  570 |     png = str_concat(png, chunk__1("IHDR", drygon_struct_pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)));
+      |                           ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c: In function ‘chunk__1’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c:922:134: error: ‘zlib’ undeclared (first use in this function)
+  922 |     return str_concat(str_concat(str_concat(drygon_struct_pack(">I", drygon_bytes_len(data)), tag), data), drygon_struct_pack(">I", (zlib.crc32(str_concat(tag, data)) & 0xFFFFFFFF)));
+      |                                                                                                                                      ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c: At top level:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c:924:7: error: conflicting types for ‘chunk__3’; have ‘char *(char *, char *)’
+  924 | char* chunk__3(char* tag, char* data) {
+      |       ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c:572:27: note: previous implicit declaration of ‘chunk__3’ with type ‘int()’
+  572 |     png = str_concat(png, chunk__3("IEND", ""));
+      |                           ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c: In function ‘chunk__3’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__compare_frames.c:925:134: error: ‘zlib’ undeclared (first use in this function)
+  925 |     return str_concat(str_concat(str_concat(drygon_struct_pack(">I", drygon_bytes_len(data)), tag), data), drygon_struct_pack(">I", (zlib.crc32(str_concat(tag, data)) & 0xFFFFFFFF)));
+      |                                                                                                                                      ^~~~

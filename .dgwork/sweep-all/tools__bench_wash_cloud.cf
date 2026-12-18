@@ -1,0 +1,184 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c: In function ‘load_cloud’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:282:8: error: request for member ‘frombytes’ in something not a structure or union
+  282 |     xyz.frombytes(drygon_substr(raw, 4, (py_raise_str("TypeError", "can only concatenate str (not \"int\") to str"), (char*)0)));
+      |        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:285:8: error: request for member ‘frombytes’ in something not a structure or union
+  285 |     rgb.frombytes(drygon_substr(raw, (py_raise_str("TypeError", "can only concatenate str (not \"int\") to str"), (char*)0), (py_raise_str("TypeError", "can only concatenate str (not \"int\") to str"), (char*)0)));
+      |        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:288:8: error: request for member ‘frombytes’ in something not a structure or union
+  288 |     rad.frombytes(drygon_substr(raw, (py_raise_str("TypeError", "can only concatenate str (not \"int\") to str"), (char*)0), (py_raise_str("TypeError", "can only concatenate str (not \"int\") to str"), (char*)0)));
+      |        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c: In function ‘parse__0’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:323:46: error: request for member ‘lower’ in something not a structure or union
+  323 |         int _dysn2 = drygon_split(_dysl2, res.lower(), "x", 64);
+      |                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c: In function ‘main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:342:10: error: ‘argparse’ undeclared (first use in this function); did you mean ‘parse’?
+  342 |     ap = argparse.ArgumentParser();
+      |          ^~~~~~~~
+      |          parse
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:342:10: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:343:7: error: request for member ‘add_argument’ in something not a structure or union
+  343 |     ap.add_argument("cloud");
+      |       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:344:7: error: request for member ‘add_argument’ in something not a structure or union
+  344 |     ap.add_argument("meta");
+      |       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:345:7: error: request for member ‘add_argument’ in something not a structure or union
+  345 |     ap.add_argument("--res");
+      |       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:346:7: error: request for member ‘add_argument’ in something not a structure or union
+  346 |     ap.add_argument("--pair");
+      |       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:347:7: error: request for member ‘add_argument’ in something not a structure or union
+  347 |     ap.add_argument("--taps");
+      |       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:348:7: error: request for member ‘add_argument’ in something not a structure or union
+  348 |     ap.add_argument("--energy");
+      |       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:349:7: error: request for member ‘add_argument’ in something not a structure or union
+  349 |     ap.add_argument("--absorb");
+      |       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:350:7: error: request for member ‘add_argument’ in something not a structure or union
+  350 |     ap.add_argument("--repeat");
+      |       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:351:7: error: request for member ‘add_argument’ in something not a structure or union
+  351 |     ap.add_argument("--lib");
+      |       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:352:14: error: request for member ‘parse_args’ in something not a structure or union
+  352 |     args = ap.parse_args();
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:353:33: error: request for member ‘cloud’ in something not a structure or union
+  353 |     int* _tup1 = load_cloud(args.cloud);
+      |                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:358:13: error: request for member ‘meta’ in something not a structure or union
+  358 |     if (args.meta) {
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:359:9: error: ‘meta’ undeclared (first use in this function); did you mean ‘meta_n’?
+  359 |         meta = json.load(dg_open(args.meta, "r"));
+      |         ^~~~
+      |         meta_n
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:359:16: error: ‘json’ undeclared (first use in this function)
+  359 |         meta = json.load(dg_open(args.meta, "r"));
+      |                ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:359:38: error: request for member ‘meta’ in something not a structure or union
+  359 |         meta = json.load(dg_open(args.meta, "r"));
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:382:11: error: ‘ctypes’ undeclared (first use in this function)
+  382 |     lib = ctypes.CDLL(args.lib);
+      |           ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:382:27: error: request for member ‘lib’ in something not a structure or union
+  382 |     lib = ctypes.CDLL(args.lib);
+      |                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:383:17: error: request for member ‘hnswge_wash_points_cam’ in something not a structure or union
+  383 |     cam_fn = lib.hnswge_wash_points_cam;
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:384:11: error: request for member ‘restype’ in something not a structure or union
+  384 |     cam_fn.restype = I;
+      |           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:385:11: error: request for member ‘argtypes’ in something not a structure or union
+  385 |     cam_fn.argtypes = ((int[]){ctypes.POINTER(F), ctypes.POINTER(F), ctypes.POINTER(F), I, ctypes.POINTER(F), ctypes.POINTER(F), F, I, F, F, I, I, I, I, ctypes.POINTER(U), ctypes.POINTER(L), ctypes.POINTER(D)});
+      |           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:386:13: error: called object is not a function or function pointer
+  386 |     cf = (F * dmv_len(xyz))();
+      |          ~~~^~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:387:13: error: called object is not a function or function pointer
+  387 |     cr = (F * dmv_len(rgb))();
+      |          ~~~^~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:388:15: error: called object is not a function or function pointer
+  388 |     crad = (F * dmv_len(rad))();
+      |            ~~~^~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:389:26: error: called object is not a function or function pointer
+  389 |     cp = ((long long)(F) * (long long)(3))();
+      |          ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:390:26: error: called object is not a function or function pointer
+  390 |     ct = ((long long)(F) * (long long)(3))();
+      |          ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:395:24: error: ‘res_n’ undeclared (first use in this function)
+  395 |         while (_dyi3 < res_n) {
+      |                        ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:396:21: error: request for member ‘res’ in something not a structure or union
+  396 |             r = args.res[_dyi3];
+      |                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:408:24: error: ‘pair_n’ undeclared (first use in this function)
+  408 |         while (_dyi4 < pair_n) {
+      |                        ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:409:21: error: request for member ‘pair’ in something not a structure or union
+  409 |             p = args.pair[_dyi4];
+      |                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:418:50: error: request for member ‘lib’ in something not a structure or union
+  418 |     printf("%s\n", drygon_pfmt("lib: %s", 0, args.lib, 0, 0, 0, 0, 0));
+      |                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:441:144: error: request for member ‘taps’ in something not a structure or union
+  441 |     printf("%s\n", drygon_pfmt("cloud: %d points, fov %.0f, taps %d, energy %.2f, absorb %s, camera %s -> %s", 2564, n, drygon_dbits(fov), args.taps, args.energy, (long)((((args.absorb < 0)) ? ("scene") : (drygon_pfmt("%.2f", 0, args.absorb, 0, 0, 0, 0, 0)))), (long)drygon_ilrepr(_dycp2, _dycp2_n)));
+      |                                                                                                                                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:441:155: error: request for member ‘energy’ in something not a structure or union
+  441 |     printf("%s\n", drygon_pfmt("cloud: %d points, fov %.0f, taps %d, energy %.2f, absorb %s, camera %s -> %s", 2564, n, drygon_dbits(fov), args.taps, args.energy, (long)((((args.absorb < 0)) ? ("scene") : (drygon_pfmt("%.2f", 0, args.absorb, 0, 0, 0, 0, 0)))), (long)drygon_ilrepr(_dycp2, _dycp2_n)));
+      |                                                                                                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:441:178: error: request for member ‘absorb’ in something not a structure or union
+  441 |     printf("%s\n", drygon_pfmt("cloud: %d points, fov %.0f, taps %d, energy %.2f, absorb %s, camera %s -> %s", 2564, n, drygon_dbits(fov), args.taps, args.energy, (long)((((args.absorb < 0)) ? ("scene") : (drygon_pfmt("%.2f", 0, args.absorb, 0, 0, 0, 0, 0)))), (long)drygon_ilrepr(_dycp2, _dycp2_n)));
+      |                                                                                                                                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:441:234: error: request for member ‘absorb’ in something not a structure or union
+  441 |     printf("%s\n", drygon_pfmt("cloud: %d points, fov %.0f, taps %d, energy %.2f, absorb %s, camera %s -> %s", 2564, n, drygon_dbits(fov), args.taps, args.energy, (long)((((args.absorb < 0)) ? ("scene") : (drygon_pfmt("%.2f", 0, args.absorb, 0, 0, 0, 0, 0)))), (long)drygon_ilrepr(_dycp2, _dycp2_n)));
+      |                                                                                                                                                                                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:447:14: error: expected expression before ‘=’ token
+  447 |              = cases[_dyi7];
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:448:35: error: expected expression before ‘case’
+  448 |             int* _tup3 = parse__0(case[0]);
+      |                                   ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:451:35: error: expected expression before ‘case’
+  451 |             int* _tup4 = parse__0(case[1]);
+      |                                   ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:454:48: error: expected expression before ‘case’
+  454 |             label = drygon_pfmt("%s -> %s", 0, case[0], case[1], 0, 0, 0, 0);
+      |                                                ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:455:22: error: called object is not a function or function pointer
+  455 |             out = (U * ((long long)((ow * oh)) * (long long)(3)))();
+      |                   ~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:456:34: error: called object is not a function or function pointer
+  456 |             st = ((long long)(L) * (long long)(6))();
+      |                  ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:457:34: error: called object is not a function or function pointer
+  457 |             ms = ((long long)(D) * (long long)(2))();
+      |                  ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:462:46: error: request for member ‘repeat’ in something not a structure or union
+  462 |             for (_ = (0 - 1); ((_ + 1) < args.repeat); _ = _) {
+      |                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:465:63: error: request for member ‘taps’ in something not a structure or union
+  465 |                 rc = cam_fn(cf, cr, crad, n, cp, ct, fov, args.taps, args.energy, args.absorb, w, h, ow, oh, out, st, ms);
+      |                                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:465:74: error: request for member ‘energy’ in something not a structure or union
+  465 |                 rc = cam_fn(cf, cr, crad, n, cp, ct, fov, args.taps, args.energy, args.absorb, w, h, ow, oh, out, st, ms);
+      |                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:465:87: error: request for member ‘absorb’ in something not a structure or union
+  465 |                 rc = cam_fn(cf, cr, crad, n, cp, ct, fov, args.taps, args.energy, args.absorb, w, h, ow, oh, out, st, ms);
+      |                                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:465:22: error: called object ‘cam_fn’ is not a function or function pointer
+  465 |                 rc = cam_fn(cf, cr, crad, n, cp, ct, fov, args.taps, args.energy, args.absorb, w, h, ow, oh, out, st, ms);
+      |                      ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:200:5: note: declared here
+  200 | int cam_fn;
+      |     ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:466:22: error: request for member ‘append’ in something not a structure or union
+  466 |                 walls.append(((drygon_time_mono() - t) * 1000.0));
+      |                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:467:24: error: request for member ‘append’ in something not a structure or union
+  467 |                 renders.append(ms[0]);
+      |                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:467:34: error: subscripted value is neither array nor pointer nor vector
+  467 |                 renders.append(ms[0]);
+      |                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:468:23: error: request for member ‘append’ in something not a structure or union
+  468 |                 recons.append(ms[1]);
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:468:33: error: subscripted value is neither array nor pointer nor vector
+  468 |                 recons.append(ms[1]);
+      |                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:474:214: error: subscripted value is neither array nor pointer nor vector
+  474 |             printf("%s\n", drygon_pfmt("%-22s %10.1f %10.1f %10.1f %8.2f %10d %10d", 258, (long)(label), min(renders), min(recons), min(walls), drygon_dbits(drygon_pdiv((double)(1000.0), (double)(min(walls)))), st[2]));
+      |                                                                                                                                                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__bench_wash_cloud.c:508:9: error: ‘ctypes’ undeclared (first use in this function)
+  508 |     F = ctypes.c_float;
+      |         ^~~~~~

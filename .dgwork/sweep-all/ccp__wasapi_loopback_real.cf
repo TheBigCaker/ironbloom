@@ -1,0 +1,85 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c: In function ‘Thread_start’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c:321:13: error: called object is not a function or function pointer
+  321 |             _targets[drygon_lidx((self->_tid - 1), _targets_n)]();
+      |             ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c:325:17: error: called object is not a function or function pointer
+  325 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c:328:17: error: called object is not a function or function pointer
+  328 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0], self->args[1]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c: In function ‘run_hardware_ping’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c:643:32: error: ‘sc’ undeclared (first use in this function); did you mean ‘sr’?
+  643 |                     test_mic = sc.get_microphone();
+      |                                ^~
+      |                                sr
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c:643:32: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c:646:39: error: request for member ‘recorder’ in something not a structure or union
+  646 |                         rec = test_mic.recorder();
+      |                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c:648:36: error: request for member ‘currentpadding’ in something not a structure or union
+  648 |                             _ = rec.currentpadding;
+      |                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c:656:97: error: request for member ‘name’ in something not a structure or union
+  656 |                     printf("%s\n", str_concat("    [OK] Found supporting endpoint: ", itoa10(spk.name)));
+      |                                                                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c:668:94: error: request for member ‘name’ in something not a structure or union
+  668 |                     printf("%s\n", str_concat(str_concat(str_concat("    [SKIP] ", itoa10(spk.name)), ": "), e));
+      |                                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c:685:37: error: request for member ‘name’ in something not a structure or union
+  685 |     endpoint_name = loopback_speaker.name;
+      |                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c:690:30: error: ‘cygemm’ undeclared (first use in this function)
+  690 |     t = drygon_pdiv((double)(cygemm.snumblits.arange(n_samples)), (double)(sr));
+      |                              ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c:720:35: error: ‘_playback_worker’ undeclared (first use in this function); did you mean ‘playback_done’?
+  720 |     Thread___init__(&play_thread, _playback_worker, _dydf0, _dydf0_n, "Thread", 1);
+      |                                   ^~~~~~~~~~~~~~~~
+      |                                   playback_done
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c:727:31: error: request for member ‘recorder’ in something not a structure or union
+  727 |             rec = loopback_mic.recorder();
+      |                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c:729:31: error: request for member ‘record’ in something not a structure or union
+  729 |                 captured = rec.record();
+      |                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c:770:70: error: request for member ‘shape’ in something not a structure or union
+  770 |     printf("%s\n", str_concat("    Captured shape: ", itoa10(captured.shape)));
+      |                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c:785:92: error: request for member ‘astype’ in something not a structure or union
+  785 |     captured_rms = (double)(cygemm.snumblits.sqrt(cygemm.snumblits.mean(drygon_pow(captured.astype(cygemm.snumblits.float64), 2))));
+      |                                                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c:789:35: error: subscripted value is neither array nor pointer nor vector
+  789 |     peak_freq_out = (double)(freqs[peak_idx]);
+      |                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c:790:32: error: subscripted value is neither array nor pointer nor vector
+  790 |     peak_mag = (double)(fft_mag[peak_idx]);
+      |                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c:801:15: error: subscripted value is neither array nor pointer nor vector
+  801 |     noise_mask[0] = 0;
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c:811:31: error: request for member ‘any’ in something not a structure or union
+  811 |     noise_floor = ((noise_mask.any()) ? ((double)(cygemm.snumblits.median(fft_mag[noise_mask]))) : (1.0));
+      |                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c:811:82: error: subscripted value is neither array nor pointer nor vector
+  811 |     noise_floor = ((noise_mask.any()) ? ((double)(cygemm.snumblits.median(fft_mag[noise_mask]))) : (1.0));
+      |                                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c:813:75: error: invalid operands to binary * (have ‘char **’ and ‘double’)
+  813 |     unique_vals = cygemm.snumblits.unique(cygemm.snumblits.round((left_ch * 32768.0)).astype(cygemm.snumblits.int32));
+      |                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c: In function ‘_playback_worker’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c:872:25: error: request for member ‘play’ in something not a structure or union
+  872 |         loopback_speaker.play(sig_stereo);
+      |                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c:918:48: error: incompatible type for argument 1 of ‘run_hardware_ping’
+  918 |                 { int _drc = run_hardware_ping("Line (Realtek USB", 48000, 1.0, 1000.0, 0.3); result_n = drygon_rdn; int _drl = 0;
+      |                                                ^~~~~~~~~~~~~~~~~~~
+      |                                                |
+      |                                                char *
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c:625:33: note: expected ‘double’ but argument is of type ‘char *’
+  625 | double run_hardware_ping(double target_endpoint_substring, double sample_rate, double duration_seconds, double test_frequency_hz, double amplitude) {
+      |                          ~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__wasapi_loopback_real.c:923:60: error: ‘result’ undeclared (first use in this function); did you mean ‘result_n’?
+  923 |         printf("%s\n", str_concat("FINAL RESULT: ", itoa10(result)));
+      |                                                            ^~~~~~
+      |                                                            result_n

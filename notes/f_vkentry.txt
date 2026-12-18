@@ -1,0 +1,36 @@
+            while (pi < 25) {
+                q = parts[pi]; qi = 0;
+                while (q[qi]) { buf[z] = q[qi]; z = z + 1; qi = qi + 1; }
+                pi = pi + 1;
+            }
+            buf[z] = 0;
+            return buf;
+        }
+    }
+    if (d_strcmp(name, "vulkan/vulkan.h") == 0) {
+        /* THE vulkan/vulkan.h HEADER, INLINE.
+         * It used to be a file in an include/ directory beside the
+         * compiler, so a program could only get it by having that
+         * directory on disk.  It is here now: the compiler IS the
+         * header, and the file is gone. */
+        {
+            static char* parts[24047];
+            int pi = 0; int z = 0; int qi = 0;
+            int total = 0; int ci = 0;
+            char* q = 0;
+            parts[0] = "/* vulkan/vulkan.h -- flattened: the headers it includes are inlined here,\n";
+            parts[1] = " * because a generated header's own #include lines are not\n";
+            parts[2] = " * expanded by the preprocessor. */\n";
+            parts[3] = "#define __STDC__ 1\n";
+            parts[4] = "#define __STDC_VERSION__ 201710L\n";
+            parts[5] = "#define __STDC_UTF_16__ 1\n";
+            parts[6] = "#define __STDC_UTF_32__ 1\n";
+            parts[7] = "#define __STDC_HOSTED__ 1\n";
+            parts[8] = "#define __GNUC__ 13\n";
+            parts[9] = "#define __GNUC_MINOR__ 3\n";
+            parts[10] = "#define __GNUC_PATCHLEVEL__ 0\n";
+            parts[11] = "#define __VERSION__ \"13.3.0\"\n";
+            parts[12] = "#define __ATOMIC_RELAXED 0\n";
+            parts[13] = "#define __ATOMIC_SEQ_CST 5\n";
+            parts[14] = "#define __ATOMIC_ACQUIRE 2\n";
+            parts[15] = "#define __ATOMIC_RELEASE 3\n";

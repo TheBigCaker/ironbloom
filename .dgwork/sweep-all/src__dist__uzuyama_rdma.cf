@@ -1,0 +1,72 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__dist__uzuyama_rdma.c: In function ‘ByzantineConsensus_record_checkpoint’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__dist__uzuyama_rdma.c:252:110: error: too many arguments to function ‘array’
+  252 |     self->checkpoints_n = drygon_dset_is(self->checkpoints_k, self->checkpoints_v, self->checkpoints_n, seq, array("f", field_data));
+      |                                                                                                              ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__dist__uzuyama_rdma.c:179:5: note: declared here
+  179 | int array(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__dist__uzuyama_rdma.c: In function ‘ByzantineConsensus_rollback_to_stable’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__dist__uzuyama_rdma.c:256:18: error: ‘ByzantineConsensus’ has no member named ‘checkpoints’; did you mean ‘checkpoints_k’?
+  256 |     return self->checkpoints.get(self->stable_checkpoint_seq, array("f", ((int[]){0})));
+      |                  ^~~~~~~~~~~
+      |                  checkpoints_k
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__dist__uzuyama_rdma.c:256:63: error: too many arguments to function ‘array’
+  256 |     return self->checkpoints.get(self->stable_checkpoint_seq, array("f", ((int[]){0})));
+      |                                                               ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__dist__uzuyama_rdma.c:179:5: note: declared here
+  179 | int array(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__dist__uzuyama_rdma.c: In function ‘UzuyamaSharder_assign_node’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__dist__uzuyama_rdma.c:300:133: error: request for member ‘node_id’ in something not a structure or union
+  300 |     self->node_distribution_n = drygon_dset_is(self->node_distribution_k, self->node_distribution_v, self->node_distribution_n, node.node_id, device_id);
+      |                                                                                                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__dist__uzuyama_rdma.c: In function ‘UzuyamaSharder_sync_shards’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__dist__uzuyama_rdma.c:316:73: error: request for member ‘current_field’ in something not a structure or union
+  316 |                 UzuyamaSharder__vrdma_push_tensor(self, device_id, field.current_field, timestamp_ns);
+      |                                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__dist__uzuyama_rdma.c:318:99: error: request for member ‘current_field’ in something not a structure or union
+  318 |             ByzantineConsensus_record_checkpoint(self->consensus, self->consensus->sequence, field.current_field);
+      |                                                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__dist__uzuyama_rdma.c: At top level:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__dist__uzuyama_rdma.c:323:13: error: static declaration of ‘UzuyamaSharder__detect_desync’ follows non-static declaration
+  323 | static void UzuyamaSharder__detect_desync(UzuyamaSharder* self, char* device_id, int timestamp_ns) {
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__dist__uzuyama_rdma.c:312:17: note: previous implicit declaration of ‘UzuyamaSharder__detect_desync’ with type ‘void(UzuyamaSharder *, char *, int)’
+  312 |             if (UzuyamaSharder__detect_desync(self, device_id, timestamp_ns)) {
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__dist__uzuyama_rdma.c:326:13: error: static declaration of ‘UzuyamaSharder__vrdma_push_tensor’ follows non-static declaration
+  326 | static void UzuyamaSharder__vrdma_push_tensor(UzuyamaSharder* self, char* device_id, int* tensor, int timestamp_ns) {
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__dist__uzuyama_rdma.c:316:17: note: previous implicit declaration of ‘UzuyamaSharder__vrdma_push_tensor’ with type ‘void(UzuyamaSharder *, char *, int *, int)’
+  316 |                 UzuyamaSharder__vrdma_push_tensor(self, device_id, field.current_field, timestamp_ns);
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__dist__uzuyama_rdma.c:330:13: error: static declaration of ‘UzuyamaSharder__vrdma_pull_mismatched_nodes’ follows non-static declaration
+  330 | static void UzuyamaSharder__vrdma_pull_mismatched_nodes(UzuyamaSharder* self, char* device_id, long field) {
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__dist__uzuyama_rdma.c:313:17: note: previous implicit declaration of ‘UzuyamaSharder__vrdma_pull_mismatched_nodes’ with type ‘void(UzuyamaSharder *, char *, long int)’
+  313 |                 UzuyamaSharder__vrdma_pull_mismatched_nodes(self, device_id, field);
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__dist__uzuyama_rdma.c: In function ‘UzuyamaSharder__vrdma_pull_mismatched_nodes’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__dist__uzuyama_rdma.c:334:14: error: request for member ‘current_field’ in something not a structure or union
+  334 |         field.current_field = array("f", stable_data);
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__dist__uzuyama_rdma.c:334:31: error: too many arguments to function ‘array’
+  334 |         field.current_field = array("f", stable_data);
+      |                               ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__dist__uzuyama_rdma.c:179:5: note: declared here
+  179 | int array(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__dist__uzuyama_rdma.c: In function ‘UzuyamaSharder_get_field_for_node’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__dist__uzuyama_rdma.c:338:23: error: ‘UzuyamaSharder’ has no member named ‘node_distribution’; did you mean ‘node_distribution_k’?
+  338 |     device_id = self->node_distribution.get(node_id);
+      |                       ^~~~~~~~~~~~~~~~~
+      |                       node_distribution_k
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__dist__uzuyama_rdma.c:342:18: error: ‘UzuyamaSharder’ has no member named ‘shards’; did you mean ‘shards_k’?
+  342 |     return self->shards.get(device_id);
+      |                  ^~~~~~
+      |                  shards_k
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__dist__uzuyama_rdma.c: In function ‘UzuyamaSharder___repr__’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__dist__uzuyama_rdma.c:345:95: error: ‘UzuyamaSharder’ has no member named ‘shards’; did you mean ‘shards_k’?
+  345 |     return str_concat(str_concat(str_concat(str_concat("UzuyamaSharder(shards=", itoa10(self->shards.keys())), ", seq="), itoa10(self->consensus->sequence)), ")");
+      |                                                                                               ^~~~~~
+      |                                                                                               shards_k

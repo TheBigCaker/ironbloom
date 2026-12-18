@@ -1,0 +1,56 @@
+         * by scanning the token stream ahead: type tokens, then `( * ident )`.
+         * Only `int`/`void`/`char`/.../typedef'd return types are accepted, and
+         * the `(` must be immediately followed by `*` so `int (x)` (a grouped
+         * declarator, not valid C anyway) is not mistaken for one. */
+        {
+            Lexer lf = *l;
+            int ntype = 0;
+            while ((lex_kind(&lf) == T_UNSIGNED || lex_kind(&lf) == T_LONG ||
+                    lex_kind(&lf) == T_SHORT || lex_kind(&lf) == T_SIGNED ||
+                    lex_kind(&lf) == T_INT || lex_kind(&lf) == T_CHAR ||
+                    lex_kind(&lf) == T_FLOAT || lex_kind(&lf) == T_DOUBLE ||
+                    lex_kind(&lf) == T_VOID || lex_kind(&lf) == T_SIZE_T ||
+                    lex_kind(&lf) == T_CONST || lex_kind(&lf) == T_STATIC ||
+                    (lex_kind(&lf) == T_IDENT && comp_find_typedef(c, lex_cur(&lf)->text) >= 0))) {
+                lex_advance(&lf); ntype = ntype + 1;
+            }
+            /* A POINTER RETURN TYPE PUTS THE STAR BEFORE THE DECLARATOR'S
+             * '(': `void* (*cb)(void*)` and `int *(*f)(int)`.  The lookahead
+             * above stops at that star, so the shape was never recognised
+             * and the statement died on the '(' ("expected ';' ... got '('" ).
+             * Vulkan's VkAllocationCallbacks typedefs are exactly this shape.
+             * Skipping stars here cannot capture `int *p;` or `int *(x);`:
+             * both need an IDENT after the '(' and a ')' after it. */
+            while (lex_is(&lf, T_STAR)) lex_advance(&lf);
+            if (ntype > 0 && lex_is(&lf, T_LPAREN)) {
+                Lexer lf2 = lf;
+                lex_advance(&lf2);
+                if (lex_is(&lf2, T_STAR)) {
+                    lex_advance(&lf2);
+                    if (lex_is(&lf2, T_IDENT)) {
+                        char fpname[64];
+                        d_strncpy(fpname, lex_cur(&lf2)->text, 63); fpname[63] = 0;
+                        lex_advance(&lf2);
+                        if (lex_is(&lf2, T_RPAREN)) {
+                            /* Distinguish `int (*fp)(params)` (function
+                             * pointer) from `int (*parr)[N]` (pointer to
+                             * array): the suffix after the closing ')' tells.
+                             * A pointer-to-array must be marked with its
+                             * innermost element size, or `(*parr)[i]` strides
+                             * by a stale ptr_hint (the fnptr marker made the
+                             * deref a no-op that recorded nothing). */
+                            int parr_base = 4;
+                            {
+                                Lexer lft = *l;
+                                while (lex_kind(&lft) != T_LPAREN && !lex_is(&lft, T_EOF)) {
+                                    int k = lex_kind(&lft);
+                                    if (k == T_CHAR) parr_base = 1;
+                                    else if (k == T_SHORT) parr_base = 2;
+                                    else if (k == T_LONG || k == T_DOUBLE ||
+                                             k == T_FLOAT || k == T_COMPLEX) parr_base = 8;
+                                    else if (k == T_INT || k == T_SIZE_T ||
+                                             k == T_BOOL) parr_base = 4;
+                                    lex_advance(&lft);
+                                }
+                            }
+                            int is_ptr_arr = 0;

@@ -1,0 +1,9 @@
+drygon: warning: import 'Dict' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'List' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'Any' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'Optional' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'ace_search' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'render_component' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'render_component_with_backend' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'validate_ace_runtime_contract' could not be resolved; a stub returning 0 is used
+translated /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__ui__script_editor.pyx (py) -> /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__ui__script_editor.c (c)

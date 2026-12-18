@@ -1,0 +1,4 @@
+direct_compiler: expected kind=10 got kind=50 text='' line=15007 pos=627567 snip=lit0[1] = K;|    A = rng.uniform(0.1, 1.0, ((int[]){M, K})).astype(cygemm.snumbl
+direct_compiler: expected kind=10 got kind=50 text='' line=15010 pos=627688 snip=lit1[1] = N;|    B = rng.uniform(0.1, 1.0, ((int[]){K, N})).astype(cygemm.snumbl
+direct_compiler: front-end errors=2
+drygon: compile failed: source has errors

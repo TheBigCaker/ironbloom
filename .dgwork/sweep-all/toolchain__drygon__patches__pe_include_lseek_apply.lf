@@ -1,0 +1,49 @@
+/usr/bin/ld: /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crt1.o: in function `_start':
+(.text+0x1b): undefined reference to `main'
+/usr/bin/ld: /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/toolchain__drygon__patches__pe_include_lseek_apply.o: in function `drygon_sort_len_s':
+toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0x94): undefined reference to `drygon_slen'
+/usr/bin/ld: toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0xa3): undefined reference to `drygon_slen'
+/usr/bin/ld: /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/toolchain__drygon__patches__pe_include_lseek_apply.o: in function `pyx_is':
+toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0x3f6): undefined reference to `drygon_streq'
+/usr/bin/ld: /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/toolchain__drygon__patches__pe_include_lseek_apply.o: in function `drygon_splitlines':
+toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0x4a7): undefined reference to `drygon_substr'
+/usr/bin/ld: /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/toolchain__drygon__patches__pe_include_lseek_apply.o: in function `drygon_splitlines_k':
+toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0x56e): undefined reference to `drygon_substr'
+/usr/bin/ld: /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/toolchain__drygon__patches__pe_include_lseek_apply.o: in function `drygon_struct_unpack':
+toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0x8fe): undefined reference to `drygon_alloc'
+/usr/bin/ld: /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/toolchain__drygon__patches__pe_include_lseek_apply.o: in function `drygon_dsortkeys_s':
+toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0xa99): undefined reference to `drygon_strord'
+/usr/bin/ld: /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/toolchain__drygon__patches__pe_include_lseek_apply.o: in function `drygon_gen_rows_run':
+toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0xb3d): undefined reference to `itoa10'
+/usr/bin/ld: toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0xb4e): undefined reference to `itoa10'
+/usr/bin/ld: toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0xb67): undefined reference to `dg_pair_lx'
+/usr/bin/ld: toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0xb96): undefined reference to `drygon_2lrepr_x'
+/usr/bin/ld: /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/toolchain__drygon__patches__pe_include_lseek_apply.o: in function `drygon_counter_str':
+toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0xc35): undefined reference to `drygon_alloc'
+/usr/bin/ld: toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0xc61): undefined reference to `drygon_streq'
+/usr/bin/ld: /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/toolchain__drygon__patches__pe_include_lseek_apply.o: in function `drygon_strsort':
+toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0xd01): undefined reference to `drygon_strord'
+/usr/bin/ld: /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/toolchain__drygon__patches__pe_include_lseek_apply.o: in function `drygon_main':
+toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0xd6a): undefined reference to `dg_argv_fill'
+/usr/bin/ld: toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0xd86): undefined reference to `dg_path_fill'
+/usr/bin/ld: toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0xda9): undefined reference to `dg_env_fill'
+/usr/bin/ld: toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0xddd): undefined reference to `dg_open'
+/usr/bin/ld: toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0xdef): undefined reference to `dg_fdread'
+/usr/bin/ld: toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0xe08): undefined reference to `dg_fdclose'
+/usr/bin/ld: toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0xe51): undefined reference to `drygon_count'
+/usr/bin/ld: toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0xe78): undefined reference to `str_concat'
+/usr/bin/ld: toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0xe92): undefined reference to `drygon_replace'
+/usr/bin/ld: toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0xead): undefined reference to `drygon_count'
+/usr/bin/ld: toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0xedb): undefined reference to `drygon_replace'
+/usr/bin/ld: toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0xefb): undefined reference to `dg_open'
+/usr/bin/ld: toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0xf14): undefined reference to `dg_fdwrite'
+/usr/bin/ld: toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0xf24): undefined reference to `dg_fdclose'
+/usr/bin/ld: toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0xf35): undefined reference to `drygon_bytes_len'
+/usr/bin/ld: toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0xf47): undefined reference to `drygon_fread'
+/usr/bin/ld: toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0xf53): undefined reference to `drygon_bytes_len'
+/usr/bin/ld: toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0xf7f): undefined reference to `drygon_pfmt'
+/usr/bin/ld: toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0xfd3): undefined reference to `drygon_pfmt'
+/usr/bin/ld: toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0xff5): undefined reference to `sys_exit'
+/usr/bin/ld: toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0x102b): undefined reference to `drygon_pfmt'
+/usr/bin/ld: toolchain__drygon__patches__pe_include_lseek_apply.c:(.text+0x104d): undefined reference to `sys_exit'
+collect2: error: ld returned 1 exit status

@@ -1,0 +1,9 @@
+drygon: link error: undefined symbol 'ids_n' (kind=3 widx=1382120)
+drygon: link error: undefined symbol 'ids_n' (kind=3 widx=1385650)
+drygon: link error: undefined symbol '_main_rad_n' (kind=3 widx=1413116)
+drygon: link error: 3 unresolved symbol(s) detected
+drygon: link error: undefined symbol 'ids_n' (kind=3 widx=1382120)
+drygon: link error: undefined symbol 'ids_n' (kind=3 widx=1385650)
+drygon: link error: undefined symbol '_main_rad_n' (kind=3 widx=1413116)
+drygon: link error: unresolved symbol(s) detected. Refusing to emit ELF executable.
+drygon: compile failed: unresolved symbols

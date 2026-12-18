@@ -1,0 +1,350 @@
+--- orig.dry	2026-12-13 18:42:26.596267758 +0000
++++ dg_new.dry	2026-12-13 19:33:45.979881245 +0000
+@@ -75505,6 +75505,33 @@
+         cg_ndl = cg_ndl + 1;
+     }
+     static void cg_dl_clear(void) { cg_ndl = 0; }
++    /* ── dicts of lists keyed at RUNTIME ────────────────────────────────────
++     * `bags.setdefault(b, []).append(p)` keys the dict with a value that is
++     * not known until the program runs, so the literal-key pool above cannot
++     * hold it.  Each such dict gets its own key array and one heap row per
++     * key, emitted with the dict's own name. */
++    static char cg_dlk_names[256 * 32];
++    static int cg_ndlk;
++    static int cg_dlk_index(const char* nm) {
++        int i = 0;
++        if (!nm) return -1;
++        while (i < cg_ndlk) {
++            if (d_strcmp(cg_dlk_names + i * 32, nm) == 0) return i;
++            i++;
++        }
++        return -1;
++    }
++    static int cg_dlk_on(const char* nm) { return cg_dlk_index(nm) >= 0; }
++    static void cg_dlk_note(const char* nm) {
++        int i = 0;
++        if (!nm || !nm[0]) return;
++        if (cg_dlk_on(nm)) return;
++        if (cg_ndlk >= 256) return;
++        while (nm[i] && i < 31) { cg_dlk_names[cg_ndlk * 32 + i] = nm[i]; i++; }
++        cg_dlk_names[cg_ndlk * 32 + i] = 0;
++        cg_ndlk = cg_ndlk + 1;
++    }
++    static void cg_dlk_clear(void) { cg_ndlk = 0; }
+     static int cg_dl_keyidx(const char* nm, const char* key) {
+         int i = cg_dl_index(nm);
+         int k = 0;
+@@ -76586,6 +76613,24 @@
+                 }
+             }
+         }
++        /* `d.setdefault(k, []).append(v)` makes `d` a dict of lists whose
++         * keys are runtime values.  Register it here so its arrays and its
++         * push helper are declared, and so the call lowers to `d_push`. */
++        if (d_strcmp(a->type,"CALL")==0 && a->nchildren>0 && a->children[0] &&
++            d_strcmp(a->children[0]->type,"MEMBER_ACCESS")==0 &&
++            a->children[0]->value && d_strcmp(a->children[0]->value,"append")==0 &&
++            a->children[0]->nchildren>0) {
++            const IRNode* sd = a->children[0]->children[0];
++            if (sd && d_strcmp(sd->type,"CALL")==0 && sd->nchildren>1 && sd->children[0] &&
++                d_strcmp(sd->children[0]->type,"MEMBER_ACCESS")==0 &&
++                sd->children[0]->value && d_strcmp(sd->children[0]->value,"setdefault")==0 &&
++                sd->children[0]->nchildren>0 && sd->children[0]->children[0] &&
++                d_strcmp(sd->children[0]->children[0]->type,"IDENTIFIER")==0) {
++                const char* _dn = sd->children[0]->children[0]->value;
++                cg_dlk_note(_dn);
++                cg_note_dict(_dn, 0, 1);
++            }
++        }
+         int i = 0;
+         while (i < a->nchildren) { cg_scan_dict_names(a->children[i]); i++; }
+     }
+@@ -83835,7 +83880,13 @@
+                     return;
+                 }
+             }
+-            if (n->value && d_strcmp(n->value,"bytearray")==0 && n->nchildren>0) {
++            if (n->value && d_strcmp(n->value,"bytearray")==0) {
++                /* `bytearray(n)` with a SIZE was not lowered at all: the call
++                 * went out as a call to a function named `bytearray`, which
++                 * nothing defines, so every tool that allocates a pixel
++                 * buffer failed to link.  `dba_newn(n)` is the size
++                 * constructor the runtime already has. */
++                if (n->nchildren == 0) { cg_put(g, "dba_newn(0)"); return; }
+                 int bak = cg_mv_kind_expr(n->children[0]);
+                 if (bak == 2) { cg_gen_expr(g, n->children[0]); return; }
+                 if (bak > 0) {
+@@ -83846,6 +83897,8 @@
+                     cg_put(g, "dba_new("); cg_gen_expr(g, n->children[0]); cg_put(g, ")");
+                     return;
+                 }
++                cg_put(g, "dba_newn("); cg_gen_expr(g, n->children[0]); cg_put(g, ")");
++                return;
+             }
+             if (n->value && d_strcmp(n->value,"COMPLEX")==0 && n->nchildren>1 &&
+                 n->children[0] && d_strcmp(n->children[0]->type,"MEMBER_ACCESS")==0 &&
+@@ -84034,6 +84087,31 @@
+                             cg_put(g, "0");
+                             return;
+                         }
++                        /* `d.setdefault(k, []).append(v)` on a dict whose keys
++                         * are runtime values: push into the key's own row. */
++                        if (target->nchildren>0 && target->value &&
++                            d_strcmp(target->value,"append")==0 &&
++                            target->children[0] &&
++                            d_strcmp(target->children[0]->type,"CALL")==0 &&
++                            target->children[0]->nchildren>1 &&
++                            target->children[0]->children[0] &&
++                            d_strcmp(target->children[0]->children[0]->type,"MEMBER_ACCESS")==0 &&
++                            target->children[0]->children[0]->value &&
++                            d_strcmp(target->children[0]->children[0]->value,"setdefault")==0 &&
++                            target->children[0]->children[0]->nchildren>0 &&
++                            target->children[0]->children[0]->children[0] &&
++                            d_strcmp(target->children[0]->children[0]->children[0]->type,"IDENTIFIER")==0 &&
++                            cg_dlk_on(target->children[0]->children[0]->children[0]->value) &&
++                            n->nchildren>1) {
++                            const IRNode* _sd = target->children[0];
++                            const char* _dn = _sd->children[0]->children[0]->value;
++                            cg_put(g, _dn); cg_put(g, "_push(");
++                            cg_gen_expr(g, _sd->children[1]);
++                            cg_put(g, ", ");
++                            cg_gen_expr(g, n->children[1]);
++                            cg_put(g, ")");
++                            return;
++                        }
+                         /* `m[i].append(v)`: a row of a flattened 2-D list lives
+                          * inside the shared backing array, so appending to the
+                          * row is an insert at that row's tail followed by an
+@@ -87374,6 +87452,13 @@
+                 /* len() of a known list is a compile-time constant; of a
+                  * anything else it is the C string length. */
+                 const IRNode* a = n->children[0];
++                if (a && d_strcmp(a->type,"ARRAY_ACCESS")==0 && a->nchildren>1 &&
++                    a->children[0] && d_strcmp(a->children[0]->type,"IDENTIFIER")==0 &&
++                    a->children[0]->value && cg_dlk_on(a->children[0]->value)) {
++                    cg_put(g, a->children[0]->value); cg_put(g, "_lenof(");
++                    cg_gen_expr(g, a->children[1]); cg_put(g, ")");
++                    return;
++                }
+                 if (cg_mod_obj_names(a)) {
+                     /* `len(sys.argv)` / `len(os.environ)`: the runtime count of
+                      * the module object registered below. */
+@@ -90196,6 +90281,30 @@
+                 }
+             }
+         }
++        /* `for m in d[k]` where `d` is a runtime-keyed dict of lists: walk
++         * the key's own heap row. */
++        if (it && d_strcmp(it->type,"ARRAY_ACCESS")==0 && it->nchildren>1 &&
++            it->children[0] && d_strcmp(it->children[0]->type,"IDENTIFIER")==0 &&
++            it->children[0]->value && cg_dlk_on(it->children[0]->value) &&
++            v && v->value && v->value[0]) {
++            const char* _dn = it->children[0]->value;
++            cg_indent(g); cg_put(g, "{\n"); g->indent++;
++            cg_indent(g); cg_put(g, "int* _dlr = "); cg_put(g, _dn);
++            cg_put(g, "_rowof("); cg_gen_expr(g, it->children[1]); cg_put(g, ");\n");
++            cg_indent(g); cg_put(g, "int _dln = "); cg_put(g, _dn);
++            cg_put(g, "_lenof("); cg_gen_expr(g, it->children[1]); cg_put(g, ");\n");
++            cg_indent(g); cg_put(g, "int _dli = 0;\n");
++            cg_indent(g); cg_put(g, "while (_dli < _dln) {\n");
++            g->indent++;
++            cg_indent(g); cg_put(g, v->value); cg_put(g, " = _dlr[_dli];\n");
++            if (body) cg_loop_body(g, body);
++            cg_indent(g); cg_put(g, "_dli = _dli + 1;\n");
++            g->indent--;
++            cg_indent(g); cg_put(g, "}\n");
++            g->indent--;
++            cg_indent(g); cg_put(g, "}\n");
++            return;
++        }
+         int isdict = 0;
+         int dkf = 0;
+         int has_src = 0;
+@@ -90378,6 +90487,59 @@
+             const IRNode* dt = it->children[0]->nchildren > 0 ? it->children[0]->children[0] : NULL;
+             if (dt && d_strcmp(dt->type, "IDENTIFIER") == 0) d_items_name = dt->value;
+         }
++        /* `for g, ms in sorted(d.items())` where `d` is a runtime-keyed dict
++         * of lists: sort the key indices by key text, then bind the key and a
++         * copy of its row.  The generic items path copies the pointer slot
++         * `_v` into the value name, which is not a list. */
++        if (tup && tup->nchildren>=2 && tup->children[0]->value &&
++            tup->children[1]->value) {
++            const char* _dn = NULL;
++            const char* _kn;
++            const char* _vn;
++            if (is_dict_items && d_items_name) _dn = d_items_name;
++            else if (it && d_strcmp(it->type,"CALL")==0 && it->value &&
++                     d_strcmp(it->value,"sorted")==0 && it->children[0]) {
++                const IRNode* _ma = it->children[0];
++                if (d_strcmp(_ma->type,"CALL")==0 && _ma->nchildren>0) _ma = _ma->children[0];
++                if (_ma && d_strcmp(_ma->type,"MEMBER_ACCESS")==0 && _ma->value &&
++                    d_strcmp(_ma->value,"items")==0 && _ma->nchildren>0 &&
++                    _ma->children[0] && d_strcmp(_ma->children[0]->type,"IDENTIFIER")==0)
++                    _dn = _ma->children[0]->value;
++            }
++            if (_dn && cg_dlk_on(_dn)) {
++            _kn = tup->children[0]->value;
++            _vn = tup->children[1]->value;
++            cg_indent(g); cg_put(g, "{\n"); g->indent++;
++            cg_indent(g); cg_put(g, "int _si[DRYGON_SLOT_CAP]; int _sn = ");
++            cg_put(g, _dn); cg_put(g, "_n; int _i = 0;\n");
++            cg_indent(g); cg_put(g, "while (_i < _sn) { _si[_i] = _i; _i = _i + 1; }\n");
++            cg_indent(g); cg_put(g, "_i = 1; while (_i < _sn) { int _v = _si[_i]; int _j = _i - 1; int _done = 0;\n");
++            cg_indent(g); cg_put(g, "while (_done == 0) { if (_j >= 0) { if (drygon_strord(");
++            cg_put(g, _dn); cg_put(g, "_k[_si[_j]], "); cg_put(g, _dn);
++            cg_put(g, "_k[_v]) > 0) { _si[_j + 1] = _si[_j]; _j = _j - 1; } else { _done = 1; } } else { _done = 1; } }\n");
++            cg_indent(g); cg_put(g, "_si[_j + 1] = _v; _i = _i + 1; }\n");
++            cg_indent(g); cg_put(g, "char* "); cg_put(g, _kn); cg_put(g, ";\n");
++            cg_note_str(_kn);
++            cg_indent(g); cg_put(g, "int "); cg_put(g, _vn);
++            cg_put(g, "[DRYGON_SLOT_CAP]; int "); cg_put(g, _vn); cg_put(g, "_n;\n");
++            cg_note_list(_vn, 0, 0);
++            cg_indent(g); cg_put(g, "_i = 0; while (_i < _sn) {\n");
++            g->indent++;
++            cg_indent(g); cg_put(g, _kn); cg_put(g, " = "); cg_put(g, _dn);
++            cg_put(g, "_k[_si[_i]];\n");
++            cg_indent(g); cg_put(g, _vn); cg_put(g, "_n = "); cg_put(g, _dn);
++            cg_put(g, "_len[_si[_i]]; { int _j = 0; while (_j < "); cg_put(g, _vn);
++            cg_put(g, "_n) { "); cg_put(g, _vn); cg_put(g, "[_j] = "); cg_put(g, _dn);
++            cg_put(g, "_row[_si[_i]][_j]; _j = _j + 1; } }\n");
++            if (body) cg_loop_body(g, body);
++            cg_indent(g); cg_put(g, "_i = _i + 1;\n");
++            g->indent--;
++            cg_indent(g); cg_put(g, "}\n");
++            g->indent--;
++            cg_indent(g); cg_put(g, "}\n");
++            return;
++            }
++        }
+         int is_call_iter = 0;
+         if (!has_src && it && d_strcmp(it->type, "CALL") == 0) {
+             is_call_iter = 1;
+@@ -98748,6 +98910,52 @@
+              * the program may read them.  `dg_argv_fill` etc. live in the prelude
+              * and take the arrays as parameters because the prelude is emitted
+              * BEFORE these declarations. */
++            /* THE PRELUDE'S POINTER INITIALISERS DO NOT SURVIVE THE ELF LANE.
++             * `static char** sys_argv = sys_argv_buf;` is an address
++             * initialiser, and the ELF data emitter left it holding a value
++             * that is not the array: measured 0x4a2974 against a buffer at
++             * 0x10bf1b58.  The first write through it faulted, so every
++             * Python program died before its first print.  The arrays are
++             * named in the prelude, so bind the pointers here instead of
++             * trusting the initialiser. */
++            cg_put(&t, "sys_argv = sys_argv_buf;\n");
++            cg_indent(&t);
++            cg_put(&t, "sys_path = sys_path_buf;\n");
++            cg_indent(&t);
++            /* THE SAME FAULT HITS EVERY LIST GLOBAL.  A list is declared as
++             * `static int* xs = xs_buf;`, an address initialiser, and the ELF
++             * data emitter left that word holding something that is not the
++             * buffer -- so the first store through it faulted.  Bind every
++             * list pointer to its own buffer here, where the names are known
++             * and the code runs before any statement of the program. */
++            {
++                int _lbi = 0;
++                while (_lbi < cg_nlist_vars) {
++                    if (!cg_list_view_src(_lbi)) {
++                        int _lbj = 0;
++                        cg_put(&t, "{");
++                        while (_lbj < 63) {
++                            char _lbc = cg_list_names[_lbi*64 + _lbj];
++                            if (!_lbc) break;
++                            char _lbs[2]; _lbs[0] = _lbc; _lbs[1] = 0;
++                            cg_put(&t, _lbs);
++                            _lbj++;
++                        }
++                        cg_put(&t, " = ");
++                        _lbj = 0;
++                        while (_lbj < 63) {
++                            char _lbc = cg_list_names[_lbi*64 + _lbj];
++                            if (!_lbc) break;
++                            char _lbs[2]; _lbs[0] = _lbc; _lbs[1] = 0;
++                            cg_put(&t, _lbs);
++                            _lbj++;
++                        }
++                        cg_put(&t, "_buf; }\n");
++                        cg_indent(&t);
++                    }
++                    _lbi++;
++                }
++            }
+             cg_put(&t, "sys_argv_n = dg_argv_fill(sys_argv, DRYGON_SLOT_CAP);\n");
+             cg_indent(&t);
+             cg_put(&t, "sys_path_n = dg_path_fill(sys_path, DRYGON_SLOT_CAP);\n");
+@@ -99215,6 +99423,58 @@
+                 i++;
+             }
+             if (cg_ndict_vars) cg_put(&g, "\n");
++            /* dicts of lists keyed at runtime: one heap row per key */
++            i = 0;
++            while (i < cg_ndlk) {
++                char _dn[32];
++                int _dj = 0;
++                while (_dj < 31) {
++                    char _dc = cg_dlk_names[i * 32 + _dj];
++                    if (!_dc) break;
++                    _dn[_dj] = _dc; _dj++;
++                }
++                _dn[_dj] = 0;
++                cg_put(&g, "static int* "); cg_put(&g, _dn);
++                cg_put(&g, "_row[DRYGON_SLOT_CAP]; static int "); cg_put(&g, _dn);
++                cg_put(&g, "_len[DRYGON_SLOT_CAP]; static int "); cg_put(&g, _dn);
++                cg_put(&g, "_cap[DRYGON_SLOT_CAP];\n");
++                cg_put(&g, "static int "); cg_put(&g, _dn);
++                cg_put(&g, "_find(char* key) { int i = 0; while (i < "); cg_put(&g, _dn);
++                cg_put(&g, "_n) { if (drygon_strord("); cg_put(&g, _dn);
++                cg_put(&g, "_k[i], key) == 0) return i; i = i + 1; } return -1; }\n");
++                cg_put(&g, "static void "); cg_put(&g, _dn);
++                cg_put(&g, "_push(char* key, int val) { int i = "); cg_put(&g, _dn);
++                cg_put(&g, "_find(key); if (i < 0) { i = "); cg_put(&g, _dn);
++                cg_put(&g, "_n; "); cg_put(&g, _dn);
++                cg_put(&g, "_k[i] = key; "); cg_put(&g, _dn);
++                cg_put(&g, "_v[i] = 0; "); cg_put(&g, _dn);
++                cg_put(&g, "_row[i] = 0; "); cg_put(&g, _dn);
++                cg_put(&g, "_len[i] = 0; "); cg_put(&g, _dn);
++                cg_put(&g, "_cap[i] = 0; "); cg_put(&g, _dn);
++                cg_put(&g, "_n = "); cg_put(&g, _dn);
++                cg_put(&g, "_n + 1; } if ("); cg_put(&g, _dn);
++                cg_put(&g, "_len[i] >= "); cg_put(&g, _dn);
++                cg_put(&g, "_cap[i]) { int nc = "); cg_put(&g, _dn);
++                cg_put(&g, "_cap[i] ? "); cg_put(&g, _dn);
++                cg_put(&g, "_cap[i] * 2 : 8; int* np = (int*)malloc(nc * sizeof(int)); int j = 0; while (j < ");
++                cg_put(&g, _dn); cg_put(&g, "_len[i]) { np[j] = "); cg_put(&g, _dn);
++                cg_put(&g, "_row[i][j]; j = j + 1; } "); cg_put(&g, _dn);
++                cg_put(&g, "_row[i] = np; "); cg_put(&g, _dn);
++                cg_put(&g, "_cap[i] = nc; } "); cg_put(&g, _dn);
++                cg_put(&g, "_row[i]["); cg_put(&g, _dn);
++                cg_put(&g, "_len[i]] = val; "); cg_put(&g, _dn);
++                cg_put(&g, "_len[i] = "); cg_put(&g, _dn);
++                cg_put(&g, "_len[i] + 1; }\n");
++                cg_put(&g, "static int "); cg_put(&g, _dn);
++                cg_put(&g, "_lenof(char* key) { int i = "); cg_put(&g, _dn);
++                cg_put(&g, "_find(key); return i < 0 ? 0 : "); cg_put(&g, _dn);
++                cg_put(&g, "_len[i]; }\n");
++                cg_put(&g, "static int* "); cg_put(&g, _dn);
++                cg_put(&g, "_rowof(char* key) { int i = "); cg_put(&g, _dn);
++                cg_put(&g, "_find(key); return i < 0 ? 0 : "); cg_put(&g, _dn);
++                cg_put(&g, "_row[i]; }\n");
++                i++;
++            }
+             /* split lists: element array plus its runtime element count.
+              * A name that also has a literal backing array (declared above)
+              * already has its element array; only the count is missing. */
+@@ -105013,6 +105273,15 @@
+             return 1;
+         }
+         {
++        /* A runtime-keyed dict of lists keeps its rows in its own heap pool,
++         * so `.items()` on it must NOT be hoisted into the literal-key temp:
++         * the for-loop branch binds the key and a copy of its row instead. */
++        if (d_strcmp(node->type,"CALL")==0 && node->nchildren>=1 &&
++            cg_items_call(node->children[0]) && node->children[0]->children[0] &&
++            node->children[0]->children[0]->children[0] &&
++            d_strcmp(node->children[0]->children[0]->children[0]->type,"IDENTIFIER")==0 &&
++            cg_dlk_on(node->children[0]->children[0]->children[0]->value))
++            return 0;
+         const IRNode* _rcv = 0;
+         if (d_strcmp(node->type,"CALL")==0 && node->value &&
+             node->nchildren >= 1 && cg_items_call(node->children[0]) &&

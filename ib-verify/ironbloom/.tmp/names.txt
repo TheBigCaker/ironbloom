@@ -1,0 +1,236 @@
+arm | anconeus | anconeus | est
+arm | articularis_cubiti | articularis cubiti | est
+arm | biceps | biceps brachii | meas
+arm | brachialis | brachialis | meas
+arm | triceps | triceps brachii | meas
+foot | abductor_digiti_minimi_foot | abductor digiti minimi | est
+foot | abductor_hallucis | abductor hallucis | meas
+foot | adductor_hallucis | adductor hallucis | est
+foot | dorsal_interosseus_1 | dorsal interosseus 1 | est
+foot | dorsal_interosseus_2 | dorsal interosseus 2 | est
+foot | dorsal_interosseus_3 | dorsal interosseus 3 | est
+foot | dorsal_interosseus_4 | dorsal interosseus 4 | est
+foot | extensor_digitorum_brevis | extensor digitorum brevis | est
+foot | extensor_hallucis_brevis | extensor hallucis brevis | est
+foot | flexor_digiti_minimi_brevis_foot | flexor digiti minimi brevis | est
+foot | flexor_digitorum_brevis | flexor digitorum brevis | est
+foot | flexor_hallucis_brevis | flexor hallucis brevis | est
+foot | lumbrical_foot_1 | lumbrical 1 | est
+foot | lumbrical_foot_2 | lumbrical 2 | est
+foot | lumbrical_foot_3 | lumbrical 3 | est
+foot | lumbrical_foot_4 | lumbrical 4 | est
+foot | plantar_interosseus_1 | plantar interosseus 1 | est
+foot | plantar_interosseus_2 | plantar interosseus 2 | est
+foot | plantar_interosseus_3 | plantar interosseus 3 | est
+foot | quadratus_plantae | quadratus plantae | est
+forearm | abductor_pollicis_longus | abductor pollicis longus | est
+forearm | brachioradialis | brachioradialis | meas
+forearm | extensor_carpi_radialis | extensor carpi radialis | meas
+forearm | extensor_carpi_ulnaris | extensor carpi ulnaris | est
+forearm | extensor_digiti_minimi | extensor digiti minimi | est
+forearm | extensor_digitorum | extensor digitorum | meas
+forearm | extensor_indicis | extensor indicis | est
+forearm | extensor_pollicis_brevis | extensor pollicis brevis | est
+forearm | extensor_pollicis_longus | extensor pollicis longus | est
+forearm | flexor_carpi_radialis | flexor carpi radialis | meas
+forearm | flexor_carpi_ulnaris | flexor carpi ulnaris | meas
+forearm | flexor_digitorum_profundus | flexor digitorum profundus | meas
+forearm | flexor_digitorum_superficialis | flexor digitorum superficialis | meas
+forearm | flexor_pollicis_longus | flexor pollicis longus | meas
+forearm | palmaris_longus | palmaris longus | est
+forearm | pronator_quadratus | pronator quadratus | meas
+forearm | pronator_teres | pronator teres | est
+forearm | supinator | supinator | est
+hand | abductor_digiti_minimi_hand | abductor digiti minimi | est
+hand | abductor_pollicis_brevis | abductor pollicis brevis | est
+hand | adductor_pollicis | adductor pollicis | est
+hand | dorsal_interossei_1 | first dorsal interosseous | est
+hand | dorsal_interossei_2 | second dorsal interosseous | est
+hand | dorsal_interossei_3 | third dorsal interosseous | est
+hand | dorsal_interossei_4 | fourth dorsal interosseous | est
+hand | flexor_digiti_minimi_brevis_hand | flexor digiti minimi brevis | est
+hand | flexor_pollicis_brevis | flexor pollicis brevis | est
+hand | lumbrical_hand_1 | first lumbrical | est
+hand | lumbrical_hand_2 | second lumbrical | est
+hand | lumbrical_hand_3 | third lumbrical | est
+hand | lumbrical_hand_4 | fourth lumbrical | est
+hand | opponens_digiti_minimi | opponens digiti minimi | est
+hand | opponens_pollicis | opponens pollicis | est
+hand | palmar_interossei_1 | first palmar interosseous | est
+hand | palmar_interossei_2 | second palmar interosseous | est
+hand | palmar_interossei_3 | third palmar interosseous | est
+hand | palmaris_brevis | palmaris brevis | est
+head | buccinator | buccinator | est
+head | corrugator_supercilii | corrugator supercilii | est
+head | depressor_anguli_oris | depressor anguli oris | est
+head | depressor_labii_inferioris | depressor labii inferioris | est
+head | depressor_septi_nasi | depressor septi nasi | est
+head | depressor_supercilii | depressor supercilii | est
+head | frontalis | frontalis | est
+head | genioglossus | genioglossus | est
+head | hyoglossus | hyoglossus | est
+head | inferior_oblique | inferior oblique | est
+head | inferior_rectus | inferior rectus | est
+head | lateral_pterygoid | lateral pterygoid | est
+head | lateral_rectus | lateral rectus | est
+head | levator_anguli_oris | levator anguli oris | est
+head | levator_labii_superioris | levator labii superioris | est
+head | levator_labii_superioris_alaeque_nasi | levator labii superioris alaeque nasi | est
+head | levator_palpebrae | levator palpebrae superioris | est
+head | levator_veli_palatini | levator veli palatini | est
+head | masseter | masseter | meas
+head | medial_pterygoid | medial pterygoid | est
+head | medial_rectus | medial rectus | est
+head | mentalis | mentalis | est
+head | nasalis | nasalis | est
+head | occipitalis | occipitalis | est
+head | orbicularis_oculi | orbicularis oculi | est
+head | orbicularis_oris | orbicularis oris | est
+head | palatoglossus | palatoglossus | est
+head | procerus | procerus | est
+head | risorius | risorius | est
+head | stapedius | stapedius | est
+head | styloglossus | styloglossus | est
+head | superior_oblique | superior oblique | est
+head | superior_rectus | superior rectus | est
+head | temporalis | temporalis | meas
+head | temporoparietalis | temporoparietalis | est
+head | tensor_tympani | tensor tympani | est
+head | tensor_veli_palatini | tensor veli palatini | est
+head | tongue | tongue | meas
+head | zygomaticus_major | zygomaticus major | est
+head | zygomaticus_minor | zygomaticus minor | est
+hip | gemellus_inferior | inferior gemellus | est
+hip | gemellus_superior | superior gemellus | est
+hip | glute | gluteus maximus | meas
+hip | gluteus_medius | gluteus medius | meas
+hip | gluteus_minimus | gluteus minimus | meas
+hip | iliacus | iliacus | meas
+hip | obturator_externus | obturator externus | est
+hip | obturator_internus | obturator internus | est
+hip | pectineus | pectineus | est
+hip | piriformis | piriformis | est
+hip | psoas_major | psoas major | meas
+hip | quadratus_femoris | quadratus femoris | est
+hip | tfl | tensor fasciae latae | est
+neck | arytenoideus | arytenoideus | est
+neck | cricothyroid | cricothyroid | est
+neck | digastric_anterior | digastric, anterior belly | est
+neck | digastric_posterior | digastric, posterior belly | est
+neck | geniohyoid | geniohyoid | est
+neck | inferior_constrictor | inferior pharyngeal constrictor | est
+neck | lateral_cricoarytenoid | lateral cricoarytenoid | est
+neck | longus_capitis | longus capitis | est
+neck | longus_colli | longus colli | est
+neck | middle_constrictor | middle pharyngeal constrictor | est
+neck | mylohyoid | mylohyoid | est
+neck | obliquus_capitis_inferior | obliquus capitis inferior | est
+neck | obliquus_capitis_superior | obliquus capitis superior | est
+neck | omohyoid | omohyoid | est
+neck | palatopharyngeus | palatopharyngeus | est
+neck | platysma | platysma | est
+neck | posterior_cricoarytenoid | posterior cricoarytenoid | est
+neck | rectus_capitis_anterior | rectus capitis anterior | est
+neck | rectus_capitis_lateralis | rectus capitis lateralis | est
+neck | rectus_capitis_posterior_major | rectus capitis posterior major | est
+neck | rectus_capitis_posterior_minor | rectus capitis posterior minor | est
+neck | salpingopharyngeus | salpingopharyngeus | est
+neck | scalenus_anterior | scalenus anterior | est
+neck | scalenus_medius | scalenus medius | est
+neck | scalenus_posterior | scalenus posterior | est
+neck | semispinalis_capitis | semispinalis capitis | est
+neck | semispinalis_cervicis | semispinalis cervicis | est
+neck | splenius_capitis | splenius capitis | est
+neck | splenius_cervicis | splenius cervicis | est
+neck | sternocleidomastoid | sternocleidomastoid | meas
+neck | sternohyoid | sternohyoid | est
+neck | sternothyroid | sternothyroid | est
+neck | stylohyoid | stylohyoid | est
+neck | stylopharyngeus | stylopharyngeus | est
+neck | superior_constrictor | superior pharyngeal constrictor | est
+neck | thyroarytenoid | thyroarytenoid | est
+neck | thyrohyoid | thyrohyoid | est
+neck | vocalis | vocalis | est
+shin | extensor_digitorum_longus | extensor digitorum longus | est
+shin | extensor_hallucis_longus | extensor hallucis longus | est
+shin | flexor_digitorum_longus | flexor digitorum longus | est
+shin | flexor_hallucis_longus | flexor hallucis longus | est
+shin | gastrocnemius_lateralis | gastrocnemius, lateral head | meas
+shin | gastrocnemius_medialis | gastrocnemius, medial head | meas
+shin | peroneus_brevis | peroneus brevis | est
+shin | peroneus_longus | peroneus longus | est
+shin | peroneus_tertius | peroneus tertius | est
+shin | plantaris | plantaris | est
+shin | popliteus | popliteus | est
+shin | soleus | soleus | meas
+shin | tibialis | tibialis anterior | meas
+shin | tibialis_posterior | tibialis posterior | est
+shoulder | coracobrachialis | coracobrachialis | est
+shoulder | deltoid | deltoid | meas
+shoulder | infraspinatus | infraspinatus | est
+shoulder | subscapularis | subscapularis | est
+shoulder | supraspinatus | supraspinatus | est
+shoulder | teres_major | teres major | est
+shoulder | teres_minor | teres minor | est
+thigh | adductor_brevis | adductor brevis | meas
+thigh | adductor_longus | adductor longus | meas
+thigh | adductors | adductor magnus | meas
+thigh | articularis_genus | articularis genus | est
+thigh | biceps_femoris_long | biceps femoris, long head | meas
+thigh | biceps_femoris_short | biceps femoris, short head | meas
+thigh | gracilis | gracilis | meas
+thigh | rectus_femoris | rectus femoris | meas
+thigh | sartorius | sartorius | est
+thigh | semimembranosus | semimembranosus | meas
+thigh | semitendinosus | semitendinosus | meas
+thigh | vastus_intermedius | vastus intermedius | meas
+thigh | vastus_lateralis | vastus lateralis | meas
+thigh | vastus_medialis | vastus medialis | meas
+trunk | bulbospongiosus | bulbospongiosus | est
+trunk | coccygeus | coccygeus | est
+trunk | diaphragm | diaphragm | meas
+trunk | iliococcygeus | iliococcygeus | est
+trunk | iliocostalis_cervicis | iliocostalis cervicis | est
+trunk | iliocostalis_lumborum | iliocostalis lumborum | est
+trunk | iliocostalis_thoracis | iliocostalis thoracis | est
+trunk | intercostals_external | external intercostals | est
+trunk | intercostals_innermost | innermost intercostals | est
+trunk | intercostals_internal | internal intercostals | est
+trunk | interspinales | interspinales | est
+trunk | intertransversarii | intertransversarii | est
+trunk | ischiocavernosus | ischiocavernosus | est
+trunk | latissimus | latissimus dorsi | meas
+trunk | levator_ani | levator ani | est
+trunk | levator_scapulae | levator scapulae | est
+trunk | levatores_costarum | levatores costarum | est
+trunk | longissimus_capitis | longissimus capitis | est
+trunk | longissimus_cervicis | longissimus cervicis | est
+trunk | longissimus_thoracis | longissimus thoracis | est
+trunk | multifidus | multifidus | est
+trunk | obliques_external | external oblique | est
+trunk | obliques_internal | internal oblique | est
+trunk | pectoralis | pectoralis major | meas
+trunk | pectoralis_minor | pectoralis minor | est
+trunk | pubococcygeus | pubococcygeus | est
+trunk | puborectalis | puborectalis | est
+trunk | pyramidalis | pyramidalis | est
+trunk | quadratus_lumborum | quadratus lumborum | est
+trunk | rectus_abdominis | rectus abdominis | meas
+trunk | rhomboid_major | rhomboid major | est
+trunk | rhomboid_minor | rhomboid minor | est
+trunk | rotatores_breves | rotatores breves | est
+trunk | rotatores_longi | rotatores longi | est
+trunk | semispinalis_thoracis | semispinalis thoracis | est
+trunk | serratus_anterior | serratus anterior | est
+trunk | serratus_posterior_inferior | serratus posterior inferior | est
+trunk | serratus_posterior_superior | serratus posterior superior | est
+trunk | sphincter_ani_externus | sphincter ani externus | est
+trunk | spinalis_cervicis | spinalis cervicis | est
+trunk | spinalis_thoracis | spinalis thoracis | est
+trunk | subclavius | subclavius | est
+trunk | subcostales | subcostales | est
+trunk | transverse_perinei_deep | deep transverse perinei | est
+trunk | transverse_perinei_superficial | superficial transverse perinei | est
+trunk | transversus_abdominis | transversus abdominis | est
+trunk | transversus_thoracis | transversus thoracis | est
+trunk | trapezius | trapezius | meas

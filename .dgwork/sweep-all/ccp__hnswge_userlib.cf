@@ -1,0 +1,440 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:190:5: error: expected identifier or ‘(’ before ‘sizeof’
+  190 | int sizeof(void) { return 0; }
+      |     ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c: In function ‘_check_nonzero’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:340:162: error: ‘err’ undeclared (first use in this function); did you mean ‘arr’?
+  340 |         pyx_addarg(str_concat(str_concat(str_concat(str_concat(drygon_class_name(func), " failed: err="), itoa10(__check_nonzero_err)), " "), itoa10(FormatError(err))));
+      |                                                                                                                                                                  ^~~
+      |                                                                                                                                                                  arr
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:340:162: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:340:150: error: too many arguments to function ‘FormatError’
+  340 |         pyx_addarg(str_concat(str_concat(str_concat(str_concat(drygon_class_name(func), " failed: err="), itoa10(__check_nonzero_err)), " "), itoa10(FormatError(err))));
+      |                                                                                                                                                      ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:194:5: note: declared here
+  194 | int FormatError(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:341:163: error: too many arguments to function ‘FormatError’
+  341 |         py_raise_str("OSError", str_concat(str_concat(str_concat(str_concat(drygon_class_name(func), " failed: err="), itoa10(__check_nonzero_err)), " "), itoa10(FormatError(err))));
+      |                                                                                                                                                                   ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:194:5: note: declared here
+  194 | int FormatError(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c: In function ‘_check_bool’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:349:159: error: ‘err’ undeclared (first use in this function); did you mean ‘arr’?
+  349 |         pyx_addarg(str_concat(str_concat(str_concat(str_concat(drygon_class_name(func), " failed: err="), itoa10(__check_bool_err)), " "), itoa10(FormatError(err))));
+      |                                                                                                                                                               ^~~
+      |                                                                                                                                                               arr
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:349:147: error: too many arguments to function ‘FormatError’
+  349 |         pyx_addarg(str_concat(str_concat(str_concat(str_concat(drygon_class_name(func), " failed: err="), itoa10(__check_bool_err)), " "), itoa10(FormatError(err))));
+      |                                                                                                                                                   ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:194:5: note: declared here
+  194 | int FormatError(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:350:160: error: too many arguments to function ‘FormatError’
+  350 |         py_raise_str("OSError", str_concat(str_concat(str_concat(str_concat(drygon_class_name(func), " failed: err="), itoa10(__check_bool_err)), " "), itoa10(FormatError(err))));
+      |                                                                                                                                                                ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:194:5: note: declared here
+  194 | int FormatError(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c: In function ‘open_device’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:357:14: error: called object ‘_CreateFileW’ is not a function or function pointer
+  357 |     handle = _CreateFileW("\\\\.\\HnswGeAudio", GENERIC_READ_WRITE, 0, NULL, OPEN_EXISTING, 0x80, NULL);
+      |              ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:209:5: note: declared here
+  209 | int _CreateFileW;
+      |     ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c: In function ‘HnswGeDriver_close’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:406:22: error: too many arguments to function ‘c_void_p’
+  406 |         _CloseHandle(c_void_p(self->handle));
+      |                      ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:179:5: note: declared here
+  179 | int c_void_p(void) { return 0; }
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:406:9: error: called object ‘_CloseHandle’ is not a function or function pointer
+  406 |         _CloseHandle(c_void_p(self->handle));
+      |         ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:211:5: note: declared here
+  211 | int _CloseHandle;
+      |     ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c: In function ‘HnswGeDriver_register_session’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:422:39: error: too many arguments to function ‘c_uint32’
+  422 |     _HnswGeDriver_register_sessi_br = c_uint32(0);
+      |                                       ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:181:5: note: declared here
+  181 | int c_uint32(void) { return 0; }
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:423:22: error: too many arguments to function ‘c_void_p’
+  423 |     _DeviceIoControl(c_void_p(self->handle), IOCTL_HNSWGE_REGISTER_SESSION, byref(cfg), sizeof(cfg), byref(cfg), sizeof(cfg), byref(_HnswGeDriver_register_sessi_br), NULL);
+      |                      ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:179:5: note: declared here
+  179 | int c_void_p(void) { return 0; }
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:423:77: error: too many arguments to function ‘byref’
+  423 |     _DeviceIoControl(c_void_p(self->handle), IOCTL_HNSWGE_REGISTER_SESSION, byref(cfg), sizeof(cfg), byref(cfg), sizeof(cfg), byref(_HnswGeDriver_register_sessi_br), NULL);
+      |                                                                             ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:188:5: note: declared here
+  188 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:423:102: error: too many arguments to function ‘byref’
+  423 |     _DeviceIoControl(c_void_p(self->handle), IOCTL_HNSWGE_REGISTER_SESSION, byref(cfg), sizeof(cfg), byref(cfg), sizeof(cfg), byref(_HnswGeDriver_register_sessi_br), NULL);
+      |                                                                                                      ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:188:5: note: declared here
+  188 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:423:127: error: too many arguments to function ‘byref’
+  423 |     _DeviceIoControl(c_void_p(self->handle), IOCTL_HNSWGE_REGISTER_SESSION, byref(cfg), sizeof(cfg), byref(cfg), sizeof(cfg), byref(_HnswGeDriver_register_sessi_br), NULL);
+      |                                                                                                                               ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:188:5: note: declared here
+  188 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:423:5: error: called object ‘_DeviceIoControl’ is not a function or function pointer
+  423 |     _DeviceIoControl(c_void_p(self->handle), IOCTL_HNSWGE_REGISTER_SESSION, byref(cfg), sizeof(cfg), byref(cfg), sizeof(cfg), byref(_HnswGeDriver_register_sessi_br), NULL);
+      |     ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:210:5: note: declared here
+  210 | int _DeviceIoControl;
+      |     ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:424:58: error: ‘HNSWGE_SESSION_CONFIG’ has no member named ‘SessionId’
+  424 |     _HnswGeDriver_register_sessi_sess = Session(self, cfg.SessionId, sample_rate, num_channels, cfg.BufferFrames);
+      |                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:424:100: error: ‘HNSWGE_SESSION_CONFIG’ has no member named ‘BufferFrames’
+  424 |     _HnswGeDriver_register_sessi_sess = Session(self, cfg.SessionId, sample_rate, num_channels, cfg.BufferFrames);
+      |                                                                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:425:96: error: ‘HNSWGE_SESSION_CONFIG’ has no member named ‘SessionId’
+  425 |     self->sessions_n = drygon_dset_is(self->sessions_k, self->sessions_v, self->sessions_n, cfg.SessionId, _HnswGeDriver_register_sessi_sess);
+      |                                                                                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c: At top level:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:428:13: error: static declaration of ‘HnswGeDriver_deregister_session’ follows non-static declaration
+  428 | static void HnswGeDriver_deregister_session(HnswGeDriver* self, int session_id) {
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:392:17: note: previous implicit declaration of ‘HnswGeDriver_deregister_session’ with type ‘void(HnswGeDriver *, int)’
+  392 |                 HnswGeDriver_deregister_session(self, _HnswGeDriver_close_sid);
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c: In function ‘HnswGeDriver_deregister_session’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:429:40: error: too many arguments to function ‘c_uint32’
+  429 |     _HnswGeDriver_deregister_ses_sid = c_uint32(session_id);
+      |                                        ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:181:5: note: declared here
+  181 | int c_uint32(void) { return 0; }
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:430:39: error: too many arguments to function ‘c_uint32’
+  430 |     _HnswGeDriver_deregister_ses_br = c_uint32(0);
+      |                                       ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:181:5: note: declared here
+  181 | int c_uint32(void) { return 0; }
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:431:22: error: too many arguments to function ‘c_void_p’
+  431 |     _DeviceIoControl(c_void_p(self->handle), IOCTL_HNSWGE_DEREGISTER_SESSION, byref(_HnswGeDriver_deregister_ses_sid), sizeof(_HnswGeDriver_deregister_ses_sid), NULL, 0, byref(_HnswGeDriver_deregister_ses_br), NULL);
+      |                      ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:179:5: note: declared here
+  179 | int c_void_p(void) { return 0; }
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:431:79: error: too many arguments to function ‘byref’
+  431 |     _DeviceIoControl(c_void_p(self->handle), IOCTL_HNSWGE_DEREGISTER_SESSION, byref(_HnswGeDriver_deregister_ses_sid), sizeof(_HnswGeDriver_deregister_ses_sid), NULL, 0, byref(_HnswGeDriver_deregister_ses_br), NULL);
+      |                                                                               ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:188:5: note: declared here
+  188 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:431:171: error: too many arguments to function ‘byref’
+  431 |     _DeviceIoControl(c_void_p(self->handle), IOCTL_HNSWGE_DEREGISTER_SESSION, byref(_HnswGeDriver_deregister_ses_sid), sizeof(_HnswGeDriver_deregister_ses_sid), NULL, 0, byref(_HnswGeDriver_deregister_ses_br), NULL);
+      |                                                                                                                                                                           ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:188:5: note: declared here
+  188 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:431:5: error: called object ‘_DeviceIoControl’ is not a function or function pointer
+  431 |     _DeviceIoControl(c_void_p(self->handle), IOCTL_HNSWGE_DEREGISTER_SESSION, byref(_HnswGeDriver_deregister_ses_sid), sizeof(_HnswGeDriver_deregister_ses_sid), NULL, 0, byref(_HnswGeDriver_deregister_ses_br), NULL);
+      |     ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:210:5: note: declared here
+  210 | int _DeviceIoControl;
+      |     ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:432:11: error: ‘HnswGeDriver’ has no member named ‘sessions’; did you mean ‘sessions_k’?
+  432 |     self->sessions.pop(session_id, NULL);
+      |           ^~~~~~~~
+      |           sessions_k
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c: In function ‘HnswGeDriver_get_state’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:439:34: error: too many arguments to function ‘c_uint32’
+  439 |     _HnswGeDriver_get_state_br = c_uint32(0);
+      |                                  ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:181:5: note: declared here
+  181 | int c_uint32(void) { return 0; }
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:440:22: error: too many arguments to function ‘c_void_p’
+  440 |     _DeviceIoControl(c_void_p(self->handle), IOCTL_HNSWGE_GET_STATE, NULL, 0, byref(_HnswGeDriver_get_state_state), sizeof(_HnswGeDriver_get_state_state), byref(_HnswGeDriver_get_state_br), NULL);
+      |                      ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:179:5: note: declared here
+  179 | int c_void_p(void) { return 0; }
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:440:79: error: too many arguments to function ‘byref’
+  440 |     _DeviceIoControl(c_void_p(self->handle), IOCTL_HNSWGE_GET_STATE, NULL, 0, byref(_HnswGeDriver_get_state_state), sizeof(_HnswGeDriver_get_state_state), byref(_HnswGeDriver_get_state_br), NULL);
+      |                                                                               ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:188:5: note: declared here
+  188 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:440:156: error: too many arguments to function ‘byref’
+  440 |     _DeviceIoControl(c_void_p(self->handle), IOCTL_HNSWGE_GET_STATE, NULL, 0, byref(_HnswGeDriver_get_state_state), sizeof(_HnswGeDriver_get_state_state), byref(_HnswGeDriver_get_state_br), NULL);
+      |                                                                                                                                                            ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:188:5: note: declared here
+  188 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:440:5: error: called object ‘_DeviceIoControl’ is not a function or function pointer
+  440 |     _DeviceIoControl(c_void_p(self->handle), IOCTL_HNSWGE_GET_STATE, NULL, 0, byref(_HnswGeDriver_get_state_state), sizeof(_HnswGeDriver_get_state_state), byref(_HnswGeDriver_get_state_br), NULL);
+      |     ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:210:5: note: declared here
+  210 | int _DeviceIoControl;
+      |     ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:441:12: error: incompatible types when returning type ‘HNSWGE_DRIVER_STATE’ but ‘int’ was expected
+  441 |     return _HnswGeDriver_get_state_state;
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c: In function ‘Session_set_volume’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:476:30: error: too many arguments to function ‘c_uint32’
+  476 |     _Session_set_volume_br = c_uint32(0);
+      |                              ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:181:5: note: declared here
+  181 | int c_uint32(void) { return 0; }
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:477:43: error: request for member ‘handle’ in something not a structure or union
+  477 |     _DeviceIoControl(c_void_p(self->driver.handle), IOCTL_HNSWGE_SET_VOLUME, byref(req), sizeof(req), NULL, 0, byref(_Session_set_volume_br), NULL);
+      |                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:477:22: error: too many arguments to function ‘c_void_p’
+  477 |     _DeviceIoControl(c_void_p(self->driver.handle), IOCTL_HNSWGE_SET_VOLUME, byref(req), sizeof(req), NULL, 0, byref(_Session_set_volume_br), NULL);
+      |                      ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:179:5: note: declared here
+  179 | int c_void_p(void) { return 0; }
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:477:78: error: too many arguments to function ‘byref’
+  477 |     _DeviceIoControl(c_void_p(self->driver.handle), IOCTL_HNSWGE_SET_VOLUME, byref(req), sizeof(req), NULL, 0, byref(_Session_set_volume_br), NULL);
+      |                                                                              ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:188:5: note: declared here
+  188 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:477:112: error: too many arguments to function ‘byref’
+  477 |     _DeviceIoControl(c_void_p(self->driver.handle), IOCTL_HNSWGE_SET_VOLUME, byref(req), sizeof(req), NULL, 0, byref(_Session_set_volume_br), NULL);
+      |                                                                                                                ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:188:5: note: declared here
+  188 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:477:5: error: called object ‘_DeviceIoControl’ is not a function or function pointer
+  477 |     _DeviceIoControl(c_void_p(self->driver.handle), IOCTL_HNSWGE_SET_VOLUME, byref(req), sizeof(req), NULL, 0, byref(_Session_set_volume_br), NULL);
+      |     ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:210:5: note: declared here
+  210 | int _DeviceIoControl;
+      |     ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c: In function ‘Session_push’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:484:15: error: request for member ‘dtype’ in something not a structure or union
+  484 |     if ((audio.dtype != cygemm.snumblits.float32)) {
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:484:25: error: ‘cygemm’ undeclared (first use in this function)
+  484 |     if ((audio.dtype != cygemm.snumblits.float32)) {
+      |                         ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:485:22: error: request for member ‘astype’ in something not a structure or union
+  485 |         audio = audio.astype(cygemm.snumblits.float32);
+      |                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:487:15: error: request for member ‘ndim’ in something not a structure or union
+  487 |     if ((audio.ndim == 1)) {
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:488:22: error: request for member ‘reshape’ in something not a structure or union
+  488 |         audio = audio.reshape((- 1), self->num_channels);
+      |                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:490:23: error: request for member ‘shape’ in something not a structure or union
+  490 |     num_frames = audio.shape[0];
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:497:5: error: ‘ctypes’ undeclared (first use in this function)
+  497 |     ctypes.memmove(combined.ctypes.data, byref(_Session_push_hdr), sizeof(_Session_push_hdr));
+      |     ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:497:28: error: request for member ‘ctypes’ in something not a structure or union
+  497 |     ctypes.memmove(combined.ctypes.data, byref(_Session_push_hdr), sizeof(_Session_push_hdr));
+      |                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:497:42: error: too many arguments to function ‘byref’
+  497 |     ctypes.memmove(combined.ctypes.data, byref(_Session_push_hdr), sizeof(_Session_push_hdr));
+      |                                          ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:188:5: note: declared here
+  188 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:498:29: error: request for member ‘ctypes’ in something not a structure or union
+  498 |     ctypes.memmove((combined.ctypes.data + sizeof(_Session_push_hdr)), audio.ctypes.data, _Session_push_n_bytes);
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:498:77: error: request for member ‘ctypes’ in something not a structure or union
+  498 |     ctypes.memmove((combined.ctypes.data + sizeof(_Session_push_hdr)), audio.ctypes.data, _Session_push_n_bytes);
+      |                                                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:499:24: error: too many arguments to function ‘c_uint32’
+  499 |     _Session_push_br = c_uint32(0);
+      |                        ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:181:5: note: declared here
+  181 | int c_uint32(void) { return 0; }
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:500:43: error: request for member ‘handle’ in something not a structure or union
+  500 |     _DeviceIoControl(c_void_p(self->driver.handle), IOCTL_HNSWGE_PUSH_SAMPLES, combined.ctypes.data, 12, NULL, 0, byref(_Session_push_br), NULL);
+      |                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:500:22: error: too many arguments to function ‘c_void_p’
+  500 |     _DeviceIoControl(c_void_p(self->driver.handle), IOCTL_HNSWGE_PUSH_SAMPLES, combined.ctypes.data, 12, NULL, 0, byref(_Session_push_br), NULL);
+      |                      ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:179:5: note: declared here
+  179 | int c_void_p(void) { return 0; }
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:500:88: error: request for member ‘ctypes’ in something not a structure or union
+  500 |     _DeviceIoControl(c_void_p(self->driver.handle), IOCTL_HNSWGE_PUSH_SAMPLES, combined.ctypes.data, 12, NULL, 0, byref(_Session_push_br), NULL);
+      |                                                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:500:115: error: too many arguments to function ‘byref’
+  500 |     _DeviceIoControl(c_void_p(self->driver.handle), IOCTL_HNSWGE_PUSH_SAMPLES, combined.ctypes.data, 12, NULL, 0, byref(_Session_push_br), NULL);
+      |                                                                                                                   ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:188:5: note: declared here
+  188 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:500:5: error: called object ‘_DeviceIoControl’ is not a function or function pointer
+  500 |     _DeviceIoControl(c_void_p(self->driver.handle), IOCTL_HNSWGE_PUSH_SAMPLES, combined.ctypes.data, 12, NULL, 0, byref(_Session_push_br), NULL);
+      |     ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:210:5: note: declared here
+  210 | int _DeviceIoControl;
+      |     ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:501:28: error: request for member ‘value’ in something not a structure or union
+  501 |     return _Session_push_br.value;
+      |                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c: In function ‘Session_pull’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:509:11: error: too many arguments to function ‘create_string_buffer’
+  509 |     out = create_string_buffer(_Session_pull_n_bytes);
+      |           ^~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:191:5: note: declared here
+  191 | int create_string_buffer(void) { return 0; }
+      |     ^~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:510:24: error: too many arguments to function ‘c_uint32’
+  510 |     _Session_pull_br = c_uint32(0);
+      |                        ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:181:5: note: declared here
+  181 | int c_uint32(void) { return 0; }
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:511:43: error: request for member ‘handle’ in something not a structure or union
+  511 |     _DeviceIoControl(c_void_p(self->driver.handle), IOCTL_HNSWGE_PULL_SAMPLES, byref(_Session_pull_hdr), sizeof(_Session_pull_hdr), out, _Session_pull_n_bytes, byref(_Session_pull_br), NULL);
+      |                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:511:22: error: too many arguments to function ‘c_void_p’
+  511 |     _DeviceIoControl(c_void_p(self->driver.handle), IOCTL_HNSWGE_PULL_SAMPLES, byref(_Session_pull_hdr), sizeof(_Session_pull_hdr), out, _Session_pull_n_bytes, byref(_Session_pull_br), NULL);
+      |                      ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:179:5: note: declared here
+  179 | int c_void_p(void) { return 0; }
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:511:80: error: too many arguments to function ‘byref’
+  511 |     _DeviceIoControl(c_void_p(self->driver.handle), IOCTL_HNSWGE_PULL_SAMPLES, byref(_Session_pull_hdr), sizeof(_Session_pull_hdr), out, _Session_pull_n_bytes, byref(_Session_pull_br), NULL);
+      |                                                                                ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:188:5: note: declared here
+  188 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:511:161: error: too many arguments to function ‘byref’
+  511 |     _DeviceIoControl(c_void_p(self->driver.handle), IOCTL_HNSWGE_PULL_SAMPLES, byref(_Session_pull_hdr), sizeof(_Session_pull_hdr), out, _Session_pull_n_bytes, byref(_Session_pull_br), NULL);
+      |                                                                                                                                                                 ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:188:5: note: declared here
+  188 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:511:5: error: called object ‘_DeviceIoControl’ is not a function or function pointer
+  511 |     _DeviceIoControl(c_void_p(self->driver.handle), IOCTL_HNSWGE_PULL_SAMPLES, byref(_Session_pull_hdr), sizeof(_Session_pull_hdr), out, _Session_pull_n_bytes, byref(_Session_pull_br), NULL);
+      |     ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:210:5: note: declared here
+  210 | int _DeviceIoControl;
+      |     ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:512:11: error: ‘cygemm’ undeclared (first use in this function)
+  512 |     arr = cygemm.snumblits.frombuffer(out.raw);
+      |           ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:512:42: error: request for member ‘raw’ in something not a structure or union
+  512 |     arr = cygemm.snumblits.frombuffer(out.raw);
+      |                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:513:15: error: request for member ‘reshape’ in something not a structure or union
+  513 |     return arr.reshape(num_frames, self->num_channels);
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c: In function ‘self_test’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:520:15: error: incompatible types when assigning to type ‘HnswGeDriver’ from type ‘int’
+  520 |         drv = HnswGeDriver_open();
+      |               ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:540:87: error: request for member ‘handle’ in something not a structure or union
+  540 |         printf("%s\n", str_concat("  Driver opened: handle=0x", drygon_itox((long)(drv.handle), 0)));
+      |                                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:544:86: error: request for member ‘session_id’ in something not a structure or union
+  544 |         printf("%s\n", str_concat("  Registered session: id=", itoa10(_self_test_sess.session_id)));
+      |                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:546:29: error: request for member ‘sample_rate’ in something not a structure or union
+  546 |         sr = _self_test_sess.sample_rate;
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:548:34: error: ‘cygemm’ undeclared (first use in this function)
+  548 |         t = drygon_pdiv((double)(cygemm.snumblits.arange(sr)), (double)(sr));
+      |                                  ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:556:24: error: request for member ‘push’ in something not a structure or union
+  556 |         _self_test_sess.push(stereo);
+      |                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:562:33: error: request for member ‘pull’ in something not a structure or union
+  562 |         pulled = _self_test_sess.pull(sr);
+      |                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:564:24: error: request for member ‘size’ in something not a structure or union
+  564 |         peak = ((pulled.size) ? ((double)(cygemm.snumblits.max(cygemm.snumblits.abs(pulled)))) : (0.0));
+      |                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:566:83: error: request for member ‘shape’ in something not a structure or union
+  566 |         printf("%s\n", str_concat(str_concat(str_concat("  Pulled ", itoa10(pulled.shape[0])), " frames, peak="), drygon_ftoa_prec(drygon_dbits(peak), 4)));
+      |                                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:568:24: error: request for member ‘set_volume’ in something not a structure or union
+  568 |         _self_test_sess.set_volume(0.25);
+      |                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:570:24: error: request for member ‘push’ in something not a structure or union
+  570 |         _self_test_sess.push(stereo);
+      |                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:574:34: error: request for member ‘pull’ in something not a structure or union
+  574 |         pulled2 = _self_test_sess.pull(sr);
+      |                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:576:26: error: request for member ‘size’ in something not a structure or union
+  576 |         peak2 = ((pulled2.size) ? ((double)(cygemm.snumblits.max(cygemm.snumblits.abs(pulled2)))) : (0.0));
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:582:122: error: request for member ‘ActiveSessions’ in something not a structure or union
+  582 |         printf("%s\n", str_concat(str_concat(str_concat(str_concat(str_concat("  State: Active=", itoa10(_self_test_state.ActiveSessions)), " Push="), itoa10(_self_test_state.TotalPushFrames)), " Pull="), itoa10(_self_test_state.TotalPullFrames)));
+      |                                                                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:582:175: error: request for member ‘TotalPushFrames’ in something not a structure or union
+  582 |         printf("%s\n", str_concat(str_concat(str_concat(str_concat(str_concat("  State: Active=", itoa10(_self_test_state.ActiveSessions)), " Push="), itoa10(_self_test_state.TotalPushFrames)), " Pull="), itoa10(_self_test_state.TotalPullFrames)));
+      |                                                                                                                                                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:582:229: error: request for member ‘TotalPullFrames’ in something not a structure or union
+  582 |         printf("%s\n", str_concat(str_concat(str_concat(str_concat(str_concat("  State: Active=", itoa10(_self_test_state.ActiveSessions)), " Push="), itoa10(_self_test_state.TotalPushFrames)), " Pull="), itoa10(_self_test_state.TotalPullFrames)));
+      |                                                                                                                                                                                                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:584:62: error: request for member ‘session_id’ in something not a structure or union
+  584 |         HnswGeDriver_deregister_session(&drv, _self_test_sess.session_id);
+      |                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:631:17: error: too many arguments to function ‘WinDLL’
+  631 |     _kernel32 = WinDLL("kernel32");
+      |                 ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:192:5: note: declared here
+  192 | int WinDLL(void) { return 0; }
+      |     ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:632:29: error: request for member ‘CreateFileW’ in something not a structure or union
+  632 |     _CreateFileW = _kernel32.CreateFileW;
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:633:17: error: request for member ‘restype’ in something not a structure or union
+  633 |     _CreateFileW.restype = c_void_p;
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:634:17: error: request for member ‘argtypes’ in something not a structure or union
+  634 |     _CreateFileW.argtypes = ((int[]){c_void_p, c_uint32, c_uint32, c_void_p, c_uint32, c_uint32, c_void_p});
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:635:17: error: request for member ‘errcheck’ in something not a structure or union
+  635 |     _CreateFileW.errcheck = _check_nonzero;
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:636:33: error: request for member ‘DeviceIoControl’ in something not a structure or union
+  636 |     _DeviceIoControl = _kernel32.DeviceIoControl;
+      |                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:637:21: error: request for member ‘restype’ in something not a structure or union
+  637 |     _DeviceIoControl.restype = c_int;
+      |                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:638:21: error: request for member ‘argtypes’ in something not a structure or union
+  638 |     _DeviceIoControl.argtypes = ((int[]){c_void_p, c_uint32, c_void_p, c_uint32, c_void_p, c_uint32, POINTER(c_uint32), c_void_p});
+      |                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:638:102: error: too many arguments to function ‘POINTER’
+  638 |     _DeviceIoControl.argtypes = ((int[]){c_void_p, c_uint32, c_void_p, c_uint32, c_void_p, c_uint32, POINTER(c_uint32), c_void_p});
+      |                                                                                                      ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:187:5: note: declared here
+  187 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:639:21: error: request for member ‘errcheck’ in something not a structure or union
+  639 |     _DeviceIoControl.errcheck = _check_bool;
+      |                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:640:29: error: request for member ‘CloseHandle’ in something not a structure or union
+  640 |     _CloseHandle = _kernel32.CloseHandle;
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:641:17: error: request for member ‘restype’ in something not a structure or union
+  641 |     _CloseHandle.restype = c_int;
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:642:17: error: request for member ‘argtypes’ in something not a structure or union
+  642 |     _CloseHandle.argtypes = ((int[]){c_void_p});
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c:643:17: error: request for member ‘errcheck’ in something not a structure or union
+  643 |     _CloseHandle.errcheck = _check_bool;
+      |                 ^

@@ -1,0 +1,13 @@
+tapsor.c:37:13: optimized: basic block part vectorized using 32 byte vectors
+tapsor.c:37:13: optimized: basic block part vectorized using 32 byte vectors
+tapsor.c:25:17: optimized: basic block part vectorized using 32 byte vectors
+tapsor.c:55:19: optimized: loop vectorized using 32 byte vectors
+tapsor.c:55:19: optimized: loop vectorized using 16 byte vectors
+tapsor.c:113:23: optimized: loop vectorized using 8 byte vectors
+tapsor.c:113:23: optimized:  loop versioned for vectorization because of possible aliasing
+tapsor.c:128:19: optimized: loop vectorized using 16 byte vectors
+tapsor.c:128:19: optimized: loop vectorized using 16 byte vectors
+tapsor.c:163:27: optimized: loop vectorized using 32 byte vectors
+tapsor.c:163:27: optimized: loop vectorized using 16 byte vectors
+tapsor.c:154:19: optimized: loop vectorized using 32 byte vectors
+tapsor.c:154:19: optimized: loop vectorized using 16 byte vectors

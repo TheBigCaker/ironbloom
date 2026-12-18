@@ -1,0 +1,12 @@
+drygon: warning: import 'c_void_p' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'c_long' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'c_uint32' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'c_uint16' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'c_int64' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'c_ubyte' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'c_wchar_p' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'POINTER' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'byref' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'WINFUNCTYPE' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'GUID' could not be resolved; a stub returning 0 is used
+translated /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-dg/ccp__native_loopback.pyx (py) -> /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-dg/ccp__native_loopback.c (c)

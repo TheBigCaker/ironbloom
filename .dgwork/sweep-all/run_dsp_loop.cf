@@ -1,0 +1,138 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c: In function ‘main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:255:26: error: request for member ‘open’ in something not a structure or union
+  255 |     driver = HnswGeDriver.open();
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:256:84: error: request for member ‘handle’ in something not a structure or union
+  256 |     printf("%s\n", str_concat("Driver opened: handle=0x", drygon_itox((long)(driver.handle), 0)));
+      |                                                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:257:21: error: request for member ‘register_session’ in something not a structure or union
+  257 |     session = driver.register_session();
+      |                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:258:72: error: request for member ‘session_id’ in something not a structure or union
+  258 |     printf("%s\n", str_concat("Registered session: id=", itoa10(session.session_id)));
+      |                                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:264:17: error: too many arguments to function ‘TriHNSWGraph’
+  264 |         world = TriHNSWGraph("ping_test_world");
+      |                 ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:178:5: note: declared here
+  178 | int TriHNSWGraph(void) { return 0; }
+      |     ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:296:17: error: ‘props_n’ undeclared (first use in this function); did you mean ‘props’?
+  296 |                 props_n = materials_ln[_dyi1];
+      |                 ^~~~~~~
+      |                 props
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:296:17: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:298:43: error: ‘props_k’ undeclared (first use in this function); did you mean ‘props’?
+  298 |                 while (_ddj1 < props_n) { props_k[_ddj1] = materials_nk[_ddo1 + _ddj1]; props_v[_ddj1] = materials_back[_ddo1 + _ddj1]; _ddj1 = _ddj1 + 1; }
+      |                                           ^~~~~~~
+      |                                           props
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:298:89: error: ‘props_v’ undeclared (first use in this function); did you mean ‘props’?
+  298 |                 while (_ddj1 < props_n) { props_k[_ddj1] = materials_nk[_ddo1 + _ddj1]; props_v[_ddj1] = materials_back[_ddo1 + _ddj1]; _ddj1 = _ddj1 + 1; }
+      |                                                                                         ^~~~~~~
+      |                                                                                         props
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:300:25: error: request for member ‘generate_material_matrix’ in something not a structure or union
+  300 |                 compiler.generate_material_matrix(m_id, props);
+      |                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:308:25: error: request for member ‘add_node’ in something not a structure or union
+  308 |             node = world.add_node(str_concat("node_", itoa10(i)));
+      |                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:309:17: error: request for member ‘material_id’ in something not a structure or union
+  309 |             node.material_id = m_id;
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:310:27: error: request for member ‘compile_asset’ in something not a structure or union
+  310 |             vec = compiler.compile_asset(NULL, ((char*)(materials[(m_id) < 0 ? materials_n + (m_id) : (m_id)])));
+      |                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:310:66: error: array subscript is not an integer
+  310 |             vec = compiler.compile_asset(NULL, ((char*)(materials[(m_id) < 0 ? materials_n + (m_id) : (m_id)])));
+      |                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:311:17: error: request for member ‘update_resonance’ in something not a structure or union
+  311 |             node.update_resonance(vec[0]);
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:311:38: error: subscripted value is neither array nor pointer nor vector
+  311 |             node.update_resonance(vec[0]);
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:314:21: error: request for member ‘add_node’ in something not a structure or union
+  314 |         root = world.add_node("fractal_root");
+      |                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:316:13: error: request for member ‘material_id’ in something not a structure or union
+  316 |         root.material_id = "chrome";
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:318:13: error: request for member ‘sub_graph’ in something not a structure or union
+  318 |         root.sub_graph = TriHNSWGraph("sub_cluster");
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:318:26: error: too many arguments to function ‘TriHNSWGraph’
+  318 |         root.sub_graph = TriHNSWGraph("sub_cluster");
+      |                          ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:178:5: note: declared here
+  178 | int TriHNSWGraph(void) { return 0; }
+      |     ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:322:25: error: request for member ‘sub_graph’ in something not a structure or union
+  322 |             child = root.sub_graph.add_node(str_concat("child_", itoa10(j)));
+      |                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:323:18: error: request for member ‘material_id’ in something not a structure or union
+  323 |             child.material_id = "obsidian";
+      |                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:324:18: error: request for member ‘update_resonance’ in something not a structure or union
+  324 |             child.update_resonance(compiler.compile_asset(NULL, ((char*)(materials[("obsidian") < 0 ? materials_n + ("obsidian") : ("obsidian")])))[0]);
+      |                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:324:44: error: request for member ‘compile_asset’ in something not a structure or union
+  324 |             child.update_resonance(compiler.compile_asset(NULL, ((char*)(materials[("obsidian") < 0 ? materials_n + ("obsidian") : ("obsidian")])))[0]);
+      |                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:324:83: error: array subscript is not an integer
+  324 |             child.update_resonance(compiler.compile_asset(NULL, ((char*)(materials[("obsidian") < 0 ? materials_n + ("obsidian") : ("obsidian")])))[0]);
+      |                                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:327:17: error: too many arguments to function ‘ResonanceField’
+  327 |         field = ResonanceField("physics_dsp_shard");
+      |                 ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:179:5: note: declared here
+  179 | int ResonanceField(void) { return 0; }
+      |     ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:329:21: error: request for member ‘nodes’ in something not a structure or union
+  329 |         _ex0 = world.nodes.values();
+      |                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:331:14: error: request for member ‘sync_nodes’ in something not a structure or union
+  331 |         field.sync_nodes(_ex0);
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:337:17: error: ‘cygemm’ undeclared (first use in this function)
+  337 |         zeros = cygemm.snumblits.zeros(((int[]){1024, 2}));
+      |                 ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:339:16: error: request for member ‘push’ in something not a structure or union
+  339 |         session.push(zeros);
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:355:25: error: request for member ‘nodes’ in something not a structure or union
+  355 |             _ex1 = world.nodes.values();
+      |                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:356:18: error: request for member ‘apply_superposition’ in something not a structure or union
+  356 |             field.apply_superposition(compiler, _ex1);
+      |                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:357:22: error: ‘ccp’ undeclared (first use in this function)
+  357 |             packer = ccp.native_asio.create_packer();
+      |                      ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:358:34: error: request for member ‘pack’ in something not a structure or union
+  358 |             packet_bytes = packer.pack(field.current_field);
+      |                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:358:45: error: request for member ‘current_field’ in something not a structure or union
+  358 |             packet_bytes = packer.pack(field.current_field);
+      |                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:363:39: error: request for member ‘reshape’ in something not a structure or union
+  363 |             audio_data = packet_floats.reshape((- 1), 2);
+      |                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:364:20: error: request for member ‘push’ in something not a structure or union
+  364 |             session.push(audio_data);
+      |                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:365:35: error: request for member ‘pull’ in something not a structure or union
+  365 |             pulled_audio = session.pull(audio_data.shape[0]);
+      |                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:365:51: error: request for member ‘shape’ in something not a structure or union
+  365 |             pulled_audio = session.pull(audio_data.shape[0]);
+      |                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:394:15: error: request for member ‘close’ in something not a structure or union
+  394 |         driver.close();
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:415:13: error: request for member ‘append’ in something not a structure or union
+  415 |     sys_path.append(HNSW_GE_ROOT);
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/run_dsp_loop.c:416:13: error: request for member ‘append’ in something not a structure or union
+  416 |     sys_path.append(drygon_path_join(HNSW_GE_ROOT, "temp_run"));
+      |             ^

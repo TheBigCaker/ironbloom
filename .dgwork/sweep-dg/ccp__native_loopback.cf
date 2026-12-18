@@ -1,0 +1,14 @@
+direct_compiler: expected kind=10 got kind=8 text='' line=15489 pos=641922 snip=ypes.pointer(ctypes.c_void_p(id(self))), POINTER(c_void_p))[0];|        return 0
+direct_compiler: expected kind=10 got kind=8 text='' line=15511 pos=642591 snip= op_ptr = ctypes.cast(activateOperation, POINTER(c_void_p))[0];|        if (pyx_
+direct_compiler: expected kind=10 got kind=8 text='' line=15513 pos=642692 snip=|        op_vtable = ctypes.cast(op_ptr, POINTER(c_void_p))[0];|        if (pyx_
+direct_compiler: expected kind=5 got kind=8 text='' line=15642 pos=649187 snip=sid), c_void_p)(((0) ? (ctypes.cast(pAC, POINTER(c_void_p))[0]) : (0)));|    _in
+direct_compiler: expected kind=52 got kind=1 text='_init_audio_client_ac_vtable' line=15643 pos=649232 snip=TER(c_void_p))[0]) : (0)));|    _init_audio_client_ac_vtable = ctypes.cast(pAC, 
+direct_compiler: expected kind=5 got kind=23 text='' line=15644 pos=649306 snip=(pAC, POINTER(c_void_p))[0];|    _init_audio_client_ac_arr = ctypes.cast(_init_a
+direct_compiler: expected kind=5 got kind=1 text='Initialize' line=15645 pos=649383 snip=t_audio_client_ac_vtable, POINTER(c_void_p));|    Initialize = WINFUNCTYPE(c_lon
+direct_compiler: expected kind=10 got kind=1 text='WAVEFORMATEXTENSIBLE' line=15646 pos=649556 snip=d_p)(_init_audio_client_ac_arr[3]);|    WAVEFORMATEXTENSIBLE fmt_in;|    fmt_in.
+direct_compiler: expected kind=10 got kind=8 text='' line=15669 pos=650771 snip=_mix_format_ac_vtable = ctypes.cast(pAC, POINTER(c_void_p))[0];|    _get_mix_for
+direct_compiler: front-end errors=9
+drygon: link error: undefined symbol 'handler_dict' (kind=3 widx=1503656)
+drygon: link error: undefined symbol 'timeout' (kind=3 widx=1505681)
+drygon: link error: 2 unresolved symbol(s) detected
+drygon: compile failed: source has errors

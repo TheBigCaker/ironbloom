@@ -1,0 +1,13 @@
+direct_compiler: expected kind=9 got kind=23 text='' line=15475 pos=642316 snip=ygemm.snumblits.linspace(1.0, 0.0, fade_n);|        mono[] = 0;|        drygon_s
+direct_compiler: expected kind=10 got kind=1 text='drygon_substr' line=15476 pos=642341 snip=1.0, 0.0, fade_n);|        mono[] = 0;|        drygon_substr(mono, (- fade_n), 2
+direct_compiler: expected kind=10 got kind=50 text='' line=15484 pos=642560 snip=rygon_rl[0] = cygemm.snumblits.stack(((int[]){mono, mono})).astype(cygemm.snumbl
+direct_compiler: expected kind=10 got kind=50 text='' line=15590 pos=648437 snip=umblits.random.default_rng();|    A = rng.uniform(0.1, 1.0).astype(cygemm.snumbl
+direct_compiler: expected kind=10 got kind=50 text='' line=15591 pos=648501 snip=pe(cygemm.snumblits.float32);|    B = rng.uniform(0.1, 1.0).astype(cygemm.snumbl
+direct_compiler: expected kind=5 got kind=1 text='_000_000' line=15607 pos=649620 snip=_mono();|    cpu_us = ((t_cpu_end - t_cpu_start) * 1_000_000);|    printf("\n");
+direct_compiler: expected kind=10 got kind=1 text='printf' line=15608 pos=649633 snip=cpu_us = ((t_cpu_end - t_cpu_start) * 1_000_000);|    printf("\n");|    printf("
+direct_compiler: front-end errors=7
+drygon: link error: undefined symbol 'astype' (kind=1 widx=1472351)
+drygon: link error: undefined symbol 'astype' (kind=1 widx=1477195)
+drygon: link error: undefined symbol 'result' (kind=3 widx=1503539)
+drygon: link error: 3 unresolved symbol(s) detected
+drygon: compile failed: source has errors

@@ -1,0 +1,52 @@
+            /* dicts of lists keyed at runtime: one heap row per key */
+            i = 0;
+            while (i < cg_ndlk) {
+                char _dn[32];
+                int _dj = 0;
+                while (_dj < 31) {
+                    char _dc = cg_dlk_names[i * 32 + _dj];
+                    if (!_dc) break;
+                    _dn[_dj] = _dc; _dj++;
+                }
+                _dn[_dj] = 0;
+                cg_put(&g, "static int* "); cg_put(&g, _dn);
+                cg_put(&g, "_row[DRYGON_SLOT_CAP]; static int "); cg_put(&g, _dn);
+                cg_put(&g, "_len[DRYGON_SLOT_CAP]; static int "); cg_put(&g, _dn);
+                cg_put(&g, "_cap[DRYGON_SLOT_CAP];\n");
+                cg_put(&g, "static int "); cg_put(&g, _dn);
+                cg_put(&g, "_find(char* key) { int i = 0; while (i < "); cg_put(&g, _dn);
+                cg_put(&g, "_n) { if (drygon_strord("); cg_put(&g, _dn);
+                cg_put(&g, "_k[i], key) == 0) return i; i = i + 1; } return -1; }\n");
+                cg_put(&g, "static void "); cg_put(&g, _dn);
+                cg_put(&g, "_push(char* key, int val) { int i = "); cg_put(&g, _dn);
+                cg_put(&g, "_find(key); if (i < 0) { i = "); cg_put(&g, _dn);
+                cg_put(&g, "_n; "); cg_put(&g, _dn);
+                cg_put(&g, "_k[i] = key; "); cg_put(&g, _dn);
+                cg_put(&g, "_v[i] = 0; "); cg_put(&g, _dn);
+                cg_put(&g, "_row[i] = 0; "); cg_put(&g, _dn);
+                cg_put(&g, "_len[i] = 0; "); cg_put(&g, _dn);
+                cg_put(&g, "_cap[i] = 0; "); cg_put(&g, _dn);
+                cg_put(&g, "_n = "); cg_put(&g, _dn);
+                cg_put(&g, "_n + 1; } if ("); cg_put(&g, _dn);
+                cg_put(&g, "_len[i] >= "); cg_put(&g, _dn);
+                cg_put(&g, "_cap[i]) { int nc = "); cg_put(&g, _dn);
+                cg_put(&g, "_cap[i] ? "); cg_put(&g, _dn);
+                cg_put(&g, "_cap[i] * 2 : 8; int* np = (int*)malloc(nc * sizeof(int)); int j = 0; while (j < ");
+                cg_put(&g, _dn); cg_put(&g, "_len[i]) { np[j] = "); cg_put(&g, _dn);
+                cg_put(&g, "_row[i][j]; j = j + 1; } "); cg_put(&g, _dn);
+                cg_put(&g, "_row[i] = np; "); cg_put(&g, _dn);
+                cg_put(&g, "_cap[i] = nc; } "); cg_put(&g, _dn);
+                cg_put(&g, "_row[i]["); cg_put(&g, _dn);
+                cg_put(&g, "_len[i]] = val; "); cg_put(&g, _dn);
+                cg_put(&g, "_len[i] = "); cg_put(&g, _dn);
+                cg_put(&g, "_len[i] + 1; }\n");
+                cg_put(&g, "static int "); cg_put(&g, _dn);
+                cg_put(&g, "_lenof(char* key) { int i = "); cg_put(&g, _dn);
+                cg_put(&g, "_find(key); return i < 0 ? 0 : "); cg_put(&g, _dn);
+                cg_put(&g, "_len[i]; }\n");
+                cg_put(&g, "static int* "); cg_put(&g, _dn);
+                cg_put(&g, "_rowof(char* key) { int i = "); cg_put(&g, _dn);
+                cg_put(&g, "_find(key); return i < 0 ? 0 : "); cg_put(&g, _dn);
+                cg_put(&g, "_row[i]; }\n");
+                i++;
+            }

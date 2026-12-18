@@ -1,0 +1,34 @@
+direct_compiler: expected kind=10 got kind=8 text='' line=15470 pos=641500 snip=ender_device_vtable = ctypes.cast(pEnum, POINTER(c_void_p))[0];|    _get_default
+direct_compiler: expected kind=10 got kind=4 text='' line=15472 pos=641721 snip=FUNCTYPE(c_long, c_void_p, c_int, c_int, POINTER(c_void_p))(_get_default_render_
+direct_compiler: expected kind=10 got kind=8 text='' line=15480 pos=642422 snip=cast(_get_default_render_device_pDevice, POINTER(c_void_p))[0];|    dev_vtable_a
+direct_compiler: expected kind=10 got kind=4 text='' line=15482 pos=642565 snip=o = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(c_void_p))(dev_vtable_arr[5]);|
+direct_compiler: expected kind=10 got kind=8 text='' line=15509 pos=643770 snip=e_interfac_vtable = ctypes.cast(pDevice, POINTER(c_void_p))[0];|    _get_session
+direct_compiler: expected kind=10 got kind=4 text='' line=15511 pos=644001 snip=id_p, POINTER(GUID), c_uint32, c_void_p, POINTER(c_void_p))(_get_session_volume_
+direct_compiler: expected kind=10 got kind=8 text='' line=15519 pos=644685 snip=    sm_vtable = ctypes.cast(pSessionMgr, POINTER(c_void_p))[0];|    sm_vtable_ar
+direct_compiler: expected kind=10 got kind=4 text='' line=15521 pos=644865 snip=_long, c_void_p, POINTER(GUID), c_ulong, POINTER(c_void_p))(sm_vtable_arr[4]);| 
+direct_compiler: expected kind=10 got kind=8 text='' line=15534 pos=645804 snip=_volume_vtable = ctypes.cast(pSimpleVol, POINTER(c_void_p))[0];|    _set_session
+direct_compiler: expected kind=10 got kind=4 text='' line=15536 pos=645994 snip=types.WINFUNCTYPE(c_long, c_void_p, c_float, POINTER(GUID))(_set_session_volume_
+direct_compiler: expected kind=10 got kind=8 text='' line=15547 pos=646661 snip=_volume_vtable = ctypes.cast(pSimpleVol, POINTER(c_void_p))[0];|    _set_session
+direct_compiler: expected kind=10 got kind=4 text='' line=15549 pos=646851 snip=types.WINFUNCTYPE(c_long, c_void_p, c_float, POINTER(GUID))(_set_session_volume_
+direct_compiler: expected kind=10 got kind=8 text='' line=15559 pos=647452 snip=_volume_vtable = ctypes.cast(pSimpleVol, POINTER(c_void_p))[0];|    _get_session
+direct_compiler: expected kind=10 got kind=4 text='' line=15561 pos=647636 snip=to = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(c_float))(_get_session_volume_
+direct_compiler: front-end errors=14
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1474104)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1474252)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1475424)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1475572)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1478821)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1478969)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1480282)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1480430)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1481623)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1481771)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1482953)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1483101)
+drygon: link error: undefined symbol 'astype' (kind=1 widx=1485452)
+drygon: link error: undefined symbol 'astype' (kind=1 widx=1486497)
+drygon: link error: undefined symbol 'astype' (kind=1 widx=1488771)
+drygon: link error: undefined symbol '_play' (kind=3 widx=1496695)
+drygon: link error: undefined symbol 'result' (kind=3 widx=1510589)
+drygon: link error: 17 unresolved symbol(s) detected
+drygon: compile failed: source has errors

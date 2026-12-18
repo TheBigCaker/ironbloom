@@ -1,0 +1,129 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c: In function ‘main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:531:10: error: too many arguments to function ‘CCPNativeDB’
+  531 |     db = CCPNativeDB("hnsw_ge.db");
+      |          ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:189:5: note: declared here
+  189 | int CCPNativeDB(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:534:12: error: request for member ‘register_device’ in something not a structure or union
+  534 |     sharder.register_device("desktop-0");
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:535:13: error: too many arguments to function ‘TriHNSWGraph’
+  535 |     world = TriHNSWGraph("ping_test_world");
+      |             ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:182:5: note: declared here
+  182 | int TriHNSWGraph(void) { return 0; }
+      |     ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:567:13: error: ‘props_n’ undeclared (first use in this function); did you mean ‘props’?
+  567 |             props_n = materials_ln[_dyi1];
+      |             ^~~~~~~
+      |             props
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:567:13: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:569:39: error: ‘props_k’ undeclared (first use in this function); did you mean ‘props’?
+  569 |             while (_ddj1 < props_n) { props_k[_ddj1] = materials_nk[_ddo1 + _ddj1]; props_v[_ddj1] = materials_back[_ddo1 + _ddj1]; _ddj1 = _ddj1 + 1; }
+      |                                       ^~~~~~~
+      |                                       props
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:569:85: error: ‘props_v’ undeclared (first use in this function); did you mean ‘props’?
+  569 |             while (_ddj1 < props_n) { props_k[_ddj1] = materials_nk[_ddo1 + _ddj1]; props_v[_ddj1] = materials_back[_ddo1 + _ddj1]; _ddj1 = _ddj1 + 1; }
+      |                                                                                     ^~~~~~~
+      |                                                                                     props
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:571:103: error: request for member ‘generate_material_matrix’ in something not a structure or union
+  571 |             mat_library_n = drygon_dset_ii(mat_library_k, mat_library_v, mat_library_n, m_id, compiler.generate_material_matrix(m_id, props));
+      |                                                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:578:21: error: request for member ‘add_node’ in something not a structure or union
+  578 |         node = world.add_node(str_concat("node_", itoa10(i)));
+      |                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:579:13: error: request for member ‘material_id’ in something not a structure or union
+  579 |         node.material_id = m_id;
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:580:23: error: request for member ‘compile_asset’ in something not a structure or union
+  580 |         vec = compiler.compile_asset(NULL, ((char*)(materials[(m_id) < 0 ? materials_n + (m_id) : (m_id)])));
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:580:62: error: array subscript is not an integer
+  580 |         vec = compiler.compile_asset(NULL, ((char*)(materials[(m_id) < 0 ? materials_n + (m_id) : (m_id)])));
+      |                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:581:13: error: request for member ‘update_resonance’ in something not a structure or union
+  581 |         node.update_resonance(vec[0]);
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:581:34: error: subscripted value is neither array nor pointer nor vector
+  581 |         node.update_resonance(vec[0]);
+      |                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:582:16: error: request for member ‘assign_node’ in something not a structure or union
+  582 |         sharder.assign_node(node, "desktop-0");
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:584:17: error: request for member ‘add_node’ in something not a structure or union
+  584 |     root = world.add_node("fractal_root");
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:585:9: error: request for member ‘material_id’ in something not a structure or union
+  585 |     root.material_id = "chrome";
+      |         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:586:9: error: request for member ‘sub_graph’ in something not a structure or union
+  586 |     root.sub_graph = TriHNSWGraph("sub_cluster");
+      |         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:586:22: error: too many arguments to function ‘TriHNSWGraph’
+  586 |     root.sub_graph = TriHNSWGraph("sub_cluster");
+      |                      ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:182:5: note: declared here
+  182 | int TriHNSWGraph(void) { return 0; }
+      |     ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:589:21: error: request for member ‘sub_graph’ in something not a structure or union
+  589 |         child = root.sub_graph.add_node(str_concat("child_", itoa10(j)));
+      |                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:590:14: error: request for member ‘material_id’ in something not a structure or union
+  590 |         child.material_id = "obsidian";
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:591:14: error: request for member ‘update_resonance’ in something not a structure or union
+  591 |         child.update_resonance(compiler.compile_asset(NULL, ((char*)(materials[("obsidian") < 0 ? materials_n + ("obsidian") : ("obsidian")])))[0]);
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:591:40: error: request for member ‘compile_asset’ in something not a structure or union
+  591 |         child.update_resonance(compiler.compile_asset(NULL, ((char*)(materials[("obsidian") < 0 ? materials_n + ("obsidian") : ("obsidian")])))[0]);
+      |                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:591:79: error: array subscript is not an integer
+  591 |         child.update_resonance(compiler.compile_asset(NULL, ((char*)(materials[("obsidian") < 0 ? materials_n + ("obsidian") : ("obsidian")])))[0]);
+      |                                                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:594:17: error: request for member ‘nodes’ in something not a structure or union
+  594 |     _ex0 = world.nodes.values();
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:595:10: error: request for member ‘sync_nodes’ in something not a structure or union
+  595 |     field.sync_nodes(_ex0);
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:596:23: error: request for member ‘nodes’ in something not a structure or union
+  596 |     first_node = world.nodes["node_0"];
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:597:13: error: too many arguments to function ‘AISM_Aizen’
+  597 |     brain = AISM_Aizen(first_node, db);
+      |             ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:185:5: note: declared here
+  185 | int AISM_Aizen(void) { return 0; }
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:599:12: error: missing terminating " character
+  599 |     printf("
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:600:1: error: ‘ðŸš€’ undeclared (first use in this function)
+  600 | ðŸš€ SIGNAL DETONATION START\n");
+      | ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:600:5: error: expected ‘)’ before ‘SIGNAL’
+  600 | ðŸš€ SIGNAL DETONATION START\n");
+      |     ^~~~~~~
+      |     )
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:599:11: note: to match this ‘(’
+  599 |     printf("
+      |           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:600:29: error: stray ‘\’ in program
+  600 | ðŸš€ SIGNAL DETONATION START\n");
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:600:31: error: missing terminating " character
+  600 | ðŸš€ SIGNAL DETONATION START\n");
+      |                               ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:627:12: error: missing terminating " character
+  627 |     printf("
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:628:51: error: stray ‘\’ in program
+  628 | --------------------------------------------------\n");
+      |                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:628:53: error: missing terminating " character
+  628 | --------------------------------------------------\n");
+      |                                                     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/main.c:665:1: error: expected declaration or statement at end of input
+  665 | }
+      | ^

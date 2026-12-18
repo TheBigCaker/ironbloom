@@ -1,0 +1,297 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c: In function ‘Thread_start’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:448:13: error: called object is not a function or function pointer
+  448 |             _targets[drygon_lidx((self->_tid - 1), _targets_n)]();
+      |             ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:452:17: error: called object is not a function or function pointer
+  452 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:455:17: error: called object is not a function or function pointer
+  455 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0], self->args[1]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c: In function ‘encode_vector_as_audio’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:756:54: error: ‘cygemm’ undeclared (first use in this function)
+  756 |     _encode_vector_as_audio_t = drygon_pdiv((double)(cygemm.snumblits.arange(_encode_vector_as_audio_n_samples)), (double)(sample_rate));
+      |                                                      ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:756:54: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:777:38: error: expected expression before ‘]’ token
+  777 |         _encode_vector_as_audio_mono[] = 0;
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c: In function ‘encode_query_node_pair_as_audio’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:789:59: error: ‘cygemm’ undeclared (first use in this function)
+  789 |     _encode_query_node_pair_as_a_t = drygon_pdiv((double)(cygemm.snumblits.arange(_encode_query_node_pair_as_a_n_samples)), (double)(sample_rate));
+      |                                                           ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:806:43: error: expected expression before ‘]’ token
+  806 |         _encode_query_node_pair_as_a_mono[] = 0;
+      |                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c: In function ‘decode_audio_bands’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:817:15: error: request for member ‘ndim’ in something not a structure or union
+  817 |     if ((audio.ndim == 2)) {
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:827:16: error: ‘cygemm’ undeclared (first use in this function)
+  827 |         astype(cygemm.snumblits.float64);
+      |                ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:830:23: error: request for member ‘astype’ in something not a structure or union
+  830 |         sig[0] = audio.astype(cygemm.snumblits.float64);
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:845:108: error: subscripted value is neither array nor pointer nor vector
+  845 |         if ((((((0 <= bin_idx)) ? ((bin_idx < drygon_bytes_len(fft_mag))) : ((0 <= bin_idx)))) ? (((((freqs[bin_idx] - center)) < 0.0 ? 0.0 - ((freqs[bin_idx] - center)) : ((freqs[bin_idx] - center))) < 1e-3)) : ((((0 <= bin_idx)) ? ((bin_idx < drygon_bytes_len(fft_mag))) : ((0 <= bin_idx)))))) {
+      |                                                                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:845:150: error: subscripted value is neither array nor pointer nor vector
+  845 |         if ((((((0 <= bin_idx)) ? ((bin_idx < drygon_bytes_len(fft_mag))) : ((0 <= bin_idx)))) ? (((((freqs[bin_idx] - center)) < 0.0 ? 0.0 - ((freqs[bin_idx] - center)) : ((freqs[bin_idx] - center))) < 1e-3)) : ((((0 <= bin_idx)) ? ((bin_idx < drygon_bytes_len(fft_mag))) : ((0 <= bin_idx)))))) {
+      |                                                                                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:845:180: error: subscripted value is neither array nor pointer nor vector
+  845 |         if ((((((0 <= bin_idx)) ? ((bin_idx < drygon_bytes_len(fft_mag))) : ((0 <= bin_idx)))) ? (((((freqs[bin_idx] - center)) < 0.0 ? 0.0 - ((freqs[bin_idx] - center)) : ((freqs[bin_idx] - center))) < 1e-3)) : ((((0 <= bin_idx)) ? ((bin_idx < drygon_bytes_len(fft_mag))) : ((0 <= bin_idx)))))) {
+      |                                                                                                                                                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:846:130: error: subscripted value is neither array nor pointer nor vector
+  846 |             vector[(_decode_audio_bands_s) < 0 ? vector_n + (_decode_audio_bands_s) : (_decode_audio_bands_s)] = (double)(fft_mag[bin_idx]);
+      |                                                                                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:850:21: error: request for member ‘any’ in something not a structure or union
+  850 |             if (mask.any()) {
+      |                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:851:155: error: subscripted value is neither array nor pointer nor vector
+  851 |                 vector[(_decode_audio_bands_s) < 0 ? vector_n + (_decode_audio_bands_s) : (_decode_audio_bands_s)] = (double)(cygemm.snumblits.max(fft_mag[mask]));
+      |                                                                                                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c: In function ‘decode_audio_bands__0’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:877:15: error: request for member ‘ndim’ in something not a structure or union
+  877 |     if ((audio.ndim == 2)) {
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:887:16: error: ‘cygemm’ undeclared (first use in this function)
+  887 |         astype(cygemm.snumblits.float64);
+      |                ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:890:23: error: request for member ‘astype’ in something not a structure or union
+  890 |         sig[0] = audio.astype(cygemm.snumblits.float64);
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:895:16: error: incompatible types when returning type ‘double *’ but ‘double’ was expected
+  895 |         return _dysq0;
+      |                ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:905:108: error: subscripted value is neither array nor pointer nor vector
+  905 |         if ((((((0 <= bin_idx)) ? ((bin_idx < drygon_bytes_len(fft_mag))) : ((0 <= bin_idx)))) ? (((((freqs[bin_idx] - center)) < 0.0 ? 0.0 - ((freqs[bin_idx] - center)) : ((freqs[bin_idx] - center))) < 1e-3)) : ((((0 <= bin_idx)) ? ((bin_idx < drygon_bytes_len(fft_mag))) : ((0 <= bin_idx)))))) {
+      |                                                                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:905:150: error: subscripted value is neither array nor pointer nor vector
+  905 |         if ((((((0 <= bin_idx)) ? ((bin_idx < drygon_bytes_len(fft_mag))) : ((0 <= bin_idx)))) ? (((((freqs[bin_idx] - center)) < 0.0 ? 0.0 - ((freqs[bin_idx] - center)) : ((freqs[bin_idx] - center))) < 1e-3)) : ((((0 <= bin_idx)) ? ((bin_idx < drygon_bytes_len(fft_mag))) : ((0 <= bin_idx)))))) {
+      |                                                                                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:905:180: error: subscripted value is neither array nor pointer nor vector
+  905 |         if ((((((0 <= bin_idx)) ? ((bin_idx < drygon_bytes_len(fft_mag))) : ((0 <= bin_idx)))) ? (((((freqs[bin_idx] - center)) < 0.0 ? 0.0 - ((freqs[bin_idx] - center)) : ((freqs[bin_idx] - center))) < 1e-3)) : ((((0 <= bin_idx)) ? ((bin_idx < drygon_bytes_len(fft_mag))) : ((0 <= bin_idx)))))) {
+      |                                                                                                                                                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:906:130: error: subscripted value is neither array nor pointer nor vector
+  906 |             vector[(_decode_audio_bands_s) < 0 ? vector_n + (_decode_audio_bands_s) : (_decode_audio_bands_s)] = (double)(fft_mag[bin_idx]);
+      |                                                                                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:910:21: error: request for member ‘any’ in something not a structure or union
+  910 |             if (mask.any()) {
+      |                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:911:155: error: subscripted value is neither array nor pointer nor vector
+  911 |                 vector[(_decode_audio_bands_s) < 0 ? vector_n + (_decode_audio_bands_s) : (_decode_audio_bands_s)] = (double)(cygemm.snumblits.max(fft_mag[mask]));
+      |                                                                                                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:933:12: error: incompatible types when returning type ‘int *’ but ‘double’ was expected
+  933 |     return drygon_rl;
+      |            ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c: In function ‘cosine_similarity’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:943:78: error: invalid operands to binary * (have ‘char *’ and ‘char *’)
+  943 |             _dycp0[(_dycp0_n) < 0 ? _dycp0_n + (_dycp0_n) : (_dycp0_n)] = (x * y);
+      |                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c: In function ‘cosine_similarity__65792’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:986:78: error: invalid operands to binary * (have ‘char *’ and ‘char *’)
+  986 |             _dycp0[(_dycp0_n) < 0 ? _dycp0_n + (_dycp0_n) : (_dycp0_n)] = (x * y);
+      |                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c: In function ‘cosine_similarity__768’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1029:78: error: invalid operands to binary * (have ‘char *’ and ‘char *’)
+ 1029 |             _dycp0[(_dycp0_n) < 0 ? _dycp0_n + (_dycp0_n) : (_dycp0_n)] = (x * y);
+      |                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c: In function ‘run_hnsw_query_through_dsp’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1073:13: error: too many arguments to function ‘TriHNSWGraph’
+ 1073 |     graph = TriHNSWGraph("hnsw_dsp_shard");
+      |             ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:185:5: note: declared here
+  185 | int TriHNSWGraph(void) { return 0; }
+      |     ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1159:11: error: ‘cygemm’ undeclared (first use in this function)
+ 1159 |     rng = cygemm.snumblits.random.default_rng();
+      |           ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1163:21: error: request for member ‘add_node’ in something not a structure or union
+ 1163 |         node = graph.add_node(str_concat("node_", drygon_zeropad(itoa10(i), 2)));
+      |                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1169:109: error: subscripted value is neither array nor pointer nor vector
+ 1169 |                 _run_hnsw_query_through_dsp_v = node_vector_specs[(i) < 0 ? node_vector_specs_n + (i) : (i)][_dyi12];
+      |                                                                                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1170:126: error: request for member ‘normal’ in something not a structure or union
+ 1170 |                 vec[(vec_n) < 0 ? vec_n + (vec_n) : (vec_n)] = ((1.0 < ((0.02 > (_run_hnsw_query_through_dsp_v + (double)(rng.normal(0, 0.01)))) ? 0.02 : (_run_hnsw_query_through_dsp_v + (double)(rng.normal(0, 0.01))))) ? 1.0 : ((0.02 > (_run_hnsw_query_through_dsp_v + (double)(rng.normal(0, 0.01)))) ? 0.02 : (_run_hnsw_query_through_dsp_v + (double)(rng.normal(0, 0.01)))));
+      |                                                                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1170:200: error: request for member ‘normal’ in something not a structure or union
+ 1170 |                 vec[(vec_n) < 0 ? vec_n + (vec_n) : (vec_n)] = ((1.0 < ((0.02 > (_run_hnsw_query_through_dsp_v + (double)(rng.normal(0, 0.01)))) ? 0.02 : (_run_hnsw_query_through_dsp_v + (double)(rng.normal(0, 0.01))))) ? 1.0 : ((0.02 > (_run_hnsw_query_through_dsp_v + (double)(rng.normal(0, 0.01)))) ? 0.02 : (_run_hnsw_query_through_dsp_v + (double)(rng.normal(0, 0.01)))));
+      |                                                                                                                                                                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1170:283: error: request for member ‘normal’ in something not a structure or union
+ 1170 |                 vec[(vec_n) < 0 ? vec_n + (vec_n) : (vec_n)] = ((1.0 < ((0.02 > (_run_hnsw_query_through_dsp_v + (double)(rng.normal(0, 0.01)))) ? 0.02 : (_run_hnsw_query_through_dsp_v + (double)(rng.normal(0, 0.01))))) ? 1.0 : ((0.02 > (_run_hnsw_query_through_dsp_v + (double)(rng.normal(0, 0.01)))) ? 0.02 : (_run_hnsw_query_through_dsp_v + (double)(rng.normal(0, 0.01)))));
+      |                                                                                                                                                                                                                                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1170:357: error: request for member ‘normal’ in something not a structure or union
+ 1170 |                 vec[(vec_n) < 0 ? vec_n + (vec_n) : (vec_n)] = ((1.0 < ((0.02 > (_run_hnsw_query_through_dsp_v + (double)(rng.normal(0, 0.01)))) ? 0.02 : (_run_hnsw_query_through_dsp_v + (double)(rng.normal(0, 0.01))))) ? 1.0 : ((0.02 > (_run_hnsw_query_through_dsp_v + (double)(rng.normal(0, 0.01)))) ? 0.02 : (_run_hnsw_query_through_dsp_v + (double)(rng.normal(0, 0.01)))));
+      |                                                                                                                                                                                                                                                                                                                                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1175:13: error: request for member ‘resonance_vector’ in something not a structure or union
+ 1175 |         node.resonance_vector = ResonanceVector12(vec);
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1175:33: error: too many arguments to function ‘ResonanceVector12’
+ 1175 |         node.resonance_vector = ResonanceVector12(vec);
+      |                                 ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:186:5: note: declared here
+  186 | int ResonanceVector12(void) { return 0; }
+      |     ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1176:26: error: request for member ‘node_id’ in something not a structure or union
+ 1176 |         node_vectors[node.node_id] = vec;
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1182:14: error: request for member ‘link’ in something not a structure or union
+ 1182 |         graph.link(nid, nid_next, "local");
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1186:24: error: request for member ‘keys’ in something not a structure or union
+ 1186 |     _ex0 = node_vectors.keys();
+      |                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1198:30: error: array subscript is not an integer
+ 1198 |     target_vec = node_vectors[target_node_id];
+      |                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1232:25: error: ‘node_vectors_n’ undeclared (first use in this function); did you mean ‘node_vectors’?
+ 1232 |         while (_dyi14 < node_vectors_n) {
+      |                         ^~~~~~~~~~~~~~
+      |                         node_vectors
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1233:19: error: ‘node_vectors_k’ undeclared (first use in this function); did you mean ‘node_vectors’?
+ 1233 |             nid = node_vectors_k[_dyi14];
+      |                   ^~~~~~~~~~~~~~
+      |                   node_vectors
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1234:20: error: ‘node_vectors_v’ undeclared (first use in this function); did you mean ‘node_vectors’?
+ 1234 |             nvec = node_vectors_v[_dyi14];
+      |                    ^~~~~~~~~~~~~~
+      |                    node_vectors
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1235:19: error: too few arguments to function ‘cosine_similarity__65792’
+ 1235 |             sim = cosine_similarity__65792(query_vec, query_vec_n, nvec);
+      |                   ^~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:978:8: note: declared here
+  978 | double cosine_similarity__65792(int* a, int a_n, int* b, int b_n) {
+      |        ^~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1245:130: error: ‘cpu_scores_lx’ undeclared (first use in this function); did you mean ‘cpu_scores_s1’?
+ 1245 |     { int _ti2 = 1; while (_ti2 < cpu_scores_n) { int _ts02 = cpu_scores_k0[_ti2]; int _ts12 = cpu_scores_k1[_ti2]; char* _tl2 = cpu_scores_lx[_ti2]; int _tj2 = _ti2 - 1; while (_tj2 >= 0 && cpu_scores_k1[_tj2] > _ts12) { cpu_scores_k0[_tj2 + 1] = cpu_scores_k0[_tj2]; cpu_scores_k1[_tj2 + 1] = cpu_scores_k1[_tj2]; cpu_scores_lx[_tj2 + 1] = cpu_scores_lx[_tj2]; _tj2 = _tj2 - 1; } cpu_scores_k0[_tj2 + 1] = _ts02; cpu_scores_k1[_tj2 + 1] = _ts12; cpu_scores_lx[_tj2 + 1] = _tl2; _ti2 = _ti2 + 1; } }
+      |                                                                                                                                  ^~~~~~~~~~~~~
+      |                                                                                                                                  cpu_scores_s1
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1254:13: error: two or more data types in declaration specifiers
+ 1254 |         int char* nid;
+      |             ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1258:13: error: ‘TUPLE’ undeclared (first use in this function)
+ 1258 |             TUPLE = _dysq2[_dyi15];
+      |             ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1269:15: error: conflicting types for ‘nid’; have ‘char *’
+ 1269 |         char* nid;
+      |               ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1267:13: note: previous definition of ‘nid’ with type ‘int’
+ 1267 |         int nid = 0;
+      |             ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1270:15: error: conflicting types for ‘sim’; have ‘char *’
+ 1270 |         char* sim;
+      |               ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1268:13: note: previous definition of ‘sim’ with type ‘int’
+ 1268 |         int sim = 0;
+      |             ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1291:25: error: ‘sc’ undeclared (first use in this function)
+ 1291 |                     m = sc.get_microphone();
+      |                         ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1294:32: error: request for member ‘recorder’ in something not a structure or union
+ 1294 |                         rec = m.recorder();
+      |                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1296:36: error: request for member ‘currentpadding’ in something not a structure or union
+ 1296 |                             _ = rec.currentpadding;
+      |                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1326:74: error: request for member ‘name’ in something not a structure or union
+ 1326 |     printf("%s\n", str_concat("    Using endpoint: ", itoa10(loop_speaker.name)));
+      |                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1330:68: error: initializer element is not constant
+ 1330 |     int dsp_scores_buf[DRYGON_SLOT_CAP]; static int * dsp_scores = dsp_scores_buf;
+      |                                                                    ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1341:26: error: too few arguments to function ‘encode_query_node_pair_as_audio’
+ 1341 |             audio_pair = encode_query_node_pair_as_audio(query_vec, query_vec_n, nvec, sample_rate, duration_seconds, 0.04);
+      |                          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:786:8: note: declared here
+  786 | double encode_query_node_pair_as_audio(int* query_vec, int query_vec_n, int* node_vec, int node_vec_n, double sample_rate, double duration_seconds, double tone_amplitude) {
+      |        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c: In function ‘_play’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1352:33: error: request for member ‘play’ in something not a structure or union
+ 1352 |                     loop_speaker.play(audio_pair);
+      |                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c: In function ‘run_hnsw_query_through_dsp’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1375:35: error: request for member ‘recorder’ in something not a structure or union
+ 1375 |                     rec = loop_mic.recorder();
+      |                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1377:39: error: request for member ‘record’ in something not a structure or union
+ 1377 |                         captured = rec.record();
+      |                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1419:130: error: ‘dsp_scores_lx’ undeclared (first use in this function); did you mean ‘dsp_scores_n’?
+ 1419 |     { int _ti3 = 1; while (_ti3 < dsp_scores_n) { int _ts03 = dsp_scores_k0[_ti3]; int _ts13 = dsp_scores_k1[_ti3]; char* _tl3 = dsp_scores_lx[_ti3]; int _tj3 = _ti3 - 1; while (_tj3 >= 0 && dsp_scores_k1[_tj3] > _ts13) { dsp_scores_k0[_tj3 + 1] = dsp_scores_k0[_tj3]; dsp_scores_k1[_tj3 + 1] = dsp_scores_k1[_tj3]; dsp_scores_lx[_tj3 + 1] = dsp_scores_lx[_tj3]; _tj3 = _tj3 - 1; } dsp_scores_k0[_tj3 + 1] = _ts03; dsp_scores_k1[_tj3 + 1] = _ts13; dsp_scores_lx[_tj3 + 1] = _tl3; _ti3 = _ti3 + 1; } }
+      |                                                                                                                                  ^~~~~~~~~~~~~
+      |                                                                                                                                  dsp_scores_n
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1422:9: error: redefinition of ‘_ts’
+ 1422 |     int _ts = 0; if (_ts < 0) _ts = 0; if (_ts > dsp_scores_n) _ts = dsp_scores_n;
+      |         ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1248:9: note: previous definition of ‘_ts’ with type ‘int’
+ 1248 |     int _ts = 0; if (_ts < 0) _ts = 0; if (_ts > cpu_scores_n) _ts = cpu_scores_n;
+      |         ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1423:9: error: redefinition of ‘_te’
+ 1423 |     int _te = top_k; if (_te > dsp_scores_n) _te = dsp_scores_n;
+      |         ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1249:9: note: previous definition of ‘_te’ with type ‘int’
+ 1249 |     int _te = top_k; if (_te > cpu_scores_n) _te = cpu_scores_n;
+      |         ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1425:9: error: redefinition of ‘_ti’
+ 1425 |     int _ti = _ts; while (_ti < _te) { _dysq3_lx[_dysq3_n] = dsp_scores_lx[_ti]; _dysq3[_dysq3_n] = _ti; _dysq3_k0[_dysq3_n] = dsp_scores_k0[_ti]; _dysq3_k1[_dysq3_n] = dsp_scores_k1[_ti]; _dysq3_s0[_dysq3_n] = dsp_scores_s0[_ti]; _dysq3_s1[_dysq3_n] = dsp_scores_s1[_ti]; _dysq3_n = _dysq3_n + 1; _ti = _ti + 1; }
+      |         ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1251:9: note: previous definition of ‘_ti’ with type ‘int’
+ 1251 |     int _ti = _ts; while (_ti < _te) { _dysq2_lx[_dysq2_n] = cpu_scores_lx[_ti]; _dysq2[_dysq2_n] = _ti; _dysq2_k0[_dysq2_n] = cpu_scores_k0[_ti]; _dysq2_k1[_dysq2_n] = cpu_scores_k1[_ti]; _dysq2_s0[_dysq2_n] = cpu_scores_s0[_ti]; _dysq2_s1[_dysq2_n] = cpu_scores_s1[_ti]; _dysq2_n = _dysq2_n + 1; _ti = _ti + 1; }
+      |         ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1428:13: error: two or more data types in declaration specifiers
+ 1428 |         int char* nid;
+      |             ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1444:15: error: conflicting types for ‘nid’; have ‘char *’
+ 1444 |         char* nid;
+      |               ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1442:13: note: previous definition of ‘nid’ with type ‘int’
+ 1442 |         int nid = 0;
+      |             ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1445:15: error: conflicting types for ‘sim’; have ‘char *’
+ 1445 |         char* sim;
+      |               ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1443:13: note: previous definition of ‘sim’ with type ‘int’
+ 1443 |         int sim = 0;
+      |             ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1466:15: error: conflicting types for ‘nid’; have ‘char *’
+ 1466 |         char* nid;
+      |               ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1464:13: note: previous definition of ‘nid’ with type ‘int’
+ 1464 |         int nid = 0;
+      |             ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1467:15: error: conflicting types for ‘_’; have ‘char *’
+ 1467 |         char* _;
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1465:13: note: previous definition of ‘_’ with type ‘int’
+ 1465 |         int _ = 0;
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1481:15: error: conflicting types for ‘nid’; have ‘char *’
+ 1481 |         char* nid;
+      |               ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1479:13: note: previous definition of ‘nid’ with type ‘int’
+ 1479 |         int nid = 0;
+      |             ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1482:15: error: conflicting types for ‘_’; have ‘char *’
+ 1482 |         char* _;
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1480:13: note: previous definition of ‘_’ with type ‘int’
+ 1480 |         int _ = 0;
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1549:33: error: request for member ‘name’ in something not a structure or union
+ 1549 |     drygon_rdv[1] = loop_speaker.name;
+      |                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1645:68: error: incompatible type for argument 4 of ‘run_hnsw_query_through_dsp’
+ 1645 |                 { int _drc = run_hnsw_query_through_dsp(6, 2, 1.0, "Line (Realtek USB", 48000); result_n = drygon_rdn; int _drl = 0;
+      |                                                                    ^~~~~~~~~~~~~~~~~~~
+      |                                                                    |
+      |                                                                    char *
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1064:103: note: expected ‘double’ but argument is of type ‘char *’
+ 1064 | double run_hnsw_query_through_dsp(double n_graph_nodes, double top_k, double duration_seconds, double target_endpoint_substring, double sample_rate) {
+      |                                                                                                ~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnsw_query_through_dsp.c:1649:53: error: ‘result’ undeclared (first use in this function); did you mean ‘result_n’?
+ 1649 |         printf("%s\n", str_concat("FINAL: ", itoa10(result)));
+      |                                                     ^~~~~~
+      |                                                     result_n

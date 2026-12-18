@@ -1,0 +1,24 @@
+direct_compiler: expected kind=10 got kind=50 text='' line=15642 pos=648019 snip=g)(ctypes.c_ubyte) * (long long)(8))})});|    g.Data1 = int.from_bytes(drygon_su
+direct_compiler: expected kind=10 got kind=50 text='' line=15643 pos=648083 snip=_bytes(drygon_substr(b, 0, 4), "little");|    g.Data2 = int.from_bytes(drygon_su
+direct_compiler: expected kind=10 got kind=50 text='' line=15644 pos=648147 snip=_bytes(drygon_substr(b, 4, 6), "little");|    g.Data3 = int.from_bytes(drygon_su
+direct_compiler: expected kind=10 got kind=8 text='' line=15673 pos=649816 snip=table = ctypes.cast(pEnum, ctypes.POINTER(ctypes.c_void_p))[0];|            vtab
+direct_compiler: expected kind=10 got kind=4 text='' line=15675 pos=650036 snip=types.c_int, ctypes.c_int, ctypes.POINTER(ctypes.c_void_p))(vtable_arr[4]);|    
+direct_compiler: expected kind=10 got kind=8 text='' line=15678 pos=650232 snip=ble = ctypes.cast(pDevice, ctypes.POINTER(ctypes.c_void_p))[0];|            dev_
+direct_compiler: expected kind=10 got kind=4 text='' line=15680 pos=650493 snip=c_uint32, ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p))(dev_vtable_arr[3]);|
+direct_compiler: expected kind=10 got kind=8 text='' line=15693 pos=651259 snip= ctypes.cast(pEndpointVol, ctypes.POINTER(ctypes.c_void_p))[0];|        if (pyx_
+direct_compiler: expected kind=10 got kind=4 text='' line=15697 pos=651527 snip=ypes.c_void_p, ctypes.c_float, ctypes.POINTER(_GUID_clsid))(vtable_arr[7]);|    
+direct_compiler: expected kind=10 got kind=8 text='' line=15747 pos=654278 snip=table = ctypes.cast(pEnum, ctypes.POINTER(ctypes.c_void_p))[0];|            vtab
+direct_compiler: expected kind=10 got kind=4 text='' line=15749 pos=654498 snip=types.c_int, ctypes.c_int, ctypes.POINTER(ctypes.c_void_p))(vtable_arr[4]);|    
+direct_compiler: expected kind=10 got kind=8 text='' line=15752 pos=654694 snip=ble = ctypes.cast(pDevice, ctypes.POINTER(ctypes.c_void_p))[0];|            dev_
+direct_compiler: expected kind=10 got kind=4 text='' line=15754 pos=654955 snip=c_uint32, ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p))(dev_vtable_arr[3]);|
+direct_compiler: expected kind=10 got kind=8 text='' line=15767 pos=655721 snip= ctypes.cast(pEndpointVol, ctypes.POINTER(ctypes.c_void_p))[0];|        if (pyx_
+direct_compiler: expected kind=10 got kind=4 text='' line=15771 pos=655989 snip=ypes.c_void_p, ctypes.c_float, ctypes.POINTER(_GUID_clsid))(vtable_arr[7]);|    
+direct_compiler: expected kind=10 got kind=50 text='' line=15916 pos=663460 snip=umblits.random.default_rng();|    A = rng.uniform(0.2, 0.8).astype(cygemm.snumbl
+direct_compiler: expected kind=10 got kind=50 text='' line=15917 pos=663524 snip=pe(cygemm.snumblits.float64);|    B = rng.uniform(0.1, 1.0).astype(cygemm.snumbl
+direct_compiler: front-end errors=17
+drygon: link error: undefined symbol 'astype' (kind=1 widx=1469973)
+drygon: link error: undefined symbol 'astype' (kind=1 widx=1503042)
+drygon: link error: undefined symbol 'print' (kind=3 widx=1505743)
+drygon: link error: undefined symbol 'a' (kind=3 widx=1525240)
+drygon: link error: 4 unresolved symbol(s) detected
+drygon: compile failed: source has errors

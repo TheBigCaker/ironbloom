@@ -1,0 +1,21 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/play_tone_subprocess.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/play_tone_subprocess.c:227:5: error: pointer value used where a floating-point was expected
+  227 |     duration = (((sys_argv_n > 1)) ? ((double)(sys_argv[1])) : (5.0));
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/play_tone_subprocess.c:228:5: error: pointer value used where a floating-point was expected
+  228 |     freq = (((sys_argv_n > 2)) ? ((double)(sys_argv[2])) : (1000.0));
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/play_tone_subprocess.c:229:15: error: ‘sc’ undeclared (first use in this function); did you mean ‘sr’?
+  229 |     speaker = sc.default_speaker();
+      |               ^~
+      |               sr
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/play_tone_subprocess.c:229:15: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/play_tone_subprocess.c:230:134: error: request for member ‘name’ in something not a structure or union
+  230 |     printf("%s\n", str_concat(str_concat(str_concat(str_concat(str_concat(str_concat("play_tone_subprocess: speaker=", itoa10(speaker.name)), ", dur="), ftoa(drygon_dbits(duration))), "s, freq="), ftoa(drygon_dbits(freq))), "Hz"));
+      |                                                                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/play_tone_subprocess.c:232:30: error: ‘cygemm’ undeclared (first use in this function)
+  232 |     t = drygon_pdiv((double)(cygemm.snumblits.arange((int)((sr * duration)))), (double)(sr));
+      |                              ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/play_tone_subprocess.c:238:12: error: request for member ‘play’ in something not a structure or union
+  238 |     speaker.play(tone_stereo);
+      |            ^

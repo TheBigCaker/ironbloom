@@ -1,0 +1,474 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘_Resp_json’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:358:12: error: ‘stdjson’ undeclared (first use in this function)
+  358 |     return stdjson.loads(self->_body);
+      |            ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:358:12: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘shape’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:389:17: error: request for member ‘shape’ in something not a structure or union
+  389 |         return a.shape;
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘size’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:406:17: error: request for member ‘size’ in something not a structure or union
+  406 |         return a.size;
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘ndim’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:412:17: error: request for member ‘ndim’ in something not a structure or union
+  412 |         return a.ndim;
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘reshape’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:417:13: error: request for member ‘reshape’ in something not a structure or union
+  417 |     return a.reshape();
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘transpose’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:421:17: error: request for member ‘transpose’ in something not a structure or union
+  421 |         return a.transpose();
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: At top level:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:430:8: error: ‘stack’ redeclared as different kind of symbol
+  430 | double stack(double tensors, double axis) {
+      |        ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:255:46: note: previous definition of ‘stack’ with type ‘int *’
+  255 | int stack_buf[DRYGON_SLOT_CAP]; static int * stack = stack_buf;
+      |                                              ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘stack’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:438:14: error: request for member ‘shape’ in something not a structure or union
+  438 |     M = first.shape[0];
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:439:17: error: request for member ‘ndim’ in something not a structure or union
+  439 |     N = (((first.ndim == 2)) ? (first.shape[1]) : (1));
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:439:38: error: request for member ‘shape’ in something not a structure or union
+  439 |     N = (((first.ndim == 2)) ? (first.shape[1]) : (1));
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:441:21: error: request for member ‘ndim’ in something not a structure or union
+  441 |     shape = (((first.ndim == 2)) ? (((int[]){_stack_n, M, N})) : (((int[]){_stack_n})));
+      |                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:442:47: error: subscripted value is neither array nor pointer nor vector
+  442 |     data = _arr("f", bytes(((long long)((shape[0] * shape[1])) * (long long)(4))));
+      |                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:442:58: error: subscripted value is neither array nor pointer nor vector
+  442 |     data = _arr("f", bytes(((long long)((shape[0] * shape[1])) * (long long)(4))));
+      |                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:443:53: error: subscripted value is neither array nor pointer nor vector
+  443 |     for (_stack_i = (0 - 1); ((_stack_i + 1) < shape[0]); _stack_i = _stack_i) {
+      |                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:445:43: error: subscripted value is neither array nor pointer nor vector
+  445 |         for (j = (0 - 1); ((j + 1) < shape[1]); j = j) {
+      |                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:447:36: error: subscripted value is neither array nor pointer nor vector
+  447 |             data[((_stack_i * shape[1]) + j)] = (((j < drygon_bytes_len(cpython_list[(_stack_i) < 0 ? cpython_list_n + (_stack_i) : (_stack_i)].data))) ? (cpython_list[(_stack_i) < 0 ? cpython_list_n + (_stack_i) : (_stack_i)].data[j]) : (0.0));
+      |                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:447:144: error: request for member ‘data’ in something not a structure or union
+  447 |             data[((_stack_i * shape[1]) + j)] = (((j < drygon_bytes_len(cpython_list[(_stack_i) < 0 ? cpython_list_n + (_stack_i) : (_stack_i)].data))) ? (cpython_list[(_stack_i) < 0 ? cpython_list_n + (_stack_i) : (_stack_i)].data[j]) : (0.0));
+      |                                                                                                                                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:447:227: error: request for member ‘data’ in something not a structure or union
+  447 |             data[((_stack_i * shape[1]) + j)] = (((j < drygon_bytes_len(cpython_list[(_stack_i) < 0 ? cpython_list_n + (_stack_i) : (_stack_i)].data))) ? (cpython_list[(_stack_i) < 0 ? cpython_list_n + (_stack_i) : (_stack_i)].data[j]) : (0.0));
+      |                                                                                                                                                                                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:450:12: error: too many arguments to function ‘SnumTensor’
+  450 |     return SnumTensor(data);
+      |            ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:184:5: note: declared here
+  184 | int SnumTensor(void) { return 0; }
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘allclose’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:466:15: error: request for member ‘shape’ in something not a structure or union
+  466 |         if ((a.shape != b.shape)) {
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:466:26: error: request for member ‘shape’ in something not a structure or union
+  466 |         if ((a.shape != b.shape)) {
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:469:59: error: request for member ‘size’ in something not a structure or union
+  469 |         for (_allclose_i = (0 - 1); ((_allclose_i + 1) < a.size); _allclose_i = _allclose_i) {
+      |                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:471:19: error: request for member ‘data’ in something not a structure or union
+  471 |             if ((a.data[_allclose_i] != b.data[_allclose_i])) {
+      |                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:471:42: error: request for member ‘data’ in something not a structure or union
+  471 |             if ((a.data[_allclose_i] != b.data[_allclose_i])) {
+      |                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘isclose’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:481:15: error: request for member ‘shape’ in something not a structure or union
+  481 |         if ((a.shape != b.shape)) {
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:481:26: error: request for member ‘shape’ in something not a structure or union
+  481 |         if ((a.shape != b.shape)) {
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:484:57: error: request for member ‘size’ in something not a structure or union
+  484 |         for (_isclose_i = (0 - 1); ((_isclose_i + 1) < a.size); _isclose_i = _isclose_i) {
+      |                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:486:31: error: request for member ‘data’ in something not a structure or union
+  486 |             if ((drygon_abs((a.data[_isclose_i] - b.data[_isclose_i])) > (atol + (rtol * drygon_abs(b.data[_isclose_i]))))) {
+      |                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:486:52: error: request for member ‘data’ in something not a structure or union
+  486 |             if ((drygon_abs((a.data[_isclose_i] - b.data[_isclose_i])) > (atol + (rtol * drygon_abs(b.data[_isclose_i]))))) {
+      |                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:486:102: error: request for member ‘data’ in something not a structure or union
+  486 |             if ((drygon_abs((a.data[_isclose_i] - b.data[_isclose_i])) > (atol + (rtol * drygon_abs(b.data[_isclose_i]))))) {
+      |                                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘tensor’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:503:45: error: request for member ‘data’ in something not a structure or union
+  503 |         return SnumTensor(drygon_substr(data.data, 0, 2147483647));
+      |                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:503:16: error: too many arguments to function ‘SnumTensor’
+  503 |         return SnumTensor(drygon_substr(data.data, 0, 2147483647));
+      |                ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:184:5: note: declared here
+  184 | int SnumTensor(void) { return 0; }
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:505:35: error: ‘list’ undeclared (first use in this function)
+  505 |     if (isinstance(data, ((int[]){list, tuple}))) {
+      |                                   ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:505:41: error: ‘tuple’ undeclared (first use in this function)
+  505 |     if (isinstance(data, ((int[]){list, tuple}))) {
+      |                                         ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:524:28: error: ‘data_n’ undeclared (first use in this function); did you mean ‘data’?
+  524 |             while (_dyi2 < data_n) {
+      |                            ^~~~~~
+      |                            data
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:525:33: error: subscripted value is neither array nor pointer nor vector
+  525 |                 _tensor_d = data[_dyi2];
+      |                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:530:16: error: too many arguments to function ‘SnumTensor’
+  530 |         return SnumTensor(flat);
+      |                ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:184:5: note: declared here
+  184 | int SnumTensor(void) { return 0; }
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:532:26: error: ‘_arr’ undeclared (first use in this function)
+  532 |     if (isinstance(data, _arr)) {
+      |                          ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:533:18: error: request for member ‘typecode’ in something not a structure or union
+  533 |         if ((data.typecode == "f")) {
+      |                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:534:20: error: too many arguments to function ‘SnumTensor’
+  534 |             return SnumTensor(data);
+      |                    ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:184:5: note: declared here
+  184 | int SnumTensor(void) { return 0; }
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:536:16: error: too many arguments to function ‘SnumTensor’
+  536 |         return SnumTensor(_arr("f", data));
+      |                ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:184:5: note: declared here
+  184 | int SnumTensor(void) { return 0; }
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘from_numpy’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:545:42: error: request for member ‘data’ in something not a structure or union
+  545 |         return SnumTensor(drygon_substr(a.data, 0, 2147483647));
+      |                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:545:16: error: too many arguments to function ‘SnumTensor’
+  545 |         return SnumTensor(drygon_substr(a.data, 0, 2147483647));
+      |                ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:184:5: note: declared here
+  184 | int SnumTensor(void) { return 0; }
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:547:25: error: ‘_arr’ undeclared (first use in this function)
+  547 |     if (((isinstance(a, _arr)) ? ((a.typecode == "f")) : (isinstance(a, _arr)))) {
+      |                         ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:547:37: error: request for member ‘typecode’ in something not a structure or union
+  547 |     if (((isinstance(a, _arr)) ? ((a.typecode == "f")) : (isinstance(a, _arr)))) {
+      |                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:548:16: error: too many arguments to function ‘SnumTensor’
+  548 |         return SnumTensor(a);
+      |                ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:184:5: note: declared here
+  184 | int SnumTensor(void) { return 0; }
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘save’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:569:13: error: ‘pickle’ undeclared (first use in this function)
+  569 |             pickle.dump(0, fh);
+      |             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘load’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:585:9: error: ‘_load_d’ undeclared (first use in this function); did you mean ‘_load_d_n’?
+  585 |         _load_d = pickle.load(fh);
+      |         ^~~~~~~
+      |         _load_d_n
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:585:19: error: ‘pickle’ undeclared (first use in this function)
+  585 |         _load_d = pickle.load(fh);
+      |                   ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:589:16: error: too many arguments to function ‘SnumTensor’
+  589 |         return SnumTensor(drygon_dgeta_is(_load_d_k, _load_d_v, _load_d_n, "data"));
+      |                ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:184:5: note: declared here
+  184 | int SnumTensor(void) { return 0; }
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘yaml_load’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:596:14: error: subscripted value is neither array nor pointer nor vector
+  596 |         stack[0] = 0;
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:599:19: error: ‘out’ undeclared (first use in this function); did you mean ‘out_n’?
+  599 |     stack_k1[0] = out;
+      |                   ^~~
+      |                   out_n
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:603:10: error: subscripted value is neither array nor pointer nor vector
+  603 |     stack[0] = (int)stack_th0;
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:609:38: error: request for member ‘strip’ in something not a structure or union
+  609 |             if ((((!(drygon_slen(line.strip()) != 0))) ? ((!(drygon_slen(line.strip()) != 0))) : (drygon_startswith(line.strip(), "#")))) {
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:609:78: error: request for member ‘strip’ in something not a structure or union
+  609 |             if ((((!(drygon_slen(line.strip()) != 0))) ? ((!(drygon_slen(line.strip()) != 0))) : (drygon_startswith(line.strip(), "#")))) {
+      |                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:609:121: error: request for member ‘strip’ in something not a structure or union
+  609 |             if ((((!(drygon_slen(line.strip()) != 0))) ? ((!(drygon_slen(line.strip()) != 0))) : (drygon_startswith(line.strip(), "#")))) {
+      |                                                                                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:612:69: error: request for member ‘lstrip’ in something not a structure or union
+  612 |             indent = (drygon_bytes_len(line) - drygon_bytes_len(line.lstrip()));
+      |                                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:613:27: error: request for member ‘strip’ in something not a structure or union
+  613 |             content = line.strip();
+      |                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:619:26: error: subscripted value is neither array nor pointer nor vector
+  619 |                     stack[stack_n + (- 1)] = ((int[]){stack_k0[(- 1)], cur});
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:640:35: error: ‘new’ undeclared (first use in this function); did you mean ‘new_n’?
+  640 |                     target[key] = new;
+      |                                   ^~~
+      |                                   new_n
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:645:26: error: subscripted value is neither array nor pointer nor vector
+  645 |                     stack[stack_n] = 0;
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘yaml_load__0’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:663:14: error: subscripted value is neither array nor pointer nor vector
+  663 |         stack[0] = 0;
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:666:19: error: ‘out’ undeclared (first use in this function); did you mean ‘out_n’?
+  666 |     stack_k1[0] = out;
+      |                   ^~~
+      |                   out_n
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:670:10: error: subscripted value is neither array nor pointer nor vector
+  670 |     stack[0] = (int)stack_th0;
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:676:38: error: request for member ‘strip’ in something not a structure or union
+  676 |             if ((((!(drygon_slen(line.strip()) != 0))) ? ((!(drygon_slen(line.strip()) != 0))) : (drygon_startswith(line.strip(), "#")))) {
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:676:78: error: request for member ‘strip’ in something not a structure or union
+  676 |             if ((((!(drygon_slen(line.strip()) != 0))) ? ((!(drygon_slen(line.strip()) != 0))) : (drygon_startswith(line.strip(), "#")))) {
+      |                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:676:121: error: request for member ‘strip’ in something not a structure or union
+  676 |             if ((((!(drygon_slen(line.strip()) != 0))) ? ((!(drygon_slen(line.strip()) != 0))) : (drygon_startswith(line.strip(), "#")))) {
+      |                                                                                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:679:69: error: request for member ‘lstrip’ in something not a structure or union
+  679 |             indent = (drygon_bytes_len(line) - drygon_bytes_len(line.lstrip()));
+      |                                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:680:27: error: request for member ‘strip’ in something not a structure or union
+  680 |             content = line.strip();
+      |                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:686:26: error: subscripted value is neither array nor pointer nor vector
+  686 |                     stack[stack_n + (- 1)] = ((int[]){stack_k0[(- 1)], cur});
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:707:35: error: ‘new’ undeclared (first use in this function); did you mean ‘new_n’?
+  707 |                     target[key] = new;
+      |                                   ^~~
+      |                                   new_n
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:712:26: error: subscripted value is neither array nor pointer nor vector
+  712 |                     stack[stack_n] = 0;
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: At top level:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:727:6: error: conflicting types for ‘_yaml_scalar’; have ‘int *(char *)’
+  727 | int* _yaml_scalar(char* s) {
+      |      ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:622:63: note: previous implicit declaration of ‘_yaml_scalar’ with type ‘int()’
+  622 |                 cur[cur_n] = (((!drygon_instr(item, ":"))) ? (_yaml_scalar(item)) : (0));
+      |                                                               ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘_yaml_scalar’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:743:16: error: ‘ValueError’ undeclared (first use in this function)
+  743 |         except(ValueError, TypeError);
+      |                ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:743:28: error: ‘TypeError’ undeclared (first use in this function)
+  743 |         except(ValueError, TypeError);
+      |                            ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:773:31: error: redefinition of ‘_ryv’
+  773 |                         char* _ryv = s;
+      |                               ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:751:31: note: previous definition of ‘_ryv’ with type ‘char *’
+  751 |                         char* _ryv = ftoa(drygon_dbits(drygon_atof(s)));
+      |                               ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘yaml_dump’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:783:36: error: ‘json’ undeclared (first use in this function)
+  783 |                         int _ryv = json.dumps(obj);
+      |                                    ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:784:13: error: label ‘_pyxL0’ used but not defined
+  784 |             if (pyx_pendq()) goto _pyxL0;
+      |             ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘safe_load’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:790:38: error: request for member ‘read’ in something not a structure or union
+  790 |                 text = stream_or_text.read();
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:796:13: error: label ‘_pyxL0’ used but not defined
+  796 |             if (pyx_pendq()) goto _pyxL0;
+      |             ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘safe_load_all’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:802:42: error: request for member ‘read’ in something not a structure or union
+  802 |             text = ((0) ? (stream_or_text.read()) : (stream_or_text));
+      |                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘safe_dump’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:811:23: error: request for member ‘write’ in something not a structure or union
+  811 |                 stream.write(s);
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:817:13: error: label ‘_pyxL0’ used but not defined
+  817 |             if (pyx_pendq()) goto _pyxL0;
+      |             ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘requests_get’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:823:19: error: ‘urllib’ undeclared (first use in this function)
+  823 |             req = urllib.request.Request(url);
+      |                   ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:828:21: error: label ‘_pyxL0’ used but not defined
+  828 |                     if (pyx_pendq()) goto _pyxL0;
+      |                     ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘requests_post’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:836:38: error: ‘stdjson’ undeclared (first use in this function); did you mean ‘json’?
+  836 |             body = (((json != 0)) ? (stdjson.dumps(json).encode()) : (data));
+      |                                      ^~~~~~~
+      |                                      json
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:837:19: error: ‘urllib’ undeclared (first use in this function)
+  837 |             req = urllib.request.Request(url);
+      |                   ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:839:20: error: request for member ‘add_header’ in something not a structure or union
+  839 |                 req.add_header("Content-Type", "application/json");
+      |                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:845:21: error: label ‘_pyxL0’ used but not defined
+  845 |                     if (pyx_pendq()) goto _pyxL0;
+      |                     ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘_yaml_scalar’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:853:31: error: expected ‘;’, ‘,’ or ‘)’ before ‘default’
+  853 |                 int Field(int default, int default_factory, char** kw_k, int* kw_v, int kw_n) {
+      |                               ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘frombuffer’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:868:44: error: ‘bytes’ undeclared (first use in this function)
+  868 |             if ((!isinstance(buf, ((int[]){bytes, bytearray, memoryview})))) {
+      |                                            ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:868:51: error: ‘bytearray’ undeclared (first use in this function)
+  868 |             if ((!isinstance(buf, ((int[]){bytes, bytearray, memoryview})))) {
+      |                                                   ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:868:62: error: ‘memoryview’ undeclared (first use in this function)
+  868 |             if ((!isinstance(buf, ((int[]){bytes, bytearray, memoryview})))) {
+      |                                                              ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:875:36: error: too many arguments to function ‘SnumTensor’
+  875 |                         int _ryv = SnumTensor(flat);
+      |                                    ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:184:5: note: declared here
+  184 | int SnumTensor(void) { return 0; }
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:876:13: error: label ‘_pyxL0’ used but not defined
+  876 |             if (pyx_pendq()) goto _pyxL0;
+      |             ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘_yaml_scalar__0’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:897:24: error: incompatible types when returning type ‘double’ but ‘char *’ was expected
+  897 |                 return _ryv;
+      |                        ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:899:16: error: ‘ValueError’ undeclared (first use in this function)
+  899 |         except(ValueError, TypeError);
+      |                ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:899:28: error: ‘TypeError’ undeclared (first use in this function)
+  899 |         except(ValueError, TypeError);
+      |                            ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:909:44: error: incompatible types when returning type ‘double’ but ‘char *’ was expected
+  909 |                                     return _ryv;
+      |                                            ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:920:56: error: incompatible types when returning type ‘double’ but ‘char *’ was expected
+  920 |                                                 return _ryv;
+      |                                                        ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:926:56: error: incompatible types when returning type ‘double’ but ‘char *’ was expected
+  926 |                                                 return _ryv;
+      |                                                        ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:929:32: error: redefinition of ‘_ryv’
+  929 |                         double _ryv = s;
+      |                                ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:907:32: note: previous definition of ‘_ryv’ with type ‘double’
+  907 |                         double _ryv = ftoa(drygon_dbits(drygon_atof(s)));
+      |                                ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:931:44: error: incompatible types when returning type ‘double’ but ‘char *’ was expected
+  931 |                                     return _ryv;
+      |                                            ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘yaml_dump’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:939:36: error: ‘json’ undeclared (first use in this function)
+  939 |                         int _ryv = json.dumps(obj);
+      |                                    ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:940:13: error: label ‘_pyxL2’ used but not defined
+  940 |             if (pyx_pendq()) goto _pyxL2;
+      |             ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘safe_load’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:946:38: error: request for member ‘read’ in something not a structure or union
+  946 |                 text = stream_or_text.read();
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:952:13: error: label ‘_pyxL2’ used but not defined
+  952 |             if (pyx_pendq()) goto _pyxL2;
+      |             ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘safe_load_all’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:958:42: error: request for member ‘read’ in something not a structure or union
+  958 |             text = ((0) ? (stream_or_text.read()) : (stream_or_text));
+      |                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘safe_dump’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:967:23: error: request for member ‘write’ in something not a structure or union
+  967 |                 stream.write(s);
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:973:13: error: label ‘_pyxL2’ used but not defined
+  973 |             if (pyx_pendq()) goto _pyxL2;
+      |             ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘requests_get’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:979:19: error: ‘urllib’ undeclared (first use in this function)
+  979 |             req = urllib.request.Request(url);
+      |                   ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:984:21: error: label ‘_pyxL2’ used but not defined
+  984 |                     if (pyx_pendq()) goto _pyxL2;
+      |                     ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘requests_post’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:992:38: error: ‘stdjson’ undeclared (first use in this function); did you mean ‘json’?
+  992 |             body = (((json != 0)) ? (stdjson.dumps(json).encode()) : (data));
+      |                                      ^~~~~~~
+      |                                      json
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:993:19: error: ‘urllib’ undeclared (first use in this function)
+  993 |             req = urllib.request.Request(url);
+      |                   ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:995:20: error: request for member ‘add_header’ in something not a structure or union
+  995 |                 req.add_header("Content-Type", "application/json");
+      |                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:1001:21: error: label ‘_pyxL2’ used but not defined
+ 1001 |                     if (pyx_pendq()) goto _pyxL2;
+      |                     ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘_yaml_scalar__0’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:1009:31: error: expected ‘;’, ‘,’ or ‘)’ before ‘default’
+ 1009 |                 int Field(int default, int default_factory, char** kw_k, int* kw_v, int kw_n) {
+      |                               ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘frombuffer’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:1024:44: error: ‘bytes’ undeclared (first use in this function)
+ 1024 |             if ((!isinstance(buf, ((int[]){bytes, bytearray, memoryview})))) {
+      |                                            ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:1024:51: error: ‘bytearray’ undeclared (first use in this function)
+ 1024 |             if ((!isinstance(buf, ((int[]){bytes, bytearray, memoryview})))) {
+      |                                                   ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:1024:62: error: ‘memoryview’ undeclared (first use in this function)
+ 1024 |             if ((!isinstance(buf, ((int[]){bytes, bytearray, memoryview})))) {
+      |                                                              ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:1031:36: error: too many arguments to function ‘SnumTensor’
+ 1031 |                         int _ryv = SnumTensor(flat);
+      |                                    ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:184:5: note: declared here
+  184 | int SnumTensor(void) { return 0; }
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:1032:13: error: label ‘_pyxL2’ used but not defined
+ 1032 |             if (pyx_pendq()) goto _pyxL2;
+      |             ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:1044:12: error: lvalue required as left operand of assignment
+ 1044 |     {stack = stack_buf; }
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:1061:13: error: expected expression before ‘int’
+ 1061 |     int32 = int;
+      |             ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:1062:13: error: expected expression before ‘int’
+ 1062 |     int64 = int;
+      |             ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:1063:12: error: expected expression before ‘int’
+ 1063 |     int8 = int;
+      |            ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:1064:13: error: expected expression before ‘int’
+ 1064 |     uint8 = int;
+      |             ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:1065:13: error: ‘bool’ undeclared (first use in this function)
+ 1065 |     bool_ = bool;
+      |             ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__stdlib.c:1:1: note: ‘bool’ is defined in header ‘<stdbool.h>’; did you forget to ‘#include <stdbool.h>’?
+  +++ |+#include <stdbool.h>
+    1 | /* drygemm primitives — already in drygon monolith, no external include */

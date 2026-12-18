@@ -1,0 +1,579 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:199:5: error: expected identifier or ‘(’ before ‘sizeof’
+  199 | int sizeof(void) { return 0; }
+      |     ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c: In function ‘_bytes_to_guid’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:462:47: error: ‘ctypes’ undeclared (first use in this function)
+  462 |     g._fields_ = ((int[]){((char*[]){"Data1", ctypes.c_ulong}), ((char*[]){"Data2", ctypes.c_ushort}), ((char*[]){"Data3", ctypes.c_ushort}), ((char*[]){"Data4", ((long long)(ctypes.c_ubyte) * (long long)(8))})});
+      |                                               ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:462:47: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:463:6: error: ‘_GUID’ has no member named ‘Data1’
+  463 |     g.Data1 = int.from_bytes(drygon_substr(b, 0, 4), "little");
+      |      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:463:15: error: expected expression before ‘int’
+  463 |     g.Data1 = int.from_bytes(drygon_substr(b, 0, 4), "little");
+      |               ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:464:6: error: ‘_GUID’ has no member named ‘Data2’
+  464 |     g.Data2 = int.from_bytes(drygon_substr(b, 4, 6), "little");
+      |      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:464:15: error: expected expression before ‘int’
+  464 |     g.Data2 = int.from_bytes(drygon_substr(b, 4, 6), "little");
+      |               ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:465:6: error: ‘_GUID’ has no member named ‘Data3’
+  465 |     g.Data3 = int.from_bytes(drygon_substr(b, 6, 8), "little");
+      |      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:465:15: error: expected expression before ‘int’
+  465 |     g.Data3 = int.from_bytes(drygon_substr(b, 6, 8), "little");
+      |               ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:468:10: error: ‘_GUID’ has no member named ‘Data4’
+  468 |         g.Data4[__bytes_to_guid_i] = ((char*)(b))[(8 + __bytes_to_guid_i)];
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c: In function ‘_bytes_to_guid__0’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:476:47: error: ‘ctypes’ undeclared (first use in this function)
+  476 |     g._fields_ = ((int[]){((char*[]){"Data1", ctypes.c_ulong}), ((char*[]){"Data2", ctypes.c_ushort}), ((char*[]){"Data3", ctypes.c_ushort}), ((char*[]){"Data4", ((long long)(ctypes.c_ubyte) * (long long)(8))})});
+      |                                               ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:477:6: error: ‘_GUID’ has no member named ‘Data1’
+  477 |     g.Data1 = int.from_bytes(drygon_substr(b, 0, 4), "little");
+      |      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:477:15: error: expected expression before ‘int’
+  477 |     g.Data1 = int.from_bytes(drygon_substr(b, 0, 4), "little");
+      |               ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:478:6: error: ‘_GUID’ has no member named ‘Data2’
+  478 |     g.Data2 = int.from_bytes(drygon_substr(b, 4, 6), "little");
+      |      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:478:15: error: expected expression before ‘int’
+  478 |     g.Data2 = int.from_bytes(drygon_substr(b, 4, 6), "little");
+      |               ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:479:6: error: ‘_GUID’ has no member named ‘Data3’
+  479 |     g.Data3 = int.from_bytes(drygon_substr(b, 6, 8), "little");
+      |      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:479:15: error: expected expression before ‘int’
+  479 |     g.Data3 = int.from_bytes(drygon_substr(b, 6, 8), "little");
+      |               ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:482:10: error: ‘_GUID’ has no member named ‘Data4’
+  482 |         g.Data4[__bytes_to_guid_i] = b[(8 + __bytes_to_guid_i)];
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:482:39: error: subscripted value is neither array nor pointer nor vector
+  482 |         g.Data4[__bytes_to_guid_i] = b[(8 + __bytes_to_guid_i)];
+      |                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c: In function ‘_find_realtek_render_endpoint’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:488:13: error: ‘ctypes’ undeclared (first use in this function)
+  488 |     pEnum = ctypes.c_void_p();
+      |             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:489:44: error: request for member ‘CoCreateInstance’ in something not a structure or union
+  489 |     __find_realtek_render_endpoi_hr = ole32.CoCreateInstance(ctypes.byref(_CLSID_ENUM), NULL, CLSCTX_ALL, ctypes.byref(_IID_ENUM), ctypes.byref(pEnum));
+      |                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:492:83: error: ‘hr’ undeclared (first use in this function); did you mean ‘hi’?
+  492 |         pyx_addarg(str_concat("CoCreateInstance(MMDeviceEnumerator): 0x", itoa10((hr & 0xFFFFFFFF))));
+      |                                                                                   ^~
+      |                                                                                   hi
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:497:142: error: subscripted value is neither array nor pointer nor vector
+  497 |     EnumAudio = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_int, ctypes.c_uint32, ctypes.POINTER(ctypes.c_void_p))(vtable_arr[3]);
+      |                                                                                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:499:39: error: called object ‘EnumAudio’ is not a function or function pointer
+  499 |     __find_realtek_render_endpoi_hr = EnumAudio(pEnum, 0, 1, ctypes.byref(pColl));
+      |                                       ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:225:5: note: declared here
+  225 | int EnumAudio;
+      |     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:500:104: error: request for member ‘value’ in something not a structure or union
+  500 |     if ((((__find_realtek_render_endpoi_hr != 0)) ? ((__find_realtek_render_endpoi_hr != 0)) : ((!pColl.value)))) {
+      |                                                                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:507:108: error: subscripted value is neither array nor pointer nor vector
+  507 |     GetCount = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32))(coll_arr[3]);
+      |                                                                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:509:5: error: called object ‘GetCount’ is not a function or function pointer
+  509 |     GetCount(pColl, ctypes.byref(count));
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:229:5: note: declared here
+  229 | int GetCount;
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:510:121: error: subscripted value is neither array nor pointer nor vector
+  510 |     Item = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32, ctypes.POINTER(ctypes.c_void_p))(coll_arr[4]);
+      |                                                                                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:511:97: error: request for member ‘value’ in something not a structure or union
+  511 |     for (__find_realtek_render_endpoi_i = (0 - 1); ((__find_realtek_render_endpoi_i + 1) < count.value); __find_realtek_render_endpoi_i = __find_realtek_render_endpoi_i) {
+      |                                                                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:514:16: error: called object ‘Item’ is not a function or function pointer
+  514 |         if ((((Item(pColl, __find_realtek_render_endpoi_i, ctypes.byref(pDev)) != 0)) ? ((Item(pColl, __find_realtek_render_endpoi_i, ctypes.byref(pDev)) != 0)) : ((!pDev.value)))) {
+      |                ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:231:5: note: declared here
+  231 | int Item;
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:514:91: error: called object ‘Item’ is not a function or function pointer
+  514 |         if ((((Item(pColl, __find_realtek_render_endpoi_i, ctypes.byref(pDev)) != 0)) ? ((Item(pColl, __find_realtek_render_endpoi_i, ctypes.byref(pDev)) != 0)) : ((!pDev.value)))) {
+      |                                                                                           ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:231:5: note: declared here
+  231 | int Item;
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:514:171: error: request for member ‘value’ in something not a structure or union
+  514 |         if ((((Item(pColl, __find_realtek_render_endpoi_i, ctypes.byref(pDev)) != 0)) ? ((Item(pColl, __find_realtek_render_endpoi_i, ctypes.byref(pDev)) != 0)) : ((!pDev.value)))) {
+      |                                                                                                                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:519:137: error: subscripted value is neither array nor pointer nor vector
+  519 |         GetId = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p))(__find_realtek_render_endpoi_dev_arr[5]);
+      |                                                                                                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:521:16: error: called object ‘GetId’ is not a function or function pointer
+  521 |         if ((((GetId(pDev, ctypes.byref(pIdStr)) != 0)) ? ((GetId(pDev, ctypes.byref(pIdStr)) != 0)) : ((!pIdStr.value)))) {
+      |                ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:236:5: note: declared here
+  236 | int GetId;
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:521:61: error: called object ‘GetId’ is not a function or function pointer
+  521 |         if ((((GetId(pDev, ctypes.byref(pIdStr)) != 0)) ? ((GetId(pDev, ctypes.byref(pIdStr)) != 0)) : ((!pIdStr.value)))) {
+      |                                                             ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:236:5: note: declared here
+  236 | int GetId;
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:521:113: error: request for member ‘value’ in something not a structure or union
+  521 |         if ((((GetId(pDev, ctypes.byref(pIdStr)) != 0)) ? ((GetId(pDev, ctypes.byref(pIdStr)) != 0)) : ((!pIdStr.value)))) {
+      |                                                                                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:526:43: error: request for member ‘value’ in something not a structure or union
+  526 |             wid = ctypes.wstring_at(pIdStr.value);
+      |                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:530:32: error: request for member ‘value’ in something not a structure or union
+  530 |             drygon_rl[0] = pDev.value;
+      |                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:537:18: error: request for member ‘CoTaskMemFree’ in something not a structure or union
+  537 |             ole32.CoTaskMemFree(pIdStr);
+      |                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c: In function ‘_activate’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:545:29: error: ‘ctypes’ undeclared (first use in this function)
+  545 |     __activate_dev_vtable = ctypes.cast(ctypes.c_void_p(pDevice), ctypes.POINTER(ctypes.c_void_p))[0];
+      |                             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:547:181: error: subscripted value is neither array nor pointer nor vector
+  547 |     Activate = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(_GUID_clsid), ctypes.c_uint32, ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p))(__activate_dev_arr[3]);
+      |                                                                                                                                                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:549:21: error: called object ‘Activate’ is not a function or function pointer
+  549 |     __activate_hr = Activate(ctypes.c_void_p(pDevice), ctypes.byref(iid), CLSCTX_ALL, NULL, ctypes.byref(out));
+      |                     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:241:5: note: declared here
+  241 | int Activate;
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:550:66: error: request for member ‘value’ in something not a structure or union
+  550 |     if ((((__activate_hr != 0)) ? ((__activate_hr != 0)) : ((!out.value)))) {
+      |                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:552:76: error: request for member ‘Data1’ in something not a structure or union
+  552 |         pyx_addarg(str_concat(str_concat(str_concat("Activate(", itoa10(iid.Data1)), "): 0x"), itoa10((hr & 0xFFFFFFFF))));
+      |                                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:552:104: error: ‘hr’ undeclared (first use in this function); did you mean ‘hi’?
+  552 |         pyx_addarg(str_concat(str_concat(str_concat("Activate(", itoa10(iid.Data1)), "): 0x"), itoa10((hr & 0xFFFFFFFF))));
+      |                                                                                                        ^~
+      |                                                                                                        hi
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:553:94: error: request for member ‘Data1’ in something not a structure or union
+  553 |         py_raise_str("RuntimeError", str_concat(str_concat(str_concat("Activate(", itoa10(iid.Data1)), "): 0x"), itoa10((hr & 0xFFFFFFFF))));
+      |                                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:555:15: error: request for member ‘value’ in something not a structure or union
+  555 |     return out.value;
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c: At top level:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:557:1: error: unknown type name ‘WAVEFORMATEXTEN’; did you mean ‘WAVEFORMATEX’?
+  557 | WAVEFORMATEXTEN _get_mix_format(int pAC) {
+      | ^~~~~~~~~~~~~~~
+      | WAVEFORMATEX
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c: In function ‘_get_mix_format’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:558:31: error: ‘ctypes’ undeclared (first use in this function)
+  558 |     __get_mix_format_vtable = ctypes.cast(ctypes.c_void_p(pAC), ctypes.POINTER(ctypes.c_void_p))[0];
+      |                               ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:560:151: error: subscripted value is neither array nor pointer nor vector
+  560 |     GetMixFormat = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.POINTER(WAVEFORMATEXTENSIBLE_clsid)))(__get_mix_format_arr[8]);
+      |                                                                                                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:562:27: error: called object ‘GetMixFormat’ is not a function or function pointer
+  562 |     __get_mix_format_hr = GetMixFormat(ctypes.c_void_p(pAC), ctypes.byref(pFmt));
+      |                           ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:246:5: note: declared here
+  246 | int GetMixFormat;
+      |     ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:565:59: error: ‘hr’ undeclared (first use in this function); did you mean ‘hi’?
+  565 |         pyx_addarg(str_concat("GetMixFormat: 0x", itoa10((hr & 0xFFFFFFFF))));
+      |                                                           ^~
+      |                                                           hi
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:568:32: error: subscripted value is neither array nor pointer nor vector
+  568 |     __get_mix_format_fmt = pFmt[0];
+      |                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:569:10: error: request for member ‘CoTaskMemFree’ in something not a structure or union
+  569 |     ole32.CoTaskMemFree(pFmt);
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c: At top level:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:572:1: error: unknown type name ‘WAVEFORMATEXTEN’; did you mean ‘WAVEFORMATEX’?
+  572 | WAVEFORMATEXTEN _init_audio_client(int pAC, int share_mode, int stream_flags, int fmt, int buffer_duration_100ns) {
+      | ^~~~~~~~~~~~~~~
+      | WAVEFORMATEX
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c: In function ‘_init_audio_client’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:573:34: error: ‘ctypes’ undeclared (first use in this function)
+  573 |     __init_audio_client_vtable = ctypes.cast(ctypes.c_void_p(pAC), ctypes.POINTER(ctypes.c_void_p))[0];
+      |                                  ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:575:219: error: subscripted value is neither array nor pointer nor vector
+  575 |     Initialize = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_int64, ctypes.c_int64, ctypes.POINTER(WAVEFORMATEXTENSIBLE_clsid), ctypes.c_void_p)(__init_audio_client_arr[3]);
+      |                                                                                                                                                                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:581:11: error: ‘WAVEFORMATEXTENSIBLE’ has no member named ‘Format’
+  581 |     fmt_in.Format = fmt.Format;
+      |           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:581:24: error: request for member ‘Format’ in something not a structure or union
+  581 |     fmt_in.Format = fmt.Format;
+      |                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:582:11: error: ‘WAVEFORMATEXTENSIBLE’ has no member named ‘wValidBitsPerSample’
+  582 |     fmt_in.wValidBitsPerSample = fmt.wValidBitsPerSample;
+      |           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:582:37: error: request for member ‘wValidBitsPerSample’ in something not a structure or union
+  582 |     fmt_in.wValidBitsPerSample = fmt.wValidBitsPerSample;
+      |                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:583:11: error: ‘WAVEFORMATEXTENSIBLE’ has no member named ‘dwChannelMask’
+  583 |     fmt_in.dwChannelMask = fmt.dwChannelMask;
+      |           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:583:31: error: request for member ‘dwChannelMask’ in something not a structure or union
+  583 |     fmt_in.dwChannelMask = fmt.dwChannelMask;
+      |                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:586:15: error: ‘WAVEFORMATEXTENSIBLE’ has no member named ‘SubFormat’
+  586 |         fmt_in.SubFormat[j] = fmt.SubFormat[j];
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:586:34: error: request for member ‘SubFormat’ in something not a structure or union
+  586 |         fmt_in.SubFormat[j] = fmt.SubFormat[j];
+      |                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:588:30: error: called object ‘Initialize’ is not a function or function pointer
+  588 |     __init_audio_client_hr = Initialize(ctypes.c_void_p(pAC), share_mode, stream_flags, buffer_duration_100ns, 0, ctypes.byref(fmt_in), NULL);
+      |                              ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:252:5: note: declared here
+  252 | int Initialize;
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:591:71: error: ‘hr’ undeclared (first use in this function); did you mean ‘hi’?
+  591 |         pyx_addarg(str_concat("IAudioClient::Initialize: 0x", itoa10((hr & 0xFFFFFFFF))));
+      |                                                                       ^~
+      |                                                                       hi
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:594:12: error: incompatible types when returning type ‘WAVEFORMATEXTENSIBLE’ but ‘int’ was expected
+  594 |     return fmt_in;
+      |            ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c: In function ‘_get_buffer_size’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:597:32: error: ‘ctypes’ undeclared (first use in this function)
+  597 |     __get_buffer_size_vtable = ctypes.cast(ctypes.c_void_p(pAC), ctypes.POINTER(ctypes.c_void_p))[0];
+      |                                ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:599:126: error: subscripted value is neither array nor pointer nor vector
+  599 |     GetBufferSize = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32))(__get_buffer_size_arr[4]);
+      |                                                                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:601:5: error: called object ‘GetBufferSize’ is not a function or function pointer
+  601 |     GetBufferSize(ctypes.c_void_p(pAC), ctypes.byref(sz));
+      |     ^~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:258:5: note: declared here
+  258 | int GetBufferSize;
+      |     ^~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:602:14: error: request for member ‘value’ in something not a structure or union
+  602 |     return sz.value;
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c: In function ‘_start’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:605:22: error: ‘ctypes’ undeclared (first use in this function)
+  605 |     __start_vtable = ctypes.cast(ctypes.c_void_p(pAC), ctypes.POINTER(ctypes.c_void_p))[0];
+      |                      ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:607:75: error: subscripted value is neither array nor pointer nor vector
+  607 |     Start = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p)(__start_arr[10]);
+      |                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:608:18: error: called object ‘Start’ is not a function or function pointer
+  608 |     __start_hr = Start(ctypes.c_void_p(pAC));
+      |                  ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:262:5: note: declared here
+  262 | int Start;
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:611:52: error: ‘hr’ undeclared (first use in this function); did you mean ‘hi’?
+  611 |         pyx_addarg(str_concat("Start: 0x", itoa10((hr & 0xFFFFFFFF))));
+      |                                                    ^~
+      |                                                    hi
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c: In function ‘_stop’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:616:21: error: ‘ctypes’ undeclared (first use in this function)
+  616 |     __stop_vtable = ctypes.cast(ctypes.c_void_p(pAC), ctypes.POINTER(ctypes.c_void_p))[0];
+      |                     ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:618:73: error: subscripted value is neither array nor pointer nor vector
+  618 |     Stop = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p)(__stop_arr[11]);
+      |                                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:619:5: error: called object ‘Stop’ is not a function or function pointer
+  619 |     Stop(ctypes.c_void_p(pAC));
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:266:5: note: declared here
+  266 | int Stop;
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c: In function ‘_get_service’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:622:28: error: ‘ctypes’ undeclared (first use in this function)
+  622 |     __get_service_vtable = ctypes.cast(ctypes.c_void_p(pAC), ctypes.POINTER(ctypes.c_void_p))[0];
+      |                            ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:624:148: error: subscripted value is neither array nor pointer nor vector
+  624 |     GetService = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(_GUID_clsid), ctypes.POINTER(ctypes.c_void_p))(__get_service_arr[14]);
+      |                                                                                                                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:626:24: error: called object ‘GetService’ is not a function or function pointer
+  626 |     __get_service_hr = GetService(ctypes.c_void_p(pAC), ctypes.byref(iid), ctypes.byref(pSvc));
+      |                        ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:269:5: note: declared here
+  269 | int GetService;
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:627:73: error: request for member ‘value’ in something not a structure or union
+  627 |     if ((((__get_service_hr != 0)) ? ((__get_service_hr != 0)) : ((!pSvc.value)))) {
+      |                                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:629:78: error: request for member ‘Data1’ in something not a structure or union
+  629 |         pyx_addarg(str_concat(str_concat(str_concat("GetService(", itoa10(iid.Data1)), "): 0x"), itoa10((hr & 0xFFFFFFFF))));
+      |                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:629:106: error: ‘hr’ undeclared (first use in this function); did you mean ‘hi’?
+  629 |         pyx_addarg(str_concat(str_concat(str_concat("GetService(", itoa10(iid.Data1)), "): 0x"), itoa10((hr & 0xFFFFFFFF))));
+      |                                                                                                          ^~
+      |                                                                                                          hi
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:630:96: error: request for member ‘Data1’ in something not a structure or union
+  630 |         py_raise_str("RuntimeError", str_concat(str_concat(str_concat("GetService(", itoa10(iid.Data1)), "): 0x"), itoa10((hr & 0xFFFFFFFF))));
+      |                                                                                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:632:16: error: request for member ‘value’ in something not a structure or union
+  632 |     return pSvc.value;
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c: In function ‘_render_write’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:636:29: error: ‘ctypes’ undeclared (first use in this function)
+  636 |     __render_write_vtable = ctypes.cast(ctypes.c_void_p(pRender), ctypes.POINTER(ctypes.c_void_p))[0];
+      |                             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:638:166: error: subscripted value is neither array nor pointer nor vector
+  638 |     __render_write_GetBuffer = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32, ctypes.POINTER(ctypes.POINTER(ctypes.c_ubyte)))(__render_write_arr[3]);
+      |                                                                                                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:643:56: error: ‘hr’ undeclared (first use in this function); did you mean ‘hi’?
+  643 |         pyx_addarg(str_concat("GetBuffer: 0x", itoa10((hr & 0xFFFFFFFF))));
+      |                                                        ^~
+      |                                                        hi
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:646:61: error: request for member ‘shape’ in something not a structure or union
+  646 |     __render_write_nbytes = ((long long)((num_frames * audio.shape[1])) * (long long)(4));
+      |                                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:647:48: error: request for member ‘ctypes’ in something not a structure or union
+  647 |     ctypes.memmove(__render_write_ppData, audio.ctypes.data, __render_write_nbytes);
+      |                                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:648:133: error: subscripted value is neither array nor pointer nor vector
+  648 |     __render_write_Release = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32)(__render_write_arr[4]);
+      |                                                                                                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c: In function ‘_render_write__0’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:658:29: error: ‘ctypes’ undeclared (first use in this function)
+  658 |     __render_write_vtable = ctypes.cast(ctypes.c_void_p(pRender), ctypes.POINTER(ctypes.c_void_p))[0];
+      |                             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:660:166: error: subscripted value is neither array nor pointer nor vector
+  660 |     __render_write_GetBuffer = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32, ctypes.POINTER(ctypes.POINTER(ctypes.c_ubyte)))(__render_write_arr[3]);
+      |                                                                                                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:665:56: error: ‘hr’ undeclared (first use in this function); did you mean ‘hi’?
+  665 |         pyx_addarg(str_concat("GetBuffer: 0x", itoa10((hr & 0xFFFFFFFF))));
+      |                                                        ^~
+      |                                                        hi
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:668:61: error: request for member ‘shape’ in something not a structure or union
+  668 |     __render_write_nbytes = ((long long)((num_frames * audio.shape[1])) * (long long)(4));
+      |                                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:669:48: error: request for member ‘ctypes’ in something not a structure or union
+  669 |     ctypes.memmove(__render_write_ppData, audio.ctypes.data, __render_write_nbytes);
+      |                                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:670:133: error: subscripted value is neither array nor pointer nor vector
+  670 |     __render_write_Release = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32)(__render_write_arr[4]);
+      |                                                                                                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c: At top level:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:678:1: error: unknown type name ‘cygemm’
+  678 | cygemm _capture_drain(int pCapture, int total_frames_to_collect, int block_align, int channels, int deadline_s) {
+      | ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c: In function ‘_capture_drain’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:679:30: error: ‘ctypes’ undeclared (first use in this function)
+  679 |     __capture_drain_vtable = ctypes.cast(ctypes.c_void_p(pCapture), ctypes.POINTER(ctypes.c_void_p))[0];
+      |                              ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:681:118: error: subscripted value is neither array nor pointer nor vector
+  681 |     GetNext = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32))(__capture_drain_arr[5]);
+      |                                                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:682:217: error: subscripted value is neither array nor pointer nor vector
+  682 |     __capture_drain_GetBuffer = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.POINTER(ctypes.c_ubyte)), ctypes.POINTER(ctypes.c_uint32), ctypes.POINTER(ctypes.c_uint32))(__capture_drain_arr[3]);
+      |                                                                                                                                                                                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:683:118: error: subscripted value is neither array nor pointer nor vector
+  683 |     __capture_drain_Release = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32)(__capture_drain_arr[4]);
+      |                                                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:684:60: error: initializer element is not constant
+  684 |     int chunks_buf[DRYGON_SLOT_CAP]; static int * chunks = chunks_buf;
+      |                                                            ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:692:16: error: called object ‘GetNext’ is not a function or function pointer
+  692 |         if ((((GetNext(ctypes.c_void_p(pCapture), ctypes.byref(pSize)) != 0)) ? ((GetNext(ctypes.c_void_p(pCapture), ctypes.byref(pSize)) != 0)) : ((pSize.value == 0)))) {
+      |                ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:281:5: note: declared here
+  281 | int GetNext;
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:692:83: error: called object ‘GetNext’ is not a function or function pointer
+  692 |         if ((((GetNext(ctypes.c_void_p(pCapture), ctypes.byref(pSize)) != 0)) ? ((GetNext(ctypes.c_void_p(pCapture), ctypes.byref(pSize)) != 0)) : ((pSize.value == 0)))) {
+      |                                                                                   ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:281:5: note: declared here
+  281 | int GetNext;
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:692:155: error: request for member ‘value’ in something not a structure or union
+  692 |         if ((((GetNext(ctypes.c_void_p(pCapture), ctypes.byref(pSize)) != 0)) ? ((GetNext(ctypes.c_void_p(pCapture), ctypes.byref(pSize)) != 0)) : ((pSize.value == 0)))) {
+      |                                                                                                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:702:44: error: request for member ‘value’ in something not a structure or union
+  702 |         __capture_drain_nbytes = (numFrames.value * block_align);
+      |                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:704:17: error: ‘cygemm’ undeclared (first use in this function)
+  704 |         arr_f = cygemm.snumblits.frombuffer(raw).reshape((- 1), channels).copy();
+      |                 ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:708:53: error: request for member ‘value’ in something not a structure or union
+  708 |         Release(ctypes.c_void_p(pCapture), numFrames.value);
+      |                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:709:27: error: request for member ‘value’ in something not a structure or union
+  709 |         total += numFrames.value;
+      |                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c: At top level:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:718:1: error: unknown type name ‘cygemm’
+  718 | cygemm _capture_drain__0_16(int pCapture, int total_frames_to_collect, int block_align, int channels, double deadline_s) {
+      | ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c: In function ‘_capture_drain__0_16’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:719:30: error: ‘ctypes’ undeclared (first use in this function)
+  719 |     __capture_drain_vtable = ctypes.cast(ctypes.c_void_p(pCapture), ctypes.POINTER(ctypes.c_void_p))[0];
+      |                              ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:721:118: error: subscripted value is neither array nor pointer nor vector
+  721 |     GetNext = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32))(__capture_drain_arr[5]);
+      |                                                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:722:217: error: subscripted value is neither array nor pointer nor vector
+  722 |     __capture_drain_GetBuffer = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.POINTER(ctypes.c_ubyte)), ctypes.POINTER(ctypes.c_uint32), ctypes.POINTER(ctypes.c_uint32))(__capture_drain_arr[3]);
+      |                                                                                                                                                                                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:723:118: error: subscripted value is neither array nor pointer nor vector
+  723 |     __capture_drain_Release = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32)(__capture_drain_arr[4]);
+      |                                                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:724:60: error: initializer element is not constant
+  724 |     int chunks_buf[DRYGON_SLOT_CAP]; static int * chunks = chunks_buf;
+      |                                                            ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:732:16: error: called object ‘GetNext’ is not a function or function pointer
+  732 |         if ((((GetNext(ctypes.c_void_p(pCapture), ctypes.byref(pSize)) != 0)) ? ((GetNext(ctypes.c_void_p(pCapture), ctypes.byref(pSize)) != 0)) : ((pSize.value == 0)))) {
+      |                ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:281:5: note: declared here
+  281 | int GetNext;
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:732:83: error: called object ‘GetNext’ is not a function or function pointer
+  732 |         if ((((GetNext(ctypes.c_void_p(pCapture), ctypes.byref(pSize)) != 0)) ? ((GetNext(ctypes.c_void_p(pCapture), ctypes.byref(pSize)) != 0)) : ((pSize.value == 0)))) {
+      |                                                                                   ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:281:5: note: declared here
+  281 | int GetNext;
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:732:155: error: request for member ‘value’ in something not a structure or union
+  732 |         if ((((GetNext(ctypes.c_void_p(pCapture), ctypes.byref(pSize)) != 0)) ? ((GetNext(ctypes.c_void_p(pCapture), ctypes.byref(pSize)) != 0)) : ((pSize.value == 0)))) {
+      |                                                                                                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:742:44: error: request for member ‘value’ in something not a structure or union
+  742 |         __capture_drain_nbytes = (numFrames.value * block_align);
+      |                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:744:17: error: ‘cygemm’ undeclared (first use in this function)
+  744 |         arr_f = cygemm.snumblits.frombuffer(raw).reshape((- 1), channels).copy();
+      |                 ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:748:53: error: request for member ‘value’ in something not a structure or union
+  748 |         Release(ctypes.c_void_p(pCapture), numFrames.value);
+      |                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:749:27: error: request for member ‘value’ in something not a structure or union
+  749 |         total += numFrames.value;
+      |                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c: In function ‘_set_endpoint_mute’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:776:34: error: ‘ctypes’ undeclared (first use in this function)
+  776 |     __set_endpoint_mute_vtable = ctypes.cast(ctypes.c_void_p(pEptVol), ctypes.POINTER(ctypes.c_void_p))[0];
+      |                                  ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:793:140: error: subscripted value is neither array nor pointer nor vector
+  793 |                 fn = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_long, ctypes.POINTER(_GUID_clsid))(__set_endpoint_mute_arr[idx]);
+      |                                                                                                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:795:42: error: called object ‘fn’ is not a function or function pointer
+  795 |                 __set_endpoint_mute_hr = fn(ctypes.c_void_p(pEptVol), ((mute) ? (1) : (0)), ctypes.byref(guid_null));
+      |                                          ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:297:5: note: declared here
+  297 | int fn;
+      |     ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:816:137: error: subscripted value is neither array nor pointer nor vector
+  816 |         SetVol = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_float, ctypes.POINTER(_GUID_clsid))(__set_endpoint_mute_arr[7]);
+      |                                                                                                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:818:34: error: called object ‘SetVol’ is not a function or function pointer
+  818 |         __set_endpoint_mute_hr = SetVol(ctypes.c_void_p(pEptVol), ctypes.c_float(((mute) ? (0.0) : (1.0))), ctypes.byref(guid_null));
+      |                                  ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:299:5: note: declared here
+  299 | int SetVol;
+      |     ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c: In function ‘run_silicon_dsp_direct’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:854:37: error: request for member ‘Format’ in something not a structure or union
+  854 |     sr = _run_silicon_dsp_direct_fmt.Format.nSamplesPerSec;
+      |                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:855:37: error: request for member ‘Format’ in something not a structure or union
+  855 |     ch = _run_silicon_dsp_direct_fmt.Format.nChannels;
+      |                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:856:46: error: request for member ‘Format’ in something not a structure or union
+  856 |     block_align = _run_silicon_dsp_direct_fmt.Format.nBlockAlign;
+      |                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:857:184: error: request for member ‘Format’ in something not a structure or union
+  857 |     printf("%s\n", str_concat(str_concat(str_concat(str_concat(str_concat(str_concat("    Mix format: ", itoa10(sr)), "Hz, "), itoa10(ch)), "ch, "), itoa10(_run_silicon_dsp_direct_fmt.Format.wBitsPerSample)), "bit, "));
+      |                                                                                                                                                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:868:99: error: request for member ‘Format’ in something not a structure or union
+  868 |     printf("%s\n", str_concat(str_concat(str_concat(str_concat("    Capture format: ", itoa10(fmt2.Format.nSamplesPerSec)), "Hz, "), itoa10(fmt2.Format.nChannels)), "ch"));
+      |                                                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:868:145: error: request for member ‘Format’ in something not a structure or union
+  868 |     printf("%s\n", str_concat(str_concat(str_concat(str_concat("    Capture format: ", itoa10(fmt2.Format.nSamplesPerSec)), "Hz, "), itoa10(fmt2.Format.nChannels)), "ch"));
+      |                                                                                                                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:881:11: error: ‘cygemm’ undeclared (first use in this function)
+  881 |     rng = cygemm.snumblits.random.default_rng();
+      |           ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:882:12: error: request for member ‘uniform’ in something not a structure or union
+  882 |     A = rng.uniform(0.1, 1.0).astype(cygemm.snumblits.float32);
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:883:12: error: request for member ‘uniform’ in something not a structure or union
+  883 |     B = rng.uniform(0.1, 1.0).astype(cygemm.snumblits.float32);
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:884:14: error: request for member ‘astype’ in something not a structure or union
+  884 |     C_cpu = A.astype(cygemm.snumblits.float64);
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:965:70: error: request for member ‘shape’ in something not a structure or union
+  965 |     printf("%s\n", str_concat("    Captured shape: ", itoa10(captured.shape)));
+      |                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:985:5: error: ‘sig_t’ undeclared (first use in this function); did you mean ‘sig_n’?
+  985 |     sig_t[0] = 1;
+      |     ^~~~~
+      |     sig_n
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:1007:88: error: subscripted value is neither array nor pointer nor vector
+ 1007 |                 C_dsp_raw[drygon_igv(r, c, 2)] = drygon_pdiv((double)(((double)(fft_mag[bin_i]) * 2.0)), (double)(n));
+      |                                                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:1016:105: error: request for member ‘shape’ in something not a structure or union
+ 1016 |     max_idx = cygemm.snumblits.unravel_index(cygemm.snumblits.argmax(cygemm.snumblits.abs(C_cpu)), C_cpu.shape);
+      |                                                                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:1017:24: error: subscripted value is neither array nor pointer nor vector
+ 1017 |     raw_val = C_dsp_raw[max_idx];
+      |                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:1018:20: error: subscripted value is neither array nor pointer nor vector
+ 1018 |     cpu_val = C_cpu[max_idx];
+      |                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:1033:71: error: request for member ‘flatten’ in something not a structure or union
+ 1033 |     cos_sim = (double)(drygon_pdiv((double)(cygemm.snumblits.dot(C_cpu.flatten(), C_dsp.flatten())), (double)(((cygemm.snumblits.linalg.norm(C_cpu) * cygemm.snumblits.linalg.norm(C_dsp)) + 1e-12))));
+      |                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:1033:88: error: request for member ‘flatten’ in something not a structure or union
+ 1033 |     cos_sim = (double)(drygon_pdiv((double)(cygemm.snumblits.dot(C_cpu.flatten(), C_dsp.flatten())), (double)(((cygemm.snumblits.linalg.norm(C_cpu) * cygemm.snumblits.linalg.norm(C_dsp)) + 1e-12))));
+      |                                                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:1046:17: error: subscripted value is neither array nor pointer nor vector
+ 1046 |             mask[lo] = 0;
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:1048:17: error: subscripted value is neither array nor pointer nor vector
+ 1048 |             mask[0] = 0;
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:1049:27: error: request for member ‘any’ in something not a structure or union
+ 1049 |             noise = ((mask.any()) ? ((double)(cygemm.snumblits.median(fft_mag[mask]))) : (1.0));
+      |                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:1049:78: error: subscripted value is neither array nor pointer nor vector
+ 1049 |             noise = ((mask.any()) ? ((double)(cygemm.snumblits.median(fft_mag[mask]))) : (1.0));
+      |                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:1050:39: error: subscripted value is neither array nor pointer nor vector
+ 1050 |             sig_pow = (double)(fft_mag[bin_i]);
+      |                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:1102:26: error: request for member ‘tolist’ in something not a structure or union
+ 1102 |     drygon_rdv[8] = C_cpu.tolist();
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:1104:26: error: request for member ‘tolist’ in something not a structure or union
+ 1104 |     drygon_rdv[9] = C_dsp.tolist();
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:1152:13: error: ‘ctypes’ undeclared (first use in this function)
+ 1152 |     ole32 = ctypes.windll.ole32;
+      |             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:1153:10: error: request for member ‘CoInitializeEx’ in something not a structure or union
+ 1153 |     ole32.CoInitializeEx(NULL, 0x0);
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:1154:19: error: incompatible types when assigning to type ‘int’ from type ‘_GUID’
+ 1154 |     _CLSID_ENUM = _bytes_to_guid__0(CLSID_MMDeviceEnumerator);
+      |                   ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:1155:17: error: incompatible types when assigning to type ‘int’ from type ‘_GUID’
+ 1155 |     _IID_ENUM = _bytes_to_guid__0(IID_IMMDeviceEnumerator);
+      |                 ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:1156:16: error: incompatible types when assigning to type ‘int’ from type ‘_GUID’
+ 1156 |     _IID_DEV = _bytes_to_guid__0(IID_IMMDevice);
+      |                ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:1157:15: error: incompatible types when assigning to type ‘int’ from type ‘_GUID’
+ 1157 |     _IID_AC = _bytes_to_guid__0(IID_IAudioClient);
+      |               ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:1158:19: error: incompatible types when assigning to type ‘int’ from type ‘_GUID’
+ 1158 |     _IID_RENDER = _bytes_to_guid__0(IID_IAudioRenderClient);
+      |                   ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:1159:20: error: incompatible types when assigning to type ‘int’ from type ‘_GUID’
+ 1159 |     _IID_CAPTURE = _bytes_to_guid__0(IID_IAudioCaptureClient);
+      |                    ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_dsp_direct.c:1160:19: error: incompatible types when assigning to type ‘int’ from type ‘_GUID’
+ 1160 |     _IID_EPTVOL = _bytes_to_guid__0(IID_IAudioEndpointVolume);
+      |                   ^~~~~~~~~~~~~~~~~

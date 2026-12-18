@@ -1,0 +1,9 @@
+        /* A runtime-keyed dict of lists keeps its rows in its own heap pool,
+         * so `.items()` on it must NOT be hoisted into the literal-key temp:
+         * the for-loop branch binds the key and a copy of its row instead. */
+        if (d_strcmp(node->type,"CALL")==0 && node->nchildren>=1 &&
+            cg_items_call(node->children[0]) && node->children[0]->children[0] &&
+            node->children[0]->children[0]->children[0] &&
+            d_strcmp(node->children[0]->children[0]->children[0]->type,"IDENTIFIER")==0 &&
+            cg_dlk_on(node->children[0]->children[0]->children[0]->value))
+            return 0;

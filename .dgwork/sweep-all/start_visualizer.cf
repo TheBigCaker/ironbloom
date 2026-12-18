@@ -1,0 +1,737 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c: In function ‘NamedTemporaryFile_write’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:500:20: error: request for member ‘write’ in something not a structure or union
+  500 |     return self->_f.write(s);
+      |                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c: In function ‘NamedTemporaryFile_read’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:503:20: error: request for member ‘read’ in something not a structure or union
+  503 |     return self->_f.read();
+      |                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c: In function ‘NamedTemporaryFile_close’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:506:13: error: request for member ‘close’ in something not a structure or union
+  506 |     self->_f.close();
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c: In function ‘Thread_start’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:565:13: error: called object is not a function or function pointer
+  565 |             _targets[drygon_lidx((self->_tid - 1), _targets_n)]();
+      |             ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:569:17: error: called object is not a function or function pointer
+  569 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:572:17: error: called object is not a function or function pointer
+  572 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0], self->args[1]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c: In function ‘initialize_simulation’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:865:19: error: too many arguments to function ‘TriHNSWGraph’
+  865 |     world_graph = TriHNSWGraph("hnswge_visual_world");
+      |                   ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:187:5: note: declared here
+  187 | int TriHNSWGraph(void) { return 0; }
+      |     ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:915:107: error: incompatible types when assigning to type ‘char *’ from type ‘double’
+  915 |             while (_ddj1 < props_n) { props_k[_ddj1] = material_specs_nk[_ddo1 + _ddj1]; props_v[_ddj1] = material_specs_back[_ddo1 + _ddj1]; _ddj1 = _ddj1 + 1; }
+      |                                                                                                           ^~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:922:21: error: request for member ‘generate_material_matrix’ in something not a structure or union
+  922 |             compiler.generate_material_matrix(name, props);
+      |                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:927:50: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  927 |     nodes_layout_v[0] = drygon_ilrepr(((char*[]){(- 10.0), 10.0, 12.0, "sky", "chrome"}), 5);
+      |                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:927:60: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  927 |     nodes_layout_v[0] = drygon_ilrepr(((char*[]){(- 10.0), 10.0, 12.0, "sky", "chrome"}), 5);
+      |                                                            ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:927:66: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  927 |     nodes_layout_v[0] = drygon_ilrepr(((char*[]){(- 10.0), 10.0, 12.0, "sky", "chrome"}), 5);
+      |                                                                  ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:930:50: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  930 |     nodes_layout_v[1] = drygon_ilrepr(((char*[]){10.0, 10.0, 12.0, "sky", "chrome"}), 5);
+      |                                                  ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:930:56: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  930 |     nodes_layout_v[1] = drygon_ilrepr(((char*[]){10.0, 10.0, 12.0, "sky", "chrome"}), 5);
+      |                                                        ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:930:62: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  930 |     nodes_layout_v[1] = drygon_ilrepr(((char*[]){10.0, 10.0, 12.0, "sky", "chrome"}), 5);
+      |                                                              ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:933:50: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  933 |     nodes_layout_v[2] = drygon_ilrepr(((char*[]){0.0, (- 12.0), 12.0, "sky", "chrome"}), 5);
+      |                                                  ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:933:55: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  933 |     nodes_layout_v[2] = drygon_ilrepr(((char*[]){0.0, (- 12.0), 12.0, "sky", "chrome"}), 5);
+      |                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:933:65: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  933 |     nodes_layout_v[2] = drygon_ilrepr(((char*[]){0.0, (- 12.0), 12.0, "sky", "chrome"}), 5);
+      |                                                                 ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:936:50: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  936 |     nodes_layout_v[3] = drygon_ilrepr(((char*[]){(- 12.0), 12.0, 0.0, "surface", "steel"}), 5);
+      |                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:936:60: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  936 |     nodes_layout_v[3] = drygon_ilrepr(((char*[]){(- 12.0), 12.0, 0.0, "surface", "steel"}), 5);
+      |                                                            ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:936:66: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  936 |     nodes_layout_v[3] = drygon_ilrepr(((char*[]){(- 12.0), 12.0, 0.0, "surface", "steel"}), 5);
+      |                                                                  ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:939:50: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  939 |     nodes_layout_v[4] = drygon_ilrepr(((char*[]){12.0, 12.0, 0.0, "surface", "steel"}), 5);
+      |                                                  ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:939:56: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  939 |     nodes_layout_v[4] = drygon_ilrepr(((char*[]){12.0, 12.0, 0.0, "surface", "steel"}), 5);
+      |                                                        ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:939:62: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  939 |     nodes_layout_v[4] = drygon_ilrepr(((char*[]){12.0, 12.0, 0.0, "surface", "steel"}), 5);
+      |                                                              ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:942:50: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  942 |     nodes_layout_v[5] = drygon_ilrepr(((char*[]){12.0, (- 12.0), 0.0, "surface", "steel"}), 5);
+      |                                                  ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:942:56: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  942 |     nodes_layout_v[5] = drygon_ilrepr(((char*[]){12.0, (- 12.0), 0.0, "surface", "steel"}), 5);
+      |                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:942:66: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  942 |     nodes_layout_v[5] = drygon_ilrepr(((char*[]){12.0, (- 12.0), 0.0, "surface", "steel"}), 5);
+      |                                                                  ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:945:50: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  945 |     nodes_layout_v[6] = drygon_ilrepr(((char*[]){(- 12.0), (- 12.0), 0.0, "surface", "steel"}), 5);
+      |                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:945:60: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  945 |     nodes_layout_v[6] = drygon_ilrepr(((char*[]){(- 12.0), (- 12.0), 0.0, "surface", "steel"}), 5);
+      |                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:945:70: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  945 |     nodes_layout_v[6] = drygon_ilrepr(((char*[]){(- 12.0), (- 12.0), 0.0, "surface", "steel"}), 5);
+      |                                                                      ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:948:50: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  948 |     nodes_layout_v[7] = drygon_ilrepr(((char*[]){(- 8.0), 8.0, (- 12.0), "dungeon", "wood"}), 5);
+      |                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:948:59: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  948 |     nodes_layout_v[7] = drygon_ilrepr(((char*[]){(- 8.0), 8.0, (- 12.0), "dungeon", "wood"}), 5);
+      |                                                           ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:948:64: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  948 |     nodes_layout_v[7] = drygon_ilrepr(((char*[]){(- 8.0), 8.0, (- 12.0), "dungeon", "wood"}), 5);
+      |                                                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:951:50: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  951 |     nodes_layout_v[8] = drygon_ilrepr(((char*[]){0.0, 8.0, (- 12.0), "dungeon", "wood"}), 5);
+      |                                                  ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:951:55: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  951 |     nodes_layout_v[8] = drygon_ilrepr(((char*[]){0.0, 8.0, (- 12.0), "dungeon", "wood"}), 5);
+      |                                                       ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:951:60: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  951 |     nodes_layout_v[8] = drygon_ilrepr(((char*[]){0.0, 8.0, (- 12.0), "dungeon", "wood"}), 5);
+      |                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:954:50: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  954 |     nodes_layout_v[9] = drygon_ilrepr(((char*[]){8.0, 8.0, (- 12.0), "dungeon", "wood"}), 5);
+      |                                                  ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:954:55: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  954 |     nodes_layout_v[9] = drygon_ilrepr(((char*[]){8.0, 8.0, (- 12.0), "dungeon", "wood"}), 5);
+      |                                                       ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:954:60: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  954 |     nodes_layout_v[9] = drygon_ilrepr(((char*[]){8.0, 8.0, (- 12.0), "dungeon", "wood"}), 5);
+      |                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:957:51: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  957 |     nodes_layout_v[10] = drygon_ilrepr(((char*[]){8.0, (- 8.0), (- 12.0), "dungeon", "wood"}), 5);
+      |                                                   ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:957:56: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  957 |     nodes_layout_v[10] = drygon_ilrepr(((char*[]){8.0, (- 8.0), (- 12.0), "dungeon", "wood"}), 5);
+      |                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:957:65: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  957 |     nodes_layout_v[10] = drygon_ilrepr(((char*[]){8.0, (- 8.0), (- 12.0), "dungeon", "wood"}), 5);
+      |                                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:960:51: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  960 |     nodes_layout_v[11] = drygon_ilrepr(((char*[]){(- 8.0), (- 8.0), (- 12.0), "dungeon", "wood"}), 5);
+      |                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:960:60: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  960 |     nodes_layout_v[11] = drygon_ilrepr(((char*[]){(- 8.0), (- 8.0), (- 12.0), "dungeon", "wood"}), 5);
+      |                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:960:69: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  960 |     nodes_layout_v[11] = drygon_ilrepr(((char*[]){(- 8.0), (- 8.0), (- 12.0), "dungeon", "wood"}), 5);
+      |                                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:963:51: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  963 |     nodes_layout_v[12] = drygon_ilrepr(((char*[]){0.0, (- 8.0), (- 12.0), "dungeon", "wood"}), 5);
+      |                                                   ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:963:56: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  963 |     nodes_layout_v[12] = drygon_ilrepr(((char*[]){0.0, (- 8.0), (- 12.0), "dungeon", "wood"}), 5);
+      |                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:963:65: error: incompatible types when initializing type ‘char *’ using type ‘double’
+  963 |     nodes_layout_v[12] = drygon_ilrepr(((char*[]){0.0, (- 8.0), (- 12.0), "dungeon", "wood"}), 5);
+      |                                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:998:54: error: request for member ‘add_node’ in something not a structure or union
+  998 |             _initialize_simulation_node = world_graph.add_node(name);
+      |                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:999:40: error: request for member ‘material_id’ in something not a structure or union
+  999 |             _initialize_simulation_node.material_id = mat;
+      |                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1000:19: error: ‘cygemm’ undeclared (first use in this function)
+ 1000 |             rng = cygemm.snumblits.random.default_rng();
+      |                   ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1000:19: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1002:122: error: request for member ‘uniform’ in something not a structure or union
+ 1002 |                         _initialize_simulation_res_vals[drygon_lidx(0, _initialize_simulation_res_vals_n)] = (double)(rng.uniform(0.1, 0.5));
+      |                                                                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1003:110: error: request for member ‘uniform’ in something not a structure or union
+ 1003 |             _initialize_simulation_res_vals[drygon_lidx(6, _initialize_simulation_res_vals_n)] = (double)(rng.uniform(0.1, 0.9));
+      |                                                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1004:40: error: request for member ‘update_resonance’ in something not a structure or union
+ 1004 |             _initialize_simulation_node.update_resonance(ResonanceVector12(_initialize_simulation_res_vals));
+      |                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1004:58: error: too many arguments to function ‘ResonanceVector12’
+ 1004 |             _initialize_simulation_node.update_resonance(ResonanceVector12(_initialize_simulation_res_vals));
+      |                                                          ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:188:5: note: declared here
+  188 | int ResonanceVector12(void) { return 0; }
+      |     ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1005:205: error: request for member ‘copy’ in something not a structure or union
+ 1005 |             _initialize_simulation_t_vals = (drygon_dhas_s(material_tension_k, material_tension_n, mat) ? drygon_dget_ss(material_tension_k, material_tension_v, material_tension_n, mat) : default_tension).copy();
+      |                                                                                                                                                                                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1006:193: error: request for member ‘copy’ in something not a structure or union
+ 1006 |             _initialize_simulation_g_vals = (drygon_dhas_s(material_gauge_k, material_gauge_n, mat) ? drygon_dget_ss(material_gauge_k, material_gauge_v, material_gauge_n, mat) : default_gauge).copy();
+      |                                                                                                                                                                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1034:16: error: request for member ‘link’ in something not a structure or union
+ 1034 |     world_graph.link("sky_0", "sky_1", "meta");
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1035:16: error: request for member ‘link’ in something not a structure or union
+ 1035 |     world_graph.link("sky_1", "sky_2", "meta");
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1036:16: error: request for member ‘link’ in something not a structure or union
+ 1036 |     world_graph.link("sky_2", "sky_0", "meta");
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1037:16: error: request for member ‘link’ in something not a structure or union
+ 1037 |     world_graph.link("surf_0", "surf_1", "local");
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1038:16: error: request for member ‘link’ in something not a structure or union
+ 1038 |     world_graph.link("surf_1", "surf_2", "local");
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1039:16: error: request for member ‘link’ in something not a structure or union
+ 1039 |     world_graph.link("surf_2", "surf_3", "local");
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1040:16: error: request for member ‘link’ in something not a structure or union
+ 1040 |     world_graph.link("surf_3", "surf_0", "local");
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1041:16: error: request for member ‘link’ in something not a structure or union
+ 1041 |     world_graph.link("dung_0", "dung_1", "local");
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1042:16: error: request for member ‘link’ in something not a structure or union
+ 1042 |     world_graph.link("dung_1", "dung_2", "local");
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1043:16: error: request for member ‘link’ in something not a structure or union
+ 1043 |     world_graph.link("dung_2", "dung_3", "local");
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1044:16: error: request for member ‘link’ in something not a structure or union
+ 1044 |     world_graph.link("dung_3", "dung_5", "local");
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1045:16: error: request for member ‘link’ in something not a structure or union
+ 1045 |     world_graph.link("dung_5", "dung_4", "local");
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1046:16: error: request for member ‘link’ in something not a structure or union
+ 1046 |     world_graph.link("dung_4", "dung_0", "local");
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1047:16: error: request for member ‘link’ in something not a structure or union
+ 1047 |     world_graph.link("surf_0", "sky_0", "meta");
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1048:16: error: request for member ‘link’ in something not a structure or union
+ 1048 |     world_graph.link("surf_1", "sky_1", "meta");
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1049:16: error: request for member ‘link’ in something not a structure or union
+ 1049 |     world_graph.link("surf_3", "sky_2", "meta");
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1050:16: error: request for member ‘link’ in something not a structure or union
+ 1050 |     world_graph.link("dung_0", "surf_0", "meta");
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1051:16: error: request for member ‘link’ in something not a structure or union
+ 1051 |     world_graph.link("dung_2", "surf_1", "meta");
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1052:16: error: request for member ‘link’ in something not a structure or union
+ 1052 |     world_graph.link("dung_3", "surf_2", "meta");
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1053:16: error: request for member ‘link’ in something not a structure or union
+ 1053 |     world_graph.link("dung_4", "surf_3", "meta");
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1054:23: error: too many arguments to function ‘ResonanceField’
+ 1054 |     resonance_field = ResonanceField("visual_physics_shard");
+      |                       ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:189:5: note: declared here
+  189 | int ResonanceField(void) { return 0; }
+      |     ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1055:23: error: request for member ‘nodes’ in something not a structure or union
+ 1055 |     _ex0 = world_graph.nodes.values();
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1056:20: error: request for member ‘sync_nodes’ in something not a structure or union
+ 1056 |     resonance_field.sync_nodes(_ex0);
+      |                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c: In function ‘serialize_graph’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1072:38: error: request for member ‘local_edges’ in something not a structure or union
+ 1072 |             local_edges = sorted(node.local_edges);
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1073:37: error: request for member ‘meta_edges’ in something not a structure or union
+ 1073 |             meta_edges = sorted(node.meta_edges);
+      |                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c: In function ‘render_native_studio_png’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1106:17: error: request for member ‘insert’ in something not a structure or union
+ 1106 |         sys_path.insert(0, HNSW_GE_ROOT);
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1148:81: error: invalid operands to binary % (have ‘int’ and ‘double’)
+ 1148 |                 phase = drygon_pfmt("%.3f", 1, drygon_dbits((drygon_time_wall() % 6.0)), 0, 0, 0, 0, 0);
+      |                                                              ~~~~~~~~~~~~~~~~~~ ^
+      |                                                              |
+      |                                                              int
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1155:49: error: too many arguments to function ‘read_ppm’
+ 1155 |                 long long* _tup3 = (long long*)(read_ppm(ppm));
+      |                                                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:194:5: note: declared here
+  194 | int read_ppm(void) { return 0; }
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1159:44: error: too many arguments to function ‘png_bytes’
+ 1159 |                                 int _ryv = png_bytes(w, h, rgb);
+      |                                            ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:193:5: note: declared here
+  193 | int png_bytes(void) { return 0; }
+      |     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c: In function ‘VisualizerHTTPHandler_do_GET’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1203:17: error: ‘VisualizerHTTPHandler’ has no member named ‘wfile’
+ 1203 |             self->wfile.write(dg_fdread(f));
+      |                 ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1213:22: error: too many arguments to function ‘ccp_render_ace_component’
+ 1213 |             markup = ccp_render_ace_component("VisualEditor");
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:195:5: note: declared here
+  195 | int ccp_render_ace_component(void) { return 0; }
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1216:17: error: ‘VisualizerHTTPHandler’ has no member named ‘wfile’
+ 1216 |             self->wfile.write(html_page);
+      |                 ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1223:21: error: ‘VisualizerHTTPHandler’ has no member named ‘wfile’
+ 1223 |                 self->wfile.write(STUDIO_PAGE.encode("utf-8"));
+      |                     ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1223:46: error: request for member ‘encode’ in something not a structure or union
+ 1223 |                 self->wfile.write(STUDIO_PAGE.encode("utf-8"));
+      |                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1227:27: error: incompatible types when assigning to type ‘double’ from type ‘char *’
+ 1227 |                     png = render_native_studio_png(1280, 720);
+      |                           ^~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1232:29: error: ‘VisualizerHTTPHandler’ has no member named ‘wfile’
+ 1232 |                         self->wfile.write("native studio not built: make -f src/native/Makefile");
+      |                             ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1239:29: error: ‘VisualizerHTTPHandler’ has no member named ‘wfile’
+ 1239 |                         self->wfile.write(png);
+      |                             ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1250:29: error: ‘VisualizerHTTPHandler’ has no member named ‘wfile’
+ 1250 |                         self->wfile.write(json.dumps(data).encode("utf-8"));
+      |                             ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1250:43: error: ‘json’ undeclared (first use in this function)
+ 1250 |                         self->wfile.write(json.dumps(data).encode("utf-8"));
+      |                                           ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1250:54: error: ‘data’ undeclared (first use in this function); did you mean ‘data_n’?
+ 1250 |                         self->wfile.write(json.dumps(data).encode("utf-8"));
+      |                                                      ^~~~
+      |                                                      data_n
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1253:39: error: request for member ‘startswith’ in something not a structure or union
+ 1253 |                         if (self->path.startswith("/api/search")) {
+      |                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1255:38: error: too many arguments to function ‘urlparse’
+ 1255 |                             parsed = urlparse(self->path);
+      |                                      ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:197:5: note: declared here
+  197 | int urlparse(void) { return 0; }
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1256:53: error: request for member ‘query’ in something not a structure or union
+ 1256 |                             params = parse_qs(parsed.query);
+      |                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1256:38: error: too many arguments to function ‘parse_qs’
+ 1256 |                             params = parse_qs(parsed.query);
+      |                                      ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:198:5: note: declared here
+  198 | int parse_qs(void) { return 0; }
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1258:43: error: request for member ‘get’ in something not a structure or union
+ 1258 |                             start = params.get("start", ((char*[]){"sky_0"}))[0];
+      |                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1260:44: error: request for member ‘get’ in something not a structure or union
+ 1260 |                             target = params.get("target", ((char*[]){"dung_3"}))[0];
+      |                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1270:80: error: request for member ‘nodes’ in something not a structure or union
+ 1270 |                                 _VisualizerHTTPHandler_do_GE_node = world_graph.nodes.get(current);
+      |                                                                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1274:79: error: request for member ‘local_edges’ in something not a structure or union
+ 1274 |                                 neighbors = (_VisualizerHTTPHandler_do_GE_node.local_edges + _VisualizerHTTPHandler_do_GE_node.meta_edges);
+      |                                                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1274:127: error: request for member ‘meta_edges’ in something not a structure or union
+ 1274 |                                 neighbors = (_VisualizerHTTPHandler_do_GE_node.local_edges + _VisualizerHTTPHandler_do_GE_node.meta_edges);
+      |                                                                                                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1280:45: error: ‘cygemm’ undeclared (first use in this function)
+ 1280 |                                 best_dist = cygemm.snumblits.inf;
+      |                                             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1284:52: error: ‘neighbors_n’ undeclared (first use in this function); did you mean ‘neighbors’?
+ 1284 |                                     while (_dyi4 < neighbors_n) {
+      |                                                    ^~~~~~~~~~~
+      |                                                    neighbors
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1285:57: error: subscripted value is neither array nor pointer nor vector
+ 1285 |                                         n_id = neighbors[_dyi4];
+      |                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1304:271: error: request for member ‘upper’ in something not a structure or union
+ 1304 |                                 log[log_n] = str_concat(str_concat(str_concat(str_concat("Traverse edge to ", itoa10(current)), " ("), drygon_dgeta_is(_VisualizerHTTPHandler_do_GE_meta_k, _VisualizerHTTPHandler_do_GE_meta_v, _VisualizerHTTPHandler_do_GE_meta_n, "layer").upper()), ")");
+      |                                                                                                                                                                                                                                                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1321:33: error: ‘VisualizerHTTPHandler’ has no member named ‘wfile’
+ 1321 |                             self->wfile.write(json.dumps(0).encode("utf-8"));
+      |                                 ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c: In function ‘VisualizerHTTPHandler_do_POST’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1334:26: error: ‘VisualizerHTTPHandler’ has no member named ‘headers’
+ 1334 |     content_length = self->headers["Content-Length"];
+      |                          ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1335:21: error: ‘VisualizerHTTPHandler’ has no member named ‘rfile’
+ 1335 |     post_data = self->rfile.read(content_length);
+      |                     ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1336:5: error: ‘req_json’ undeclared (first use in this function); did you mean ‘req_json_n’?
+ 1336 |     req_json = json.loads(post_data);
+      |     ^~~~~~~~
+      |     req_json_n
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1336:16: error: ‘json’ undeclared (first use in this function)
+ 1336 |     req_json = json.loads(post_data);
+      |                ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1343:56: error: request for member ‘nodes’ in something not a structure or union
+ 1343 |         _VisualizerHTTPHandler_do_PO_node = world_graph.nodes.get(node_id);
+      |                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1349:46: error: request for member ‘update_resonance’ in something not a structure or union
+ 1349 |             _VisualizerHTTPHandler_do_PO_node.update_resonance(ResonanceVector12(_VisualizerHTTPHandler_do_PO_res_vals));
+      |                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1349:64: error: too many arguments to function ‘ResonanceVector12’
+ 1349 |             _VisualizerHTTPHandler_do_PO_node.update_resonance(ResonanceVector12(_VisualizerHTTPHandler_do_PO_res_vals));
+      |                                                                ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:188:5: note: declared here
+  188 | int ResonanceVector12(void) { return 0; }
+      |     ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1350:28: error: request for member ‘sync_nodes’ in something not a structure or union
+ 1350 |             resonance_field.sync_nodes(world_graph.nodes.values());
+      |                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1350:51: error: request for member ‘nodes’ in something not a structure or union
+ 1350 |             resonance_field.sync_nodes(world_graph.nodes.values());
+      |                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1372:13: error: invalid storage class for function ‘StringIO___init__’
+ 1372 | static void StringIO___init__(StringIO* self, char* initial_value, char** newline, int newline_n) {
+      |             ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1377:12: error: invalid storage class for function ‘StringIO_write’
+ 1377 | static int StringIO_write(StringIO* self, char* s) {
+      |            ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1382:12: error: invalid storage class for function ‘StringIO_writelines’
+ 1382 | static int StringIO_writelines(StringIO* self, int lines) {
+      |            ^~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c: In function ‘StringIO_writelines’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1385:47: error: subscripted value is neither array nor pointer nor vector
+ 1385 |                     StringIO_write(self, lines[_StringIO_writelines_i]);
+      |                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c: In function ‘VisualizerHTTPHandler_do_POST’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1390:14: error: invalid storage class for function ‘StringIO_getvalue’
+ 1390 | static char* StringIO_getvalue(StringIO* self) {
+      |              ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1393:12: error: invalid storage class for function ‘StringIO_tell’
+ 1393 | static int StringIO_tell(StringIO* self) {
+      |            ^~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1396:12: error: invalid storage class for function ‘StringIO_seek’
+ 1396 | static int StringIO_seek(StringIO* self, int p, int whence) {
+      |            ^~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1413:14: error: invalid storage class for function ‘StringIO_read’
+ 1413 | static char* StringIO_read(StringIO* self, int size) {
+      |              ^~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1426:14: error: invalid storage class for function ‘StringIO_readline’
+ 1426 | static char* StringIO_readline(StringIO* self, int size) {
+      |              ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1438:15: error: invalid storage class for function ‘StringIO_readlines’
+ 1438 | static char** StringIO_readlines(StringIO* self) {
+      |               ^~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1450:12: error: invalid storage class for function ‘StringIO_flush’
+ 1450 | static int StringIO_flush(StringIO* self) {
+      |            ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1453:12: error: invalid storage class for function ‘StringIO_close’
+ 1453 | static int StringIO_close(StringIO* self) {
+      |            ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1457:12: error: invalid storage class for function ‘StringIO___enter__’
+ 1457 | static int StringIO___enter__(StringIO* self) {
+      |            ^~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1460:12: error: invalid storage class for function ‘StringIO___exit__’
+ 1460 | static int StringIO___exit__(StringIO* self, char* t, char* v, char* tb) {
+      |            ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1478:13: error: invalid storage class for function ‘File___init__’
+ 1478 | static void File___init__(File* self, char* path, char** mode, int mode_n, char* encoding) {
+      |             ^~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1495:12: error: invalid storage class for function ‘File_write’
+ 1495 | static int File_write(File* self, char* s) {
+      |            ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1500:12: error: invalid storage class for function ‘File_writelines’
+ 1500 | static int File_writelines(File* self, int lines) {
+      |            ^~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c: In function ‘File_writelines’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1503:43: error: subscripted value is neither array nor pointer nor vector
+ 1503 |                     File_write(self, lines[_File_writelines_i]);
+      |                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c: In function ‘VisualizerHTTPHandler_do_POST’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1508:12: error: invalid storage class for function ‘File_flush’
+ 1508 | static int File_flush(File* self) {
+      |            ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1514:14: error: invalid storage class for function ‘File_read’
+ 1514 | static char* File_read(File* self, int size) {
+      |              ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1527:14: error: invalid storage class for function ‘File_readline’
+ 1527 | static char* File_readline(File* self, int size) {
+      |              ^~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1539:15: error: invalid storage class for function ‘File_readlines’
+ 1539 | static char** File_readlines(File* self) {
+      |               ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1551:12: error: invalid storage class for function ‘File_close’
+ 1551 | static int File_close(File* self) {
+      |            ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1558:12: error: invalid storage class for function ‘File___enter__’
+ 1558 | static int File___enter__(File* self) {
+      |            ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1561:12: error: invalid storage class for function ‘File___exit__’
+ 1561 | static int File___exit__(File* self, char* t, char* v, char* tb) {
+      |            ^~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1568:13: error: too few arguments to function ‘StringIO___init__’
+ 1568 |             StringIO___init__(&captured_stdout, "", "\n");
+      |             ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1372:13: note: declared here
+ 1372 | static void StringIO___init__(StringIO* self, char* initial_value, char** newline, int newline_n) {
+      |             ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1570:15: error: lvalue required as left operand of assignment
+ 1570 |             1 = captured_stdout;
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1573:32: error: request for member ‘apply_superposition’ in something not a structure or union
+ 1573 |                 resonance_field.apply_superposition(compiler, world_graph.nodes.values());
+      |                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1573:74: error: request for member ‘nodes’ in something not a structure or union
+ 1573 |                 resonance_field.apply_superposition(compiler, world_graph.nodes.values());
+      |                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1578:19: error: lvalue required as left operand of assignment
+ 1578 |                 1 = old_stdout;
+      |                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1604:50: error: request for member ‘get_node_resonance’ in something not a structure or union
+ 1604 |                     current_res = resonance_field.get_node_resonance(name);
+      |                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1605:22: error: request for member ‘update_resonance’ in something not a structure or union
+ 1605 |                     n.update_resonance(ResonanceVector12(current_res));
+      |                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1605:40: error: too many arguments to function ‘ResonanceVector12’
+ 1605 |                     n.update_resonance(ResonanceVector12(current_res));
+      |                                        ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:188:5: note: declared here
+  188 | int ResonanceVector12(void) { return 0; }
+      |     ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1629:13: error: ‘self’ is a pointer; did you mean to use ‘->’?
+ 1629 |         self.send_response(200);
+      |             ^
+      |             ->
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1630:13: error: ‘self’ is a pointer; did you mean to use ‘->’?
+ 1630 |         self.send_header("Content-Type", "application/json");
+      |             ^
+      |             ->
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1631:13: error: ‘self’ is a pointer; did you mean to use ‘->’?
+ 1631 |         self.end_headers();
+      |             ^
+      |             ->
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1632:13: error: ‘VisualizerHTTPHandler’ has no member named ‘wfile’
+ 1632 |         self->wfile.write(drygon_json_dumps_is(response_data_k, response_data_v, response_data_n));
+      |             ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1640:60: error: request for member ‘nodes’ in something not a structure or union
+ 1640 |             _VisualizerHTTPHandler_do_PO_node = world_graph.nodes.get(node_id);
+      |                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1642:64: error: request for member ‘add_node’ in something not a structure or union
+ 1642 |                 _VisualizerHTTPHandler_do_PO_node = world_graph.add_node(node_id);
+      |                                                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1643:50: error: request for member ‘material_id’ in something not a structure or union
+ 1643 |                 _VisualizerHTTPHandler_do_PO_node.material_id = (drygon_dhas_s(req_json_k, req_json_n, "material_id") ? drygon_dget_is(req_json_k, req_json_v, req_json_n, "material_id") : "steel");
+      |                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1656:50: error: request for member ‘material_id’ in something not a structure or union
+ 1656 |                 _VisualizerHTTPHandler_do_PO_node.material_id = drygon_dgeta_is(req_json_k, req_json_v, req_json_n, "material_id");
+      |                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1670:50: error: request for member ‘local_edges’ in something not a structure or union
+ 1670 |                 _VisualizerHTTPHandler_do_PO_node.local_edges = set(drygon_dgeta_is(req_json_k, req_json_v, req_json_n, "local_edges"));
+      |                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1674:36: error: ‘local_edges_n’ undeclared (first use in this function); did you mean ‘local_edges’?
+ 1674 |                     while (_dyi7 < local_edges_n) {
+      |                                    ^~~~~~~~~~~~~
+      |                                    local_edges
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1675:69: error: request for member ‘local_edges’ in something not a structure or union
+ 1675 |                         neighbor = _VisualizerHTTPHandler_do_PO_node.local_edges[_dyi7];
+      |                                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1676:49: error: request for member ‘nodes’ in something not a structure or union
+ 1676 |                         neigh_node = world_graph.nodes.get(neighbor);
+      |                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1678:39: error: request for member ‘local_edges’ in something not a structure or union
+ 1678 |                             neigh_node.local_edges.add(node_id);
+      |                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1685:50: error: request for member ‘meta_edges’ in something not a structure or union
+ 1685 |                 _VisualizerHTTPHandler_do_PO_node.meta_edges = set(drygon_dgeta_is(req_json_k, req_json_v, req_json_n, "meta_edges"));
+      |                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1689:36: error: ‘meta_edges_n’ undeclared (first use in this function); did you mean ‘meta_edges’?
+ 1689 |                     while (_dyi8 < meta_edges_n) {
+      |                                    ^~~~~~~~~~~~
+      |                                    meta_edges
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1690:69: error: request for member ‘meta_edges’ in something not a structure or union
+ 1690 |                         neighbor = _VisualizerHTTPHandler_do_PO_node.meta_edges[_dyi8];
+      |                                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1691:49: error: request for member ‘nodes’ in something not a structure or union
+ 1691 |                         neigh_node = world_graph.nodes.get(neighbor);
+      |                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1693:39: error: request for member ‘meta_edges’ in something not a structure or union
+ 1693 |                             neigh_node.meta_edges.add(node_id);
+      |                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1700:59: error: request for member ‘material_id’ in something not a structure or union
+ 1700 |                 mat_id = _VisualizerHTTPHandler_do_PO_node.material_id;
+      |                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1709:29: error: request for member ‘generate_material_matrix’ in something not a structure or union
+ 1709 |                     compiler.generate_material_matrix(mat_id, props);
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1709:63: error: ‘props’ undeclared (first use in this function); did you mean ‘props_n’?
+ 1709 |                     compiler.generate_material_matrix(mat_id, props);
+      |                                                               ^~~~~
+      |                                                               props_n
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1712:28: error: request for member ‘sync_nodes’ in something not a structure or union
+ 1712 |             resonance_field.sync_nodes(world_graph.nodes.values());
+      |                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1712:51: error: request for member ‘nodes’ in something not a structure or union
+ 1712 |             resonance_field.sync_nodes(world_graph.nodes.values());
+      |                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1713:17: error: ‘self’ is a pointer; did you mean to use ‘->’?
+ 1713 |             self.send_response(200);
+      |                 ^
+      |                 ->
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1714:17: error: ‘self’ is a pointer; did you mean to use ‘->’?
+ 1714 |             self.end_headers();
+      |                 ^
+      |                 ->
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1715:17: error: ‘VisualizerHTTPHandler’ has no member named ‘wfile’
+ 1715 |             self->wfile.write("OK");
+      |                 ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1723:22: error: too many arguments to function ‘BlueprintGraph’
+ 1723 |                 bg = BlueprintGraph(graph_id);
+      |                      ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:199:5: note: declared here
+  199 | int BlueprintGraph(void) { return 0; }
+      |     ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1728:36: error: ‘nodes_data_n’ undeclared (first use in this function); did you mean ‘nodes_data’?
+ 1728 |                     while (_dyi9 < nodes_data_n) {
+      |                                    ^~~~~~~~~~~~
+      |                                    nodes_data
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1729:32: error: ‘nodes_data_k’ undeclared (first use in this function); did you mean ‘nodes_data’?
+ 1729 |                         n_id = nodes_data_k[_dyi9];
+      |                                ^~~~~~~~~~~~
+      |                                nodes_data
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1730:34: error: ‘nodes_data_v’ undeclared (first use in this function); did you mean ‘nodes_data’?
+ 1730 |                         n_info = nodes_data_v[_dyi9];
+      |                                  ^~~~~~~~~~~~
+      |                                  nodes_data
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1731:63: error: request for member ‘add_node’ in something not a structure or union
+ 1731 |                         _VisualizerHTTPHandler_do_PO_node = bg.add_node(n_id, n_info.get("type", "generic"), n_info.get("language", "ccp"));
+      |                                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1731:85: error: request for member ‘get’ in something not a structure or union
+ 1731 |                         _VisualizerHTTPHandler_do_PO_node = bg.add_node(n_id, n_info.get("type", "generic"), n_info.get("language", "ccp"));
+      |                                                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1731:116: error: request for member ‘get’ in something not a structure or union
+ 1731 |                         _VisualizerHTTPHandler_do_PO_node = bg.add_node(n_id, n_info.get("type", "generic"), n_info.get("language", "ccp"));
+      |                                                                                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1732:58: error: request for member ‘update_code’ in something not a structure or union
+ 1732 |                         _VisualizerHTTPHandler_do_PO_node.update_code(n_info.get("code", ""));
+      |                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1732:77: error: request for member ‘get’ in something not a structure or union
+ 1732 |                         _VisualizerHTTPHandler_do_PO_node.update_code(n_info.get("code", ""));
+      |                                                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1733:58: error: request for member ‘position’ in something not a structure or union
+ 1733 |                         _VisualizerHTTPHandler_do_PO_node.position = n_info.get("position", 0);
+      |                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1733:76: error: request for member ‘get’ in something not a structure or union
+ 1733 |                         _VisualizerHTTPHandler_do_PO_node.position = n_info.get("position", 0);
+      |                                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1740:37: error: ‘links_data_n’ undeclared (first use in this function); did you mean ‘links_data’?
+ 1740 |                     while (_dyi10 < links_data_n) {
+      |                                     ^~~~~~~~~~~~
+      |                                     links_data
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1741:42: error: subscripted value is neither array nor pointer nor vector
+ 1741 |                         link = links_data[_dyi10];
+      |                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1742:27: error: request for member ‘link_nodes’ in something not a structure or union
+ 1742 |                         bg.link_nodes(drygon_dgeta_is(link_k, link_v, link_n, "from_node"), drygon_dgeta_is(link_k, link_v, link_n, "from_pin"), drygon_dgeta_is(link_k, link_v, link_n, "to_node"), drygon_dgeta_is(link_k, link_v, link_n, "to_pin"));
+      |                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1746:35: error: request for member ‘compile_graph’ in something not a structure or union
+ 1746 |                 compiled_code = bg.compile_graph();
+      |                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1749:21: error: unknown type name ‘File’
+ 1749 |                     File f;
+      |                     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1750:22: error: request for member ‘__dn’ in something not a structure or union
+ 1750 |                     f.__dn = 0;
+      |                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1791:21: error: ‘self’ is a pointer; did you mean to use ‘->’?
+ 1791 |                 self.send_response(200);
+      |                     ^
+      |                     ->
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1792:21: error: ‘self’ is a pointer; did you mean to use ‘->’?
+ 1792 |                 self.send_header("Content-Type", "application/json");
+      |                     ^
+      |                     ->
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1793:21: error: ‘self’ is a pointer; did you mean to use ‘->’?
+ 1793 |                 self.end_headers();
+      |                     ^
+      |                     ->
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1794:21: error: ‘VisualizerHTTPHandler’ has no member named ‘wfile’
+ 1794 |                 self->wfile.write(json.dumps(0).encode("utf-8"));
+      |                     ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1797:21: error: ‘self’ is a pointer; did you mean to use ‘->’?
+ 1797 |                 self.send_response(404);
+      |                     ^
+      |                     ->
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1798:21: error: ‘self’ is a pointer; did you mean to use ‘->’?
+ 1798 |                 self.end_headers();
+      |                     ^
+      |                     ->
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c: In function ‘main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1818:21: error: too many arguments to function ‘HTTPServer’
+ 1818 |             httpd = HTTPServer(server_address, VisualizerHTTPHandler_clsid);
+      |                     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:184:5: note: declared here
+  184 | int HTTPServer(void) { return 0; }
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c: In function ‘active_count’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1862:13: error: label ‘_pyxL5’ used but not defined
+ 1862 |             if (pyx_pendq()) goto _pyxL5;
+      |             ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c: In function ‘get_ident’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1867:13: error: label ‘_pyxL5’ used but not defined
+ 1867 |             if (pyx_pendq()) goto _pyxL5;
+      |             ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c: In function ‘main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1875:46: error: request for member ‘serve_forever’ in something not a structure or union
+ 1875 |         Thread___init__(&server_thread, httpd.serve_forever, 1, 0, "Thread", 0);
+      |                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1893:31: error: request for member ‘nodes’ in something not a structure or union
+ 1893 |             _ex1 = world_graph.nodes.values();
+      |                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1894:28: error: request for member ‘apply_superposition’ in something not a structure or union
+ 1894 |             resonance_field.apply_superposition(compiler, _ex1);
+      |                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1903:16: error: missing terminating " character
+ 1903 |         printf("
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1904:1: error: expected expression before ‘[’ token
+ 1904 | [SERVER] Stopping visualizer local server...\n");
+      | ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1904:2: error: ‘SERVER’ undeclared (first use in this function)
+ 1904 | [SERVER] Stopping visualizer local server...\n");
+      |  ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1904:45: error: stray ‘\’ in program
+ 1904 | [SERVER] Stopping visualizer local server...\n");
+      |                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1904:47: error: missing terminating " character
+ 1904 | [SERVER] Stopping visualizer local server...\n");
+      |                                               ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1904:47: error: expected ‘;’ before ‘}’ token
+ 1904 | [SERVER] Stopping visualizer local server...\n");
+      |                                               ^
+      |                                               ;
+ 1905 |     }
+      |     ~                                          
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1914:9: error: ‘traceback’ undeclared (first use in this function)
+ 1914 |         traceback.print_exc();
+      |         ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1960:13: error: request for member ‘append’ in something not a structure or union
+ 1960 |     sys_path.append(HNSW_GE_ROOT);
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1961:13: error: request for member ‘insert’ in something not a structure or union
+ 1961 |     sys_path.insert(1, drygon_path_join(HNSW_GE_ROOT, "temp_run"));
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/start_visualizer.c:1962:13: error: request for member ‘insert’ in something not a structure or union
+ 1962 |     sys_path.insert(0, drygon_path_join(drygon_path_parent(HNSW_GE_ROOT), "CCP-C-Cython-Python"));
+      |             ^

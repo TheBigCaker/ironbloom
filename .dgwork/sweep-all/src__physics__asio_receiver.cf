@@ -1,0 +1,35 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__asio_receiver.c: In function ‘AsioBufferReceiver_pull_from_memory’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__asio_receiver.c:313:43: error: too many arguments to function ‘array’
+  313 |     _AsioBufferReceiver_pull_fro_result = array("f");
+      |                                           ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__asio_receiver.c:181:5: note: declared here
+  181 | int array(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__asio_receiver.c:318:44: error: request for member ‘extend’ in something not a structure or union
+  318 |         _AsioBufferReceiver_pull_fro_result.extend(_AsioBufferReceiver_pull_fro_node_data);
+      |                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__asio_receiver.c: In function ‘AsioBufferReceiver_pull_from_file’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__asio_receiver.c:347:47: error: too many arguments to function ‘array’
+  347 |         _AsioBufferReceiver_pull_fro_result = array("f");
+      |                                               ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__asio_receiver.c:181:5: note: declared here
+  181 | int array(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__asio_receiver.c:353:48: error: request for member ‘extend’ in something not a structure or union
+  353 |             _AsioBufferReceiver_pull_fro_result.extend(_AsioBufferReceiver_pull_fro_node_data);
+      |                                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__asio_receiver.c: In function ‘AsioBufferReceiver_pull_processed_field’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__asio_receiver.c:372:45: error: void value not ignored as it ought to be
+  372 |         _AsioBufferReceiver_pull_pro_result = AsioBufferReceiver_pull_from_file(self, n_nodes);
+      |                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__asio_receiver.c:377:12: error: too many arguments to function ‘array’
+  377 |     return array("f", ((int)drygon_alloc(256)));
+      |            ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__asio_receiver.c:181:5: note: declared here
+  181 | int array(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__asio_receiver.c: At top level:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__asio_receiver.c:379:1: error: unknown type name ‘AsioBufferRecei’; did you mean ‘AsioBufferReceiver’?
+  379 | AsioBufferRecei create_receiver(int capacity, int loopback_file) {
+      | ^~~~~~~~~~~~~~~
+      | AsioBufferReceiver

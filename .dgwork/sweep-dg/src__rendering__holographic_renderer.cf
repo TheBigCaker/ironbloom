@@ -1,0 +1,17 @@
+drygon: link error: undefined symbol 'val' (kind=3 widx=1478154)
+drygon: link error: undefined symbol 'val' (kind=3 widx=1478207)
+drygon: link error: undefined symbol 'silu' (kind=1 widx=1478529)
+drygon: link error: undefined symbol 'silu' (kind=1 widx=1478705)
+drygon: link error: undefined symbol '_HolographicRenderer_render__res_n' (kind=3 widx=1479686)
+drygon: link error: undefined symbol 'node_map_n' (kind=3 widx=1486426)
+drygon: link error: undefined symbol 'neighbors_n' (kind=3 widx=1490918)
+drygon: link error: 7 unresolved symbol(s) detected
+drygon: link error: undefined symbol 'val' (kind=3 widx=1478154)
+drygon: link error: undefined symbol 'val' (kind=3 widx=1478207)
+drygon: link error: undefined symbol 'silu' (kind=1 widx=1478529)
+drygon: link error: undefined symbol 'silu' (kind=1 widx=1478705)
+drygon: link error: undefined symbol '_HolographicRenderer_render__res_n' (kind=3 widx=1479686)
+drygon: link error: undefined symbol 'node_map_n' (kind=3 widx=1486426)
+drygon: link error: undefined symbol 'neighbors_n' (kind=3 widx=1490918)
+drygon: link error: unresolved symbol(s) detected. Refusing to emit ELF executable.
+drygon: compile failed: unresolved symbols

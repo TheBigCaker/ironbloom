@@ -1,0 +1,281 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c: In function ‘_vf’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:393:10: error: ‘ctypes’ undeclared (first use in this function); did you mean ‘argtypes’?
+  393 |     fn = ctypes.cast(ctypes.cast(ptr, ctypes.POINTER(ctypes.c_void_p))[0], ctypes.POINTER(ctypes.c_void_p))[idx];
+      |          ^~~~~~
+      |          argtypes
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:393:10: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:394:57: error: expected expression before ‘)’ token
+  394 |     return ctypes.WINFUNCTYPE(restype, ctypes.c_void_p, )(fn);
+      |                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c: In function ‘_fft_amps’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:406:9: error: ‘cygemm’ undeclared (first use in this function)
+  406 |     w = cygemm.snumblits.hanning(__fft_amps_n);
+      |         ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c: In function ‘_peak’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:425:29: error: ‘cygemm’ undeclared (first use in this function)
+  425 |     drygon_rl[0] = (double)(cygemm.snumblits.max(drygon_substr(amps, lo, (hi + 1))));
+      |                             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c: In function ‘_peak__0’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:438:29: error: ‘cygemm’ undeclared (first use in this function)
+  438 |     drygon_rl[0] = (double)(cygemm.snumblits.max(drygon_substr(amps, lo, (hi + 1))));
+      |                             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c: In function ‘SiliconDSPSession___init__’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:484:20: error: ‘ctypes’ undeclared (first use in this function)
+  484 |     self->_ole32 = ctypes.windll.ole32;
+      |                    ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:485:17: error: request for member ‘CoInitializeEx’ in something not a structure or union
+  485 |     self->_ole32.CoInitializeEx(NULL, 0x0);
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c: In function ‘SiliconDSPSession_open’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:502:13: error: ‘ctypes’ undeclared (first use in this function)
+  502 |     pEnum = ctypes.c_void_p();
+      |             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:503:14: error: request for member ‘CoCreateInstance’ in something not a structure or union
+  503 |     _hr(ole32.CoCreateInstance(CLSID_MMDevEnum, NULL, CLSCTX_ALL, IID_MMDevEnum, ctypes.byref(pEnum)), "CoCreateInstance");
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:506:9: error: called object ‘GetDef’ is not a function or function pointer
+  506 |     _hr(GetDef(pEnum, 0, 0, ctypes.byref(self->_pDev)), "GetDefaultAudioEndpoint");
+      |         ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:206:5: note: declared here
+  206 | int GetDef;
+      |     ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:509:9: error: called object ‘Act’ is not a function or function pointer
+  509 |     _hr(Act(self->_pDev, IID_IAudioClient, CLSCTX_ALL, NULL, ctypes.byref(self->_pACR)), "Activate(render)");
+      |         ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:207:5: note: declared here
+  207 | int Act;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:511:9: error: called object ‘Act’ is not a function or function pointer
+  511 |     _hr(Act(self->_pDev, IID_IAudioClient, CLSCTX_ALL, NULL, ctypes.byref(self->_pACC)), "Activate(capture)");
+      |         ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:207:5: note: declared here
+  207 | int Act;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:514:27: error: request for member ‘value’ in something not a structure or union
+  514 |     self->_pFmt_val = pFmt.value;
+      |                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:515:75: error: request for member ‘value’ in something not a structure or union
+  515 |     wfx = ((long long)(ctypes.c_byte) * (long long)(18)).from_address(pFmt.value);
+      |                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:527:56: error: invalid suffix "_000_000" on integer constant
+  527 |     _hr(Init(self->_pACR, AUDCLNT_SHAREMODE_SHARED, 0, 10_000_000, 0, pFmt, NULL), "Init(render)");
+      |                                                        ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:527:9: error: called object ‘Init’ is not a function or function pointer
+  527 |     _hr(Init(self->_pACR, AUDCLNT_SHAREMODE_SHARED, 0, 10_000_000, 0, pFmt, NULL), "Init(render)");
+      |         ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:215:5: note: declared here
+  215 | int Init;
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:530:29: error: request for member ‘value’ in something not a structure or union
+  530 |     self->buf_frames = bufsz.value;
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:533:9: error: called object ‘GetSvc’ is not a function or function pointer
+  533 |     _hr(GetSvc(self->_pACR, IID_IRenderCl, ctypes.byref(self->_pRC)), "GetService(render)");
+      |         ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:217:5: note: declared here
+  217 | int GetSvc;
+      |     ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:535:84: error: invalid suffix "_000_000" on integer constant
+  535 |     _hr(InitC(self->_pACC, AUDCLNT_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_LOOPBACK, 10_000_000, 0, pFmt, NULL), "Init(capture)");
+      |                                                                                    ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:535:9: error: called object ‘InitC’ is not a function or function pointer
+  535 |     _hr(InitC(self->_pACC, AUDCLNT_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_LOOPBACK, 10_000_000, 0, pFmt, NULL), "Init(capture)");
+      |         ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:218:5: note: declared here
+  218 | int InitC;
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:536:17: error: request for member ‘CoTaskMemFree’ in something not a structure or union
+  536 |     self->_ole32.CoTaskMemFree(ctypes.c_void_p(pFmt.value));
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:536:52: error: request for member ‘value’ in something not a structure or union
+  536 |     self->_ole32.CoTaskMemFree(ctypes.c_void_p(pFmt.value));
+      |                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:539:9: error: called object ‘GetSvcC’ is not a function or function pointer
+  539 |     _hr(GetSvcC(self->_pACC, IID_ICaptureCl, ctypes.byref(self->_pCC)), "GetService(capture)");
+      |         ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:219:5: note: declared here
+  219 | int GetSvcC;
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c: In function ‘SiliconDSPSession_close’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:555:33: error: ‘ctypes’ undeclared (first use in this function)
+  555 |                     _vf(ac, 11, ctypes.c_long, (int[]){0}, 0)(ac);
+      |                                 ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:557:21: error: ‘except’ undeclared (first use in this function)
+  557 |                     except;
+      |                     ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:575:9: error: unknown type name ‘cygemm’
+  575 |         cygemm _write_and_capture(int self, int audio) {
+      |         ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:575:56: error: expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘{’ token
+  575 |         cygemm _write_and_capture(int self, int audio) {
+      |                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:659:9: error: unknown type name ‘cygemm’
+  659 |         cygemm _build_audio(int self, int freqs, int amps, int duration) {
+      |         ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:659:74: error: expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘{’ token
+  659 |         cygemm _build_audio(int self, int freqs, int amps, int duration) {
+      |                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c: In function ‘autotune’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:707:39: error: invalid type argument of ‘->’ (have ‘int’)
+  707 |             skip_samples = (int)((self->sr * 0.05));
+      |                                       ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:709:23: error: ‘cygemm’ undeclared (first use in this function)
+  709 |             max_amp = cygemm.snumblits.max(cygemm.snumblits.abs(search_raw));
+      |                       ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:719:289: error: invalid type argument of ‘->’ (have ‘int’)
+  719 |             printf("%s\n", str_concat(str_concat(str_concat(str_concat(str_concat(str_concat(str_concat("[DEBUG Autotune ", itoa10(rep)), "] Signal onset detected at sample "), itoa10(start_idx)), " (approx "), drygon_ftoa_prec(drygon_dbits((drygon_pdiv((double)(start_idx), (double)(self->sr)) * 1000)), 1)), "ms), len(raw)="), itoa10(drygon_bytes_len(raw))));
+      |                                                                                                                                                                                                                                                                                                 ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:720:35: error: invalid type argument of ‘->’ (have ‘int’)
+  720 |             n_frames = (int)((self->sr * SiliconDSPSession_CALIB_DUR));
+      |                                   ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:723:45: error: invalid type argument of ‘->’ (have ‘int’)
+  723 |             int* _tup8 = _fft_amps(sig, self->sr);
+      |                                             ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:723:36: error: incompatible type for argument 1 of ‘_fft_amps’
+  723 |             int* _tup8 = _fft_amps(sig, self->sr);
+      |                                    ^~~
+      |                                    |
+      |                                    char *
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:403:23: note: expected ‘double’ but argument is of type ‘char *’
+  403 | int* _fft_amps(double sig, double sr) {
+      |                ~~~~~~~^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:731:80: error: invalid type argument of ‘->’ (have ‘int’)
+  731 |                     int* _tup9 = _peak__0(mag, _SiliconDSPSession_close_n, self->sr, f, 3);
+      |                                                                                ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:741:21: error: invalid type argument of ‘->’ (have ‘int’)
+  741 |                 self->eq_curve_n = 0;
+      |                     ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:753:21: error: invalid type argument of ‘->’ (have ‘int’)
+  753 |                 self->eq_curve_n = drygon_dset_is(self->eq_curve_k, self->eq_curve_v, self->eq_curve_n, f, g_mean);
+      |                     ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:753:55: error: invalid type argument of ‘->’ (have ‘int’)
+  753 |                 self->eq_curve_n = drygon_dset_is(self->eq_curve_k, self->eq_curve_v, self->eq_curve_n, f, g_mean);
+      |                                                       ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:753:73: error: invalid type argument of ‘->’ (have ‘int’)
+  753 |                 self->eq_curve_n = drygon_dset_is(self->eq_curve_k, self->eq_curve_v, self->eq_curve_n, f, g_mean);
+      |                                                                         ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:753:91: error: invalid type argument of ‘->’ (have ‘int’)
+  753 |                 self->eq_curve_n = drygon_dset_is(self->eq_curve_k, self->eq_curve_v, self->eq_curve_n, f, g_mean);
+      |                                                                                           ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:770:13: error: invalid type argument of ‘->’ (have ‘int’)
+  770 |         self->_tuned = 1;
+      |             ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c: In function ‘SiliconDSPSession_close’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:772:9: error: unknown type name ‘cygemm’
+  772 |         cygemm matmul(int self, int A, int B, int n_repeats) {
+      |         ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:772:62: error: expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘{’ token
+  772 |         cygemm matmul(int self, int A, int B, int n_repeats) {
+      |                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:817:26: error: ‘cygemm’ undeclared (first use in this function)
+  817 |     max_val = (((double)(cygemm.snumblits.max(cygemm.snumblits.abs(C_cpu)))) ? ((double)((double)(cygemm.snumblits.max(cygemm.snumblits.abs(C_cpu))))) : ((double)(1.0)));
+      |                          ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:827:73: error: ‘n_repeats’ undeclared (first use in this function)
+  827 |     str_concat(str_concat(str_concat(str_concat("(inline-cal, ", itoa10(n_repeats)), " pass"), (((n_repeats > 1)) ? ("es") : (""))), ")...");
+      |                                                                         ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:840:28: error: ‘in_n’ undeclared (first use in this function)
+  840 |             while (_dyi8 < in_n) {
+      |                            ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:841:17: error: ‘TUPLE’ undeclared (first use in this function)
+  841 |                 TUPLE = 0[_dyi8];
+      |                 ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:841:26: error: subscripted value is neither array nor pointer nor vector
+  841 |                 TUPLE = 0[_dyi8];
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:842:51: error: array subscript is not an integer
+  842 |                 f = _SiliconDSPSession_close_freqs[(i) < 0 ? _SiliconDSPSession_close_freqs_n + (i) : (i)];
+      |                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:847:27: error: expected expression before ‘]’ token
+  847 |                     audio[] = 0;
+      |                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:875:33: error: incompatible type for argument 1 of ‘_fft_amps’
+  875 |         int* _tup14 = _fft_amps(sig_c, sr);
+      |                                 ^~~~~
+      |                                 |
+      |                                 char *
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:403:23: note: expected ‘double’ but argument is of type ‘char *’
+  403 | int* _fft_amps(double sig, double sr) {
+      |                ~~~~~~~^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:878:33: error: incompatible type for argument 1 of ‘_fft_amps’
+  878 |         int* _tup15 = _fft_amps(sig_d, sr);
+      |                                 ^~~~~
+      |                                 |
+      |                                 char *
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:403:23: note: expected ‘double’ but argument is of type ‘char *’
+  403 | int* _fft_amps(double sig, double sr) {
+      |                ~~~~~~~^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:888:26: error: subscripted value is neither array nor pointer nor vector
+  888 |                 TUPLE = 0[_dyi9];
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:889:51: error: array subscript is not an integer
+  889 |                 f = _SiliconDSPSession_close_freqs[(i) < 0 ? _SiliconDSPSession_close_freqs_n + (i) : (i)];
+      |                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:907:29: error: incompatible type for argument 1 of ‘_fft_amps’
+  907 |     int* _tup18 = _fft_amps(sig_d, sr);
+      |                             ^~~~~
+      |                             |
+      |                             char *
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:403:23: note: expected ‘double’ but argument is of type ‘char *’
+  403 | int* _fft_amps(double sig, double sr) {
+      |                ~~~~~~~^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:917:22: error: subscripted value is neither array nor pointer nor vector
+  917 |             TUPLE = 0[_dyi10];
+      |                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:918:47: error: array subscript is not an integer
+  918 |             f = _SiliconDSPSession_close_freqs[(i) < 0 ? _SiliconDSPSession_close_freqs_n + (i) : (i)];
+      |                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:926:72: error: ‘bool’ undeclared (first use in this function)
+  926 |             mask = cygemm.snumblits.ones(drygon_bytes_len(mag_d_last), bool);
+      |                                                                        ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:1:1: note: ‘bool’ is defined in header ‘<stdbool.h>’; did you forget to ‘#include <stdbool.h>’?
+  +++ |+#include <stdbool.h>
+    1 | /* drygemm primitives — already in drygon monolith, no external include */
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:927:17: error: subscripted value is neither array nor pointer nor vector
+  927 |             mask[((1 > (bi - 20)) ? 1 : (bi - 20))] = 0;
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:929:17: error: subscripted value is neither array nor pointer nor vector
+  929 |             mask[0] = 0;
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:930:64: error: subscripted value is neither array nor pointer nor vector
+  930 |             noise = (double)(cygemm.snumblits.median(mag_d_last[mask]));
+      |                                                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:943:71: error: request for member ‘flatten’ in something not a structure or union
+  943 |     cos_sim = (double)(drygon_pdiv((double)(cygemm.snumblits.dot(C_cpu.flatten(), C_dsp.flatten())), (double)(((cygemm.snumblits.linalg.norm(C_cpu) * cygemm.snumblits.linalg.norm(C_dsp)) + 1e-12))));
+      |                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:943:88: error: request for member ‘flatten’ in something not a structure or union
+  943 |     cos_sim = (double)(drygon_pdiv((double)(cygemm.snumblits.dot(C_cpu.flatten(), C_dsp.flatten())), (double)(((cygemm.snumblits.linalg.norm(C_cpu) * cygemm.snumblits.linalg.norm(C_dsp)) + 1e-12))));
+      |                                                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:1001:15: error: ‘cygemm’ undeclared (first use in this function)
+ 1001 |         rng = cygemm.snumblits.random.default_rng();
+      |               ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:1004:16: error: request for member ‘uniform’ in something not a structure or union
+ 1004 |         A = rng.uniform(0.1, 1.0, ((int[]){3, 3})).astype(cygemm.snumblits.float32);
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:1007:16: error: request for member ‘uniform’ in something not a structure or union
+ 1007 |         B = rng.uniform(0.1, 1.0, ((int[]){3, 3})).astype(cygemm.snumblits.float32);
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:1011:55: error: request for member ‘tolist’ in something not a structure or union
+ 1011 |         printf("%s\n", str_concat("\n  A = ", itoa10(A.tolist())));
+      |                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:1012:53: error: request for member ‘tolist’ in something not a structure or union
+ 1012 |         printf("%s\n", str_concat("  B = ", itoa10(B.tolist())));
+      |                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:1013:65: error: request for member ‘astype’ in something not a structure or union
+ 1013 |         printf("%s\n", str_concat("  C_cpu = A @ B = ", itoa10(A.astype(cygemm.snumblits.float64))));
+      |                                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:1015:18: error: request for member ‘astype’ in something not a structure or union
+ 1015 |         C_cpu = A.astype(cygemm.snumblits.float64);
+      |                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:1020:21: error: redefinition of ‘_pra1’
+ 1020 |                 int _pra1 = cygemm.snumblits.round(C_dsp, 4).tolist();
+      |                     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:1018:21: note: previous definition of ‘_pra1’ with type ‘int’
+ 1018 |                 int _pra1 = cygemm.snumblits.round(C_cpu, 4).tolist();
+      |                     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:1023:75: error: request for member ‘flatten’ in something not a structure or union
+ 1023 |         cos_sim = (double)(drygon_pdiv((double)(cygemm.snumblits.dot(C_cpu.flatten(), C_dsp.flatten())), (double)(((cygemm.snumblits.linalg.norm(C_cpu) * cygemm.snumblits.linalg.norm(C_dsp)) + 1e-12))));
+      |                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_session.c:1023:92: error: request for member ‘flatten’ in something not a structure or union
+ 1023 |         cos_sim = (double)(drygon_pdiv((double)(cygemm.snumblits.dot(C_cpu.flatten(), C_dsp.flatten())), (double)(((cygemm.snumblits.linalg.norm(C_cpu) * cygemm.snumblits.linalg.norm(C_dsp)) + 1e-12))));
+      |                                                                                            ^

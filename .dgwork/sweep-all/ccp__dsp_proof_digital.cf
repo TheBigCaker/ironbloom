@@ -1,0 +1,182 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c: In function ‘DigitalWASAPILoopback_open’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:272:26: error: ‘sc’ undeclared (first use in this function)
+  272 |         self->_speaker = sc.default_speaker();
+      |                          ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:272:26: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:283:79: error: request for member ‘name’ in something not a structure or union
+  283 |         printf("%s\n", str_concat("[WASAPI] Speaker:  ", itoa10(self->_speaker.name)));
+      |                                                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:285:84: error: request for member ‘name’ in something not a structure or union
+  285 |         printf("%s\n", str_concat("[WASAPI] Loopback: ", itoa10(self->_loopback_mic.name)));
+      |                                                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:287:84: error: request for member ‘channels’ in something not a structure or union
+  287 |         printf("%s\n", str_concat("[WASAPI] Channels: ", itoa10(self->_loopback_mic.channels)));
+      |                                                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c: In function ‘DigitalWASAPILoopback_run_dsp_pass’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:315:34: error: request for member ‘copy’ in something not a structure or union
+  315 |         drygon_rl[2] = audio_data.copy();
+      |                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:326:33: error: request for member ‘ndim’ in something not a structure or union
+  326 |         channels = (((audio_data.ndim > 1)) ? (audio_data.shape[1]) : (1));
+      |                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:326:58: error: request for member ‘shape’ in something not a structure or union
+  326 |         channels = (((audio_data.ndim > 1)) ? (audio_data.shape[1]) : (1));
+      |                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:330:23: error: request for member ‘play’ in something not a structure or union
+  330 |         self->_speaker.play(audio_data);
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:338:42: error: request for member ‘record’ in something not a structure or union
+  338 |         captured[0] = self->_loopback_mic.record();
+      |                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:340:79: error: request for member ‘shape’ in something not a structure or union
+  340 |         printf("%s\n", str_concat("[WASAPI] Captured shape: ", itoa10(captured.shape)));
+      |                                                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:342:22: error: request for member ‘shape’ in something not a structure or union
+  342 |         if ((captured.shape != audio_data.shape)) {
+      |                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:342:42: error: request for member ‘shape’ in something not a structure or union
+  342 |         if ((captured.shape != audio_data.shape)) {
+      |                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:344:35: error: request for member ‘ndim’ in something not a structure or union
+  344 |             min_ch = (((((captured.ndim > 1)) ? (captured.shape[1]) : (1)) < (((audio_data.ndim > 1)) ? (audio_data.shape[1]) : (1))) ? (((captured.ndim > 1)) ? (captured.shape[1]) : (1)) : (((audio_data.ndim > 1)) ? (audio_data.shape[1]) : (1)));
+      |                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:344:58: error: request for member ‘shape’ in something not a structure or union
+  344 |             min_ch = (((((captured.ndim > 1)) ? (captured.shape[1]) : (1)) < (((audio_data.ndim > 1)) ? (audio_data.shape[1]) : (1))) ? (((captured.ndim > 1)) ? (captured.shape[1]) : (1)) : (((audio_data.ndim > 1)) ? (audio_data.shape[1]) : (1)));
+      |                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:344:91: error: request for member ‘ndim’ in something not a structure or union
+  344 |             min_ch = (((((captured.ndim > 1)) ? (captured.shape[1]) : (1)) < (((audio_data.ndim > 1)) ? (audio_data.shape[1]) : (1))) ? (((captured.ndim > 1)) ? (captured.shape[1]) : (1)) : (((audio_data.ndim > 1)) ? (audio_data.shape[1]) : (1)));
+      |                                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:344:116: error: request for member ‘shape’ in something not a structure or union
+  344 |             min_ch = (((((captured.ndim > 1)) ? (captured.shape[1]) : (1)) < (((audio_data.ndim > 1)) ? (audio_data.shape[1]) : (1))) ? (((captured.ndim > 1)) ? (captured.shape[1]) : (1)) : (((audio_data.ndim > 1)) ? (audio_data.shape[1]) : (1)));
+      |                                                                                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:344:148: error: request for member ‘ndim’ in something not a structure or union
+  344 |             min_ch = (((((captured.ndim > 1)) ? (captured.shape[1]) : (1)) < (((audio_data.ndim > 1)) ? (audio_data.shape[1]) : (1))) ? (((captured.ndim > 1)) ? (captured.shape[1]) : (1)) : (((audio_data.ndim > 1)) ? (audio_data.shape[1]) : (1)));
+      |                                                                                                                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:344:171: error: request for member ‘shape’ in something not a structure or union
+  344 |             min_ch = (((((captured.ndim > 1)) ? (captured.shape[1]) : (1)) < (((audio_data.ndim > 1)) ? (audio_data.shape[1]) : (1))) ? (((captured.ndim > 1)) ? (captured.shape[1]) : (1)) : (((audio_data.ndim > 1)) ? (audio_data.shape[1]) : (1)));
+      |                                                                                                                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:344:204: error: request for member ‘ndim’ in something not a structure or union
+  344 |             min_ch = (((((captured.ndim > 1)) ? (captured.shape[1]) : (1)) < (((audio_data.ndim > 1)) ? (audio_data.shape[1]) : (1))) ? (((captured.ndim > 1)) ? (captured.shape[1]) : (1)) : (((audio_data.ndim > 1)) ? (audio_data.shape[1]) : (1)));
+      |                                                                                                                                                                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:344:229: error: request for member ‘shape’ in something not a structure or union
+  344 |             min_ch = (((((captured.ndim > 1)) ? (captured.shape[1]) : (1)) < (((audio_data.ndim > 1)) ? (audio_data.shape[1]) : (1))) ? (((captured.ndim > 1)) ? (captured.shape[1]) : (1)) : (((audio_data.ndim > 1)) ? (audio_data.shape[1]) : (1)));
+      |                                                                                                                                                                                                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:351:26: error: request for member ‘ndim’ in something not a structure or union
+  351 |             if ((captured.ndim > 1)) {
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:352:17: error: expected ‘}’ before ‘else’
+  352 |                 else;
+      |                 ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:354:34: error: expected expression before ‘,’ token
+  354 |             captured[drygon_lidx(, captured_n)] = 0;
+      |                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:355:127: error: invalid type argument of unary ‘*’ (have ‘long int’)
+  355 |             if (1 > audio_data_cap) { audio_data = (void*)drygon_slot_grow((void*)audio_data, &audio_data_cap, 1, (int)sizeof(*audio_data)); }
+      |                                                                                                                               ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:356:23: error: subscripted value is neither array nor pointer nor vector
+  356 |             audio_data[0] = _dysq1;
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:361:28: error: request for member ‘ndim’ in something not a structure or union
+  361 |             if ((audio_data.ndim > 1)) {
+      |                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:362:17: error: expected ‘}’ before ‘else’
+  362 |                 else;
+      |                 ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:364:36: error: expected expression before ‘,’ token
+  364 |             audio_data[drygon_lidx(, audio_data_n)] = 0;
+      |                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:341:9: error: label ‘_pyxL1’ used but not defined
+  341 |         if (pyx_pendq()) goto _pyxL1;
+      |         ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c: At top level:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:366:9: error: expected identifier or ‘(’ before ‘if’
+  366 |         if (pyx_pendq()) goto _pyxL1;
+      |         ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:367:9: error: conflicting types for ‘diff’; have ‘int’
+  367 |         diff = (double)(cygemm.snumblits.max(cygemm.snumblits.abs(drygon_setb_s(audio_data, audio_data_n, captured, captured_n, 2))));
+      |         ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:201:8: note: previous declaration of ‘diff’ with type ‘double’
+  201 | double diff;
+      |        ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:367:25: error: ‘cygemm’ undeclared here (not in a function)
+  367 |         diff = (double)(cygemm.snumblits.max(cygemm.snumblits.abs(drygon_setb_s(audio_data, audio_data_n, captured, captured_n, 2))));
+      |                         ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:368:9: error: expected identifier or ‘(’ before ‘if’
+  368 |         if (pyx_pendq()) goto _pyxL1;
+      |         ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:369:9: error: conflicting types for ‘energy_in’; have ‘int’
+  369 |         energy_in = (double)(cygemm.snumblits.sum(drygon_pow(audio_data, 2)));
+      |         ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:202:8: note: previous declaration of ‘energy_in’ with type ‘double’
+  202 | double energy_in;
+      |        ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:370:9: error: expected identifier or ‘(’ before ‘if’
+  370 |         if (pyx_pendq()) goto _pyxL1;
+      |         ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:371:9: error: conflicting types for ‘energy_out’; have ‘int’
+  371 |         energy_out = (double)(cygemm.snumblits.sum(drygon_pow(captured, 2)));
+      |         ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:203:8: note: previous declaration of ‘energy_out’ with type ‘double’
+  203 | double energy_out;
+      |        ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:372:9: error: expected identifier or ‘(’ before ‘if’
+  372 |         if (pyx_pendq()) goto _pyxL1;
+      |         ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:373:16: error: expected declaration specifiers or ‘...’ before string constant
+  373 |         printf("%s\n", str_concat("[WASAPI] Max diff:     ", drygon_ftoa_prec(drygon_dbits(diff), 6)));
+      |                ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:373:24: error: unknown type name ‘str_concat’
+  373 |         printf("%s\n", str_concat("[WASAPI] Max diff:     ", drygon_ftoa_prec(drygon_dbits(diff), 6)));
+      |                        ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:374:9: error: expected identifier or ‘(’ before ‘if’
+  374 |         if (pyx_pendq()) goto _pyxL1;
+      |         ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:375:16: error: expected declaration specifiers or ‘...’ before string constant
+  375 |         printf("%s\n", str_concat("[WASAPI] Energy in:   ", drygon_ftoa_prec(drygon_dbits(energy_in), 4)));
+      |                ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:375:24: error: unknown type name ‘str_concat’
+  375 |         printf("%s\n", str_concat("[WASAPI] Energy in:   ", drygon_ftoa_prec(drygon_dbits(energy_in), 4)));
+      |                        ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:376:9: error: expected identifier or ‘(’ before ‘if’
+  376 |         if (pyx_pendq()) goto _pyxL1;
+      |         ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:377:16: error: expected declaration specifiers or ‘...’ before string constant
+  377 |         printf("%s\n", str_concat("[WASAPI] Energy out:  ", drygon_ftoa_prec(drygon_dbits(energy_out), 4)));
+      |                ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:377:24: error: unknown type name ‘str_concat’
+  377 |         printf("%s\n", str_concat("[WASAPI] Energy out:  ", drygon_ftoa_prec(drygon_dbits(energy_out), 4)));
+      |                        ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:378:9: error: expected identifier or ‘(’ before ‘if’
+  378 |         if (pyx_pendq()) goto _pyxL1;
+      |         ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:379:9: error: expected identifier or ‘(’ before ‘if’
+  379 |         if ((energy_out > 0.001)) {
+      |         ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:409:9: error: expected identifier or ‘(’ before ‘else’
+  409 |         else {
+      |         ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:423:9: error: expected identifier or ‘(’ before ‘if’
+  423 |         if (pyx_pendq()) goto _pyxL1;
+      |         ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:424:5: error: expected identifier or ‘(’ before ‘}’ token
+  424 |     }
+      |     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:425:11: error: expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘:’ token
+  425 |     _pyxL1: ;
+      |           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:426:1: error: expected identifier or ‘(’ before ‘if’
+  426 | if (pyx_pendq()) {
+      | ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:441:1: error: expected identifier or ‘(’ before ‘}’ token
+  441 | }
+      | ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c: In function ‘prove_dsp_digital_direct’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:459:10: error: invalid use of void expression
+  459 |     if ((!DigitalWASAPILoopback_open(&bridge))) {
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:475:17: error: expected expression before ‘]’ token
+  475 |     test_signal[] = (0.3 * cygemm.snumblits.sin((((long long)(((long long)(2) * (long long)(cygemm.snumblits.pi))) * (long long)(440)) * t)));
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_proof_digital.c:476:17: error: expected expression before ‘]’ token
+  476 |     test_signal[] = (0.3 * cygemm.snumblits.sin((((long long)(((long long)(2) * (long long)(cygemm.snumblits.pi))) * (long long)(1000)) * t)));
+      |                 ^

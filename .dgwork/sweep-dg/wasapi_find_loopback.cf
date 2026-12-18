@@ -1,0 +1,20 @@
+direct_compiler: expected kind=10 got kind=8 text='' line=15052 pos=628790 snip=se_vtbl = ctypes.cast(ptr, ctypes.POINTER(ctypes.c_void_p))[0];|        _com_rel
+direct_compiler: expected kind=10 got kind=4 text='' line=15054 pos=628961 snip=lease = ctypes.WINFUNCTYPE(ctypes.c_ulong, ctypes.c_void_p)(_com_release_vtbl_ar
+direct_compiler: expected kind=10 got kind=8 text='' line=15165 pos=632607 snip=bl = ctypes.cast(enum_ptr, ctypes.POINTER(ctypes.c_void_p))[0];|    vtbl_arr = c
+direct_compiler: expected kind=10 got kind=4 text='' line=15167 pos=632816 snip=c_uint32, ctypes.c_uint32, ctypes.POINTER(ctypes.c_void_p))(vtbl_arr[3]);|    co
+direct_compiler: expected kind=10 got kind=8 text='' line=15170 pos=632994 snip=bl = ctypes.cast(coll_ptr, ctypes.POINTER(ctypes.c_void_p))[0];|    coll_vtbl_ar
+direct_compiler: expected kind=10 got kind=4 text='' line=15172 pos=633174 snip=s.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32))(coll_vtbl_arr[3]);| 
+direct_compiler: expected kind=10 got kind=4 text='' line=15176 pos=633502 snip=32, ctypes.POINTER(((0) ? (c_void_p) : (ctypes.c_void_p))))(coll_vtbl_arr[4]);| 
+direct_compiler: expected kind=10 got kind=8 text='' line=15194 pos=634651 snip= = ctypes.cast(device_ptr, ctypes.POINTER(ctypes.c_void_p))[0];|        dev_vtbl
+direct_compiler: expected kind=10 got kind=4 text='' line=15196 pos=634888 snip=c_uint32, ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p))(dev_vtbl_arr[3]);|  
+direct_compiler: expected kind=10 got kind=8 text='' line=15213 pos=635980 snip=l = ctypes.cast(render_ac, ctypes.POINTER(ctypes.c_void_p))[0];|        ac_vtbl_
+direct_compiler: expected kind=10 got kind=4 text='' line=15215 pos=636187 snip=void_p, ctypes.POINTER(ctypes.POINTER(WAVEFORMATEX_clsid)))(ac_vtbl_arr[8]);|   
+direct_compiler: expected kind=10 got kind=4 text='' line=15216 pos=636261 snip=);|        mix_fmt_ptr = ctypes.POINTER(WAVEFORMATEX_clsid)();|        hr = GetM
+direct_compiler: expected kind=10 got kind=4 text='' line=15240 pos=637589 snip=.c_int64, ctypes.c_int64, ctypes.c_void_p, ctypes.c_void_p)(ac_vtbl_arr[3]);|   
+direct_compiler: expected kind=10 got kind=8 text='' line=15243 pos=637808 snip= = ctypes.cast(capture_ac, ctypes.POINTER(ctypes.c_void_p))[0];|            cac_
+direct_compiler: expected kind=10 got kind=4 text='' line=15245 pos=638069 snip=.c_int64, ctypes.c_int64, ctypes.c_void_p, ctypes.c_void_p)(cac_vtbl_arr[3]);|  
+direct_compiler: expected kind=10 got kind=4 text='' line=15276 pos=639544 snip=c_long, ctypes.c_void_p);|            Stop(ac_vtbl_arr[11])(render_ac);|        
+direct_compiler: front-end errors=16
+drygon: link error: undefined symbol 'c_void_p' (kind=3 widx=1398586)
+drygon: link error: 1 unresolved symbol(s) detected
+drygon: compile failed: source has errors

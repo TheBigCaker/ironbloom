@@ -1,0 +1,1175 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:198:5: error: expected identifier or ‘(’ before ‘sizeof’
+  198 | int sizeof(void) { return 0; }
+      |     ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c: In function ‘Thread_start’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:448:13: error: called object is not a function or function pointer
+  448 |             _targets[drygon_lidx((self->_tid - 1), _targets_n)]();
+      |             ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:452:17: error: called object is not a function or function pointer
+  452 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:455:17: error: called object is not a function or function pointer
+  455 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0], self->args[1]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c: In function ‘get_loopback_device’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:793:36: error: request for member ‘CoCreateInstance’ in something not a structure or union
+  793 |     _get_loopback_device_hr = ole32.CoCreateInstance(byref(CLSID_MMDeviceEnumerator), NULL, CLSCTX_ALL, byref(GUID(IID_IMMDeviceEnumerator)), byref(pEnum));
+      |                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:793:54: error: too many arguments to function ‘byref’
+  793 |     _get_loopback_device_hr = ole32.CoCreateInstance(byref(CLSID_MMDeviceEnumerator), NULL, CLSCTX_ALL, byref(GUID(IID_IMMDeviceEnumerator)), byref(pEnum));
+      |                                                      ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:194:5: note: declared here
+  194 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:793:111: error: too many arguments to function ‘GUID’
+  793 |     _get_loopback_device_hr = ole32.CoCreateInstance(byref(CLSID_MMDeviceEnumerator), NULL, CLSCTX_ALL, byref(GUID(IID_IMMDeviceEnumerator)), byref(pEnum));
+      |                                                                                                               ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:199:5: note: declared here
+  199 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:793:105: error: too many arguments to function ‘byref’
+  793 |     _get_loopback_device_hr = ole32.CoCreateInstance(byref(CLSID_MMDeviceEnumerator), NULL, CLSCTX_ALL, byref(GUID(IID_IMMDeviceEnumerator)), byref(pEnum));
+      |                                                                                                         ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:194:5: note: declared here
+  194 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:793:143: error: too many arguments to function ‘byref’
+  793 |     _get_loopback_device_hr = ole32.CoCreateInstance(byref(CLSID_MMDeviceEnumerator), NULL, CLSCTX_ALL, byref(GUID(IID_IMMDeviceEnumerator)), byref(pEnum));
+      |                                                                                                                                               ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:194:5: note: declared here
+  194 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:796:63: error: ‘hr’ undeclared (first use in this function); did you mean ‘r’?
+  796 |         pyx_addarg(str_concat("CoCreateInstance: 0x", itoa10((hr & 0xFFFFFFFF))));
+      |                                                               ^~
+      |                                                               r
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:796:63: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:799:47: error: too many arguments to function ‘POINTER’
+  799 |     _get_loopback_device_vtable = cast(pEnum, POINTER(c_void_p))[0];
+      |                                               ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:799:35: error: too many arguments to function ‘cast’
+  799 |     _get_loopback_device_vtable = cast(pEnum, POINTER(c_void_p))[0];
+      |                                   ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:799:65: error: subscripted value is neither array nor pointer nor vector
+  799 |     _get_loopback_device_vtable = cast(pEnum, POINTER(c_void_p))[0];
+      |                                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:800:73: error: too many arguments to function ‘POINTER’
+  800 |     _get_loopback_device_vtable_arr = cast(_get_loopback_device_vtable, POINTER(c_void_p));
+      |                                                                         ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:800:39: error: too many arguments to function ‘cast’
+  800 |     _get_loopback_device_vtable_arr = cast(_get_loopback_device_vtable, POINTER(c_void_p));
+      |                                       ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:801:32: error: ‘ctypes’ undeclared (first use in this function)
+  801 |     EnumAudioEndpoints_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, c_int, c_uint32, POINTER(c_void_p))(_get_loopback_device_vtable_arr[3]);
+      |                                ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:801:86: error: too many arguments to function ‘POINTER’
+  801 |     EnumAudioEndpoints_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, c_int, c_uint32, POINTER(c_void_p))(_get_loopback_device_vtable_arr[3]);
+      |                                                                                      ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:801:136: error: subscripted value is neither array nor pointer nor vector
+  801 |     EnumAudioEndpoints_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, c_int, c_uint32, POINTER(c_void_p))(_get_loopback_device_vtable_arr[3]);
+      |                                                                                                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:803:69: error: too many arguments to function ‘byref’
+  803 |     _get_loopback_device_hr = EnumAudioEndpoints_proto(pEnum, 0, 1, byref(pColl));
+      |                                                                     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:194:5: note: declared here
+  194 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:803:31: error: called object ‘EnumAudioEndpoints_proto’ is not a function or function pointer
+  803 |     _get_loopback_device_hr = EnumAudioEndpoints_proto(pEnum, 0, 1, byref(pColl));
+      |                               ^~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:220:5: note: declared here
+  220 | int EnumAudioEndpoints_proto;
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:804:88: error: request for member ‘value’ in something not a structure or union
+  804 |     if ((((_get_loopback_device_hr != 0)) ? ((_get_loopback_device_hr != 0)) : ((!pColl.value)))) {
+      |                                                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:809:31: error: too many arguments to function ‘POINTER’
+  809 |     coll_vtable = cast(pColl, POINTER(c_void_p))[0];
+      |                               ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:809:19: error: too many arguments to function ‘cast’
+  809 |     coll_vtable = cast(pColl, POINTER(c_void_p))[0];
+      |                   ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:809:49: error: subscripted value is neither array nor pointer nor vector
+  809 |     coll_vtable = cast(pColl, POINTER(c_void_p))[0];
+      |                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:810:34: error: too many arguments to function ‘POINTER’
+  810 |     coll_arr = cast(coll_vtable, POINTER(c_void_p));
+      |                                  ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:810:16: error: too many arguments to function ‘cast’
+  810 |     coll_arr = cast(coll_vtable, POINTER(c_void_p));
+      |                ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:811:59: error: too many arguments to function ‘POINTER’
+  811 |     GetCount_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(c_uint32))(coll_arr[3]);
+      |                                                           ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:811:86: error: subscripted value is neither array nor pointer nor vector
+  811 |     GetCount_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(c_uint32))(coll_arr[3]);
+      |                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:813:27: error: too many arguments to function ‘byref’
+  813 |     GetCount_proto(pColl, byref(count));
+      |                           ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:194:5: note: declared here
+  194 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:813:5: error: called object ‘GetCount_proto’ is not a function or function pointer
+  813 |     GetCount_proto(pColl, byref(count));
+      |     ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:224:5: note: declared here
+  224 | int GetCount_proto;
+      |     ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:814:65: error: too many arguments to function ‘POINTER’
+  814 |     Item_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, c_uint32, POINTER(c_void_p))(coll_arr[4]);
+      |                                                                 ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:814:92: error: subscripted value is neither array nor pointer nor vector
+  814 |     Item_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, c_uint32, POINTER(c_void_p))(coll_arr[4]);
+      |                                                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:816:39: error: request for member ‘value’ in something not a structure or union
+  816 |     for (i = (0 - 1); ((i + 1) < count.value); i = i) {
+      |                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:819:56: error: too many arguments to function ‘byref’
+  819 |         _get_loopback_device_hr = Item_proto(pColl, i, byref(pDev));
+      |                                                        ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:194:5: note: declared here
+  194 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:819:35: error: called object ‘Item_proto’ is not a function or function pointer
+  819 |         _get_loopback_device_hr = Item_proto(pColl, i, byref(pDev));
+      |                                   ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:226:5: note: declared here
+  226 | int Item_proto;
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:820:91: error: request for member ‘value’ in something not a structure or union
+  820 |         if ((((_get_loopback_device_hr != 0)) ? ((_get_loopback_device_hr != 0)) : ((!pDev.value)))) {
+      |                                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:825:53: error: too many arguments to function ‘byref’
+  825 |         _get_loopback_device_hr = GetId_proto(pDev, byref(pIdStr));
+      |                                                     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:194:5: note: declared here
+  194 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:825:35: error: called object ‘GetId_proto’ is not a function or function pointer
+  825 |         _get_loopback_device_hr = GetId_proto(pDev, byref(pIdStr));
+      |                                   ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:229:5: note: declared here
+  229 | int GetId_proto;
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:826:93: error: request for member ‘value’ in something not a structure or union
+  826 |         if ((((_get_loopback_device_hr != 0)) ? ((_get_loopback_device_hr != 0)) : ((!pIdStr.value)))) {
+      |                                                                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:831:43: error: request for member ‘value’ in something not a structure or union
+  831 |             wid = ctypes.wstring_at(pIdStr.value);
+      |                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:835:33: error: request for member ‘lower’ in something not a structure or union
+  835 |             if (drygon_instr(wid.lower(), "173c9dba-ed7b-4f9a-8024-13770b41a20d")) {
+      |                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:836:22: error: request for member ‘CoTaskMemFree’ in something not a structure or union
+  836 |                 ole32.CoTaskMemFree(pIdStr);
+      |                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:842:18: error: request for member ‘CoTaskMemFree’ in something not a structure or union
+  842 |             ole32.CoTaskMemFree(pIdStr);
+      |                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c: In function ‘activate_audio_client’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:862:51: error: too many arguments to function ‘POINTER’
+  862 |     _activate_audio_client_vtable = cast(pDevice, POINTER(c_void_p))[0];
+      |                                                   ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:862:37: error: too many arguments to function ‘cast’
+  862 |     _activate_audio_client_vtable = cast(pDevice, POINTER(c_void_p))[0];
+      |                                     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:862:69: error: subscripted value is neither array nor pointer nor vector
+  862 |     _activate_audio_client_vtable = cast(pDevice, POINTER(c_void_p))[0];
+      |                                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:863:77: error: too many arguments to function ‘POINTER’
+  863 |     _activate_audio_client_vtable_arr = cast(_activate_audio_client_vtable, POINTER(c_void_p));
+      |                                                                             ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:863:41: error: too many arguments to function ‘cast’
+  863 |     _activate_audio_client_vtable_arr = cast(_activate_audio_client_vtable, POINTER(c_void_p));
+      |                                         ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:864:22: error: ‘ctypes’ undeclared (first use in this function)
+  864 |     Activate_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), c_uint32, c_void_p, POINTER(c_void_p))(_activate_audio_client_vtable_arr[3]);
+      |                      ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:864:59: error: too many arguments to function ‘POINTER’
+  864 |     Activate_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), c_uint32, c_void_p, POINTER(c_void_p))(_activate_audio_client_vtable_arr[3]);
+      |                                                           ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:864:94: error: too many arguments to function ‘POINTER’
+  864 |     Activate_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), c_uint32, c_void_p, POINTER(c_void_p))(_activate_audio_client_vtable_arr[3]);
+      |                                                                                              ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:864:146: error: subscripted value is neither array nor pointer nor vector
+  864 |     Activate_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), c_uint32, c_void_p, POINTER(c_void_p))(_activate_audio_client_vtable_arr[3]);
+      |                                                                                                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:866:63: error: too many arguments to function ‘GUID’
+  866 |     _activate_audio_client_hr = Activate_proto(pDevice, byref(GUID(IID_IAudioClient)), CLSCTX_ALL, NULL, byref(pAC));
+      |                                                               ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:199:5: note: declared here
+  199 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:866:57: error: too many arguments to function ‘byref’
+  866 |     _activate_audio_client_hr = Activate_proto(pDevice, byref(GUID(IID_IAudioClient)), CLSCTX_ALL, NULL, byref(pAC));
+      |                                                         ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:194:5: note: declared here
+  194 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:866:106: error: too many arguments to function ‘byref’
+  866 |     _activate_audio_client_hr = Activate_proto(pDevice, byref(GUID(IID_IAudioClient)), CLSCTX_ALL, NULL, byref(pAC));
+      |                                                                                                          ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:194:5: note: declared here
+  194 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:866:33: error: called object ‘Activate_proto’ is not a function or function pointer
+  866 |     _activate_audio_client_hr = Activate_proto(pDevice, byref(GUID(IID_IAudioClient)), CLSCTX_ALL, NULL, byref(pAC));
+      |                                 ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:234:5: note: declared here
+  234 | int Activate_proto;
+      |     ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:867:90: error: request for member ‘value’ in something not a structure or union
+  867 |     if ((((_activate_audio_client_hr != 0)) ? ((_activate_audio_client_hr != 0)) : ((!pAC.value)))) {
+      |                                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:869:69: error: ‘hr’ undeclared (first use in this function); did you mean ‘r’?
+  869 |         pyx_addarg(str_concat("Activate(IAudioClient): 0x", itoa10((hr & 0xFFFFFFFF))));
+      |                                                                     ^~
+      |                                                                     r
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c: In function ‘get_mix_format’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:876:40: error: too many arguments to function ‘POINTER’
+  876 |     _get_mix_format_vtable = cast(pAC, POINTER(c_void_p))[0];
+      |                                        ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:876:30: error: too many arguments to function ‘cast’
+  876 |     _get_mix_format_vtable = cast(pAC, POINTER(c_void_p))[0];
+      |                              ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:876:58: error: subscripted value is neither array nor pointer nor vector
+  876 |     _get_mix_format_vtable = cast(pAC, POINTER(c_void_p))[0];
+      |                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:877:63: error: too many arguments to function ‘POINTER’
+  877 |     _get_mix_format_vtable_arr = cast(_get_mix_format_vtable, POINTER(c_void_p));
+      |                                                               ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:877:34: error: too many arguments to function ‘cast’
+  877 |     _get_mix_format_vtable_arr = cast(_get_mix_format_vtable, POINTER(c_void_p));
+      |                                  ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:878:26: error: ‘ctypes’ undeclared (first use in this function)
+  878 |     GetMixFormat_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(POINTER(WAVEFORMATEXTENSIBLE_clsid)))(_get_mix_format_vtable_arr[8]);
+      |                          ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:878:71: error: too many arguments to function ‘POINTER’
+  878 |     GetMixFormat_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(POINTER(WAVEFORMATEXTENSIBLE_clsid)))(_get_mix_format_vtable_arr[8]);
+      |                                                                       ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:878:63: error: too many arguments to function ‘POINTER’
+  878 |     GetMixFormat_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(POINTER(WAVEFORMATEXTENSIBLE_clsid)))(_get_mix_format_vtable_arr[8]);
+      |                                                               ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:878:135: error: subscripted value is neither array nor pointer nor vector
+  878 |     GetMixFormat_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(POINTER(WAVEFORMATEXTENSIBLE_clsid)))(_get_mix_format_vtable_arr[8]);
+      |                                                                                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:879:15: error: too many arguments to function ‘POINTER’
+  879 |     pFormat = POINTER(WAVEFORMATEXTENSIBLE_clsid)();
+      |               ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:879:15: error: called object is not a function or function pointer
+  879 |     pFormat = POINTER(WAVEFORMATEXTENSIBLE_clsid)();
+      |               ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:880:50: error: too many arguments to function ‘byref’
+  880 |     _get_mix_format_hr = GetMixFormat_proto(pAC, byref(pFormat));
+      |                                                  ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:194:5: note: declared here
+  194 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:880:26: error: called object ‘GetMixFormat_proto’ is not a function or function pointer
+  880 |     _get_mix_format_hr = GetMixFormat_proto(pAC, byref(pFormat));
+      |                          ^~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:239:5: note: declared here
+  239 | int GetMixFormat_proto;
+      |     ^~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:883:59: error: ‘hr’ undeclared (first use in this function); did you mean ‘r’?
+  883 |         pyx_addarg(str_concat("GetMixFormat: 0x", itoa10((hr & 0xFFFFFFFF))));
+      |                                                           ^~
+      |                                                           r
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:886:34: error: subscripted value is neither array nor pointer nor vector
+  886 |     _get_mix_format_fmt = pFormat[0];
+      |                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:887:10: error: request for member ‘CoTaskMemFree’ in something not a structure or union
+  887 |     ole32.CoTaskMemFree(pFormat);
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c: In function ‘init_audio_client’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:892:43: error: too many arguments to function ‘POINTER’
+  892 |     _init_audio_client_vtable = cast(pAC, POINTER(c_void_p))[0];
+      |                                           ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:892:33: error: too many arguments to function ‘cast’
+  892 |     _init_audio_client_vtable = cast(pAC, POINTER(c_void_p))[0];
+      |                                 ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:892:61: error: subscripted value is neither array nor pointer nor vector
+  892 |     _init_audio_client_vtable = cast(pAC, POINTER(c_void_p))[0];
+      |                                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:893:69: error: too many arguments to function ‘POINTER’
+  893 |     _init_audio_client_vtable_arr = cast(_init_audio_client_vtable, POINTER(c_void_p));
+      |                                                                     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:893:37: error: too many arguments to function ‘cast’
+  893 |     _init_audio_client_vtable_arr = cast(_init_audio_client_vtable, POINTER(c_void_p));
+      |                                     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:894:24: error: ‘ctypes’ undeclared (first use in this function)
+  894 |     Initialize_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, c_uint32, c_uint32, c_int64, c_int64, POINTER(WAVEFORMATEXTENSIBLE_clsid), c_void_p)(_init_audio_client_vtable_arr[3]);
+      |                        ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:894:99: error: too many arguments to function ‘POINTER’
+  894 |     Initialize_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, c_uint32, c_uint32, c_int64, c_int64, POINTER(WAVEFORMATEXTENSIBLE_clsid), c_void_p)(_init_audio_client_vtable_arr[3]);
+      |                                                                                                   ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:894:175: error: subscripted value is neither array nor pointer nor vector
+  894 |     Initialize_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, c_uint32, c_uint32, c_int64, c_int64, POINTER(WAVEFORMATEXTENSIBLE_clsid), c_void_p)(_init_audio_client_vtable_arr[3]);
+      |                                                                                                                                                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:900:30: error: ‘WAVEFORMATEXTENSIBLE’ has no member named ‘Format’
+  900 |     _init_audio_client_fmt_in.Format.wFormatTag = fmt.Format.wFormatTag;
+      |                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:900:54: error: request for member ‘Format’ in something not a structure or union
+  900 |     _init_audio_client_fmt_in.Format.wFormatTag = fmt.Format.wFormatTag;
+      |                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:901:30: error: ‘WAVEFORMATEXTENSIBLE’ has no member named ‘Format’
+  901 |     _init_audio_client_fmt_in.Format.nChannels = fmt.Format.nChannels;
+      |                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:901:53: error: request for member ‘Format’ in something not a structure or union
+  901 |     _init_audio_client_fmt_in.Format.nChannels = fmt.Format.nChannels;
+      |                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:902:30: error: ‘WAVEFORMATEXTENSIBLE’ has no member named ‘Format’
+  902 |     _init_audio_client_fmt_in.Format.nSamplesPerSec = fmt.Format.nSamplesPerSec;
+      |                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:902:58: error: request for member ‘Format’ in something not a structure or union
+  902 |     _init_audio_client_fmt_in.Format.nSamplesPerSec = fmt.Format.nSamplesPerSec;
+      |                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:903:30: error: ‘WAVEFORMATEXTENSIBLE’ has no member named ‘Format’
+  903 |     _init_audio_client_fmt_in.Format.nAvgBytesPerSec = fmt.Format.nAvgBytesPerSec;
+      |                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:903:59: error: request for member ‘Format’ in something not a structure or union
+  903 |     _init_audio_client_fmt_in.Format.nAvgBytesPerSec = fmt.Format.nAvgBytesPerSec;
+      |                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:904:30: error: ‘WAVEFORMATEXTENSIBLE’ has no member named ‘Format’
+  904 |     _init_audio_client_fmt_in.Format.nBlockAlign = fmt.Format.nBlockAlign;
+      |                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:904:55: error: request for member ‘Format’ in something not a structure or union
+  904 |     _init_audio_client_fmt_in.Format.nBlockAlign = fmt.Format.nBlockAlign;
+      |                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:905:30: error: ‘WAVEFORMATEXTENSIBLE’ has no member named ‘Format’
+  905 |     _init_audio_client_fmt_in.Format.wBitsPerSample = fmt.Format.wBitsPerSample;
+      |                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:905:58: error: request for member ‘Format’ in something not a structure or union
+  905 |     _init_audio_client_fmt_in.Format.wBitsPerSample = fmt.Format.wBitsPerSample;
+      |                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:906:30: error: ‘WAVEFORMATEXTENSIBLE’ has no member named ‘Format’
+  906 |     _init_audio_client_fmt_in.Format.cbSize = fmt.Format.cbSize;
+      |                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:906:50: error: request for member ‘Format’ in something not a structure or union
+  906 |     _init_audio_client_fmt_in.Format.cbSize = fmt.Format.cbSize;
+      |                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:907:30: error: ‘WAVEFORMATEXTENSIBLE’ has no member named ‘wValidBitsPerSample’
+  907 |     _init_audio_client_fmt_in.wValidBitsPerSample = fmt.wValidBitsPerSample;
+      |                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:907:56: error: request for member ‘wValidBitsPerSample’ in something not a structure or union
+  907 |     _init_audio_client_fmt_in.wValidBitsPerSample = fmt.wValidBitsPerSample;
+      |                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:908:30: error: ‘WAVEFORMATEXTENSIBLE’ has no member named ‘dwChannelMask’
+  908 |     _init_audio_client_fmt_in.dwChannelMask = fmt.dwChannelMask;
+      |                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:908:50: error: request for member ‘dwChannelMask’ in something not a structure or union
+  908 |     _init_audio_client_fmt_in.dwChannelMask = fmt.dwChannelMask;
+      |                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:911:34: error: ‘WAVEFORMATEXTENSIBLE’ has no member named ‘SubFormat’
+  911 |         _init_audio_client_fmt_in.SubFormat[j] = fmt.SubFormat[j];
+      |                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:911:53: error: request for member ‘SubFormat’ in something not a structure or union
+  911 |         _init_audio_client_fmt_in.SubFormat[j] = fmt.SubFormat[j];
+      |                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:913:101: error: too many arguments to function ‘byref’
+  913 |     _init_audio_client_hr = Initialize_proto(pAC, share_mode, stream_flags, hns_buffer_duration, 0, byref(_init_audio_client_fmt_in), NULL);
+      |                                                                                                     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:194:5: note: declared here
+  194 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:913:29: error: called object ‘Initialize_proto’ is not a function or function pointer
+  913 |     _init_audio_client_hr = Initialize_proto(pAC, share_mode, stream_flags, hns_buffer_duration, 0, byref(_init_audio_client_fmt_in), NULL);
+      |                             ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:245:5: note: declared here
+  245 | int Initialize_proto;
+      |     ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:916:57: error: ‘hr’ undeclared (first use in this function); did you mean ‘r’?
+  916 |         pyx_addarg(str_concat("Initialize: 0x", itoa10((hr & 0xFFFFFFFF))));
+      |                                                         ^~
+      |                                                         r
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:919:12: error: incompatible types when returning type ‘WAVEFORMATEXTENSIBLE’ but ‘int’ was expected
+  919 |     return _init_audio_client_fmt_in;
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c: In function ‘get_service’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:923:37: error: too many arguments to function ‘POINTER’
+  923 |     _get_service_vtable = cast(pAC, POINTER(c_void_p))[0];
+      |                                     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:923:27: error: too many arguments to function ‘cast’
+  923 |     _get_service_vtable = cast(pAC, POINTER(c_void_p))[0];
+      |                           ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:923:55: error: subscripted value is neither array nor pointer nor vector
+  923 |     _get_service_vtable = cast(pAC, POINTER(c_void_p))[0];
+      |                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:924:57: error: too many arguments to function ‘POINTER’
+  924 |     _get_service_vtable_arr = cast(_get_service_vtable, POINTER(c_void_p));
+      |                                                         ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:924:31: error: too many arguments to function ‘cast’
+  924 |     _get_service_vtable_arr = cast(_get_service_vtable, POINTER(c_void_p));
+      |                               ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:925:24: error: ‘ctypes’ undeclared (first use in this function)
+  925 |     GetService_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), POINTER(c_void_p))(_get_service_vtable_arr[14]);
+      |                        ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:925:61: error: too many arguments to function ‘POINTER’
+  925 |     GetService_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), POINTER(c_void_p))(_get_service_vtable_arr[14]);
+      |                                                             ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:925:76: error: too many arguments to function ‘POINTER’
+  925 |     GetService_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), POINTER(c_void_p))(_get_service_vtable_arr[14]);
+      |                                                                            ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:925:118: error: subscripted value is neither array nor pointer nor vector
+  925 |     GetService_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), POINTER(c_void_p))(_get_service_vtable_arr[14]);
+      |                                                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:927:51: error: too many arguments to function ‘GUID’
+  927 |     _get_service_hr = GetService_proto(pAC, byref(GUID(service_iid_str)), byref(pSvc));
+      |                                                   ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:199:5: note: declared here
+  199 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:927:45: error: too many arguments to function ‘byref’
+  927 |     _get_service_hr = GetService_proto(pAC, byref(GUID(service_iid_str)), byref(pSvc));
+      |                                             ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:194:5: note: declared here
+  194 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:927:75: error: too many arguments to function ‘byref’
+  927 |     _get_service_hr = GetService_proto(pAC, byref(GUID(service_iid_str)), byref(pSvc));
+      |                                                                           ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:194:5: note: declared here
+  194 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:927:23: error: called object ‘GetService_proto’ is not a function or function pointer
+  927 |     _get_service_hr = GetService_proto(pAC, byref(GUID(service_iid_str)), byref(pSvc));
+      |                       ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:251:5: note: declared here
+  251 | int GetService_proto;
+      |     ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:928:71: error: request for member ‘value’ in something not a structure or union
+  928 |     if ((((_get_service_hr != 0)) ? ((_get_service_hr != 0)) : ((!pSvc.value)))) {
+      |                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:930:112: error: ‘hr’ undeclared (first use in this function); did you mean ‘r’?
+  930 |         pyx_addarg(str_concat(str_concat(str_concat("GetService(", itoa10(service_iid_str)), "): 0x"), itoa10((hr & 0xFFFFFFFF))));
+      |                                                                                                                ^~
+      |                                                                                                                r
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c: In function ‘start_audio_client’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:936:44: error: too many arguments to function ‘POINTER’
+  936 |     _start_audio_client_vtable = cast(pAC, POINTER(c_void_p))[0];
+      |                                            ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:936:34: error: too many arguments to function ‘cast’
+  936 |     _start_audio_client_vtable = cast(pAC, POINTER(c_void_p))[0];
+      |                                  ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:936:62: error: subscripted value is neither array nor pointer nor vector
+  936 |     _start_audio_client_vtable = cast(pAC, POINTER(c_void_p))[0];
+      |                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:937:71: error: too many arguments to function ‘POINTER’
+  937 |     _start_audio_client_vtable_arr = cast(_start_audio_client_vtable, POINTER(c_void_p));
+      |                                                                       ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:937:38: error: too many arguments to function ‘cast’
+  937 |     _start_audio_client_vtable_arr = cast(_start_audio_client_vtable, POINTER(c_void_p));
+      |                                      ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:938:19: error: ‘ctypes’ undeclared (first use in this function)
+  938 |     Start_proto = ctypes.WINFUNCTYPE(c_long, c_void_p)(_start_audio_client_vtable_arr[10]);
+      |                   ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:938:86: error: subscripted value is neither array nor pointer nor vector
+  938 |     Start_proto = ctypes.WINFUNCTYPE(c_long, c_void_p)(_start_audio_client_vtable_arr[10]);
+      |                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:939:30: error: called object ‘Start_proto’ is not a function or function pointer
+  939 |     _start_audio_client_hr = Start_proto(pAC);
+      |                              ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:256:5: note: declared here
+  256 | int Start_proto;
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:942:52: error: ‘hr’ undeclared (first use in this function); did you mean ‘r’?
+  942 |         pyx_addarg(str_concat("Start: 0x", itoa10((hr & 0xFFFFFFFF))));
+      |                                                    ^~
+      |                                                    r
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c: In function ‘stop_audio_client’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:947:43: error: too many arguments to function ‘POINTER’
+  947 |     _stop_audio_client_vtable = cast(pAC, POINTER(c_void_p))[0];
+      |                                           ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:947:33: error: too many arguments to function ‘cast’
+  947 |     _stop_audio_client_vtable = cast(pAC, POINTER(c_void_p))[0];
+      |                                 ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:947:61: error: subscripted value is neither array nor pointer nor vector
+  947 |     _stop_audio_client_vtable = cast(pAC, POINTER(c_void_p))[0];
+      |                                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:948:69: error: too many arguments to function ‘POINTER’
+  948 |     _stop_audio_client_vtable_arr = cast(_stop_audio_client_vtable, POINTER(c_void_p));
+      |                                                                     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:948:37: error: too many arguments to function ‘cast’
+  948 |     _stop_audio_client_vtable_arr = cast(_stop_audio_client_vtable, POINTER(c_void_p));
+      |                                     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:949:18: error: ‘ctypes’ undeclared (first use in this function)
+  949 |     Stop_proto = ctypes.WINFUNCTYPE(c_long, c_void_p)(_stop_audio_client_vtable_arr[11]);
+      |                  ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:949:84: error: subscripted value is neither array nor pointer nor vector
+  949 |     Stop_proto = ctypes.WINFUNCTYPE(c_long, c_void_p)(_stop_audio_client_vtable_arr[11]);
+      |                                                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:950:5: error: called object ‘Stop_proto’ is not a function or function pointer
+  950 |     Stop_proto(pAC);
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:260:5: note: declared here
+  260 | int Stop_proto;
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c: In function ‘get_buffer_size’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:953:41: error: too many arguments to function ‘POINTER’
+  953 |     _get_buffer_size_vtable = cast(pAC, POINTER(c_void_p))[0];
+      |                                         ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:953:31: error: too many arguments to function ‘cast’
+  953 |     _get_buffer_size_vtable = cast(pAC, POINTER(c_void_p))[0];
+      |                               ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:953:59: error: subscripted value is neither array nor pointer nor vector
+  953 |     _get_buffer_size_vtable = cast(pAC, POINTER(c_void_p))[0];
+      |                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:954:65: error: too many arguments to function ‘POINTER’
+  954 |     _get_buffer_size_vtable_arr = cast(_get_buffer_size_vtable, POINTER(c_void_p));
+      |                                                                 ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:954:35: error: too many arguments to function ‘cast’
+  954 |     _get_buffer_size_vtable_arr = cast(_get_buffer_size_vtable, POINTER(c_void_p));
+      |                                   ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:955:27: error: ‘ctypes’ undeclared (first use in this function)
+  955 |     GetBufferSize_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(c_uint32))(_get_buffer_size_vtable_arr[4]);
+      |                           ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:955:64: error: too many arguments to function ‘POINTER’
+  955 |     GetBufferSize_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(c_uint32))(_get_buffer_size_vtable_arr[4]);
+      |                                                                ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:955:110: error: subscripted value is neither array nor pointer nor vector
+  955 |     GetBufferSize_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(c_uint32))(_get_buffer_size_vtable_arr[4]);
+      |                                                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:957:30: error: too many arguments to function ‘byref’
+  957 |     GetBufferSize_proto(pAC, byref(sz));
+      |                              ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:194:5: note: declared here
+  194 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:957:5: error: called object ‘GetBufferSize_proto’ is not a function or function pointer
+  957 |     GetBufferSize_proto(pAC, byref(sz));
+      |     ^~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:263:5: note: declared here
+  263 | int GetBufferSize_proto;
+      |     ^~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:958:14: error: request for member ‘value’ in something not a structure or union
+  958 |     return sz.value;
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c: In function ‘render_get_buffer’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:962:47: error: too many arguments to function ‘POINTER’
+  962 |     _render_get_buffer_vtable = cast(pRender, POINTER(c_void_p))[0];
+      |                                               ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:962:33: error: too many arguments to function ‘cast’
+  962 |     _render_get_buffer_vtable = cast(pRender, POINTER(c_void_p))[0];
+      |                                 ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:962:65: error: subscripted value is neither array nor pointer nor vector
+  962 |     _render_get_buffer_vtable = cast(pRender, POINTER(c_void_p))[0];
+      |                                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:963:69: error: too many arguments to function ‘POINTER’
+  963 |     _render_get_buffer_vtable_arr = cast(_render_get_buffer_vtable, POINTER(c_void_p));
+      |                                                                     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:963:37: error: too many arguments to function ‘cast’
+  963 |     _render_get_buffer_vtable_arr = cast(_render_get_buffer_vtable, POINTER(c_void_p));
+      |                                     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:964:42: error: ‘ctypes’ undeclared (first use in this function)
+  964 |     _render_get_buffer_GetBuffer_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, c_uint32, POINTER(POINTER(c_ubyte)))(_render_get_buffer_vtable_arr[3]);
+      |                                          ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:964:97: error: too many arguments to function ‘POINTER’
+  964 |     _render_get_buffer_GetBuffer_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, c_uint32, POINTER(POINTER(c_ubyte)))(_render_get_buffer_vtable_arr[3]);
+      |                                                                                                 ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:964:89: error: too many arguments to function ‘POINTER’
+  964 |     _render_get_buffer_GetBuffer_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, c_uint32, POINTER(POINTER(c_ubyte)))(_render_get_buffer_vtable_arr[3]);
+      |                                                                                         ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:964:145: error: subscripted value is neither array nor pointer nor vector
+  964 |     _render_get_buffer_GetBuffer_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, c_uint32, POINTER(POINTER(c_ubyte)))(_render_get_buffer_vtable_arr[3]);
+      |                                                                                                                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:965:33: error: too many arguments to function ‘POINTER’
+  965 |     _render_get_buffer_ppData = POINTER(c_ubyte)();
+      |                                 ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:965:33: error: called object is not a function or function pointer
+  965 |     _render_get_buffer_ppData = POINTER(c_ubyte)();
+      |                                 ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:966:66: error: too many arguments to function ‘byref’
+  966 |     _render_get_buffer_hr = GetBuffer_proto(pRender, num_frames, byref(_render_get_buffer_ppData));
+      |                                                                  ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:194:5: note: declared here
+  194 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:969:56: error: ‘hr’ undeclared (first use in this function); did you mean ‘r’?
+  969 |         pyx_addarg(str_concat("GetBuffer: 0x", itoa10((hr & 0xFFFFFFFF))));
+      |                                                        ^~
+      |                                                        r
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c: In function ‘render_release_buffer’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:976:51: error: too many arguments to function ‘POINTER’
+  976 |     _render_release_buffer_vtable = cast(pRender, POINTER(c_void_p))[0];
+      |                                                   ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:976:37: error: too many arguments to function ‘cast’
+  976 |     _render_release_buffer_vtable = cast(pRender, POINTER(c_void_p))[0];
+      |                                     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:976:69: error: subscripted value is neither array nor pointer nor vector
+  976 |     _render_release_buffer_vtable = cast(pRender, POINTER(c_void_p))[0];
+      |                                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:977:77: error: too many arguments to function ‘POINTER’
+  977 |     _render_release_buffer_vtable_arr = cast(_render_release_buffer_vtable, POINTER(c_void_p));
+      |                                                                             ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:977:41: error: too many arguments to function ‘cast’
+  977 |     _render_release_buffer_vtable_arr = cast(_render_release_buffer_vtable, POINTER(c_void_p));
+      |                                         ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:978:50: error: ‘ctypes’ undeclared (first use in this function)
+  978 |     _render_release_buffer_ReleaseBuffer_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, c_uint32, c_uint32)(_render_release_buffer_vtable_arr[4]);
+      |                                                  ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:978:140: error: subscripted value is neither array nor pointer nor vector
+  978 |     _render_release_buffer_ReleaseBuffer_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, c_uint32, c_uint32)(_render_release_buffer_vtable_arr[4]);
+      |                                                                                                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:982:60: error: ‘hr’ undeclared (first use in this function); did you mean ‘r’?
+  982 |         pyx_addarg(str_concat("ReleaseBuffer: 0x", itoa10((hr & 0xFFFFFFFF))));
+      |                                                            ^~
+      |                                                            r
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c: In function ‘capture_get_next_packet_size’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:987:58: error: too many arguments to function ‘POINTER’
+  987 |     _capture_get_next_packet_siz_vtable = cast(pCapture, POINTER(c_void_p))[0];
+      |                                                          ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:987:43: error: too many arguments to function ‘cast’
+  987 |     _capture_get_next_packet_siz_vtable = cast(pCapture, POINTER(c_void_p))[0];
+      |                                           ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:987:76: error: subscripted value is neither array nor pointer nor vector
+  987 |     _capture_get_next_packet_siz_vtable = cast(pCapture, POINTER(c_void_p))[0];
+      |                                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:988:89: error: too many arguments to function ‘POINTER’
+  988 |     _capture_get_next_packet_siz_vtable_arr = cast(_capture_get_next_packet_siz_vtable, POINTER(c_void_p));
+      |                                                                                         ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:988:47: error: too many arguments to function ‘cast’
+  988 |     _capture_get_next_packet_siz_vtable_arr = cast(_capture_get_next_packet_siz_vtable, POINTER(c_void_p));
+      |                                               ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:989:31: error: ‘ctypes’ undeclared (first use in this function)
+  989 |     GetNextPacketSize_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(c_uint32))(_capture_get_next_packet_siz_vtable_arr[5]);
+      |                               ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:989:68: error: too many arguments to function ‘POINTER’
+  989 |     GetNextPacketSize_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(c_uint32))(_capture_get_next_packet_siz_vtable_arr[5]);
+      |                                                                    ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:989:126: error: subscripted value is neither array nor pointer nor vector
+  989 |     GetNextPacketSize_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(c_uint32))(_capture_get_next_packet_siz_vtable_arr[5]);
+      |                                                                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:991:73: error: too many arguments to function ‘byref’
+  991 |     _capture_get_next_packet_siz_hr = GetNextPacketSize_proto(pCapture, byref(pSize));
+      |                                                                         ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:194:5: note: declared here
+  194 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:991:39: error: called object ‘GetNextPacketSize_proto’ is not a function or function pointer
+  991 |     _capture_get_next_packet_siz_hr = GetNextPacketSize_proto(pCapture, byref(pSize));
+      |                                       ^~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:276:5: note: declared here
+  276 | int GetNextPacketSize_proto;
+      |     ^~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:992:17: error: request for member ‘value’ in something not a structure or union
+  992 |     return pSize.value;
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c: In function ‘capture_get_buffer’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:996:49: error: too many arguments to function ‘POINTER’
+  996 |     _capture_get_buffer_vtable = cast(pCapture, POINTER(c_void_p))[0];
+      |                                                 ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:996:34: error: too many arguments to function ‘cast’
+  996 |     _capture_get_buffer_vtable = cast(pCapture, POINTER(c_void_p))[0];
+      |                                  ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:996:67: error: subscripted value is neither array nor pointer nor vector
+  996 |     _capture_get_buffer_vtable = cast(pCapture, POINTER(c_void_p))[0];
+      |                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:997:71: error: too many arguments to function ‘POINTER’
+  997 |     _capture_get_buffer_vtable_arr = cast(_capture_get_buffer_vtable, POINTER(c_void_p));
+      |                                                                       ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:997:38: error: too many arguments to function ‘cast’
+  997 |     _capture_get_buffer_vtable_arr = cast(_capture_get_buffer_vtable, POINTER(c_void_p));
+      |                                      ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:998:43: error: ‘ctypes’ undeclared (first use in this function)
+  998 |     _capture_get_buffer_GetBuffer_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(POINTER(c_ubyte)), POINTER(c_uint32), POINTER(c_uint32))(_capture_get_buffer_vtable_arr[3]);
+      |                                           ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:998:88: error: too many arguments to function ‘POINTER’
+  998 |     _capture_get_buffer_GetBuffer_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(POINTER(c_ubyte)), POINTER(c_uint32), POINTER(c_uint32))(_capture_get_buffer_vtable_arr[3]);
+      |                                                                                        ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:998:80: error: too many arguments to function ‘POINTER’
+  998 |     _capture_get_buffer_GetBuffer_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(POINTER(c_ubyte)), POINTER(c_uint32), POINTER(c_uint32))(_capture_get_buffer_vtable_arr[3]);
+      |                                                                                ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:998:107: error: too many arguments to function ‘POINTER’
+  998 |     _capture_get_buffer_GetBuffer_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(POINTER(c_ubyte)), POINTER(c_uint32), POINTER(c_uint32))(_capture_get_buffer_vtable_arr[3]);
+      |                                                                                                           ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:998:126: error: too many arguments to function ‘POINTER’
+  998 |     _capture_get_buffer_GetBuffer_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(POINTER(c_ubyte)), POINTER(c_uint32), POINTER(c_uint32))(_capture_get_buffer_vtable_arr[3]);
+      |                                                                                                                              ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:998:175: error: subscripted value is neither array nor pointer nor vector
+  998 |     _capture_get_buffer_GetBuffer_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(POINTER(c_ubyte)), POINTER(c_uint32), POINTER(c_uint32))(_capture_get_buffer_vtable_arr[3]);
+      |                                                                                                                                                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:999:34: error: too many arguments to function ‘POINTER’
+  999 |     _capture_get_buffer_ppData = POINTER(c_ubyte)();
+      |                                  ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:999:34: error: called object is not a function or function pointer
+  999 |     _capture_get_buffer_ppData = POINTER(c_ubyte)();
+      |                                  ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1002:56: error: too many arguments to function ‘byref’
+ 1002 |     _capture_get_buffer_hr = GetBuffer_proto(pCapture, byref(_capture_get_buffer_ppData), byref(numFrames), byref(flags));
+      |                                                        ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:194:5: note: declared here
+  194 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1002:91: error: too many arguments to function ‘byref’
+ 1002 |     _capture_get_buffer_hr = GetBuffer_proto(pCapture, byref(_capture_get_buffer_ppData), byref(numFrames), byref(flags));
+      |                                                                                           ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:194:5: note: declared here
+  194 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1002:109: error: too many arguments to function ‘byref’
+ 1002 |     _capture_get_buffer_hr = GetBuffer_proto(pCapture, byref(_capture_get_buffer_ppData), byref(numFrames), byref(flags));
+      |                                                                                                             ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:194:5: note: declared here
+  194 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1005:64: error: ‘hr’ undeclared (first use in this function); did you mean ‘r’?
+ 1005 |         pyx_addarg(str_concat("Capture GetBuffer: 0x", itoa10((hr & 0xFFFFFFFF))));
+      |                                                                ^~
+      |                                                                r
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1011:29: error: request for member ‘value’ in something not a structure or union
+ 1011 |     drygon_rl[1] = numFrames.value;
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1012:25: error: request for member ‘value’ in something not a structure or union
+ 1012 |     drygon_rl[2] = flags.value;
+      |                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c: In function ‘capture_release_buffer’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1016:53: error: too many arguments to function ‘POINTER’
+ 1016 |     _capture_release_buffer_vtable = cast(pCapture, POINTER(c_void_p))[0];
+      |                                                     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1016:38: error: too many arguments to function ‘cast’
+ 1016 |     _capture_release_buffer_vtable = cast(pCapture, POINTER(c_void_p))[0];
+      |                                      ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1016:71: error: subscripted value is neither array nor pointer nor vector
+ 1016 |     _capture_release_buffer_vtable = cast(pCapture, POINTER(c_void_p))[0];
+      |                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1017:79: error: too many arguments to function ‘POINTER’
+ 1017 |     _capture_release_buffer_vtable_arr = cast(_capture_release_buffer_vtable, POINTER(c_void_p));
+      |                                                                               ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1017:42: error: too many arguments to function ‘cast’
+ 1017 |     _capture_release_buffer_vtable_arr = cast(_capture_release_buffer_vtable, POINTER(c_void_p));
+      |                                          ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1018:51: error: ‘ctypes’ undeclared (first use in this function)
+ 1018 |     _capture_release_buffer_ReleaseBuffer_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, c_uint32)(_capture_release_buffer_vtable_arr[4]);
+      |                                                   ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1018:132: error: subscripted value is neither array nor pointer nor vector
+ 1018 |     _capture_release_buffer_ReleaseBuffer_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, c_uint32)(_capture_release_buffer_vtable_arr[4]);
+      |                                                                                                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1022:68: error: ‘hr’ undeclared (first use in this function); did you mean ‘r’?
+ 1022 |         pyx_addarg(str_concat("Capture ReleaseBuffer: 0x", itoa10((hr & 0xFFFFFFFF))));
+      |                                                                    ^~
+      |                                                                    r
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c: In function ‘render_write_float32’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1029:5: error: ‘ctypes’ undeclared (first use in this function)
+ 1029 |     ctypes.memmove(_render_write_float32_ppData, audio_float32.ctypes.data, ((long long)(((long long)(num_frames) * (long long)(2))) * (long long)(4)));
+      |     ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1029:63: error: request for member ‘ctypes’ in something not a structure or union
+ 1029 |     ctypes.memmove(_render_write_float32_ppData, audio_float32.ctypes.data, ((long long)(((long long)(num_frames) * (long long)(2))) * (long long)(4)));
+      |                                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c: In function ‘render_write_float32__0’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1035:5: error: ‘ctypes’ undeclared (first use in this function)
+ 1035 |     ctypes.memmove(_render_write_float32_ppData, audio_float32.ctypes.data, ((long long)(((long long)(num_frames) * (long long)(2))) * (long long)(4)));
+      |     ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1035:63: error: request for member ‘ctypes’ in something not a structure or union
+ 1035 |     ctypes.memmove(_render_write_float32_ppData, audio_float32.ctypes.data, ((long long)(((long long)(num_frames) * (long long)(2))) * (long long)(4)));
+      |                                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c: In function ‘render_write_zeros’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1040:5: error: ‘ctypes’ undeclared (first use in this function)
+ 1040 |     ctypes.memset(_render_write_zeros_ppData, 0, ((long long)(((long long)(num_frames) * (long long)(2))) * (long long)(4)));
+      |     ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c: In function ‘run_dsp_multiply_direct’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1052:65: error: request for member ‘value’ in something not a structure or union
+ 1052 |     printf("%s\n", str_concat("    Got device: ", itoa10(pDevice.value)));
+      |                                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1056:115: error: request for member ‘Format’ in something not a structure or union
+ 1056 |     printf("%s\n", str_concat(str_concat(str_concat(str_concat("    Format: ", itoa10(_run_dsp_multiply_direct_fmt.Format.nSamplesPerSec)), "Hz, "), itoa10(_run_dsp_multiply_direct_fmt.Format.nChannels)), "ch, "));
+      |                                                                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1056:185: error: request for member ‘Format’ in something not a structure or union
+ 1056 |     printf("%s\n", str_concat(str_concat(str_concat(str_concat("    Format: ", itoa10(_run_dsp_multiply_direct_fmt.Format.nSamplesPerSec)), "Hz, "), itoa10(_run_dsp_multiply_direct_fmt.Format.nChannels)), "ch, "));
+      |                                                                                                                                                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1057:73: error: request for member ‘Format’ in something not a structure or union
+ 1057 |     str_concat(str_concat(str_concat(itoa10(_run_dsp_multiply_direct_fmt.Format.wBitsPerSample), "bit, blockAlign="), itoa10(_run_dsp_multiply_direct_fmt.Format.nBlockAlign)), ", ");
+      |                                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1057:154: error: request for member ‘Format’ in something not a structure or union
+ 1057 |     str_concat(str_concat(str_concat(itoa10(_run_dsp_multiply_direct_fmt.Format.wBitsPerSample), "bit, blockAlign="), itoa10(_run_dsp_multiply_direct_fmt.Format.nBlockAlign)), ", ");
+      |                                                                                                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1058:87: error: request for member ‘wValidBitsPerSample’ in something not a structure or union
+ 1058 |     str_concat(str_concat(str_concat("validBits=", itoa10(_run_dsp_multiply_direct_fmt.wValidBitsPerSample)), ", mask=0x"), drygon_itox((long)(_run_dsp_multiply_direct_fmt.dwChannelMask), 1));
+      |                                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1058:172: error: request for member ‘dwChannelMask’ in something not a structure or union
+ 1058 |     str_concat(str_concat(str_concat("validBits=", itoa10(_run_dsp_multiply_direct_fmt.wValidBitsPerSample)), ", mask=0x"), drygon_itox((long)(_run_dsp_multiply_direct_fmt.dwChannelMask), 1));
+      |                                                                                                                                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1060:38: error: request for member ‘Format’ in something not a structure or union
+ 1060 |     sr = _run_dsp_multiply_direct_fmt.Format.nSamplesPerSec;
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1061:38: error: request for member ‘Format’ in something not a structure or union
+ 1061 |     ch = _run_dsp_multiply_direct_fmt.Format.nChannels;
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1062:47: error: request for member ‘Format’ in something not a structure or union
+ 1062 |     block_align = _run_dsp_multiply_direct_fmt.Format.nBlockAlign;
+      |                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1069:72: error: request for member ‘value’ in something not a structure or union
+ 1069 |     printf("%s\n", str_concat("    Got render client: ", itoa10(pRender.value)));
+      |                                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1073:99: error: request for member ‘Format’ in something not a structure or union
+ 1073 |     printf("%s\n", str_concat(str_concat(str_concat(str_concat("    Capture format: ", itoa10(fmt2.Format.nSamplesPerSec)), "Hz, "), itoa10(fmt2.Format.nChannels)), "ch"));
+      |                                                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1073:145: error: request for member ‘Format’ in something not a structure or union
+ 1073 |     printf("%s\n", str_concat(str_concat(str_concat(str_concat("    Capture format: ", itoa10(fmt2.Format.nSamplesPerSec)), "Hz, "), itoa10(fmt2.Format.nChannels)), "ch"));
+      |                                                                                                                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1076:74: error: request for member ‘value’ in something not a structure or union
+ 1076 |     printf("%s\n", str_concat("    Got capture client: ", itoa10(pCapture.value)));
+      |                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1079:11: error: ‘cygemm’ undeclared (first use in this function)
+ 1079 |     rng = cygemm.snumblits.random.default_rng();
+      |           ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1080:12: error: request for member ‘uniform’ in something not a structure or union
+ 1080 |     A = rng.uniform(0.1, 1.0).astype(cygemm.snumblits.float32);
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1081:12: error: request for member ‘uniform’ in something not a structure or union
+ 1081 |     B = rng.uniform(0.1, 1.0).astype(cygemm.snumblits.float32);
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1082:14: error: request for member ‘astype’ in something not a structure or union
+ 1082 |     C_cpu = A.astype(cygemm.snumblits.float64);
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1170:23: error: ‘ctypes’ undeclared (first use in this function)
+ 1170 |         chunk_bytes = ctypes.string_at(ppData, (nFrames * block_align));
+      |                       ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1173:55: error: request for member ‘copy’ in something not a structure or union
+ 1173 |         captured_chunks[captured_chunks_n] = chunk_arr.copy();
+      |                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1193:70: error: request for member ‘shape’ in something not a structure or union
+ 1193 |     printf("%s\n", str_concat("    Captured shape: ", itoa10(captured.shape)));
+      |                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1218:88: error: subscripted value is neither array nor pointer nor vector
+ 1218 |                 C_dsp_raw[drygon_igv(r, c, 2)] = drygon_pdiv((double)(((double)(fft_mag[bin_i]) * 2.0)), (double)(_run_dsp_multiply_direct_n));
+      |                                                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1222:105: error: request for member ‘shape’ in something not a structure or union
+ 1222 |     max_idx = cygemm.snumblits.unravel_index(cygemm.snumblits.argmax(cygemm.snumblits.abs(C_cpu)), C_cpu.shape);
+      |                                                                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1223:24: error: subscripted value is neither array nor pointer nor vector
+ 1223 |     raw_val = C_dsp_raw[max_idx];
+      |                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1224:20: error: subscripted value is neither array nor pointer nor vector
+ 1224 |     cpu_val = C_cpu[max_idx];
+      |                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1239:71: error: request for member ‘flatten’ in something not a structure or union
+ 1239 |     cos_sim = (double)(drygon_pdiv((double)(cygemm.snumblits.dot(C_cpu.flatten(), C_dsp.flatten())), (double)(((cygemm.snumblits.linalg.norm(C_cpu) * cygemm.snumblits.linalg.norm(C_dsp)) + 1e-12))));
+      |                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1239:88: error: request for member ‘flatten’ in something not a structure or union
+ 1239 |     cos_sim = (double)(drygon_pdiv((double)(cygemm.snumblits.dot(C_cpu.flatten(), C_dsp.flatten())), (double)(((cygemm.snumblits.linalg.norm(C_cpu) * cygemm.snumblits.linalg.norm(C_dsp)) + 1e-12))));
+      |                                                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1277:26: error: request for member ‘tolist’ in something not a structure or union
+ 1277 |     drygon_rdv[6] = C_cpu.tolist();
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1279:26: error: request for member ‘tolist’ in something not a structure or union
+ 1279 |     drygon_rdv[7] = C_dsp.tolist();
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c: In function ‘GetId_proto_factory’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1287:12: error: ‘ctypes’ undeclared (first use in this function)
+ 1287 |     return ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(c_void_p))(cast(cast(pDev, POINTER(c_void_p))[0], POINTER(c_void_p))[5]);
+      |            ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1287:49: error: too many arguments to function ‘POINTER’
+ 1287 |     return ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(c_void_p))(cast(cast(pDev, POINTER(c_void_p))[0], POINTER(c_void_p))[5]);
+      |                                                 ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1287:84: error: too many arguments to function ‘POINTER’
+ 1287 |     return ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(c_void_p))(cast(cast(pDev, POINTER(c_void_p))[0], POINTER(c_void_p))[5]);
+      |                                                                                    ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1287:73: error: too many arguments to function ‘cast’
+ 1287 |     return ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(c_void_p))(cast(cast(pDev, POINTER(c_void_p))[0], POINTER(c_void_p))[5]);
+      |                                                                         ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1287:102: error: subscripted value is neither array nor pointer nor vector
+ 1287 |     return ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(c_void_p))(cast(cast(pDev, POINTER(c_void_p))[0], POINTER(c_void_p))[5]);
+      |                                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1287:107: error: too many arguments to function ‘POINTER’
+ 1287 |     return ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(c_void_p))(cast(cast(pDev, POINTER(c_void_p))[0], POINTER(c_void_p))[5]);
+      |                                                                                                           ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:193:5: note: declared here
+  193 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1287:68: error: too many arguments to function ‘cast’
+ 1287 |     return ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(c_void_p))(cast(cast(pDev, POINTER(c_void_p))[0], POINTER(c_void_p))[5]);
+      |                                                                    ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:197:5: note: declared here
+  197 | int cast(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1287:125: error: subscripted value is neither array nor pointer nor vector
+ 1287 |     return ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(c_void_p))(cast(cast(pDev, POINTER(c_void_p))[0], POINTER(c_void_p))[5]);
+      |                                                                                                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1324:32: error: too many arguments to function ‘GUID’
+ 1324 |     CLSID_MMDeviceEnumerator = GUID("{BCDE0395-E52F-467C-8E3D-C4579291692E}");
+      |                                ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:199:5: note: declared here
+  199 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1325:31: error: too many arguments to function ‘GUID’
+ 1325 |     IID_IMMDeviceEnumerator = GUID("{A95664D2-9614-4F35-A746-DE8DB63617E6}");
+      |                               ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:199:5: note: declared here
+  199 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1326:21: error: too many arguments to function ‘GUID’
+ 1326 |     IID_IMMDevice = GUID("{D666063F-1587-4E43-81F1-B948E807363F}");
+      |                     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:199:5: note: declared here
+  199 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1327:24: error: too many arguments to function ‘GUID’
+ 1327 |     IID_IAudioClient = GUID("{1CB9AD4C-DBFA-4C32-B178-C2F568A703B2}");
+      |                        ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:199:5: note: declared here
+  199 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1328:30: error: too many arguments to function ‘GUID’
+ 1328 |     IID_IAudioRenderClient = GUID("{F294ACFC-3146-4483-A7BF-ADDCA7C260E2}");
+      |                              ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:199:5: note: declared here
+  199 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1329:31: error: too many arguments to function ‘GUID’
+ 1329 |     IID_IAudioCaptureClient = GUID("{C8ADBD64-E71E-48A0-A4DE-185C395CD317}");
+      |                               ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:199:5: note: declared here
+  199 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1333:13: error: ‘ctypes’ undeclared (first use in this function)
+ 1333 |     ole32 = ctypes.windll.ole32;
+      |             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1335:14: error: request for member ‘CoInitialize’ in something not a structure or union
+ 1335 |         ole32.CoInitialize(NULL);
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__direct_render_silicon_multiply.c:1340:53: error: ‘result’ undeclared (first use in this function); did you mean ‘result_n’?
+ 1340 |         printf("%s\n", str_concat("FINAL: ", itoa10(result)));
+      |                                                     ^~~~~~
+      |                                                     result_n

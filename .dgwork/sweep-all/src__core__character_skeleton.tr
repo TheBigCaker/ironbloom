@@ -1,0 +1,7 @@
+drygon: warning: import 'Dict' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'List' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'Optional' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'TriHNSWGraph' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'TriHNSWNode' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'ResonanceVector12' could not be resolved; a stub returning 0 is used
+translated /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.pyx (py) -> /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c (c)

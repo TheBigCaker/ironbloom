@@ -1,0 +1,67 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__wave_wash_native.c: In function ‘_candidate_paths’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__wave_wash_native.c:524:13: error: pointer value used where a floating-point was expected
+  524 |             paths[paths_n] = drygon_pdiv((double)(drygon_pdiv((double)(drygon_pdiv((double)(drygon_pdiv((double)(_ROOT), (double)("src"))), (double)("native"))), (double)("build"))), (double)(name));
+      |             ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__wave_wash_native.c:524:13: error: pointer value used where a floating-point was expected
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__wave_wash_native.c:524:13: error: pointer value used where a floating-point was expected
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__wave_wash_native.c:524:13: error: pointer value used where a floating-point was expected
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__wave_wash_native.c: In function ‘_load’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__wave_wash_native.c:543:23: error: request for member ‘exists’ in something not a structure or union
+  543 |             if ((!path.exists())) {
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__wave_wash_native.c:548:30: error: ‘ctypes’ undeclared (first use in this function)
+  548 |                 __load_lib = ctypes.CDLL(itoa10(path));
+      |                              ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__wave_wash_native.c:548:30: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__wave_wash_native.c:558:23: error: request for member ‘hnswge_wave_abi’ in something not a structure or union
+  558 |             __load_lib.hnswge_wave_abi.restype = ctypes.c_int;
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__wave_wash_native.c:559:23: error: request for member ‘hnswge_wave_strings’ in something not a structure or union
+  559 |             __load_lib.hnswge_wave_strings.restype = ctypes.c_int;
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__wave_wash_native.c:560:23: error: request for member ‘hnswge_wash_voxels’ in something not a structure or union
+  560 |             __load_lib.hnswge_wash_voxels.restype = ctypes.c_int;
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__wave_wash_native.c:561:23: error: request for member ‘hnswge_wash_voxels’ in something not a structure or union
+  561 |             __load_lib.hnswge_wash_voxels.argtypes = ((int[]){ctypes.POINTER(ctypes.c_float), ctypes.c_int, ctypes.c_float, ctypes.c_int, ctypes.c_int, ctypes.POINTER(ctypes.c_ubyte), ctypes.POINTER(ctypes.c_long)});
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__wave_wash_native.c: In function ‘abi_version’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__wave_wash_native.c:575:51: error: request for member ‘hnswge_wave_abi’ in something not a structure or union
+  575 |     return ((_abi_version_lib) ? (_abi_version_lib.hnswge_wave_abi()) : (0));
+      |                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__wave_wash_native.c: In function ‘strings_per_node’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__wave_wash_native.c:579:61: error: request for member ‘hnswge_wave_strings’ in something not a structure or union
+  579 |     return ((_strings_per_node_lib) ? (_strings_per_node_lib.hnswge_wave_strings()) : (12));
+      |                                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__wave_wash_native.c: In function ‘wash_field’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__wave_wash_native.c:587:32: error: request for member ‘hnswge_wave_strings’ in something not a structure or union
+  587 |     n_strings = _wash_field_lib.hnswge_wave_strings();
+      |                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__wave_wash_native.c:589:46: error: request for member ‘typecode’ in something not a structure or union
+  589 |     if (((isinstance(field, array)) ? ((field.typecode == "f")) : (isinstance(field, array)))) {
+      |                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__wave_wash_native.c:593:18: error: too many arguments to function ‘array’
+  593 |         floats = array("f", field);
+      |                  ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__wave_wash_native.c:183:5: note: declared here
+  183 | int array(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__wave_wash_native.c:599:18: error: too many arguments to function ‘array’
+  599 |         floats = array("f", (floats + ((int)drygon_alloc(256))));
+      |                  ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__wave_wash_native.c:183:5: note: declared here
+  183 | int array(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__wave_wash_native.c:601:15: error: ‘ctypes’ undeclared (first use in this function)
+  601 |     cfield = (ctypes.c_float * want)();
+      |               ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__wave_wash_native.c:604:25: error: request for member ‘hnswge_wash_voxels’ in something not a structure or union
+  604 |     rc = _wash_field_lib.hnswge_wash_voxels(cfield, n_nodes, (double)(threshold), width, height, out, stats);
+      |                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__wave_wash_native.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__wave_wash_native.c:643:68: error: ‘Path’ has no member named ‘parents’
+  643 |     _ROOT = (Path___init__(&_gcs0, __file__), Path_resolve(&_gcs0)).parents[2];
+      |                                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__wave_wash_native.c:651:15: error: ‘ctypes’ undeclared (first use in this function)
+  651 |     long _lib[ctypes];
+      |               ^~~~~~

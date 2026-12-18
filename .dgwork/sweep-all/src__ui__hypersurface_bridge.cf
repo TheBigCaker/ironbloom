@@ -1,0 +1,16 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__ui__hypersurface_bridge.c: In function ‘HypersurfaceBridge_generate_ui_bindings’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__ui__hypersurface_bridge.c:266:23: error: request for member ‘resonance_vector’ in something not a structure or union
+  266 |             val = node.resonance_vector[(((drygon_dget_ss(self->active_slice_k, self->active_slice_v, self->active_slice_n, "axis") == "XY")) ? (0) : (2))];
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__ui__hypersurface_bridge.c: In function ‘HypersurfaceBridge_render_overlay’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__ui__hypersurface_bridge.c:300:12: error: too many arguments to function ‘render_component’
+  300 |     return render_component(0, component_name, _HypersurfaceBridge_render_o_bindings_k, _HypersurfaceBridge_render_o_bindings_v, _HypersurfaceBridge_render_o_bindings_n);
+      |            ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__ui__hypersurface_bridge.c:184:5: note: declared here
+  184 | int render_component(void) { return 0; }
+      |     ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__ui__hypersurface_bridge.c: In function ‘HypersurfaceBridge___repr__’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__ui__hypersurface_bridge.c:303:76: error: ‘HypersurfaceBridge’ has no member named ‘active_slice’; did you mean ‘active_slice_k’?
+  303 |     return str_concat(str_concat("HypersurfaceBridge(slice=", itoa10(self->active_slice)), ")");
+      |                                                                            ^~~~~~~~~~~~
+      |                                                                            active_slice_k

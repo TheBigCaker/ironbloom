@@ -1,0 +1,13 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/setup_kernels.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/setup_kernels.c:224:21: error: too many arguments to function ‘Extension’
+  224 |     extensions[0] = Extension("ccp.native_asio");
+      |                     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/setup_kernels.c:179:5: note: declared here
+  179 | int Extension(void) { return 0; }
+      |     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/setup_kernels.c:226:21: error: too many arguments to function ‘Extension’
+  226 |     extensions[1] = Extension("cygemm.real_kernels");
+      |                     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/setup_kernels.c:179:5: note: declared here
+  179 | int Extension(void) { return 0; }
+      |     ^~~~~~~~~

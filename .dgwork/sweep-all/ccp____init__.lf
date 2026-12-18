@@ -1,0 +1,30 @@
+/usr/bin/ld: /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/crt1.o: in function `_start':
+(.text+0x1b): undefined reference to `main'
+/usr/bin/ld: /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp____init__.o: in function `drygon_sort_len_s':
+ccp____init__.c:(.text+0x94): undefined reference to `drygon_slen'
+/usr/bin/ld: ccp____init__.c:(.text+0xa3): undefined reference to `drygon_slen'
+/usr/bin/ld: /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp____init__.o: in function `pyx_is':
+ccp____init__.c:(.text+0x3f6): undefined reference to `drygon_streq'
+/usr/bin/ld: /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp____init__.o: in function `drygon_splitlines':
+ccp____init__.c:(.text+0x4a7): undefined reference to `drygon_substr'
+/usr/bin/ld: /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp____init__.o: in function `drygon_splitlines_k':
+ccp____init__.c:(.text+0x56e): undefined reference to `drygon_substr'
+/usr/bin/ld: /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp____init__.o: in function `drygon_struct_unpack':
+ccp____init__.c:(.text+0x8fe): undefined reference to `drygon_alloc'
+/usr/bin/ld: /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp____init__.o: in function `drygon_dsortkeys_s':
+ccp____init__.c:(.text+0xa99): undefined reference to `drygon_strord'
+/usr/bin/ld: /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp____init__.o: in function `drygon_gen_rows_run':
+ccp____init__.c:(.text+0xb3d): undefined reference to `itoa10'
+/usr/bin/ld: ccp____init__.c:(.text+0xb4e): undefined reference to `itoa10'
+/usr/bin/ld: ccp____init__.c:(.text+0xb67): undefined reference to `dg_pair_lx'
+/usr/bin/ld: ccp____init__.c:(.text+0xb96): undefined reference to `drygon_2lrepr_x'
+/usr/bin/ld: /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp____init__.o: in function `drygon_counter_str':
+ccp____init__.c:(.text+0xc35): undefined reference to `drygon_alloc'
+/usr/bin/ld: ccp____init__.c:(.text+0xc61): undefined reference to `drygon_streq'
+/usr/bin/ld: /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp____init__.o: in function `drygon_strsort':
+ccp____init__.c:(.text+0xd01): undefined reference to `drygon_strord'
+/usr/bin/ld: /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp____init__.o: in function `drygon_main':
+ccp____init__.c:(.text+0xd66): undefined reference to `dg_argv_fill'
+/usr/bin/ld: ccp____init__.c:(.text+0xd82): undefined reference to `dg_path_fill'
+/usr/bin/ld: ccp____init__.c:(.text+0xda5): undefined reference to `dg_env_fill'
+collect2: error: ld returned 1 exit status

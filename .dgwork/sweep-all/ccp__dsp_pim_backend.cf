@@ -1,0 +1,231 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c: In function ‘Thread_start’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:374:13: error: called object is not a function or function pointer
+  374 |             _targets[drygon_lidx((self->_tid - 1), _targets_n)]();
+      |             ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:378:17: error: called object is not a function or function pointer
+  378 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:381:17: error: called object is not a function or function pointer
+  381 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0], self->args[1]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c: In function ‘encode_stereo_for_dsp’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:685:38: error: request for member ‘shape’ in something not a structure or union
+  685 |     long long* _tup2 = (long long*)(A.shape);
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:688:38: error: request for member ‘shape’ in something not a structure or union
+  688 |     long long* _tup3 = (long long*)(B.shape);
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:693:30: error: ‘cygemm’ undeclared (first use in this function)
+  693 |     t = drygon_pdiv((double)(cygemm.snumblits.arange(n_samples)), (double)(sample_rate));
+      |                              ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:693:30: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:703:50: error: array subscript is not an integer
+  703 |             val = drygon_pdiv((double)((double)(A[drygon_igv(_encode_stereo_for_dsp_r, k, 2)])), (double)(_encode_stereo_for_dsp_A_max));
+      |                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:712:50: error: array subscript is not an integer
+  712 |             val = drygon_pdiv((double)((double)(B[drygon_igv(k, _encode_stereo_for_dsp_c, 2)])), (double)(_encode_stereo_for_dsp_B_max));
+      |                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:720:14: error: expected expression before ‘]’ token
+  720 |         left[] = 0;
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:721:15: error: expected expression before ‘]’ token
+  721 |         right[] = 0;
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c: In function ‘decode_matrix_from_stereo’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:737:13: error: request for member ‘ndim’ in something not a structure or union
+  737 |     (((audio.ndim == 2)) ? (astype(cygemm.snumblits.float64)) : (audio.astype(cygemm.snumblits.float64)));
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:737:36: error: ‘cygemm’ undeclared (first use in this function)
+  737 |     (((audio.ndim == 2)) ? (astype(cygemm.snumblits.float64)) : (audio.astype(cygemm.snumblits.float64)));
+      |                                    ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:737:71: error: request for member ‘astype’ in something not a structure or union
+  737 |     (((audio.ndim == 2)) ? (astype(cygemm.snumblits.float64)) : (audio.astype(cygemm.snumblits.float64)));
+      |                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:760:134: error: subscripted value is neither array nor pointer nor vector
+  760 |                 M[drygon_igv(_decode_matrix_from_stereo_r, _decode_matrix_from_stereo_c, 2)] = drygon_pdiv((double)(((double)(fft_mag[bin_i]) * 2.0)), (double)(_decode_matrix_from_stereo_n));
+      |                                                                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c: In function ‘decode_matrix_from_stereo__0’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:776:13: error: request for member ‘ndim’ in something not a structure or union
+  776 |     (((audio.ndim == 2)) ? (astype(cygemm.snumblits.float64)) : (audio.astype(cygemm.snumblits.float64)));
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:776:36: error: ‘cygemm’ undeclared (first use in this function)
+  776 |     (((audio.ndim == 2)) ? (astype(cygemm.snumblits.float64)) : (audio.astype(cygemm.snumblits.float64)));
+      |                                    ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:776:71: error: request for member ‘astype’ in something not a structure or union
+  776 |     (((audio.ndim == 2)) ? (astype(cygemm.snumblits.float64)) : (audio.astype(cygemm.snumblits.float64)));
+      |                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:799:134: error: subscripted value is neither array nor pointer nor vector
+  799 |                 M[drygon_igv(_decode_matrix_from_stereo_r, _decode_matrix_from_stereo_c, 2)] = drygon_pdiv((double)(((double)(fft_mag[bin_i]) * 2.0)), (double)(_decode_matrix_from_stereo_n));
+      |                                                                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c: In function ‘find_dsp_endpoint’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:809:32: error: ‘ctypes’ undeclared (first use in this function)
+  809 |     _find_dsp_endpoint_ole32 = ctypes.windll.ole32;
+      |                                ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:810:29: error: request for member ‘CoInitialize’ in something not a structure or union
+  810 |     _find_dsp_endpoint_ole32.CoInitialize(NULL);
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:820:29: error: ‘sc’ undeclared (first use in this function)
+  820 |                         m = sc.get_microphone();
+      |                             ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:823:36: error: request for member ‘recorder’ in something not a structure or union
+  823 |                             rec = m.recorder();
+      |                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:825:40: error: request for member ‘currentpadding’ in something not a structure or union
+  825 |                                 _ = rec.currentpadding;
+      |                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:842:53: error: request for member ‘CoUninitialize’ in something not a structure or union
+  842 |                             _find_dsp_endpoint_ole32.CoUninitialize();
+      |                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:856:18: error: too many arguments to function ‘find_loopback_endpoint’
+  856 |             lb = find_loopback_endpoint(target_substring);
+      |                  ^~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:184:5: note: declared here
+  184 | int find_loopback_endpoint(void) { return 0; }
+      |     ^~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:879:37: error: request for member ‘CoUninitialize’ in something not a structure or union
+  879 |             _find_dsp_endpoint_ole32.CoUninitialize();
+      |                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:886:33: error: request for member ‘CoUninitialize’ in something not a structure or union
+  886 |         _find_dsp_endpoint_ole32.CoUninitialize();
+      |                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c: In function ‘find_dsp_endpoint__0’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:893:32: error: ‘ctypes’ undeclared (first use in this function)
+  893 |     _find_dsp_endpoint_ole32 = ctypes.windll.ole32;
+      |                                ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:894:29: error: request for member ‘CoInitialize’ in something not a structure or union
+  894 |     _find_dsp_endpoint_ole32.CoInitialize(NULL);
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:904:29: error: ‘sc’ undeclared (first use in this function)
+  904 |                         m = sc.get_microphone();
+      |                             ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:907:36: error: request for member ‘recorder’ in something not a structure or union
+  907 |                             rec = m.recorder();
+      |                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:909:40: error: request for member ‘currentpadding’ in something not a structure or union
+  909 |                                 _ = rec.currentpadding;
+      |                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:926:53: error: request for member ‘CoUninitialize’ in something not a structure or union
+  926 |                             _find_dsp_endpoint_ole32.CoUninitialize();
+      |                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:940:18: error: too many arguments to function ‘find_loopback_endpoint’
+  940 |             lb = find_loopback_endpoint(target_substring);
+      |                  ^~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:184:5: note: declared here
+  184 | int find_loopback_endpoint(void) { return 0; }
+      |     ^~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:963:37: error: request for member ‘CoUninitialize’ in something not a structure or union
+  963 |             _find_dsp_endpoint_ole32.CoUninitialize();
+      |                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:970:33: error: request for member ‘CoUninitialize’ in something not a structure or union
+  970 |         _find_dsp_endpoint_ole32.CoUninitialize();
+      |                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c: In function ‘dsp_transport_and_multiply’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:975:38: error: request for member ‘shape’ in something not a structure or union
+  975 |     long long* _tup4 = (long long*)(A.shape);
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:978:38: error: request for member ‘shape’ in something not a structure or union
+  978 |     long long* _tup5 = (long long*)(B.shape);
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:990:36: error: request for member ‘astype’ in something not a structure or union
+  990 |     audio = encode_stereo_for_dsp(A.astype(cygemm.snumblits.float32), B.astype(cygemm.snumblits.float32), sample_rate, duration_seconds, 0.04);
+      |                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:990:44: error: ‘cygemm’ undeclared (first use in this function)
+  990 |     audio = encode_stereo_for_dsp(A.astype(cygemm.snumblits.float32), B.astype(cygemm.snumblits.float32), sample_rate, duration_seconds, 0.04);
+      |                                            ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:990:72: error: request for member ‘astype’ in something not a structure or union
+  990 |     audio = encode_stereo_for_dsp(A.astype(cygemm.snumblits.float32), B.astype(cygemm.snumblits.float32), sample_rate, duration_seconds, 0.04);
+      |                                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1003:26: error: ‘_play’ undeclared (first use in this function)
+ 1003 |     Thread___init__(&pt, _play, _dydf0, _dydf0_n, "Thread", 1);
+      |                          ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1009:22: error: request for member ‘recorder’ in something not a structure or union
+ 1009 |             rec = mic.recorder();
+      |                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1011:31: error: request for member ‘record’ in something not a structure or union
+ 1011 |                 captured = rec.record();
+      |                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1050:66: error: request for member ‘astype’ in something not a structure or union
+ 1050 |     A_err = (double)(cygemm.snumblits.max(cygemm.snumblits.abs((A.astype(cygemm.snumblits.float64) - A_recovered))));
+      |                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1051:66: error: request for member ‘astype’ in something not a structure or union
+ 1051 |     B_err = (double)(cygemm.snumblits.max(cygemm.snumblits.abs((B.astype(cygemm.snumblits.float64) - B_recovered))));
+      |                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1068:24: error: request for member ‘name’ in something not a structure or union
+ 1068 |     drygon_rdv[7] = spk.name;
+      |                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c: In function ‘DSPTransportBackend_matmul’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1123:50: error: request for member ‘astype’ in something not a structure or union
+ 1123 |         { int _drc = dsp_transport_and_multiply(A.astype(cygemm.snumblits.float32), B.astype(cygemm.snumblits.float32), 1, self->target_substring, 48000, 1.0); _DSPTransportBackend_matmul_result_n = drygon_rdn; int _drl = 0;
+      |                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1123:58: error: ‘cygemm’ undeclared (first use in this function)
+ 1123 |         { int _drc = dsp_transport_and_multiply(A.astype(cygemm.snumblits.float32), B.astype(cygemm.snumblits.float32), 1, self->target_substring, 48000, 1.0); _DSPTransportBackend_matmul_result_n = drygon_rdn; int _drl = 0;
+      |                                                          ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1123:86: error: request for member ‘astype’ in something not a structure or union
+ 1123 |         { int _drc = dsp_transport_and_multiply(A.astype(cygemm.snumblits.float32), B.astype(cygemm.snumblits.float32), 1, self->target_substring, 48000, 1.0); _DSPTransportBackend_matmul_result_n = drygon_rdn; int _drl = 0;
+      |                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1127:146: error: request for member ‘astype’ in something not a structure or union
+ 1127 |     return drygon_dgeta_is(_DSPTransportBackend_matmul_result_k, _DSPTransportBackend_matmul_result_v, _DSPTransportBackend_matmul_result_n, "C").astype(A.dtype);
+      |                                                                                                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1127:155: error: request for member ‘dtype’ in something not a structure or union
+ 1127 |     return drygon_dgeta_is(_DSPTransportBackend_matmul_result_k, _DSPTransportBackend_matmul_result_v, _DSPTransportBackend_matmul_result_n, "C").astype(A.dtype);
+      |                                                                                                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c: In function ‘_play’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1135:19: error: ‘_ct’ undeclared (first use in this function); did you mean ‘_gct9’?
+ 1135 |     ole32_local = _ct.windll.ole32;
+      |                   ^~~
+      |                   _gct9
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1136:16: error: request for member ‘CoInitialize’ in something not a structure or union
+ 1136 |     ole32_local.CoInitialize(NULL);
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1139:12: error: request for member ‘play’ in something not a structure or union
+ 1139 |         spk.play(audio);
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1153:20: error: request for member ‘CoUninitialize’ in something not a structure or union
+ 1153 |         ole32_local.CoUninitialize();
+      |                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1202:17: error: ‘ctypes’ undeclared (first use in this function)
+ 1202 |         ole32 = ctypes.windll.ole32;
+      |                 ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1203:14: error: request for member ‘CoInitialize’ in something not a structure or union
+ 1203 |         ole32.CoInitialize(NULL);
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1233:17: error: redeclaration of ‘M’ with no linkage
+ 1233 |             int M;
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1230:17: note: previous definition of ‘M’ with type ‘int’
+ 1230 |             int M = 0;
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1234:17: error: redeclaration of ‘K’ with no linkage
+ 1234 |             int K;
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1231:17: note: previous definition of ‘K’ with type ‘int’
+ 1231 |             int K = 0;
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1235:17: error: redeclaration of ‘N’ with no linkage
+ 1235 |             int N;
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1232:17: note: previous definition of ‘N’ with type ‘int’
+ 1232 |             int N = 0;
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1238:17: error: ‘TUPLE’ undeclared (first use in this function)
+ 1238 |                 TUPLE = _dyt3_0[_dyi3];
+      |                 ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1243:23: error: ‘cygemm’ undeclared (first use in this function)
+ 1243 |                 rng = cygemm.snumblits.random.default_rng();
+      |                       ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1244:24: error: request for member ‘uniform’ in something not a structure or union
+ 1244 |                 A = rng.uniform(0.1, 1.0).astype(cygemm.snumblits.float32);
+      |                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1245:24: error: request for member ‘uniform’ in something not a structure or union
+ 1245 |                 B = rng.uniform(0.1, 1.0).astype(cygemm.snumblits.float32);
+      |                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1247:26: error: request for member ‘astype’ in something not a structure or union
+ 1247 |                 C_cpu = A.astype(cygemm.snumblits.float64);
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1257:83: error: request for member ‘flatten’ in something not a structure or union
+ 1257 |                 cos_sim = (double)(drygon_pdiv((double)(cygemm.snumblits.dot(C_cpu.flatten(), C_dsp.flatten())), (double)(((cygemm.snumblits.linalg.norm(C_cpu) * cygemm.snumblits.linalg.norm(C_dsp)) + 1e-12))));
+      |                                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_backend.c:1257:100: error: request for member ‘flatten’ in something not a structure or union
+ 1257 |                 cos_sim = (double)(drygon_pdiv((double)(cygemm.snumblits.dot(C_cpu.flatten(), C_dsp.flatten())), (double)(((cygemm.snumblits.linalg.norm(C_cpu) * cygemm.snumblits.linalg.norm(C_dsp)) + 1e-12))));
+      |                                                                                                    ^

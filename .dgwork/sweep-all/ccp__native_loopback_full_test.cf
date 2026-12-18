@@ -1,0 +1,100 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c: In function ‘Thread_start’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:297:13: error: called object is not a function or function pointer
+  297 |             _targets[drygon_lidx((self->_tid - 1), _targets_n)]();
+      |             ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:301:17: error: called object is not a function or function pointer
+  301 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:304:17: error: called object is not a function or function pointer
+  304 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0], self->args[1]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c: In function ‘play_audio_soundcard’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:604:11: error: ‘sc’ undeclared (first use in this function); did you mean ‘sr’?
+  604 |     spk = sc.default_speaker();
+      |           ^~
+      |           sr
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:604:11: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:610:25: error: ‘_play’ undeclared (first use in this function)
+  610 |     Thread___init__(&t, _play, _dydf0, _dydf0_n, "Thread", 1);
+      |                         ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c: In function ‘run_native_loopback_test’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:620:10: error: too many arguments to function ‘find_loopback_endpoint’
+  620 |     lb = find_loopback_endpoint("Realtek");
+      |          ^~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:183:5: note: declared here
+  183 | int find_loopback_endpoint(void) { return 0; }
+      |     ^~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:625:55: error: request for member ‘device_id’ in something not a structure or union
+  625 |     printf("%s\n", str_concat("    Found: ", itoa10(lb.device_id)));
+      |                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:626:89: error: request for member ‘sample_rate’ in something not a structure or union
+  626 |     printf("%s\n", str_concat(str_concat(str_concat(str_concat("    Format: ", itoa10(lb.sample_rate)), "Hz, "), itoa10(lb.channels)), "ch, "));
+      |                                                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:626:123: error: request for member ‘channels’ in something not a structure or union
+  626 |     printf("%s\n", str_concat(str_concat(str_concat(str_concat("    Format: ", itoa10(lb.sample_rate)), "Hz, "), itoa10(lb.channels)), "ch, "));
+      |                                                                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:627:63: error: request for member ‘block_align’ in something not a structure or union
+  627 |     str_concat(str_concat(str_concat("block_align=", itoa10(lb.block_align)), ", buffer_size="), itoa10(lb.buffer_size));
+      |                                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:627:107: error: request for member ‘buffer_size’ in something not a structure or union
+  627 |     str_concat(str_concat(str_concat("block_align=", itoa10(lb.block_align)), ", buffer_size="), itoa10(lb.buffer_size));
+      |                                                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:629:12: error: request for member ‘sample_rate’ in something not a structure or union
+  629 |     sr = lb.sample_rate;
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:631:36: error: ‘cygemm’ undeclared (first use in this function)
+  631 |     t_audio = drygon_pdiv((double)(cygemm.snumblits.arange((int)((sr * dur)))), (double)(sr));
+      |                                    ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:638:17: error: void value not ignored as it ought to be
+  638 |     play_thread = play_audio_soundcard(audio, sr);
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:644:18: error: request for member ‘capture’ in something not a structure or union
+  644 |     captured = lb.capture();
+      |                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:645:16: error: request for member ‘join’ in something not a structure or union
+  645 |     play_thread.join();
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:648:11: error: request for member ‘close’ in something not a structure or union
+  648 |         lb.close();
+      |           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:651:92: error: request for member ‘shape’ in something not a structure or union
+  651 |     printf("%s\n", str_concat(str_concat(str_concat("    Captured shape: ", itoa10(captured.shape)), ", peak="), itoa10(cygemm.snumblits.max(cygemm.snumblits.abs(captured)))));
+      |                                                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:667:31: error: subscripted value is neither array nor pointer nor vector
+  667 |     peak_freq = (double)(freqs[peak_idx]);
+      |                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:668:28: error: subscripted value is neither array nor pointer nor vector
+  668 |     peak_mag = (double)(fft[peak_idx]);
+      |                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:672:7: error: request for member ‘close’ in something not a structure or union
+  672 |     lb.close();
+      |       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c: In function ‘_play’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:684:19: error: ‘ctypes’ undeclared (first use in this function)
+  684 |     ole32_local = ctypes.windll.ole32;
+      |                   ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:685:16: error: request for member ‘CoInitialize’ in something not a structure or union
+  685 |     ole32_local.CoInitialize(NULL);
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:688:12: error: request for member ‘play’ in something not a structure or union
+  688 |         spk.play(_cap__play_audio_data.astype(cygemm.snumblits.float32));
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:688:39: error: request for member ‘astype’ in something not a structure or union
+  688 |         spk.play(_cap__play_audio_data.astype(cygemm.snumblits.float32));
+      |                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:688:47: error: ‘cygemm’ undeclared (first use in this function)
+  688 |         spk.play(_cap__play_audio_data.astype(cygemm.snumblits.float32));
+      |                                               ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:693:20: error: request for member ‘CoUninitialize’ in something not a structure or union
+  693 |         ole32_local.CoUninitialize();
+      |                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:732:13: error: ‘ctypes’ undeclared (first use in this function)
+  732 |     ole32 = ctypes.windll.ole32;
+      |             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:733:10: error: request for member ‘CoInitializeEx’ in something not a structure or union
+  733 |     ole32.CoInitializeEx(NULL, 0x2);
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback_full_test.c:742:18: error: request for member ‘CoUninitialize’ in something not a structure or union
+  742 |             ole32.CoUninitialize();
+      |                  ^

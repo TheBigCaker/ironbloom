@@ -1,0 +1,214 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c: In function ‘call_vtable’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:285:18: error: ‘ctypes’ undeclared (first use in this function); did you mean ‘argtypes’?
+  285 |     vtable_ptr = ctypes.cast(obj, ctypes.POINTER(ctypes.c_void_p))[0];
+      |                  ^~~~~~
+      |                  argtypes
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:285:18: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:287:31: error: subscripted value is neither array nor pointer nor vector
+  287 |     _call_vtable_func = vtable[idx];
+      |                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:288:61: error: expected expression before ‘)’ token
+  288 |     functype = ctypes.WINFUNCTYPE(restype, ctypes.c_void_p, );
+      |                                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:289:12: error: called object ‘functype’ is not a function or function pointer
+  289 |     return functype(_call_vtable_func);
+      |            ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:203:5: note: declared here
+  203 | int functype;
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c: In function ‘call_method’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:292:15: error: ‘ctypes’ undeclared (first use in this function); did you mean ‘argtypes’?
+  292 |     restype = ctypes.c_long;
+      |               ^~~~~~
+      |               argtypes
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:293:25: error: too many arguments to function ‘call_vtable’
+  293 |     _call_method_func = call_vtable(obj, idx, restype, (argtypes_n > 0 ? argtypes[0] : 0), (argtypes_n > 1 ? argtypes[1] : 0), (argtypes_n > 2 ? argtypes[2] : 0), argtypes + 3, (argtypes_n > 3 ? argtypes_n - 3 : 0));
+      |                         ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:284:5: note: declared here
+  284 | int call_vtable(int obj, int idx, int restype, int* argtypes, int argtypes_n) {
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c: In function ‘com_release’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:299:49: error: ‘ctypes’ undeclared (first use in this function)
+  299 |         _com_release_func = call_vtable(ptr, 2, ctypes.c_ulong, (int[]){0}, 0);
+      |                                                 ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:348:13: error: ‘ctypes’ undeclared (first use in this function)
+  348 |     ole32 = ctypes.windll.ole32;
+      |             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:349:10: error: request for member ‘CoInitializeEx’ in something not a structure or union
+  349 |     ole32.CoInitializeEx(NULL, 0x2);
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:368:15: error: request for member ‘CoCreateInstance’ in something not a structure or union
+  368 |     hr = ole32.CoCreateInstance(CLSID_bytes, NULL, CLSCTX_ALL, IID_enum_bytes, ctypes.byref(enum_ptr));
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:377:10: error: too few arguments to function ‘call_method’
+  377 |     hr = call_method(enum_ptr, 3, ((int[]){ctypes.c_uint32, ctypes.c_uint32, ctypes.POINTER(ctypes.c_void_p)}), (int[]){EDataFlow_eRender, DEVICE_STATE_ACTIVE, ctypes.byref(coll_ptr)}, 3);
+      |          ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:291:5: note: declared here
+  291 | int call_method(int obj, int idx, int* argtypes, int argtypes_n, int* args, int args_n) {
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:384:10: error: too few arguments to function ‘call_method’
+  384 |     hr = call_method(coll_ptr, 3, ((int[]){ctypes.POINTER(ctypes.c_uint32)}), (int[]){ctypes.byref(count)}, 1);
+      |          ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:291:5: note: declared here
+  291 | int call_method(int obj, int idx, int* argtypes, int argtypes_n, int* args, int args_n) {
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:385:64: error: request for member ‘value’ in something not a structure or union
+  385 |     printf("%s\n", str_concat(str_concat("Found ", itoa10(count.value)), " render endpoints"));
+      |                                                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:391:131: error: subscripted value is neither array nor pointer nor vector
+  391 |     Item_fn = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32, ctypes.POINTER(ctypes.c_void_p))(vtable_coll_arr[4]);
+      |                                                                                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:394:39: error: request for member ‘value’ in something not a structure or union
+  394 |     for (i = (0 - 1); ((i + 1) < count.value); i = i) {
+      |                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:397:14: error: called object ‘Item_fn’ is not a function or function pointer
+  397 |         hr = Item_fn(coll_ptr, i, ctypes.byref(device));
+      |              ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:214:5: note: declared here
+  214 | int Item_fn;
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:398:51: error: request for member ‘value’ in something not a structure or union
+  398 |         if ((((hr != 0)) ? ((hr != 0)) : ((!device.value)))) {
+      |                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:404:116: error: subscripted value is neither array nor pointer nor vector
+  404 |         GetId = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.c_wchar_p))(vtable_dev_arr[5]);
+      |                                                                                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:405:14: error: called object ‘GetId’ is not a function or function pointer
+  405 |         hr = GetId(device, ctypes.byref(id_ptr));
+      |              ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:221:5: note: declared here
+  221 | int GetId;
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:406:29: error: request for member ‘value’ in something not a structure or union
+  406 |         device_id = ((id_ptr.value) ? (id_ptr.value) : ("?"));
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:406:46: error: request for member ‘value’ in something not a structure or union
+  406 |         device_id = ((id_ptr.value) ? (id_ptr.value) : ("?"));
+      |                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:407:14: error: request for member ‘CoTaskMemFree’ in something not a structure or union
+  407 |         ole32.CoTaskMemFree(id_ptr);
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:410:169: error: subscripted value is neither array nor pointer nor vector
+  410 |         Activate = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_char_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p))(vtable_dev_arr[3]);
+      |                                                                                                                                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:411:14: error: called object ‘Activate’ is not a function or function pointer
+  411 |         hr = Activate(device, IID_ac_bytes, CLSCTX_ALL, NULL, ctypes.byref(render_ac));
+      |              ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:224:5: note: declared here
+  224 | int Activate;
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:412:54: error: request for member ‘value’ in something not a structure or union
+  412 |         if ((((hr != 0)) ? ((hr != 0)) : ((!render_ac.value)))) {
+      |                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:419:140: error: subscripted value is neither array nor pointer nor vector
+  419 |         GetMixFormat = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.POINTER(WAVEFORMATEX_clsid)))(vtable_ac_arr[8]);
+      |                                                                                                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:420:14: error: called object ‘GetMixFormat’ is not a function or function pointer
+  420 |         hr = GetMixFormat(render_ac, ctypes.byref(mix_fmt_ptr));
+      |              ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:228:5: note: declared here
+  228 | int GetMixFormat;
+      |     ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:426:26: error: subscripted value is neither array nor pointer nor vector
+  426 |         fmt = mix_fmt_ptr[0];
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:427:14: error: request for member ‘CoTaskMemFree’ in something not a structure or union
+  427 |         ole32.CoTaskMemFree(mix_fmt_ptr);
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:429:14: error: called object ‘Activate’ is not a function or function pointer
+  429 |         hr = Activate(device, IID_ac_bytes, CLSCTX_ALL, NULL, ctypes.byref(capture_ac));
+      |              ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:224:5: note: declared here
+  224 | int Activate;
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:430:55: error: request for member ‘value’ in something not a structure or union
+  430 |         if ((((hr != 0)) ? ((hr != 0)) : ((!capture_ac.value)))) {
+      |                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:440:33: error: request for member ‘wFormatTag’ in something not a structure or union
+  440 |         mix_fmt.wFormatTag = fmt.wFormatTag;
+      |                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:441:32: error: request for member ‘nChannels’ in something not a structure or union
+  441 |         mix_fmt.nChannels = fmt.nChannels;
+      |                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:442:37: error: request for member ‘nSamplesPerSec’ in something not a structure or union
+  442 |         mix_fmt.nSamplesPerSec = fmt.nSamplesPerSec;
+      |                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:443:38: error: request for member ‘nAvgBytesPerSec’ in something not a structure or union
+  443 |         mix_fmt.nAvgBytesPerSec = fmt.nAvgBytesPerSec;
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:444:34: error: request for member ‘nBlockAlign’ in something not a structure or union
+  444 |         mix_fmt.nBlockAlign = fmt.nBlockAlign;
+      |                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:445:37: error: request for member ‘wBitsPerSample’ in something not a structure or union
+  445 |         mix_fmt.wBitsPerSample = fmt.wBitsPerSample;
+      |                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:446:29: error: request for member ‘cbSize’ in something not a structure or union
+  446 |         mix_fmt.cbSize = fmt.cbSize;
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:449:204: error: subscripted value is neither array nor pointer nor vector
+  449 |         Init_cap = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_int64, ctypes.c_int64, ctypes.POINTER(WAVEFORMATEX_clsid), ctypes.c_void_p)(vtable_cac_arr[3]);
+      |                                                                                                                                                                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:450:14: error: called object ‘Init_cap’ is not a function or function pointer
+  450 |         hr = Init_cap(capture_ac, AUDCLNT_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_LOOPBACK, 10000000, 0, ctypes.byref(mix_fmt), NULL);
+      |              ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:234:5: note: declared here
+  234 | int Init_cap;
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:454:37: error: subscripted value is neither array nor pointer nor vector
+  454 |             Stop_proto(vtable_ac_arr[10])(render_ac);
+      |                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:454:13: error: called object ‘Stop_proto’ is not a function or function pointer
+  454 |             Stop_proto(vtable_ac_arr[10])(render_ac);
+      |             ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:236:5: note: declared here
+  236 | int Stop_proto;
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:455:38: error: subscripted value is neither array nor pointer nor vector
+  455 |             Stop_proto(vtable_cac_arr[10])(capture_ac);
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:455:13: error: called object ‘Stop_proto’ is not a function or function pointer
+  455 |             Stop_proto(vtable_cac_arr[10])(capture_ac);
+      |             ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:236:5: note: declared here
+  236 | int Stop_proto;
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:457:29: error: request for member ‘nSamplesPerSec’ in something not a structure or union
+  457 |             _dylit2[1] = fmt.nSamplesPerSec;
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:458:29: error: request for member ‘nChannels’ in something not a structure or union
+  458 |             _dylit2[2] = fmt.nChannels;
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:459:29: error: request for member ‘nBlockAlign’ in something not a structure or union
+  459 |             _dylit2[3] = fmt.nBlockAlign;
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:461:60: error: request for member ‘nSamplesPerSec’ in something not a structure or union
+  461 |             working_endpoints_k1[working_endpoints_n] = fmt.nSamplesPerSec;
+      |                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:465:123: error: request for member ‘nSamplesPerSec’ in something not a structure or union
+  465 |             printf("%s\n", str_concat(str_concat(str_concat(str_concat(str_concat(str_concat("       Format: ", itoa10(fmt.nSamplesPerSec)), "Hz, "), itoa10(fmt.nChannels)), "ch, "), itoa10(fmt.wBitsPerSample)), "bit"));
+      |                                                                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:465:161: error: request for member ‘nChannels’ in something not a structure or union
+  465 |             printf("%s\n", str_concat(str_concat(str_concat(str_concat(str_concat(str_concat("       Format: ", itoa10(fmt.nSamplesPerSec)), "Hz, "), itoa10(fmt.nChannels)), "ch, "), itoa10(fmt.wBitsPerSample)), "bit"));
+      |                                                                                                                                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:465:194: error: request for member ‘wBitsPerSample’ in something not a structure or union
+  465 |             printf("%s\n", str_concat(str_concat(str_concat(str_concat(str_concat(str_concat("       Format: ", itoa10(fmt.nSamplesPerSec)), "Hz, "), itoa10(fmt.nChannels)), "ch, "), itoa10(fmt.wBitsPerSample)), "bit"));
+      |                                                                                                                                                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:470:101: error: request for member ‘nSamplesPerSec’ in something not a structure or union
+  470 |             printf("%s\n", str_concat(str_concat(str_concat(str_concat("       Format: ", itoa10(fmt.nSamplesPerSec)), "Hz, "), itoa10(fmt.nChannels)), "ch"));
+      |                                                                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:470:139: error: request for member ‘nChannels’ in something not a structure or union
+  470 |             printf("%s\n", str_concat(str_concat(str_concat(str_concat("       Format: ", itoa10(fmt.nSamplesPerSec)), "Hz, "), itoa10(fmt.nChannels)), "ch"));
+      |                                                                                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:487:56: error: subscripted value is neither array nor pointer nor vector
+  487 |             printf("%s\n", str_concat("  - ", itoa10(ep[0])));
+      |                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:488:89: error: subscripted value is neither array nor pointer nor vector
+  488 |             printf("%s\n", str_concat(str_concat(str_concat(str_concat("    ", itoa10(ep[1])), "Hz, "), itoa10(ep[2])), "ch"));
+      |                                                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:488:114: error: subscripted value is neither array nor pointer nor vector
+  488 |             printf("%s\n", str_concat(str_concat(str_concat(str_concat("    ", itoa10(ep[1])), "Hz, "), itoa10(ep[2])), "ch"));
+      |                                                                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/wasapi_find_endpoint.c:492:10: error: request for member ‘CoUninitialize’ in something not a structure or union
+  492 |     ole32.CoUninitialize();
+      |          ^

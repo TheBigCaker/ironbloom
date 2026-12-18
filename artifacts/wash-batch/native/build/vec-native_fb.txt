@@ -1,0 +1,20 @@
+native_fb.c:37:13: optimized: basic block part vectorized using 32 byte vectors
+native_fb.c:37:13: optimized: basic block part vectorized using 32 byte vectors
+native_fb.c:27:23: optimized: loop vectorized using 32 byte vectors
+native_fb.c:27:23: optimized: loop vectorized using 16 byte vectors
+native_fb.c:22:11: optimized: basic block part vectorized using 32 byte vectors
+native_fb.c:54:19: optimized: loop vectorized using 32 byte vectors
+native_fb.c:54:19: optimized:  loop versioned for vectorization because of possible aliasing
+native_fb.c:54:19: optimized: loop vectorized using 16 byte vectors
+native_fb.c:54:19: optimized: loop vectorized using 32 byte vectors
+native_fb.c:54:19: optimized:  loop versioned for vectorization because of possible aliasing
+native_fb.c:54:19: optimized: loop vectorized using 16 byte vectors
+native_fb.c:55:29: optimized: basic block part vectorized using 32 byte vectors
+native_fb.c:55:29: optimized: basic block part vectorized using 32 byte vectors
+native_fb.c:55:29: optimized: basic block part vectorized using 32 byte vectors
+native_fb.c:55:29: optimized: basic block part vectorized using 32 byte vectors
+native_fb.c:198:19: optimized: loop vectorized using 32 byte vectors
+native_fb.c:198:19: optimized:  loop versioned for vectorization because of possible aliasing
+native_fb.c:198:19: optimized: loop vectorized using 16 byte vectors
+native_fb.c:222:19: optimized: loop vectorized using 32 byte vectors
+native_fb.c:222:19: optimized: loop vectorized using 16 byte vectors

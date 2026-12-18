@@ -1,0 +1,1974 @@
+{
+ "rows": [
+  {
+   "name": "occipitalis",
+   "norm": "occipitalis",
+   "ids": [
+    "occipitalis"
+   ]
+  },
+  {
+   "name": "frontalis",
+   "norm": "frontalis",
+   "ids": [
+    "frontalis"
+   ]
+  },
+  {
+   "name": "orbicularis oculi, orbital part",
+   "norm": "orbicularis oculi orbital part",
+   "ids": [
+    "orbicularis_oculi"
+   ]
+  },
+  {
+   "name": "orbicularis oculi, palpebral part",
+   "norm": "orbicularis oculi palpebral part",
+   "ids": [
+    "orbicularis_oculi"
+   ]
+  },
+  {
+   "name": "orbicularis oculi, deep palpebral <small>(lacrimal)</small> part",
+   "norm": "orbicularis oculi deep palpebral small small part",
+   "ids": [
+    "orbicularis_oculi"
+   ]
+  },
+  {
+   "name": "corrugator supercilii",
+   "norm": "corrugator supercilii",
+   "ids": [
+    "corrugator_supercilii"
+   ]
+  },
+  {
+   "name": "depressor supercilii",
+   "norm": "depressor supercilii",
+   "ids": [
+    "depressor_supercilii"
+   ]
+  },
+  {
+   "name": "levator palpebrae superioris",
+   "norm": "levator palpebrae superioris",
+   "ids": [
+    "levator_palpebrae"
+   ]
+  },
+  {
+   "name": "superior tarsal",
+   "norm": "superior tarsal",
+   "ids": []
+  },
+  {
+   "name": "rectus, superior",
+   "norm": "rectus superior",
+   "ids": [
+    "superior_rectus"
+   ]
+  },
+  {
+   "name": "rectus, inferior",
+   "norm": "rectus inferior",
+   "ids": [
+    "inferior_rectus"
+   ]
+  },
+  {
+   "name": "rectus, medial",
+   "norm": "rectus medial",
+   "ids": [
+    "medial_rectus"
+   ]
+  },
+  {
+   "name": "rectus, lateral",
+   "norm": "rectus lateral",
+   "ids": [
+    "lateral_rectus"
+   ]
+  },
+  {
+   "name": "oblique, superior",
+   "norm": "oblique superior",
+   "ids": [
+    "superior_oblique"
+   ]
+  },
+  {
+   "name": "oblique, inferior",
+   "norm": "oblique inferior",
+   "ids": [
+    "inferior_oblique"
+   ]
+  },
+  {
+   "name": "temporoparietalis",
+   "norm": "temporoparietalis",
+   "ids": [
+    "temporoparietalis"
+   ]
+  },
+  {
+   "name": "auricularis anterior",
+   "norm": "auricularis anterior",
+   "ids": [
+    "auricularis_anterior"
+   ]
+  },
+  {
+   "name": "auricularis superior",
+   "norm": "auricularis superior",
+   "ids": [
+    "auricularis_superior"
+   ]
+  },
+  {
+   "name": "auricularis posterior",
+   "norm": "auricularis posterior",
+   "ids": [
+    "auricularis_posterior"
+   ]
+  },
+  {
+   "name": "helicis major",
+   "norm": "helicis major",
+   "ids": [
+    "helicis_major"
+   ]
+  },
+  {
+   "name": "helicis minor",
+   "norm": "helicis minor",
+   "ids": [
+    "helicis_minor"
+   ]
+  },
+  {
+   "name": "tragicus",
+   "norm": "tragicus",
+   "ids": [
+    "tragicus"
+   ]
+  },
+  {
+   "name": "antitragicus",
+   "norm": "antitragicus",
+   "ids": [
+    "antitragicus"
+   ]
+  },
+  {
+   "name": "auricle, transverse",
+   "norm": "auricle transverse",
+   "ids": []
+  },
+  {
+   "name": "auricle, oblique",
+   "norm": "auricle oblique",
+   "ids": []
+  },
+  {
+   "name": "Muscle of terminal notch",
+   "norm": "of terminal notch",
+   "ids": []
+  },
+  {
+   "name": "stapedius",
+   "norm": "stapedius",
+   "ids": [
+    "stapedius"
+   ]
+  },
+  {
+   "name": "tensor tympani",
+   "norm": "tensor tympani",
+   "ids": [
+    "tensor_tympani"
+   ]
+  },
+  {
+   "name": "procerus",
+   "norm": "procerus",
+   "ids": [
+    "procerus"
+   ]
+  },
+  {
+   "name": "depressor septi nasi",
+   "norm": "depressor septi nasi",
+   "ids": [
+    "depressor_septi_nasi"
+   ]
+  },
+  {
+   "name": "levator nasolabialis <small>(levator labii superioris alaeque nasi)</small>",
+   "norm": "levator nasolabialis small small",
+   "ids": []
+  },
+  {
+   "name": "nasalis, transverse part",
+   "norm": "nasalis transverse part",
+   "ids": [
+    "nasalis"
+   ]
+  },
+  {
+   "name": "nasalis, alar part",
+   "norm": "nasalis alar part",
+   "ids": [
+    "nasalis"
+   ]
+  },
+  {
+   "name": "levator anguli oris",
+   "norm": "levator anguli oris",
+   "ids": [
+    "levator_anguli_oris"
+   ]
+  },
+  {
+   "name": "depressor anguli oris",
+   "norm": "depressor anguli oris",
+   "ids": [
+    "depressor_anguli_oris"
+   ]
+  },
+  {
+   "name": "transversus menti",
+   "norm": "transversus menti",
+   "ids": [
+    "transversus_menti"
+   ]
+  },
+  {
+   "name": "levator labii superioris",
+   "norm": "levator labii superioris",
+   "ids": [
+    "levator_labii_superioris"
+   ]
+  },
+  {
+   "name": "depressor labii inferioris",
+   "norm": "depressor labii inferioris",
+   "ids": [
+    "depressor_labii_inferioris"
+   ]
+  },
+  {
+   "name": "mentalis",
+   "norm": "mentalis",
+   "ids": [
+    "mentalis"
+   ]
+  },
+  {
+   "name": "bucinator <small>(buccinator)</small>",
+   "norm": "bucinator small small",
+   "ids": []
+  },
+  {
+   "name": "orbicularis oris, marginal part",
+   "norm": "orbicularis oris marginal part",
+   "ids": [
+    "orbicularis_oris"
+   ]
+  },
+  {
+   "name": "orbicularis oris, labial part",
+   "norm": "orbicularis oris labial part",
+   "ids": [
+    "orbicularis_oris"
+   ]
+  },
+  {
+   "name": "risorius",
+   "norm": "risorius",
+   "ids": [
+    "risorius"
+   ]
+  },
+  {
+   "name": "zygomaticus major",
+   "norm": "zygomaticus major",
+   "ids": [
+    "zygomaticus_major"
+   ]
+  },
+  {
+   "name": "zygomaticus minor",
+   "norm": "zygomaticus minor",
+   "ids": [
+    "zygomaticus_minor"
+   ]
+  },
+  {
+   "name": "masseter, superficial part",
+   "norm": "masseter superficial part",
+   "ids": [
+    "masseter"
+   ]
+  },
+  {
+   "name": "masseter, deep part",
+   "norm": "masseter deep part",
+   "ids": [
+    "masseter"
+   ]
+  },
+  {
+   "name": "temporalis",
+   "norm": "temporalis",
+   "ids": [
+    "temporalis"
+   ]
+  },
+  {
+   "name": "pterygoid, lateral",
+   "norm": "pterygoid lateral",
+   "ids": [
+    "lateral_pterygoid"
+   ]
+  },
+  {
+   "name": "pterygoideus proprius",
+   "norm": "pterygoideus proprius",
+   "ids": []
+  },
+  {
+   "name": "pterygoid, medial",
+   "norm": "pterygoid medial",
+   "ids": [
+    "medial_pterygoid"
+   ]
+  },
+  {
+   "name": "genioglossus, inferior fibers",
+   "norm": "genioglossus inferior fibers",
+   "ids": [
+    "genioglossus"
+   ]
+  },
+  {
+   "name": "genioglossus, middle fibers",
+   "norm": "genioglossus middle fibers",
+   "ids": [
+    "genioglossus"
+   ]
+  },
+  {
+   "name": "genioglossus, superior fibers",
+   "norm": "genioglossus superior fibers",
+   "ids": [
+    "genioglossus"
+   ]
+  },
+  {
+   "name": "hyoglossus <small>(ceratoglossus)</small>",
+   "norm": "hyoglossus small small",
+   "ids": [
+    "hyoglossus"
+   ]
+  },
+  {
+   "name": "chondroglossus",
+   "norm": "chondroglossus",
+   "ids": []
+  },
+  {
+   "name": "styloglossus",
+   "norm": "styloglossus",
+   "ids": [
+    "styloglossus"
+   ]
+  },
+  {
+   "name": "palatoglossus",
+   "norm": "palatoglossus",
+   "ids": [
+    "palatoglossus"
+   ]
+  },
+  {
+   "name": "superior longitudinal lingual",
+   "norm": "superior longitudinal lingual",
+   "ids": [
+    "superior_longitudinal_lingual"
+   ]
+  },
+  {
+   "name": "transversus linguae",
+   "norm": "transversus linguae",
+   "ids": [
+    "transversus_linguae"
+   ]
+  },
+  {
+   "name": "inferior longitudinal lingual",
+   "norm": "inferior longitudinal lingual",
+   "ids": [
+    "inferior_longitudinal_lingual"
+   ]
+  },
+  {
+   "name": "verticalis linguae",
+   "norm": "verticalis linguae",
+   "ids": [
+    "verticalis_linguae"
+   ]
+  },
+  {
+   "name": "tensor veli palatini",
+   "norm": "tensor veli palatini",
+   "ids": [
+    "tensor_veli_palatini"
+   ]
+  },
+  {
+   "name": "levator veli palatini",
+   "norm": "levator veli palatini",
+   "ids": [
+    "levator_veli_palatini"
+   ]
+  },
+  {
+   "name": "palatopharyngeus",
+   "norm": "palatopharyngeus",
+   "ids": [
+    "palatopharyngeus"
+   ]
+  },
+  {
+   "name": "uvulae",
+   "norm": "uvulae",
+   "ids": [
+    "uvulae"
+   ]
+  },
+  {
+   "name": "stylopharyngeus",
+   "norm": "stylopharyngeus",
+   "ids": [
+    "stylopharyngeus"
+   ]
+  },
+  {
+   "name": "salpingopharyngeus",
+   "norm": "salpingopharyngeus",
+   "ids": [
+    "salpingopharyngeus"
+   ]
+  },
+  {
+   "name": "pharyngeal constrictor, inferior, thyropharyngeal part",
+   "norm": "pharyngeal constrictor inferior thyropharyngeal part",
+   "ids": [
+    "inferior_constrictor"
+   ]
+  },
+  {
+   "name": "pharyngeal constrictor, inferior, cricopharyngeal part",
+   "norm": "pharyngeal constrictor inferior cricopharyngeal part",
+   "ids": [
+    "inferior_constrictor"
+   ]
+  },
+  {
+   "name": "pharyngeal constrictor, middle, chondropharyngeal part",
+   "norm": "pharyngeal constrictor middle chondropharyngeal part",
+   "ids": [
+    "middle_constrictor"
+   ]
+  },
+  {
+   "name": "pharyngeal constrictor, middle, ceratopharyngeal part",
+   "norm": "pharyngeal constrictor middle ceratopharyngeal part",
+   "ids": [
+    "middle_constrictor"
+   ]
+  },
+  {
+   "name": "pharyngeal constrictor, superior, pterygopharyngeal part",
+   "norm": "pharyngeal constrictor superior pterygopharyngeal part",
+   "ids": [
+    "superior_constrictor"
+   ]
+  },
+  {
+   "name": "pharyngeal constrictor, superior, buccopharyngeal part",
+   "norm": "pharyngeal constrictor superior buccopharyngeal part",
+   "ids": [
+    "superior_constrictor"
+   ]
+  },
+  {
+   "name": "pharyngeal constrictor, superior, mylopharyngeal part",
+   "norm": "pharyngeal constrictor superior mylopharyngeal part",
+   "ids": [
+    "superior_constrictor"
+   ]
+  },
+  {
+   "name": "pharyngeal constrictor, superior, glossopharyngeal part",
+   "norm": "pharyngeal constrictor superior glossopharyngeal part",
+   "ids": [
+    "superior_constrictor"
+   ]
+  },
+  {
+   "name": "cricothyroid, straight part",
+   "norm": "cricothyroid straight part",
+   "ids": [
+    "cricothyroid"
+   ]
+  },
+  {
+   "name": "cricothyroid, oblique part",
+   "norm": "cricothyroid oblique part",
+   "ids": [
+    "cricothyroid"
+   ]
+  },
+  {
+   "name": "arytenoid, transverse",
+   "norm": "arytenoid transverse",
+   "ids": []
+  },
+  {
+   "name": "arytenoid, oblique",
+   "norm": "arytenoid oblique",
+   "ids": []
+  },
+  {
+   "name": "arytenoid, oblique, aryepiglottic part",
+   "norm": "arytenoid oblique aryepiglottic part",
+   "ids": []
+  },
+  {
+   "name": "vocalis",
+   "norm": "vocalis",
+   "ids": [
+    "vocalis"
+   ]
+  },
+  {
+   "name": "thyroarytenoid, thyroepiglottic part",
+   "norm": "thyroarytenoid thyroepiglottic part",
+   "ids": [
+    "thyroarytenoid"
+   ]
+  },
+  {
+   "name": "thyroarytenoid, external part",
+   "norm": "thyroarytenoid external part",
+   "ids": [
+    "thyroarytenoid"
+   ]
+  },
+  {
+   "name": "cricoarytenoid, posterior",
+   "norm": "cricoarytenoid posterior",
+   "ids": [
+    "posterior_cricoarytenoid"
+   ]
+  },
+  {
+   "name": "cricoarytenoid, lateral",
+   "norm": "cricoarytenoid lateral",
+   "ids": [
+    "lateral_cricoarytenoid"
+   ]
+  },
+  {
+   "name": "ceratocricoideus",
+   "norm": "ceratocricoideus",
+   "ids": []
+  },
+  {
+   "name": "platysma",
+   "norm": "platysma",
+   "ids": [
+    "platysma"
+   ]
+  },
+  {
+   "name": "sternocleidomastoid",
+   "norm": "sternocleidomastoid",
+   "ids": [
+    "sternocleidomastoid"
+   ]
+  },
+  {
+   "name": "digastric, anterior belly",
+   "norm": "digastric anterior belly",
+   "ids": [
+    "digastric_anterior"
+   ]
+  },
+  {
+   "name": "digastric, posterior belly",
+   "norm": "digastric posterior belly",
+   "ids": [
+    "digastric_posterior"
+   ]
+  },
+  {
+   "name": "stylohyoid",
+   "norm": "stylohyoid",
+   "ids": [
+    "stylohyoid"
+   ]
+  },
+  {
+   "name": "mylohyoid",
+   "norm": "mylohyoid",
+   "ids": [
+    "mylohyoid"
+   ]
+  },
+  {
+   "name": "geniohyoid",
+   "norm": "geniohyoid",
+   "ids": [
+    "geniohyoid"
+   ]
+  },
+  {
+   "name": "sternohyoid",
+   "norm": "sternohyoid",
+   "ids": [
+    "sternohyoid"
+   ]
+  },
+  {
+   "name": "sternothyroid",
+   "norm": "sternothyroid",
+   "ids": [
+    "sternothyroid"
+   ]
+  },
+  {
+   "name": "thyrohyoid",
+   "norm": "thyrohyoid",
+   "ids": [
+    "thyrohyoid"
+   ]
+  },
+  {
+   "name": "omohyoid, superior belly",
+   "norm": "omohyoid superior belly",
+   "ids": [
+    "omohyoid"
+   ]
+  },
+  {
+   "name": "omohyoid, inferior belly",
+   "norm": "omohyoid inferior belly",
+   "ids": [
+    "omohyoid"
+   ]
+  },
+  {
+   "name": "levator glandulae thyroideae",
+   "norm": "levator glandulae thyroideae",
+   "ids": []
+  },
+  {
+   "name": "longus colli",
+   "norm": "longus colli",
+   "ids": [
+    "longus_colli"
+   ]
+  },
+  {
+   "name": "longus capitis",
+   "norm": "longus capitis",
+   "ids": [
+    "longus_capitis"
+   ]
+  },
+  {
+   "name": "rectus capitis, anterior",
+   "norm": "rectus capitis anterior",
+   "ids": [
+    "rectus_capitis_anterior"
+   ]
+  },
+  {
+   "name": "rectus capitis, lateralis",
+   "norm": "rectus capitis lateralis",
+   "ids": [
+    "rectus_capitis_lateralis"
+   ]
+  },
+  {
+   "name": "scalenus anterior",
+   "norm": "scalenus anterior",
+   "ids": [
+    "scalenus_anterior"
+   ]
+  },
+  {
+   "name": "scalenus medius",
+   "norm": "scalenus medius",
+   "ids": [
+    "scalenus_medius"
+   ]
+  },
+  {
+   "name": "scalenus posterior",
+   "norm": "scalenus posterior",
+   "ids": [
+    "scalenus_posterior"
+   ]
+  },
+  {
+   "name": "scalenus minimus",
+   "norm": "scalenus minimus",
+   "ids": []
+  },
+  {
+   "name": "levator scapulae",
+   "norm": "levator scapulae",
+   "ids": [
+    "levator_scapulae"
+   ]
+  },
+  {
+   "name": "obliquus capitis, superior",
+   "norm": "obliquus capitis superior",
+   "ids": [
+    "obliquus_capitis_superior"
+   ]
+  },
+  {
+   "name": "obliquus capitis, inferior",
+   "norm": "obliquus capitis inferior",
+   "ids": [
+    "obliquus_capitis_inferior"
+   ]
+  },
+  {
+   "name": "rectus capitis, posterior minor",
+   "norm": "rectus capitis posterior minor",
+   "ids": [
+    "rectus_capitis_posterior_minor"
+   ]
+  },
+  {
+   "name": "rectus capitis, posterior major",
+   "norm": "rectus capitis posterior major",
+   "ids": [
+    "rectus_capitis_posterior_major"
+   ]
+  },
+  {
+   "name": "rectus abdominis",
+   "norm": "rectus abdominis",
+   "ids": [
+    "rectus_abdominis"
+   ]
+  },
+  {
+   "name": "external abdominal oblique",
+   "norm": "external abdominal oblique",
+   "ids": [
+    "obliques_external"
+   ]
+  },
+  {
+   "name": "internal abdominal oblique",
+   "norm": "internal abdominal oblique",
+   "ids": [
+    "obliques_internal"
+   ]
+  },
+  {
+   "name": "cremaster",
+   "norm": "cremaster",
+   "ids": [
+    "cremaster"
+   ]
+  },
+  {
+   "name": "transversus abdominis",
+   "norm": "transversus abdominis",
+   "ids": [
+    "transversus_abdominis"
+   ]
+  },
+  {
+   "name": "pyramidalis",
+   "norm": "pyramidalis",
+   "ids": [
+    "pyramidalis"
+   ]
+  },
+  {
+   "name": "quadratus lumborum",
+   "norm": "quadratus lumborum",
+   "ids": [
+    "quadratus_lumborum"
+   ]
+  },
+  {
+   "name": "iliocostalis colli",
+   "norm": "iliocostalis colli",
+   "ids": []
+  },
+  {
+   "name": "iliocostalis lumborum",
+   "norm": "iliocostalis lumborum",
+   "ids": [
+    "iliocostalis_lumborum"
+   ]
+  },
+  {
+   "name": "iliocostalis thoracis",
+   "norm": "iliocostalis thoracis",
+   "ids": [
+    "iliocostalis_thoracis"
+   ]
+  },
+  {
+   "name": "longissimus capitis",
+   "norm": "longissimus capitis",
+   "ids": [
+    "longissimus_capitis"
+   ]
+  },
+  {
+   "name": "longissimus colli",
+   "norm": "longissimus colli",
+   "ids": []
+  },
+  {
+   "name": "longissimus thoracis",
+   "norm": "longissimus thoracis",
+   "ids": [
+    "longissimus_thoracis"
+   ]
+  },
+  {
+   "name": "longissimus thoracis, lumbar part",
+   "norm": "longissimus thoracis lumbar part",
+   "ids": [
+    "longissimus_thoracis"
+   ]
+  },
+  {
+   "name": "spinalis capitis",
+   "norm": "spinalis capitis",
+   "ids": []
+  },
+  {
+   "name": "spinalis colli",
+   "norm": "spinalis colli",
+   "ids": []
+  },
+  {
+   "name": "spinalis thoracis",
+   "norm": "spinalis thoracis",
+   "ids": [
+    "spinalis_thoracis"
+   ]
+  },
+  {
+   "name": "latissimus dorsi",
+   "norm": "latissimus dorsi",
+   "ids": [
+    "latissimus"
+   ]
+  },
+  {
+   "name": "semispinalis thoracis",
+   "norm": "semispinalis thoracis",
+   "ids": [
+    "semispinalis_thoracis"
+   ]
+  },
+  {
+   "name": "semispinalis colli <small>(cervicis)</small>",
+   "norm": "semispinalis colli small small",
+   "ids": []
+  },
+  {
+   "name": "semispinalis capitis",
+   "norm": "semispinalis capitis",
+   "ids": [
+    "semispinalis_capitis"
+   ]
+  },
+  {
+   "name": "multifidus lumborum",
+   "norm": "multifidus lumborum",
+   "ids": [
+    "multifidus"
+   ]
+  },
+  {
+   "name": "multifidus thoracis",
+   "norm": "multifidus thoracis",
+   "ids": [
+    "multifidus"
+   ]
+  },
+  {
+   "name": "multifidus colli",
+   "norm": "multifidus colli",
+   "ids": [
+    "multifidus"
+   ]
+  },
+  {
+   "name": "rotatores, long 1–11",
+   "norm": "rotatores long 1 11",
+   "ids": []
+  },
+  {
+   "name": "rotatores, short 1–11",
+   "norm": "rotatores short 1 11",
+   "ids": []
+  },
+  {
+   "name": "rotatores lumborum",
+   "norm": "rotatores lumborum",
+   "ids": []
+  },
+  {
+   "name": "rotatores colli",
+   "norm": "rotatores colli",
+   "ids": []
+  },
+  {
+   "name": "interspinales lumborum 1–4",
+   "norm": "interspinales lumborum 1 4",
+   "ids": [
+    "interspinales"
+   ]
+  },
+  {
+   "name": "interspinales thoracis 1–3",
+   "norm": "interspinales thoracis 1 3",
+   "ids": [
+    "interspinales"
+   ]
+  },
+  {
+   "name": "interspinales colli 1–6",
+   "norm": "interspinales colli 1 6",
+   "ids": [
+    "interspinales"
+   ]
+  },
+  {
+   "name": "intertransversarii, anterior colli 1–7",
+   "norm": "intertransversarii anterior colli 1 7",
+   "ids": [
+    "intertransversarii"
+   ]
+  },
+  {
+   "name": "intertransversarii, lateral posterior colli 1–7",
+   "norm": "intertransversarii lateral posterior colli 1 7",
+   "ids": [
+    "intertransversarii"
+   ]
+  },
+  {
+   "name": "intertransversarii, medial posterior colli 1–7",
+   "norm": "intertransversarii medial posterior colli 1 7",
+   "ids": [
+    "intertransversarii"
+   ]
+  },
+  {
+   "name": "intertransversarii, lateral lumborum, dorsal parts 1–5",
+   "norm": "intertransversarii lateral lumborum dorsal parts 1 5",
+   "ids": [
+    "intertransversarii"
+   ]
+  },
+  {
+   "name": "intertransversarii, lateral lumborum, ventral parts 1–5",
+   "norm": "intertransversarii lateral lumborum ventral parts 1 5",
+   "ids": [
+    "intertransversarii"
+   ]
+  },
+  {
+   "name": "intertransversarii, medial lumborum 1–5",
+   "norm": "intertransversarii medial lumborum 1 5",
+   "ids": [
+    "intertransversarii"
+   ]
+  },
+  {
+   "name": "intertransversarii, thoracis 1–9",
+   "norm": "intertransversarii thoracis 1 9",
+   "ids": [
+    "intertransversarii"
+   ]
+  },
+  {
+   "name": "splenius capitis",
+   "norm": "splenius capitis",
+   "ids": [
+    "splenius_capitis"
+   ]
+  },
+  {
+   "name": "splenius colli",
+   "norm": "splenius colli",
+   "ids": []
+  },
+  {
+   "name": "external intercostal 1–11",
+   "norm": "external intercostal 1 11",
+   "ids": []
+  },
+  {
+   "name": "internal intercostal 1–11",
+   "norm": "internal intercostal 1 11",
+   "ids": []
+  },
+  {
+   "name": "innermost intercostal 1–11",
+   "norm": "innermost intercostal 1 11",
+   "ids": []
+  },
+  {
+   "name": "subcostales 1-n",
+   "norm": "subcostales 1 n",
+   "ids": [
+    "subcostales"
+   ]
+  },
+  {
+   "name": "transversus thoracis",
+   "norm": "transversus thoracis",
+   "ids": [
+    "transversus_thoracis"
+   ]
+  },
+  {
+   "name": "levatores costarum, longi 1–4",
+   "norm": "levatores costarum longi 1 4",
+   "ids": [
+    "levatores_costarum"
+   ]
+  },
+  {
+   "name": "levatores costarum, breves 1–12",
+   "norm": "levatores costarum breves 1 12",
+   "ids": [
+    "levatores_costarum"
+   ]
+  },
+  {
+   "name": "serratus posterior inferior",
+   "norm": "serratus posterior inferior",
+   "ids": [
+    "serratus_posterior_inferior"
+   ]
+  },
+  {
+   "name": "serratus posterior superior",
+   "norm": "serratus posterior superior",
+   "ids": [
+    "serratus_posterior_superior"
+   ]
+  },
+  {
+   "name": "hemidiaphragm, lumbar/costal/sternal part",
+   "norm": "hemidiaphragm lumbar costal sternal part",
+   "ids": []
+  },
+  {
+   "name": "coccygeus",
+   "norm": "coccygeus",
+   "ids": [
+    "coccygeus"
+   ]
+  },
+  {
+   "name": "iliococcygeus",
+   "norm": "iliococcygeus",
+   "ids": [
+    "iliococcygeus"
+   ]
+  },
+  {
+   "name": "pubococcygeus",
+   "norm": "pubococcygeus",
+   "ids": [
+    "pubococcygeus"
+   ]
+  },
+  {
+   "name": "puboanalis <small>(puborectalis)</small>",
+   "norm": "puboanalis small small",
+   "ids": []
+  },
+  {
+   "name": "puboperinealis",
+   "norm": "puboperinealis",
+   "ids": []
+  },
+  {
+   "name": "puboprostaticus (males) / pubovaginalis (females)",
+   "norm": "puboprostaticus pubovaginalis",
+   "ids": []
+  },
+  {
+   "name": "external anal sphincter, subcutaneous, superficial, and deep parts",
+   "norm": "external anal sphincter subcutaneous superficial and deep parts",
+   "ids": []
+  },
+  {
+   "name": "superficial transverse perineal",
+   "norm": "superficial transverse perineal",
+   "ids": []
+  },
+  {
+   "name": "bulbospongiosus",
+   "norm": "bulbospongiosus",
+   "ids": [
+    "bulbospongiosus"
+   ]
+  },
+  {
+   "name": "ischiocavernosus",
+   "norm": "ischiocavernosus",
+   "ids": [
+    "ischiocavernosus"
+   ]
+  },
+  {
+   "name": "Deep transverse perineal",
+   "norm": "deep transverse perineal",
+   "ids": []
+  },
+  {
+   "name": "compressor urethrae",
+   "norm": "compressor urethrae",
+   "ids": []
+  },
+  {
+   "name": "sphincter urethrovaginalis",
+   "norm": "sphincter urethrovaginalis",
+   "ids": []
+  },
+  {
+   "name": "external urethral sphincter",
+   "norm": "external urethral sphincter",
+   "ids": [
+    "sphincter_urethrae"
+   ]
+  },
+  {
+   "name": "trapezius, descending part",
+   "norm": "trapezius descending part",
+   "ids": [
+    "trapezius"
+   ]
+  },
+  {
+   "name": "trapezius, transverse part",
+   "norm": "trapezius transverse part",
+   "ids": [
+    "trapezius"
+   ]
+  },
+  {
+   "name": "trapezius, ascending part",
+   "norm": "trapezius ascending part",
+   "ids": [
+    "trapezius"
+   ]
+  },
+  {
+   "name": "transversus nuchae",
+   "norm": "transversus nuchae",
+   "ids": []
+  },
+  {
+   "name": "rhomboid major",
+   "norm": "rhomboid major",
+   "ids": [
+    "rhomboid_major"
+   ]
+  },
+  {
+   "name": "rhomboid minor",
+   "norm": "rhomboid minor",
+   "ids": [
+    "rhomboid_minor"
+   ]
+  },
+  {
+   "name": "sternalis",
+   "norm": "sternalis",
+   "ids": []
+  },
+  {
+   "name": "pectoralis major",
+   "norm": "pectoralis major",
+   "ids": [
+    "pectoralis"
+   ]
+  },
+  {
+   "name": "pectoralis major, abdominal part",
+   "norm": "pectoralis major abdominal part",
+   "ids": [
+    "pectoralis"
+   ]
+  },
+  {
+   "name": "pectoralis minor",
+   "norm": "pectoralis minor",
+   "ids": [
+    "pectoralis_minor"
+   ]
+  },
+  {
+   "name": "subclavius",
+   "norm": "subclavius",
+   "ids": [
+    "subclavius"
+   ]
+  },
+  {
+   "name": "serratus anterior",
+   "norm": "serratus anterior",
+   "ids": [
+    "serratus_anterior"
+   ]
+  },
+  {
+   "name": "deltoid, clavicular/acromial/scapular spinal parts",
+   "norm": "deltoid clavicular acromial scapular spinal parts",
+   "ids": [
+    "deltoid"
+   ]
+  },
+  {
+   "name": "teres major",
+   "norm": "teres major",
+   "ids": [
+    "teres_major"
+   ]
+  },
+  {
+   "name": "supraspinatus",
+   "norm": "supraspinatus",
+   "ids": [
+    "supraspinatus"
+   ]
+  },
+  {
+   "name": "infraspinatus",
+   "norm": "infraspinatus",
+   "ids": [
+    "infraspinatus"
+   ]
+  },
+  {
+   "name": "teres minor",
+   "norm": "teres minor",
+   "ids": [
+    "teres_minor"
+   ]
+  },
+  {
+   "name": "subscapularis",
+   "norm": "subscapularis",
+   "ids": [
+    "subscapularis"
+   ]
+  },
+  {
+   "name": "coracobrachialis",
+   "norm": "coracobrachialis",
+   "ids": [
+    "coracobrachialis"
+   ]
+  },
+  {
+   "name": "biceps brachii",
+   "norm": "biceps brachii",
+   "ids": [
+    "biceps"
+   ]
+  },
+  {
+   "name": "brachialis",
+   "norm": "brachialis",
+   "ids": [
+    "brachialis"
+   ]
+  },
+  {
+   "name": "triceps brachii",
+   "norm": "triceps brachii",
+   "ids": [
+    "triceps"
+   ]
+  },
+  {
+   "name": "articularis cubiti",
+   "norm": "articularis cubiti",
+   "ids": [
+    "articularis_cubiti"
+   ]
+  },
+  {
+   "name": "anconeus",
+   "norm": "anconeus",
+   "ids": [
+    "anconeus"
+   ]
+  },
+  {
+   "name": "pronator teres",
+   "norm": "pronator teres",
+   "ids": [
+    "pronator_teres"
+   ]
+  },
+  {
+   "name": "flexor carpi radialis",
+   "norm": "flexor carpi radialis",
+   "ids": [
+    "flexor_carpi_radialis"
+   ]
+  },
+  {
+   "name": "palmaris longus",
+   "norm": "palmaris longus",
+   "ids": [
+    "palmaris_longus"
+   ]
+  },
+  {
+   "name": "flexor carpi ulnaris",
+   "norm": "flexor carpi ulnaris",
+   "ids": [
+    "flexor_carpi_ulnaris"
+   ]
+  },
+  {
+   "name": "flexor digitorum superficialis",
+   "norm": "flexor digitorum superficialis",
+   "ids": [
+    "flexor_digitorum_superficialis"
+   ]
+  },
+  {
+   "name": "pronator quadratus",
+   "norm": "pronator quadratus",
+   "ids": [
+    "pronator_quadratus"
+   ]
+  },
+  {
+   "name": "flexor digitorum profundus",
+   "norm": "flexor digitorum profundus",
+   "ids": [
+    "flexor_digitorum_profundus"
+   ]
+  },
+  {
+   "name": "flexor pollicis longus",
+   "norm": "flexor pollicis longus",
+   "ids": [
+    "flexor_pollicis_longus"
+   ]
+  },
+  {
+   "name": "extensor digitorum",
+   "norm": "extensor digitorum",
+   "ids": [
+    "extensor_digitorum"
+   ]
+  },
+  {
+   "name": "extensor digiti minimi",
+   "norm": "extensor digiti minimi",
+   "ids": [
+    "extensor_digiti_minimi"
+   ]
+  },
+  {
+   "name": "extensor carpi ulnaris",
+   "norm": "extensor carpi ulnaris",
+   "ids": [
+    "extensor_carpi_ulnaris"
+   ]
+  },
+  {
+   "name": "brachioradialis",
+   "norm": "brachioradialis",
+   "ids": [
+    "brachioradialis"
+   ]
+  },
+  {
+   "name": "extensor carpi radialis longus",
+   "norm": "extensor carpi radialis longus",
+   "ids": [
+    "extensor_carpi_radialis_longus"
+   ]
+  },
+  {
+   "name": "extensor carpi radialis brevis",
+   "norm": "extensor carpi radialis brevis",
+   "ids": [
+    "extensor_carpi_radialis_brevis"
+   ]
+  },
+  {
+   "name": "supinator",
+   "norm": "supinator",
+   "ids": [
+    "supinator"
+   ]
+  },
+  {
+   "name": "extensor indicis",
+   "norm": "extensor indicis",
+   "ids": [
+    "extensor_indicis"
+   ]
+  },
+  {
+   "name": "abductor pollicis longus",
+   "norm": "abductor pollicis longus",
+   "ids": [
+    "abductor_pollicis_longus"
+   ]
+  },
+  {
+   "name": "extensor pollicis brevis",
+   "norm": "extensor pollicis brevis",
+   "ids": [
+    "extensor_pollicis_brevis"
+   ]
+  },
+  {
+   "name": "extensor pollicis longus",
+   "norm": "extensor pollicis longus",
+   "ids": [
+    "extensor_pollicis_longus"
+   ]
+  },
+  {
+   "name": "opponens pollicis",
+   "norm": "opponens pollicis",
+   "ids": [
+    "opponens_pollicis"
+   ]
+  },
+  {
+   "name": "flexor pollicis brevis",
+   "norm": "flexor pollicis brevis",
+   "ids": [
+    "flexor_pollicis_brevis"
+   ]
+  },
+  {
+   "name": "abductor pollicis brevis",
+   "norm": "abductor pollicis brevis",
+   "ids": [
+    "abductor_pollicis_brevis"
+   ]
+  },
+  {
+   "name": "adductor pollicis",
+   "norm": "adductor pollicis",
+   "ids": [
+    "adductor_pollicis"
+   ]
+  },
+  {
+   "name": "palmaris brevis",
+   "norm": "palmaris brevis",
+   "ids": [
+    "palmaris_brevis"
+   ]
+  },
+  {
+   "name": "abductor digiti minimi (hand)",
+   "norm": "abductor digiti minimi",
+   "ids": [
+    "abductor_digiti_minimi_hand",
+    "abductor_digiti_minimi_foot"
+   ]
+  },
+  {
+   "name": "flexor digiti minimi (hand)",
+   "norm": "flexor digiti minimi",
+   "ids": [
+    "flexor_digiti_minimi_brevis_hand",
+    "flexor_digiti_minimi_brevis_foot"
+   ]
+  },
+  {
+   "name": "opponens digiti minimi (hand)",
+   "norm": "opponens digiti minimi",
+   "ids": [
+    "opponens_digiti_minimi"
+   ]
+  },
+  {
+   "name": "lumbricals of the hand 1–4",
+   "norm": "lumbricals of the hand 1 4",
+   "ids": []
+  },
+  {
+   "name": "dorsal interossei (hand) 1–4",
+   "norm": "dorsal interossei 1 4",
+   "ids": []
+  },
+  {
+   "name": "palmar interossei 1–3",
+   "norm": "palmar interossei 1 3",
+   "ids": []
+  },
+  {
+   "name": "pollical palmar interosseus",
+   "norm": "pollical palmar interosseus",
+   "ids": []
+  },
+  {
+   "name": "psoas major",
+   "norm": "psoas major",
+   "ids": [
+    "psoas_major"
+   ]
+  },
+  {
+   "name": "psoas minor",
+   "norm": "psoas minor",
+   "ids": [
+    "psoas_minor"
+   ]
+  },
+  {
+   "name": "iliacus",
+   "norm": "iliacus",
+   "ids": [
+    "iliacus"
+   ]
+  },
+  {
+   "name": "tensor fasciae latae",
+   "norm": "tensor fasciae latae",
+   "ids": [
+    "tfl"
+   ]
+  },
+  {
+   "name": "gluteus maximus",
+   "norm": "gluteus maximus",
+   "ids": [
+    "glute"
+   ]
+  },
+  {
+   "name": "gluteus medius",
+   "norm": "gluteus medius",
+   "ids": [
+    "gluteus_medius"
+   ]
+  },
+  {
+   "name": "gluteus minimus",
+   "norm": "gluteus minimus",
+   "ids": [
+    "gluteus_minimus"
+   ]
+  },
+  {
+   "name": "piriformis",
+   "norm": "piriformis",
+   "ids": [
+    "piriformis"
+   ]
+  },
+  {
+   "name": "obturator externus",
+   "norm": "obturator externus",
+   "ids": [
+    "obturator_externus"
+   ]
+  },
+  {
+   "name": "superior gemellus",
+   "norm": "superior gemellus",
+   "ids": [
+    "gemellus_superior"
+   ]
+  },
+  {
+   "name": "obturator internus",
+   "norm": "obturator internus",
+   "ids": [
+    "obturator_internus"
+   ]
+  },
+  {
+   "name": "inferior gemellus",
+   "norm": "inferior gemellus",
+   "ids": [
+    "gemellus_inferior"
+   ]
+  },
+  {
+   "name": "quadratus femoris",
+   "norm": "quadratus femoris",
+   "ids": [
+    "quadratus_femoris"
+   ]
+  },
+  {
+   "name": "articularis genus",
+   "norm": "articularis genus",
+   "ids": [
+    "articularis_genus"
+   ]
+  },
+  {
+   "name": "sartorius",
+   "norm": "sartorius",
+   "ids": [
+    "sartorius"
+   ]
+  },
+  {
+   "name": "rectus femoris",
+   "norm": "rectus femoris",
+   "ids": [
+    "rectus_femoris"
+   ]
+  },
+  {
+   "name": "vastus lateralis",
+   "norm": "vastus lateralis",
+   "ids": [
+    "vastus_lateralis"
+   ]
+  },
+  {
+   "name": "vastus intermedius",
+   "norm": "vastus intermedius",
+   "ids": [
+    "vastus_intermedius"
+   ]
+  },
+  {
+   "name": "vastus medialis",
+   "norm": "vastus medialis",
+   "ids": [
+    "vastus_medialis"
+   ]
+  },
+  {
+   "name": "biceps femoris",
+   "norm": "biceps femoris",
+   "ids": [
+    "biceps_femoris_long",
+    "biceps_femoris_short"
+   ]
+  },
+  {
+   "name": "semitendinosus",
+   "norm": "semitendinosus",
+   "ids": [
+    "semitendinosus"
+   ]
+  },
+  {
+   "name": "semimembranosus",
+   "norm": "semimembranosus",
+   "ids": [
+    "semimembranosus"
+   ]
+  },
+  {
+   "name": "gracilis",
+   "norm": "gracilis",
+   "ids": [
+    "gracilis"
+   ]
+  },
+  {
+   "name": "pectineus",
+   "norm": "pectineus",
+   "ids": [
+    "pectineus"
+   ]
+  },
+  {
+   "name": "adductor brevis",
+   "norm": "adductor brevis",
+   "ids": [
+    "adductor_brevis"
+   ]
+  },
+  {
+   "name": "adductor longus",
+   "norm": "adductor longus",
+   "ids": [
+    "adductor_longus"
+   ]
+  },
+  {
+   "name": "adductor magnus, adductor part",
+   "norm": "adductor magnus adductor part",
+   "ids": [
+    "adductors"
+   ]
+  },
+  {
+   "name": "adductor minimus",
+   "norm": "adductor minimus",
+   "ids": []
+  },
+  {
+   "name": "adductor magnus, ischiocondylar part",
+   "norm": "adductor magnus ischiocondylar part",
+   "ids": [
+    "adductors"
+   ]
+  },
+  {
+   "name": "tibialis anterior",
+   "norm": "tibialis anterior",
+   "ids": [
+    "tibialis"
+   ]
+  },
+  {
+   "name": "extensor hallucis longus",
+   "norm": "extensor hallucis longus",
+   "ids": [
+    "extensor_hallucis_longus"
+   ]
+  },
+  {
+   "name": "extensor digitorum longus",
+   "norm": "extensor digitorum longus",
+   "ids": [
+    "extensor_digitorum_longus"
+   ]
+  },
+  {
+   "name": "fibularis tertius",
+   "norm": "fibularis tertius",
+   "ids": []
+  },
+  {
+   "name": "gastrocnemius",
+   "norm": "gastrocnemius",
+   "ids": [
+    "gastrocnemius_medialis",
+    "gastrocnemius_lateralis"
+   ]
+  },
+  {
+   "name": "soleus",
+   "norm": "soleus",
+   "ids": [
+    "soleus"
+   ]
+  },
+  {
+   "name": "plantaris",
+   "norm": "plantaris",
+   "ids": [
+    "plantaris"
+   ]
+  },
+  {
+   "name": "popliteus",
+   "norm": "popliteus",
+   "ids": [
+    "popliteus"
+   ]
+  },
+  {
+   "name": "flexor hallucis longus",
+   "norm": "flexor hallucis longus",
+   "ids": [
+    "flexor_hallucis_longus"
+   ]
+  },
+  {
+   "name": "flexor digitorum longus",
+   "norm": "flexor digitorum longus",
+   "ids": [
+    "flexor_digitorum_longus"
+   ]
+  },
+  {
+   "name": "tibialis posterior",
+   "norm": "tibialis posterior",
+   "ids": [
+    "tibialis_posterior"
+   ]
+  },
+  {
+   "name": "fibularis longus",
+   "norm": "fibularis longus",
+   "ids": []
+  },
+  {
+   "name": "fibularis brevis",
+   "norm": "fibularis brevis",
+   "ids": []
+  },
+  {
+   "name": "extensor digitorum brevis",
+   "norm": "extensor digitorum brevis",
+   "ids": [
+    "extensor_digitorum_brevis"
+   ]
+  },
+  {
+   "name": "extensor hallucis brevis",
+   "norm": "extensor hallucis brevis",
+   "ids": [
+    "extensor_hallucis_brevis"
+   ]
+  },
+  {
+   "name": "dorsal interossei (foot) 1–4",
+   "norm": "dorsal interossei 1 4",
+   "ids": []
+  },
+  {
+   "name": "abductor hallucis",
+   "norm": "abductor hallucis",
+   "ids": [
+    "abductor_hallucis"
+   ]
+  },
+  {
+   "name": "flexor digitorum brevis",
+   "norm": "flexor digitorum brevis",
+   "ids": [
+    "flexor_digitorum_brevis"
+   ]
+  },
+  {
+   "name": "abductor digiti minimi (foot)",
+   "norm": "abductor digiti minimi",
+   "ids": [
+    "abductor_digiti_minimi_hand",
+    "abductor_digiti_minimi_foot"
+   ]
+  },
+  {
+   "name": "Abductor of fifth metatarsal <small>abductor ossis metatarsi quinti (foot)</small>",
+   "norm": "abductor of fifth metatarsal small abductor ossis metatarsi quinti small",
+   "ids": []
+  },
+  {
+   "name": "quadratus plantae",
+   "norm": "quadratus plantae",
+   "ids": [
+    "quadratus_plantae"
+   ]
+  },
+  {
+   "name": "lumbricals of the foot 1–4",
+   "norm": "lumbricals of the foot 1 4",
+   "ids": []
+  },
+  {
+   "name": "flexor hallucis brevis",
+   "norm": "flexor hallucis brevis",
+   "ids": [
+    "flexor_hallucis_brevis"
+   ]
+  },
+  {
+   "name": "adductor hallucis",
+   "norm": "adductor hallucis",
+   "ids": [
+    "adductor_hallucis"
+   ]
+  },
+  {
+   "name": "flexor digiti minimi brevis (foot)",
+   "norm": "flexor digiti minimi brevis",
+   "ids": [
+    "flexor_digiti_minimi_brevis_hand",
+    "flexor_digiti_minimi_brevis_foot"
+   ]
+  },
+  {
+   "name": "opponens digiti minimi muscle of foot <small>(opponens digiti quinti)</small>",
+   "norm": "opponens digiti minimi of foot small small",
+   "ids": [
+    "opponens_digiti_minimi"
+   ]
+  },
+  {
+   "name": "plantar interossei 1–3",
+   "norm": "plantar interossei 1 3",
+   "ids": []
+  }
+ ],
+ "unclaimed": [
+  "diaphragm",
+  "obliquus_auriculae",
+  "transversus_auriculae",
+  "levator_labii_superioris_alaeque_nasi",
+  "buccinator",
+  "splenius_cervicis",
+  "semispinalis_cervicis",
+  "arytenoideus",
+  "spinalis_cervicis",
+  "longissimus_cervicis",
+  "iliocostalis_cervicis",
+  "rotatores_breves",
+  "rotatores_longi",
+  "intercostals_external",
+  "intercostals_internal",
+  "intercostals_innermost",
+  "levator_ani",
+  "puborectalis",
+  "sphincter_ani_externus",
+  "transverse_perinei_superficial",
+  "transverse_perinei_deep",
+  "dorsal_interossei_1",
+  "dorsal_interossei_2",
+  "dorsal_interossei_3",
+  "dorsal_interossei_4",
+  "palmar_interossei_1",
+  "palmar_interossei_2",
+  "palmar_interossei_3",
+  "lumbrical_hand_1",
+  "lumbrical_hand_2",
+  "lumbrical_hand_3",
+  "lumbrical_hand_4",
+  "peroneus_longus",
+  "peroneus_brevis",
+  "peroneus_tertius",
+  "lumbrical_foot_1",
+  "lumbrical_foot_2",
+  "lumbrical_foot_3",
+  "lumbrical_foot_4",
+  "dorsal_interosseus_1",
+  "dorsal_interosseus_2",
+  "dorsal_interosseus_3",
+  "dorsal_interosseus_4",
+  "plantar_interosseus_1",
+  "plantar_interosseus_2",
+  "plantar_interosseus_3"
+ ]
+}

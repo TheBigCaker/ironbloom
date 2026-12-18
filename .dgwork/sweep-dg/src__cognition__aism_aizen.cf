@@ -1,0 +1,3 @@
+direct_compiler: expected kind=5 got kind=72 text='default' line=15035 pos=629152 snip=Blackboard_get(AISMBlackboard* self, char* key, long default) {|    return self-
+direct_compiler: front-end errors=1
+drygon: compile failed: source has errors

@@ -1,0 +1,4 @@
+drygon: warning: import 'create_resonant_monolith' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'ResonanceField' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'AcousticCompiler' could not be resolved; a stub returning 0 is used
+translated /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-dg/test_monolith_shatter.pyx (py) -> /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-dg/test_monolith_shatter.c (c)

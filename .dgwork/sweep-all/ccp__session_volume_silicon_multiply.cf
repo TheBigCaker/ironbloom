@@ -1,0 +1,127 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c: In function ‘Thread_start’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:359:13: error: called object is not a function or function pointer
+  359 |             _targets[drygon_lidx((self->_tid - 1), _targets_n)]();
+      |             ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:363:17: error: called object is not a function or function pointer
+  363 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:366:17: error: called object is not a function or function pointer
+  366 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0], self->args[1]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c: In function ‘get_session_volume_interface’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:699:33: error: too many arguments to function ‘GUID’
+  699 |     CLSID_AudioSessionManager = GUID("{77AA99A0-1BD6-423F-B416-CBE9329DC550}");
+      |                                 ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:186:5: note: declared here
+  186 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:700:32: error: too many arguments to function ‘GUID’
+  700 |     CLSID_MMDeviceEnumerator = GUID("{BCDE0395-E52F-467C-8E3D-C4579291692E}");
+      |                                ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:186:5: note: declared here
+  186 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:701:31: error: too many arguments to function ‘GUID’
+  701 |     IID_IMMDeviceEnumerator = GUID("{A95664D2-9614-4F35-A746-DE8DB63617E6}");
+      |                               ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:186:5: note: declared here
+  186 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:702:21: error: too many arguments to function ‘GUID’
+  702 |     IID_IMMDevice = GUID("{D666063F-1587-4E43-81F1-B948E807363F}");
+      |                     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:186:5: note: declared here
+  186 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:703:43: error: ‘ctypes’ undeclared (first use in this function); did you mean ‘wintypes’?
+  703 |     _get_session_volume_interface_ole32 = ctypes.windll.ole32;
+      |                                           ^~~~~~
+      |                                           wintypes
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:703:43: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:704:40: error: request for member ‘CoInitialize’ in something not a structure or union
+  704 |     _get_session_volume_interface_ole32.CoInitialize(NULL);
+      |                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:706:45: error: request for member ‘CoCreateInstance’ in something not a structure or union
+  706 |     hr = _get_session_volume_interface_ole32.CoCreateInstance(ctypes.byref(CLSID_MMDeviceEnumerator), NULL, 23, ctypes.byref(IID_IMMDeviceEnumerator), ctypes.byref(pEnum));
+      |                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:712:40: error: request for member ‘CoUninitialize’ in something not a structure or union
+  712 |     _get_session_volume_interface_ole32.CoUninitialize();
+      |                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c: In function ‘encode_volume_multiply_signal’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:719:38: error: request for member ‘shape’ in something not a structure or union
+  719 |     long long* _tup2 = (long long*)(A.shape);
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:723:30: error: ‘cygemm’ undeclared (first use in this function)
+  723 |     t = drygon_pdiv((double)(cygemm.snumblits.arange(n_samples)), (double)(sample_rate));
+      |                              ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:728:71: error: array subscript is not an integer
+  728 |         row_max = (double)(cygemm.snumblits.max(cygemm.snumblits.abs(A[drygon_igv(_encode_volume_multiply_sign_r, 0, 2)])));
+      |                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c: In function ‘run_volume_multiply_proof’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:751:9: error: ‘cygemm’ undeclared (first use in this function)
+  751 |     A = cygemm.snumblits.eye(M);
+      |         ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:768:25: error: ‘sc’ undeclared (first use in this function)
+  768 |                     m = sc.get_microphone();
+      |                         ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:796:74: error: request for member ‘name’ in something not a structure or union
+  796 |     printf("%s\n", str_concat("    Using endpoint: ", itoa10(loop_speaker.name)));
+      |                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:800:86: error: request for member ‘shape’ in something not a structure or union
+  800 |     printf("%s\n", str_concat(str_concat(str_concat("    Audio shape: ", itoa10(audio.shape)), ", peak="), drygon_ftoa_prec(drygon_dbits((double)(cygemm.snumblits.max(cygemm.snumblits.abs(audio)))), 4)));
+      |                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:815:26: error: ‘_play’ undeclared (first use in this function)
+  815 |     Thread___init__(&pt, _play, _dydf0, _dydf0_n, "Thread", 1);
+      |                          ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:821:27: error: request for member ‘recorder’ in something not a structure or union
+  821 |             rec = loop_mic.recorder();
+      |                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:823:31: error: request for member ‘record’ in something not a structure or union
+  823 |                 captured = rec.record();
+      |                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:850:103: error: request for member ‘shape’ in something not a structure or union
+  850 |     printf("%s\n", str_concat(str_concat(str_concat(str_concat("    Captured shape: ", itoa10(captured.shape)), ", wall: "), drygon_ftoa_prec(drygon_dbits(dsp_ms), 1)), " ms"));
+      |                                                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:871:179: error: subscripted value is neither array nor pointer nor vector
+  871 |             recovered[(_run_volume_multiply_proof_r) < 0 ? recovered_n + (_run_volume_multiply_proof_r) : (_run_volume_multiply_proof_r)] = drygon_pdiv((double)(((double)(fft_mag[bin_i]) * 2.0)), (double)(_run_volume_multiply_proof_n));
+      |                                                                                                                                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:907:33: error: request for member ‘name’ in something not a structure or union
+  907 |     drygon_rdv[1] = loop_speaker.name;
+      |                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:913:30: error: request for member ‘tolist’ in something not a structure or union
+  913 |     drygon_rdv[4] = recovered.tolist();
+      |                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c: In function ‘_play’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:919:13: error: ‘ctypes’ undeclared (first use in this function); did you mean ‘wintypes’?
+  919 |     ole32 = ctypes.windll.ole32;
+      |             ^~~~~~
+      |             wintypes
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:920:10: error: request for member ‘CoInitialize’ in something not a structure or union
+  920 |     ole32.CoInitialize(NULL);
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:923:21: error: request for member ‘play’ in something not a structure or union
+  923 |         loop_speaker.play(audio);
+      |                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:937:14: error: request for member ‘CoUninitialize’ in something not a structure or union
+  937 |         ole32.CoUninitialize();
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:982:17: error: ‘ctypes’ undeclared (first use in this function); did you mean ‘wintypes’?
+  982 |         ole32 = ctypes.windll.ole32;
+      |                 ^~~~~~
+      |                 wintypes
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:983:14: error: request for member ‘CoInitialize’ in something not a structure or union
+  983 |         ole32.CoInitialize(NULL);
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:984:59: error: incompatible type for argument 2 of ‘run_volume_multiply_proof’
+  984 |                 { int _drc = run_volume_multiply_proof(4, "Line (Realtek USB", 48000, 1.0); result_n = drygon_rdn; int _drl = 0;
+      |                                                           ^~~~~~~~~~~~~~~~~~~
+      |                                                           |
+      |                                                           char *
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:743:51: note: expected ‘double’ but argument is of type ‘char *’
+  743 | double run_volume_multiply_proof(double M, double target_endpoint_substring, double sample_rate, double duration_seconds) {
+      |                                            ~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__session_volume_silicon_multiply.c:989:53: error: ‘result’ undeclared (first use in this function); did you mean ‘result_n’?
+  989 |         printf("%s\n", str_concat("FINAL: ", itoa10(result)));
+      |                                                     ^~~~~~
+      |                                                     result_n

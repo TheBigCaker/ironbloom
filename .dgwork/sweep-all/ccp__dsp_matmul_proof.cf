@@ -1,0 +1,140 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c: In function ‘Thread_start’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:364:13: error: called object is not a function or function pointer
+  364 |             _targets[drygon_lidx((self->_tid - 1), _targets_n)]();
+      |             ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:368:17: error: called object is not a function or function pointer
+  368 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:371:17: error: called object is not a function or function pointer
+  371 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0], self->args[1]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c: In function ‘encode_matmul_as_audio’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:675:38: error: request for member ‘shape’ in something not a structure or union
+  675 |     long long* _tup2 = (long long*)(A.shape);
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:678:38: error: request for member ‘shape’ in something not a structure or union
+  678 |     long long* _tup3 = (long long*)(B.shape);
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:686:30: error: ‘cygemm’ undeclared (first use in this function)
+  686 |     t = drygon_pdiv((double)(cygemm.snumblits.arange(n_samples)), (double)(sample_rate));
+      |                              ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:686:30: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:711:14: error: expected expression before ‘]’ token
+  711 |         mono[] = 0;
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c: In function ‘decode_matmul_from_audio’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:727:15: error: request for member ‘ndim’ in something not a structure or union
+  727 |     if ((audio.ndim == 2)) {
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:737:16: error: ‘cygemm’ undeclared (first use in this function)
+  737 |         astype(cygemm.snumblits.float64);
+      |                ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:740:23: error: request for member ‘astype’ in something not a structure or union
+  740 |         sig[0] = audio.astype(cygemm.snumblits.float64);
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:759:115: error: subscripted value is neither array nor pointer nor vector
+  759 |             if ((((((0 <= bin_i)) ? ((bin_i < drygon_bytes_len(fft_mag))) : ((0 <= bin_i)))) ? ((drygon_abs((freqs[bin_i] - center)) < 1e-3)) : ((((0 <= bin_i)) ? ((bin_i < drygon_bytes_len(fft_mag))) : ((0 <= bin_i)))))) {
+      |                                                                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:760:43: error: subscripted value is neither array nor pointer nor vector
+  760 |                 raw_mag = (double)(fft_mag[bin_i]);
+      |                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c: In function ‘decode_matmul_from_audio__0’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:773:15: error: request for member ‘ndim’ in something not a structure or union
+  773 |     if ((audio.ndim == 2)) {
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:783:16: error: ‘cygemm’ undeclared (first use in this function)
+  783 |         astype(cygemm.snumblits.float64);
+      |                ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:786:23: error: request for member ‘astype’ in something not a structure or union
+  786 |         sig[0] = audio.astype(cygemm.snumblits.float64);
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:805:115: error: subscripted value is neither array nor pointer nor vector
+  805 |             if ((((((0 <= bin_i)) ? ((bin_i < drygon_bytes_len(fft_mag))) : ((0 <= bin_i)))) ? ((drygon_abs((freqs[bin_i] - center)) < 1e-3)) : ((((0 <= bin_i)) ? ((bin_i < drygon_bytes_len(fft_mag))) : ((0 <= bin_i)))))) {
+      |                                                                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:806:43: error: subscripted value is neither array nor pointer nor vector
+  806 |                 raw_mag = (double)(fft_mag[bin_i]);
+      |                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c: In function ‘run_dsp_matmul_proof’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:825:11: error: ‘cygemm’ undeclared (first use in this function)
+  825 |     rng = cygemm.snumblits.random.default_rng();
+      |           ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:826:12: error: request for member ‘uniform’ in something not a structure or union
+  826 |     A = rng.uniform(0.1, 1.0).astype(cygemm.snumblits.float32);
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:827:12: error: request for member ‘uniform’ in something not a structure or union
+  827 |     B = rng.uniform(0.1, 1.0).astype(cygemm.snumblits.float32);
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:840:36: error: request for member ‘astype’ in something not a structure or union
+  840 |     _run_dsp_matmul_proof_C_cpu = A.astype(cygemm.snumblits.float64);
+      |                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:843:43: error: invalid suffix "_000_000" on integer constant
+  843 |     cpu_us = ((t_cpu_end - t_cpu_start) * 1_000_000);
+      |                                           ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:863:25: error: ‘sc’ undeclared (first use in this function)
+  863 |                     m = sc.get_microphone();
+      |                         ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:866:32: error: request for member ‘recorder’ in something not a structure or union
+  866 |                         rec = m.recorder();
+      |                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:868:36: error: request for member ‘currentpadding’ in something not a structure or union
+  868 |                             _ = rec.currentpadding;
+      |                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:898:74: error: request for member ‘name’ in something not a structure or union
+  898 |     printf("%s\n", str_concat("    Using endpoint: ", itoa10(loop_speaker.name)));
+      |                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:905:86: error: request for member ‘shape’ in something not a structure or union
+  905 |     printf("%s\n", str_concat(str_concat(str_concat("    Audio shape: ", itoa10(audio.shape)), ", peak="), drygon_ftoa_prec(drygon_dbits((double)(cygemm.snumblits.max(cygemm.snumblits.abs(audio)))), 4)));
+      |                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:918:26: error: ‘_play’ undeclared (first use in this function)
+  918 |     Thread___init__(&pt, _play, _dydf0, _dydf0_n, "Thread", 1);
+      |                          ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:924:27: error: request for member ‘recorder’ in something not a structure or union
+  924 |             rec = loop_mic.recorder();
+      |                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:926:31: error: request for member ‘record’ in something not a structure or union
+  926 |                 captured = rec.record();
+      |                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:954:70: error: request for member ‘shape’ in something not a structure or union
+  954 |     printf("%s\n", str_concat("    Captured shape: ", itoa10(captured.shape)));
+      |                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:959:149: error: request for member ‘shape’ in something not a structure or union
+  959 |     max_idx = cygemm.snumblits.unravel_index(cygemm.snumblits.argmax(cygemm.snumblits.abs(_run_dsp_matmul_proof_C_cpu)), _run_dsp_matmul_proof_C_cpu.shape);
+      |                                                                                                                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:960:24: error: subscripted value is neither array nor pointer nor vector
+  960 |     raw_val = C_dsp_raw[max_idx];
+      |                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:961:42: error: subscripted value is neither array nor pointer nor vector
+  961 |     cpu_val = _run_dsp_matmul_proof_C_cpu[max_idx];
+      |                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:980:93: error: request for member ‘flatten’ in something not a structure or union
+  980 |     cos_sim = (double)(drygon_pdiv((double)(cygemm.snumblits.dot(_run_dsp_matmul_proof_C_cpu.flatten(), C_dsp.flatten())), (double)(((cygemm.snumblits.linalg.norm(_run_dsp_matmul_proof_C_cpu) * cygemm.snumblits.linalg.norm(C_dsp)) + 1e-12))));
+      |                                                                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:980:110: error: request for member ‘flatten’ in something not a structure or union
+  980 |     cos_sim = (double)(drygon_pdiv((double)(cygemm.snumblits.dot(_run_dsp_matmul_proof_C_cpu.flatten(), C_dsp.flatten())), (double)(((cygemm.snumblits.linalg.norm(_run_dsp_matmul_proof_C_cpu) * cygemm.snumblits.linalg.norm(C_dsp)) + 1e-12))));
+      |                                                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:1014:33: error: request for member ‘name’ in something not a structure or union
+ 1014 |     drygon_rdv[1] = loop_speaker.name;
+      |                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:1032:49: error: request for member ‘tolist’ in something not a structure or union
+ 1032 |     drygon_rdv[10] = _run_dsp_matmul_proof_C_cpu.tolist();
+      |                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:1034:27: error: request for member ‘tolist’ in something not a structure or union
+ 1034 |     drygon_rdv[11] = C_dsp.tolist();
+      |                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c: In function ‘_play’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:1040:21: error: request for member ‘play’ in something not a structure or union
+ 1040 |         loop_speaker.play(audio);
+      |                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:1094:60: error: incompatible type for argument 4 of ‘run_dsp_matmul_proof’
+ 1094 |                 { int _drc = run_dsp_matmul_proof(4, 4, 4, "Line (Realtek USB", 48000, 1.0); result_n = drygon_rdn; int _drl = 0;
+      |                                                            ^~~~~~~~~~~~~~~~~~~
+      |                                                            |
+      |                                                            char *
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:817:66: note: expected ‘double’ but argument is of type ‘char *’
+  817 | double run_dsp_matmul_proof(double M, double K, double N, double target_endpoint_substring, double sample_rate, double duration_seconds) {
+      |                                                           ~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_proof.c:1099:53: error: ‘result’ undeclared (first use in this function); did you mean ‘result_n’?
+ 1099 |         printf("%s\n", str_concat("FINAL: ", itoa10(result)));
+      |                                                     ^~~~~~
+      |                                                     result_n

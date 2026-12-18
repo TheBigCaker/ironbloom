@@ -1,0 +1,67 @@
+direct_compiler: expected kind=10 got kind=50 text='' line=15226 pos=634081 snip=g)(ctypes.c_ubyte) * (long long)(8))})});|    g.Data1 = int.from_bytes(drygon_su
+direct_compiler: expected kind=10 got kind=50 text='' line=15227 pos=634145 snip=_bytes(drygon_substr(b, 0, 4), "little");|    g.Data2 = int.from_bytes(drygon_su
+direct_compiler: expected kind=10 got kind=50 text='' line=15228 pos=634209 snip=_bytes(drygon_substr(b, 4, 6), "little");|    g.Data3 = int.from_bytes(drygon_su
+direct_compiler: expected kind=10 got kind=50 text='' line=15240 pos=634824 snip=g)(ctypes.c_ubyte) * (long long)(8))})});|    g.Data1 = int.from_bytes(drygon_su
+direct_compiler: expected kind=10 got kind=50 text='' line=15241 pos=634888 snip=_bytes(drygon_substr(b, 0, 4), "little");|    g.Data2 = int.from_bytes(drygon_su
+direct_compiler: expected kind=10 got kind=50 text='' line=15242 pos=634952 snip=_bytes(drygon_substr(b, 4, 6), "little");|    g.Data3 = int.from_bytes(drygon_su
+direct_compiler: expected kind=10 got kind=8 text='' line=15258 pos=636007 snip=table = ctypes.cast(pEnum, ctypes.POINTER(ctypes.c_void_p))[0];|    vtable_arr =
+direct_compiler: expected kind=10 got kind=4 text='' line=15260 pos=636242 snip=es.c_int, ctypes.c_uint32, ctypes.POINTER(ctypes.c_void_p))(vtable_arr[3]);|    
+direct_compiler: expected kind=10 got kind=8 text='' line=15268 pos=636791 snip=table = ctypes.cast(pColl, ctypes.POINTER(ctypes.c_void_p))[0];|    coll_arr = c
+direct_compiler: expected kind=10 got kind=4 text='' line=15270 pos=636968 snip=s.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32))(coll_arr[3]);|    co
+direct_compiler: expected kind=10 got kind=4 text='' line=15273 pos=637167 snip=c_void_p, ctypes.c_uint32, ctypes.POINTER(ctypes.c_void_p))(coll_arr[4]);|    fo
+direct_compiler: expected kind=10 got kind=8 text='' line=15280 pos=637780 snip=vtable = ctypes.cast(pDev, ctypes.POINTER(ctypes.c_void_p))[0];|        __find_r
+direct_compiler: expected kind=10 got kind=4 text='' line=15282 pos=638018 snip=s.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p))(__find_realtek_rende
+direct_compiler: expected kind=10 got kind=8 text='' line=15308 pos=638951 snip=(ctypes.c_void_p(pDevice), ctypes.POINTER(ctypes.c_void_p))[0];|    __activate_d
+direct_compiler: expected kind=10 got kind=4 text='' line=15310 pos=639211 snip=c_uint32, ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p))(__activate_dev_arr[3
+direct_compiler: expected kind=10 got kind=8 text='' line=15360 pos=642466 snip=cast(ctypes.c_void_p(pAC), ctypes.POINTER(ctypes.c_void_p))[0];|    __get_buffer
+direct_compiler: expected kind=10 got kind=4 text='' line=15362 pos=642674 snip=s.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32))(__get_buffer_size_ar
+direct_compiler: expected kind=10 got kind=8 text='' line=15368 pos=642922 snip=cast(ctypes.c_void_p(pAC), ctypes.POINTER(ctypes.c_void_p))[0];|    __start_arr 
+direct_compiler: expected kind=10 got kind=4 text='' line=15370 pos=643069 snip= Start = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p)(__start_arr[10]);|  
+direct_compiler: expected kind=10 got kind=8 text='' line=15379 pos=643480 snip=cast(ctypes.c_void_p(pAC), ctypes.POINTER(ctypes.c_void_p))[0];|    __stop_arr =
+direct_compiler: expected kind=10 got kind=4 text='' line=15381 pos=643624 snip=  Stop = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p)(__stop_arr[11]);|   
+direct_compiler: expected kind=10 got kind=8 text='' line=15385 pos=643806 snip=cast(ctypes.c_void_p(pAC), ctypes.POINTER(ctypes.c_void_p))[0];|    __get_servic
+direct_compiler: expected kind=10 got kind=4 text='' line=15387 pos=644032 snip=ypes.POINTER(_GUID_clsid), ctypes.POINTER(ctypes.c_void_p))(__get_service_arr[14
+direct_compiler: expected kind=10 got kind=8 text='' line=15399 pos=644827 snip=(ctypes.c_void_p(pRender), ctypes.POINTER(ctypes.c_void_p))[0];|    __render_wri
+direct_compiler: expected kind=10 got kind=4 text='' line=15401 pos=645072 snip=s.c_uint32, ctypes.POINTER(ctypes.POINTER(ctypes.c_ubyte)))(__render_write_arr[3
+direct_compiler: expected kind=10 got kind=4 text='' line=15402 pos=645155 snip=|    __render_write_ppData = ctypes.POINTER(ctypes.c_ubyte)();|    __render_writ
+direct_compiler: expected kind=10 got kind=4 text='' line=15411 pos=645809 snip=.c_long, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32)(__render_write_arr[4
+direct_compiler: expected kind=10 got kind=8 text='' line=15421 pos=646389 snip=(ctypes.c_void_p(pRender), ctypes.POINTER(ctypes.c_void_p))[0];|    __render_wri
+direct_compiler: expected kind=10 got kind=4 text='' line=15423 pos=646634 snip=s.c_uint32, ctypes.POINTER(ctypes.POINTER(ctypes.c_ubyte)))(__render_write_arr[3
+direct_compiler: expected kind=10 got kind=4 text='' line=15424 pos=646717 snip=|    __render_write_ppData = ctypes.POINTER(ctypes.c_ubyte)();|    __render_writ
+direct_compiler: expected kind=10 got kind=4 text='' line=15433 pos=647371 snip=.c_long, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32)(__render_write_arr[4
+direct_compiler: expected kind=10 got kind=8 text='' line=15539 pos=653614 snip=(ctypes.c_void_p(pEptVol), ctypes.POINTER(ctypes.c_void_p))[0];|    __set_endpoi
+direct_compiler: expected kind=10 got kind=4 text='' line=15556 pos=654353 snip=types.c_void_p, ctypes.c_long, ctypes.POINTER(_GUID_clsid))(__set_endpoint_mute_
+direct_compiler: expected kind=10 got kind=4 text='' line=15579 pos=655159 snip=ypes.c_void_p, ctypes.c_float, ctypes.POINTER(_GUID_clsid))(__set_endpoint_mute_
+direct_compiler: expected kind=10 got kind=50 text='' line=15645 pos=659243 snip=umblits.random.default_rng();|    A = rng.uniform(0.1, 1.0).astype(cygemm.snumbl
+direct_compiler: expected kind=10 got kind=50 text='' line=15646 pos=659307 snip=pe(cygemm.snumblits.float32);|    B = rng.uniform(0.1, 1.0).astype(cygemm.snumbl
+direct_compiler: front-end errors=36
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1408961)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1409109)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1410656)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1410804)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1417180)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1417474)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1420031)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1420179)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1423128)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1423422)
+drygon: link error: undefined symbol 'GetBuffer' (kind=1 widx=1425093)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1425197)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1425345)
+drygon: link error: undefined symbol 'Release' (kind=1 widx=1426236)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1426340)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1426488)
+drygon: link error: undefined symbol 'GetBuffer' (kind=1 widx=1428112)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1428216)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1428364)
+drygon: link error: undefined symbol 'Release' (kind=1 widx=1429255)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1429359)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1429507)
+drygon: link error: undefined symbol '_get_mix_format' (kind=1 widx=1435712)
+drygon: link error: undefined symbol '_init_audio_client' (kind=1 widx=1436617)
+drygon: link error: undefined symbol '_get_mix_format' (kind=1 widx=1437324)
+drygon: link error: undefined symbol '_init_audio_client' (kind=1 widx=1437870)
+drygon: link error: undefined symbol '_capture_drain__0_16' (kind=1 widx=1448075)
+drygon: link error: undefined symbol 'astype' (kind=1 widx=1449751)
+drygon: link error: 28 unresolved symbol(s) detected
+drygon: compile failed: source has errors

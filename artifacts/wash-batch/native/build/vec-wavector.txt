@@ -1,0 +1,20 @@
+wavector.c:13:19: optimized: loop vectorized using 32 byte vectors
+wavector.c:13:19: optimized: loop vectorized using 16 byte vectors
+wavector.c:26:19: optimized: loop vectorized using 32 byte vectors
+wavector.c:26:19: optimized:  loop versioned for vectorization because of possible aliasing
+wavector.c:26:19: optimized: loop vectorized using 16 byte vectors
+wavector.c:57:21: optimized: basic block part vectorized using 32 byte vectors
+wavector.c:57:21: optimized: basic block part vectorized using 32 byte vectors
+wavector.c:62:13: optimized: basic block part vectorized using 32 byte vectors
+wavector.c:62:13: optimized: basic block part vectorized using 32 byte vectors
+tap_common.h:53:12: optimized: basic block part vectorized using 32 byte vectors
+wavector.c:77:19: optimized: loop vectorized using 32 byte vectors
+wavector.c:77:19: optimized: loop vectorized using 16 byte vectors
+tap_common.h:53:12: optimized: basic block part vectorized using 32 byte vectors
+tap_common.h:53:12: optimized: basic block part vectorized using 32 byte vectors
+wavector.c:110:21: optimized: basic block part vectorized using 32 byte vectors
+wavector.c:110:21: optimized: basic block part vectorized using 32 byte vectors
+wavector.c:110:21: optimized: basic block part vectorized using 32 byte vectors
+wavector.c:130:19: optimized: loop vectorized using 32 byte vectors
+wavector.c:130:19: optimized:  loop versioned for vectorization because of possible aliasing
+wavector.c:130:19: optimized: loop vectorized using 16 byte vectors

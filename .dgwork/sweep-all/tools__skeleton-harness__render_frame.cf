@@ -1,0 +1,184 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c: In function ‘load’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:313:8: error: request for member ‘frombytes’ in something not a structure or union
+  313 |     xyz.frombytes(drygon_substr(raw, 4, (py_raise_str("TypeError", "can only concatenate str (not \"int\") to str"), (char*)0)));
+      |        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:316:8: error: request for member ‘frombytes’ in something not a structure or union
+  316 |     rgb.frombytes(drygon_substr(raw, (py_raise_str("TypeError", "can only concatenate str (not \"int\") to str"), (char*)0), (py_raise_str("TypeError", "can only concatenate str (not \"int\") to str"), (char*)0)));
+      |        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:319:14: error: request for member ‘frombytes’ in something not a structure or union
+  319 |     _load_rad.frombytes(drygon_substr(raw, (py_raise_str("TypeError", "can only concatenate str (not \"int\") to str"), (char*)0), (py_raise_str("TypeError", "can only concatenate str (not \"int\") to str"), (char*)0)));
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c: In function ‘load_bone_ids’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:331:8: error: request for member ‘frombytes’ in something not a structure or union
+  331 |     ids.frombytes(drygon_fread(side));
+      |        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c: In function ‘load_bone_ids__0’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:335:18: error: request for member ‘endswith’ in something not a structure or union
+  335 |     side = ((path.endswith(".bin")) ? (str_concat(drygon_substr(path, 0, (- 4)), ".bone.bin")) : (str_concat(path, ".bone.bin")));
+      |                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:337:8: error: request for member ‘frombytes’ in something not a structure or union
+  337 |     ids.frombytes(drygon_fread(side));
+      |        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c: In function ‘keep_bones’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:347:24: error: ‘ids_n’ undeclared (first use in this function); did you mean ‘ids’?
+  347 |         while (_dyi1 < ids_n) {
+      |                        ^~~~~
+      |                        ids
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:347:24: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:348:32: error: subscripted value is neither array nor pointer nor vector
+  348 |             _keep_bones_v = ids[_dyi1];
+      |                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:368:38: error: subscripted value is neither array nor pointer nor vector
+  368 |                 dmv_seti(orad, j, rad[_keep_bones_i]);
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c: In function ‘keep_bones__0’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:387:24: error: ‘ids_n’ undeclared (first use in this function); did you mean ‘ids’?
+  387 |         while (_dyi2 < ids_n) {
+      |                        ^~~~~
+      |                        ids
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:388:32: error: subscripted value is neither array nor pointer nor vector
+  388 |             _keep_bones_v = ids[_dyi2];
+      |                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:408:38: error: subscripted value is neither array nor pointer nor vector
+  408 |                 dmv_seti(orad, j, rad[_keep_bones_i]);
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c: In function ‘content_box__0’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:487:35: error: subscripted value is neither array nor pointer nor vector
+  487 |             if ((((drygon_abs((buf[o] - ((char*)(bg))[0])) + drygon_abs((buf[(o + 1)] - ((char*)(bg))[1]))) + drygon_abs((buf[(o + 2)] - ((char*)(bg))[2]))) > thresh)) {
+      |                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:487:77: error: subscripted value is neither array nor pointer nor vector
+  487 |             if ((((drygon_abs((buf[o] - ((char*)(bg))[0])) + drygon_abs((buf[(o + 1)] - ((char*)(bg))[1]))) + drygon_abs((buf[(o + 2)] - ((char*)(bg))[2]))) > thresh)) {
+      |                                                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:487:126: error: subscripted value is neither array nor pointer nor vector
+  487 |             if ((((drygon_abs((buf[o] - ((char*)(bg))[0])) + drygon_abs((buf[(o + 1)] - ((char*)(bg))[1]))) + drygon_abs((buf[(o + 2)] - ((char*)(bg))[2]))) > thresh)) {
+      |                                                                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c: In function ‘write_png’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:560:13: error: request for member ‘append’ in something not a structure or union
+  560 |         rows.append(0);
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:566:44: error: ‘zlib’ undeclared (first use in this function); did you mean ‘lib’?
+  566 |     png = str_concat(png, chunk__1("IDAT", zlib.compress(bytes(rows), 6)));
+      |                                            ^~~~
+      |                                            lib
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c: In function ‘write_png__0’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:574:13: error: request for member ‘append’ in something not a structure or union
+  574 |         rows.append(0);
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:580:44: error: ‘zlib’ undeclared (first use in this function); did you mean ‘lib’?
+  580 |     png = str_concat(png, chunk__1("IDAT", zlib.compress(bytes(rows), 6)));
+      |                                            ^~~~
+      |                                            lib
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c: In function ‘main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:696:78: error: request for member ‘replace’ in something not a structure or union
+  696 |                 int _dysn5 = drygon_split(_dysl5, ((char*)(a))[(_main_i + 1)].replace("..", ","), ",", 64);
+      |                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:715:9: error: ‘else’ without a previous ‘if’
+  715 |         else;
+      |         ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:735:21: error: request for member ‘endswith’ in something not a structure or union
+  735 |     stem = ((binpath.endswith(".bin")) ? (drygon_substr(binpath, 0, (- 4))) : (binpath));
+      |                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:736:5: error: ‘meta’ undeclared (first use in this function); did you mean ‘meta_n’?
+  736 |     meta = json.load(dg_open(str_concat(stem, ".json"), "r"));
+      |     ^~~~
+      |     meta_n
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:736:12: error: ‘json’ undeclared (first use in this function)
+  736 |     meta = json.load(dg_open(str_concat(stem, ".json"), "r"));
+      |            ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:752:11: error: ‘ctypes’ undeclared (first use in this function)
+  752 |     lib = ctypes.CDLL(lib_path);
+      |           ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:753:13: error: request for member ‘hnswge_wash_points_cam’ in something not a structure or union
+  753 |     fn = lib.hnswge_wash_points_cam;
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:754:7: error: request for member ‘restype’ in something not a structure or union
+  754 |     fn.restype = I;
+      |       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:755:7: error: request for member ‘argtypes’ in something not a structure or union
+  755 |     fn.argtypes = ((int[]){ctypes.POINTER(F), ctypes.POINTER(F), ctypes.POINTER(F), I, ctypes.POINTER(F), ctypes.POINTER(F), F, I, F, F, I, I, I, I, ctypes.POINTER(U), ctypes.POINTER(L), ctypes.POINTER(D)});
+      |       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:761:28: error: ‘_main_rad_n’ undeclared (first use in this function); did you mean ‘_main_rad’?
+  761 |             while (_dyi6 < _main_rad_n) {
+      |                            ^~~~~~~~~~~
+      |                            _main_rad
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:762:36: error: subscripted value is neither array nor pointer nor vector
+  762 |                 _main_v = _main_rad[_dyi6];
+      |                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:770:13: error: called object is not a function or function pointer
+  770 |     cf = (F * dmv_len(xyz))();
+      |          ~~~^~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:771:13: error: called object is not a function or function pointer
+  771 |     cr = (F * dmv_len(rgb))();
+      |          ~~~^~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:772:15: error: called object is not a function or function pointer
+  772 |     crad = (F * dmv_len(_main_rad))();
+      |            ~~~^~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:773:27: error: called object is not a function or function pointer
+  773 |     cpp = ((long long)(F) * (long long)(3))();
+      |           ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:774:27: error: called object is not a function or function pointer
+  774 |     ctt = ((long long)(F) * (long long)(3))();
+      |           ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:775:18: error: called object is not a function or function pointer
+  775 |     out_buf = (U * ((long long)((w * h)) * (long long)(3)))();
+      |               ~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:776:26: error: called object is not a function or function pointer
+  776 |     st = ((long long)(L) * (long long)(6))();
+      |          ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:777:26: error: called object is not a function or function pointer
+  777 |     ms = ((long long)(D) * (long long)(2))();
+      |          ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:781:14: error: called object ‘fn’ is not a function or function pointer
+  781 |         rc = fn(cf, cr, crad, n, cpp, ctt, fov, taps, energy, absorb, iw, ih, w, h, out_buf, st, ms);
+      |              ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:242:5: note: declared here
+  242 | int fn;
+      |     ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:783:50: error: subscripted value is neither array nor pointer nor vector
+  783 |         if ((((best == 0)) ? ((best == 0)) : ((ms[0] < best[drygon_lidx(0, best_n)])))) {
+      |                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:785:25: error: subscripted value is neither array nor pointer nor vector
+  785 |             best[0] = ms[0];
+      |                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:787:25: error: subscripted value is neither array nor pointer nor vector
+  787 |             best[1] = ms[1];
+      |                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:789:25: error: subscripted value is neither array nor pointer nor vector
+  789 |             best[2] = st[2];
+      |                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:791:25: error: subscripted value is neither array nor pointer nor vector
+  791 |             best[3] = st[3];
+      |                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c: In function ‘chunk’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:848:107: error: ‘zlib’ undeclared (first use in this function); did you mean ‘lib’?
+  848 |     return (((drygon_struct_pack(">I", drygon_bytes_len(data)) + tag) + data) + drygon_struct_pack(">I", (zlib.crc32((tag + data)) & 0xFFFFFFFF)));
+      |                                                                                                           ^~~~
+      |                                                                                                           lib
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c: At top level:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:850:7: error: conflicting types for ‘chunk__1’; have ‘char *(char *, int)’
+  850 | char* chunk__1(char* tag, int data) {
+      |       ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:565:27: note: previous implicit declaration of ‘chunk__1’ with type ‘int()’
+  565 |     png = str_concat(png, chunk__1("IHDR", drygon_struct_pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)));
+      |                           ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c: In function ‘chunk__1’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:851:134: error: ‘zlib’ undeclared (first use in this function); did you mean ‘lib’?
+  851 |     return str_concat(str_concat(str_concat(drygon_struct_pack(">I", drygon_bytes_len(data)), tag), data), drygon_struct_pack(">I", (zlib.crc32(str_concat(tag, data)) & 0xFFFFFFFF)));
+      |                                                                                                                                      ^~~~
+      |                                                                                                                                      lib
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c: At top level:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:853:7: error: conflicting types for ‘chunk__3’; have ‘char *(char *, char *)’
+  853 | char* chunk__3(char* tag, char* data) {
+      |       ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:567:27: note: previous implicit declaration of ‘chunk__3’ with type ‘int()’
+  567 |     png = str_concat(png, chunk__3("IEND", ""));
+      |                           ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c: In function ‘chunk__3’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:854:134: error: ‘zlib’ undeclared (first use in this function); did you mean ‘lib’?
+  854 |     return str_concat(str_concat(str_concat(drygon_struct_pack(">I", drygon_bytes_len(data)), tag), data), drygon_struct_pack(">I", (zlib.crc32(str_concat(tag, data)) & 0xFFFFFFFF)));
+      |                                                                                                                                      ^~~~
+      |                                                                                                                                      lib
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/tools__skeleton-harness__render_frame.c:883:9: error: ‘ctypes’ undeclared (first use in this function)
+  883 |     F = ctypes.c_float;
+      |         ^~~~~~

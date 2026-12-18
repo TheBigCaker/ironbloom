@@ -1,0 +1,11 @@
+drygon: warning: import 'annotations' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'List' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'Tuple' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'Dict' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'Any' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'array' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'ResonanceField' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'TriHNSWGraph' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'TriHNSWNode' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'wave_wash_native' could not be resolved; a stub returning 0 is used
+translated /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.pyx (py) -> /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__rendering__holographic_renderer.c (c)

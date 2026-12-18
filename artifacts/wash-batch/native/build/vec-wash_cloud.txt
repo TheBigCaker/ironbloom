@@ -1,0 +1,12 @@
+wash_cloud.c:69:12: optimized: basic block part vectorized using 32 byte vectors
+wash_cloud.c:69:12: optimized: basic block part vectorized using 32 byte vectors
+wash_cloud.c:69:12: optimized: basic block part vectorized using 32 byte vectors
+wash_cloud.c:69:12: optimized: basic block part vectorized using 32 byte vectors
+wash_cloud.c:69:12: optimized: basic block part vectorized using 32 byte vectors
+wash_cloud.c:69:12: optimized: basic block part vectorized using 32 byte vectors
+wash_cloud.c:69:12: optimized: basic block part vectorized using 32 byte vectors
+wash_cloud.c:69:12: optimized: basic block part vectorized using 32 byte vectors
+wash_cloud.c:69:12: optimized: basic block part vectorized using 32 byte vectors
+wash_cloud.c:69:12: optimized: basic block part vectorized using 32 byte vectors
+wash_cloud.c:69:12: optimized: basic block part vectorized using 32 byte vectors
+wash_cloud.c:69:12: optimized: basic block part vectorized using 32 byte vectors

@@ -1,0 +1,54 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__native__ppm2png.c: In function ‘png_bytes’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__native__ppm2png.c:274:12: error: request for member ‘append’ in something not a structure or union
+  274 |         raw.append(0);
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__native__ppm2png.c:280:44: error: ‘zlib’ undeclared (first use in this function)
+  280 |     png = str_concat(png, chunk__1("IDAT", zlib.compress(bytes(raw), 9)));
+      |                                            ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__native__ppm2png.c:280:44: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__native__ppm2png.c: In function ‘png_bytes__0’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__native__ppm2png.c:290:12: error: request for member ‘append’ in something not a structure or union
+  290 |         raw.append(0);
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__native__ppm2png.c:296:44: error: ‘zlib’ undeclared (first use in this function)
+  296 |     png = str_concat(png, chunk__1("IDAT", zlib.compress(bytes(raw), 9)));
+      |                                            ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__native__ppm2png.c: In function ‘main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__native__ppm2png.c:313:31: error: subscripted value is neither array nor pointer nor vector
+  313 |     int* _tup1 = read_ppm(argv[1]);
+      |                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__native__ppm2png.c:317:19: error: subscripted value is neither array nor pointer nor vector
+  317 |     write_png(argv[2], width, height, rgb);
+      |                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__native__ppm2png.c:318:108: error: subscripted value is neither array nor pointer nor vector
+  318 |     printf("%s\n", str_concat(str_concat(str_concat(str_concat(str_concat(str_concat(str_concat(itoa10(argv[1]), " -> "), itoa10(argv[2])), " ("), itoa10(width)), "x"), itoa10(height)), ")"));
+      |                                                                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__native__ppm2png.c:318:134: error: subscripted value is neither array nor pointer nor vector
+  318 |     printf("%s\n", str_concat(str_concat(str_concat(str_concat(str_concat(str_concat(str_concat(itoa10(argv[1]), " -> "), itoa10(argv[2])), " ("), itoa10(width)), "x"), itoa10(height)), ")"));
+      |                                                                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__native__ppm2png.c: In function ‘chunk’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__native__ppm2png.c:321:113: error: ‘zlib’ undeclared (first use in this function)
+  321 |     return (((drygon_struct_pack(">I", drygon_bytes_len(payload)) + tag) + payload) + drygon_struct_pack(">I", (zlib.crc32((tag + payload)) & 0xFFFFFFFF)));
+      |                                                                                                                 ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__native__ppm2png.c: At top level:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__native__ppm2png.c:323:7: error: conflicting types for ‘chunk__1’; have ‘char *(char *, int)’
+  323 | char* chunk__1(char* tag, int payload) {
+      |       ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__native__ppm2png.c:279:27: note: previous implicit declaration of ‘chunk__1’ with type ‘int()’
+  279 |     png = str_concat(png, chunk__1("IHDR", drygon_struct_pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)));
+      |                           ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__native__ppm2png.c: In function ‘chunk__1’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__native__ppm2png.c:324:140: error: ‘zlib’ undeclared (first use in this function)
+  324 |     return str_concat(str_concat(str_concat(drygon_struct_pack(">I", drygon_bytes_len(payload)), tag), payload), drygon_struct_pack(">I", (zlib.crc32(str_concat(tag, payload)) & 0xFFFFFFFF)));
+      |                                                                                                                                            ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__native__ppm2png.c: At top level:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__native__ppm2png.c:326:7: error: conflicting types for ‘chunk__3’; have ‘char *(char *, char *)’
+  326 | char* chunk__3(char* tag, char* payload) {
+      |       ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__native__ppm2png.c:281:27: note: previous implicit declaration of ‘chunk__3’ with type ‘int()’
+  281 |     png = str_concat(png, chunk__3("IEND", ""));
+      |                           ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__native__ppm2png.c: In function ‘chunk__3’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__native__ppm2png.c:327:140: error: ‘zlib’ undeclared (first use in this function)
+  327 |     return str_concat(str_concat(str_concat(drygon_struct_pack(">I", drygon_bytes_len(payload)), tag), payload), drygon_struct_pack(">I", (zlib.crc32(str_concat(tag, payload)) & 0xFFFFFFFF)));
+      |                                                                                                                                            ^~~~

@@ -1,0 +1,41 @@
+        /* `typedef struct Named Alias;` -- an EXISTING struct tag with no body
+         * here.  Its size lives in the struct table, and this path never
+         * consulted it: agg_size stayed at the `int` default of 4, so the
+         * alias was registered 8 bytes for a 16-byte struct.  An object of it
+         * then took the SCALAR local path (comp_is_agg wants > 8), the read
+         * emitted `ldr x0,[slot]` and lost the address, and a by-value pass
+         * handed the first field where the callee expected a reference ->
+         * SIGSEGV.  The `agg_size <= 4` guard keeps a real body size. */
+        if ((is_struct || is_union) && agg_name[0] && agg_slot >= 0 && agg_size <= 4) {
+            if (c->su_size[agg_slot] > 0) agg_size = c->su_size[agg_slot];
+        }
+        /* A POINTER RETURN TYPE LEAVES A STAR BEFORE THE DECLARATOR'S '(':
+         * `typedef void* (*cb)(void*)`, `typedef int *(*f)(int)`.  Without
+         * skipping it the lookahead below never sees the '(' and the whole
+         * typedef died on the star ("expected ';' ... got '('"), so every
+         * Vulkan callback typedef (VkAllocationFunction and friends) and every
+         * program that names a function pointer with a pointer return type
+         * failed to compile.  `typedef char* va_list;` is untouched: after the
+         * stars comes an IDENT, not a '('. */
+        {
+            Lexer lstar = *l;
+            while (lex_is(&lstar, T_STAR)) lex_advance(&lstar);
+            if (lex_is(&lstar, T_LPAREN)) {
+                while (lex_is(l, T_STAR)) lex_advance(l);
+            }
+        }
+        if (lex_is(l, T_LPAREN)) {
+            /* function-pointer typedef: `typedef RET (*name)(params);` */
+            Lexer lf = *l;
+            lex_advance(&lf);
+            if (lex_is(&lf, T_STAR)) {
+                lex_advance(&lf);
+                if (lex_is(&lf, T_IDENT)) {
+                    char fp_alias[64];
+                    d_strncpy(fp_alias, lex_text(&lf), 63); fp_alias[63] = 0;
+                    lex_advance(&lf);
+                    if (lex_is(&lf, T_RPAREN)) {
+                        lex_advance(&lf);
+                        if (lex_is(&lf, T_LPAREN)) {
+                            int fdep2 = 0;
+                            while (!lex_is(&lf, T_EOF)) {

@@ -1,0 +1,28 @@
+native_asset.c:38:15: optimized: basic block part vectorized using 32 byte vectors
+native_asset.c:38:15: optimized: basic block part vectorized using 32 byte vectors
+native_asset.c:79:23: optimized: basic block part vectorized using 32 byte vectors
+native_asset.c:79:23: optimized: basic block part vectorized using 32 byte vectors
+native_asset.c:95:25: optimized: basic block part vectorized using 32 byte vectors
+native_asset.c:138:29: optimized: basic block part vectorized using 32 byte vectors
+native_asset.c:138:29: optimized: basic block part vectorized using 32 byte vectors
+native_asset.c:539:10: optimized: basic block part vectorized using 32 byte vectors
+native_asset.c:549:10: optimized: basic block part vectorized using 32 byte vectors
+native_asset.c:559:19: optimized: loop vectorized using 32 byte vectors
+native_asset.c:559:19: optimized: loop vectorized using 16 byte vectors
+native_asset.c:560:29: optimized: basic block part vectorized using 32 byte vectors
+native_asset.c:560:29: optimized: basic block part vectorized using 32 byte vectors
+native_asset.c:560:29: optimized: basic block part vectorized using 32 byte vectors
+native_asset.c:588:33: optimized: basic block part vectorized using 32 byte vectors
+native_asset.c:588:33: optimized: basic block part vectorized using 32 byte vectors
+native_asset.c:649:37: optimized: basic block part vectorized using 32 byte vectors
+native_asset.c:649:37: optimized: basic block part vectorized using 32 byte vectors
+native_asset.c:649:37: optimized: basic block part vectorized using 32 byte vectors
+native_asset.c:649:37: optimized: basic block part vectorized using 32 byte vectors
+native_asset.c:649:37: optimized: basic block part vectorized using 32 byte vectors
+native_asset.c:649:37: optimized: basic block part vectorized using 32 byte vectors
+native_asset.c:649:37: optimized: basic block part vectorized using 32 byte vectors
+native_asset.c:649:37: optimized: basic block part vectorized using 32 byte vectors
+native_asset.c:649:37: optimized: basic block part vectorized using 32 byte vectors
+native_asset.c:738:33: optimized: loop vectorized using 32 byte vectors
+native_asset.c:738:33: optimized:  loop versioned for vectorization because of possible aliasing
+native_asset.c:738:33: optimized: loop vectorized using 16 byte vectors

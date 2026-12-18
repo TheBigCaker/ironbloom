@@ -1,0 +1,256 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:192:5: error: ‘sgemm_f32’ redeclared as different kind of symbol
+  192 | int sgemm_f32;
+      |     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:182:5: note: previous definition of ‘sgemm_f32’ with type ‘int(void)’
+  182 | int sgemm_f32(void) { return 0; }
+      |     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:193:5: error: ‘softmax_f32’ redeclared as different kind of symbol
+  193 | int softmax_f32;
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:183:5: note: previous definition of ‘softmax_f32’ with type ‘int(void)’
+  183 | int softmax_f32(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:194:5: error: ‘TriCorePimDispatcher’ redeclared as different kind of symbol
+  194 | int TriCorePimDispatcher;
+      |     ^~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:184:5: note: previous definition of ‘TriCorePimDispatcher’ with type ‘int(void)’
+  184 | int TriCorePimDispatcher(void) { return 0; }
+      |     ^~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c: In function ‘ResonanceField___init__’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:343:27: error: too many arguments to function ‘array’
+  343 |     self->current_field = array("f");
+      |                           ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:178:5: note: declared here
+  178 | int array(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:387:45: error: request for member ‘open’ in something not a structure or union
+  387 |             self->dsp_session = HnswGeDriver.open();
+      |                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:389:49: error: request for member ‘register_session’ in something not a structure or union
+  389 |             self->dsp_stream = self->dsp_session.register_session();
+      |                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c: In function ‘ResonanceField_close’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:412:30: error: request for member ‘close’ in something not a structure or union
+  412 |             self->dsp_session.close();
+      |                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c: In function ‘ResonanceField_sync_nodes’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:432:24: error: ‘nodes_n’ undeclared (first use in this function); did you mean ‘nodes’?
+  432 |         while (_dyi1 < nodes_n) {
+      |                        ^~~~~~~
+      |                        nodes
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:432:24: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:434:52: error: subscripted value is neither array nor pointer nor vector
+  434 |             _ResonanceField_sync_nodes_node = nodes[_dyi1];
+      |                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:435:112: error: request for member ‘node_id’ in something not a structure or union
+  435 |                         _dycp0_n = drygon_dset_ii(_dycp0_k, _dycp0_v, _dycp0_n, _ResonanceField_sync_nodes_node.node_id, i);
+      |                                                                                                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:439:11: error: ‘ResonanceField’ has no member named ‘node_map’; did you mean ‘node_map_k’?
+  439 |     self->node_map = _dycp0;
+      |           ^~~~~~~~
+      |           node_map_k
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:439:22: error: ‘_dycp0’ undeclared (first use in this function); did you mean ‘_dycp6’?
+  439 |     self->node_map = _dycp0;
+      |                      ^~~~~~
+      |                      _dycp6
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:446:52: error: subscripted value is neither array nor pointer nor vector
+  446 |             _ResonanceField_sync_nodes_node = nodes[_dyi2];
+      |                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:447:17: error: request for member ‘extend’ in something not a structure or union
+  447 |             data.extend(_ResonanceField_sync_nodes_node.resonance_vector.to_list());
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:447:56: error: request for member ‘resonance_vector’ in something not a structure or union
+  447 |             data.extend(_ResonanceField_sync_nodes_node.resonance_vector.to_list());
+      |                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:451:27: error: too many arguments to function ‘array’
+  451 |     self->current_field = array("f", data);
+      |                           ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:178:5: note: declared here
+  178 | int array(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c: In function ‘ResonanceField_apply_superposition’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:455:67: error: ‘ResonanceField’ has no member named ‘node_map’; did you mean ‘node_map_k’?
+  455 |     _ResonanceField_apply_superp_n_nodes = drygon_bytes_len(self->node_map);
+      |                                                                   ^~~~~~~~
+      |                                                                   node_map_k
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:459:17: error: too many arguments to function ‘array’
+  459 |     out_field = array("f", ((int)drygon_alloc(256)));
+      |                 ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:178:5: note: declared here
+  178 | int array(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:470:32: error: ‘nodes_n’ undeclared (first use in this function); did you mean ‘nodes’?
+  470 |                 while (_dyi4 < nodes_n) {
+      |                                ^~~~~~~
+      |                                nodes
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:471:30: error: subscripted value is neither array nor pointer nor vector
+  471 |                     n = nodes[_dyi4];
+      |                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:472:27: error: request for member ‘node_id’ in something not a structure or union
+  472 |                     if ((n.node_id == node_id)) {
+      |                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:480:93: error: request for member ‘material_id’ in something not a structure or union
+  480 |             m_id = ((_ResonanceField_apply_superp_node) ? (_ResonanceField_apply_superp_node.material_id) : ("default"));
+      |                                                                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:497:34: error: request for member ‘material_library’ in something not a structure or union
+  497 |                 matrix = compiler.material_library.get(m_id);
+      |                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:501:17: error: too many arguments to function ‘pin_model_weights_to_vram’
+  501 |                 pin_model_weights_to_vram(m_id, matrix);
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:186:5: note: declared here
+  186 | int pin_model_weights_to_vram(void) { return 0; }
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:502:28: error: too many arguments to function ‘array’
+  502 |                 group_in = array("f");
+      |                            ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:178:5: note: declared here
+  178 | int array(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:508:33: error: request for member ‘extend’ in something not a structure or union
+  508 |                         group_in.extend(drygon_substr(self->current_field, ((long long)(_ResonanceField_apply_superp_idx) * (long long)(12)), ((long long)((_ResonanceField_apply_superp_idx + 1)) * (long long)(12))));
+      |                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:512:29: error: too many arguments to function ‘array’
+  512 |                 group_out = array("f", ((int)drygon_alloc(256)));
+      |                             ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:178:5: note: declared here
+  178 | int array(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:516:36: error: ‘cygemm’ undeclared (first use in this function)
+  516 |                         A_tensor = cygemm.snumblits.array(group_in).reshape(indices_n, 12);
+      |                                    ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:521:56: error: request for member ‘matmul’ in something not a structure or union
+  521 |                             C_tensor = self->dispatcher.matmul(A_tensor, B_tensor);
+      |                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:527:56: error: request for member ‘flatten’ in something not a structure or union
+  527 |                         group_out = array("f", C_tensor.flatten().astype(cygemm.snumblits.float32).tolist());
+      |                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:527:37: error: too many arguments to function ‘array’
+  527 |                         group_out = array("f", C_tensor.flatten().astype(cygemm.snumblits.float32).tolist());
+      |                                     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:178:5: note: declared here
+  178 | int array(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:539:45: error: request for member ‘matmul’ in something not a structure or union
+  539 |                             self->dispatcher.matmul(group_in, matrix, group_out);
+      |                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:545:60: error: request for member ‘flatten’ in something not a structure or union
+  545 |                             group_out = array("f", C_tensor.flatten().astype(cygemm.snumblits.float32).tolist());
+      |                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:545:41: error: too many arguments to function ‘array’
+  545 |                             group_out = array("f", C_tensor.flatten().astype(cygemm.snumblits.float32).tolist());
+      |                                         ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:178:5: note: declared here
+  178 | int array(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:552:41: error: request for member ‘matmul’ in something not a structure or union
+  552 |                         self->dispatcher.matmul(group_in, matrix, group_out);
+      |                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:558:56: error: request for member ‘flatten’ in something not a structure or union
+  558 |                         group_out = array("f", C_tensor.flatten().astype(cygemm.snumblits.float32).tolist());
+      |                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:558:37: error: too many arguments to function ‘array’
+  558 |                         group_out = array("f", C_tensor.flatten().astype(cygemm.snumblits.float32).tolist());
+      |                                     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:178:5: note: declared here
+  178 | int array(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:570:38: error: subscripted value is neither array nor pointer nor vector
+  570 |                             out_field[(((long long)(_ResonanceField_apply_superp_idx) * (long long)(12)) + j)] = group_out[(((long long)(i) * (long long)(12)) + j)];
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:570:123: error: subscripted value is neither array nor pointer nor vector
+  570 |                             out_field[(((long long)(_ResonanceField_apply_superp_idx) * (long long)(12)) + j)] = group_out[(((long long)(i) * (long long)(12)) + j)];
+      |                                                                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:583:18: error: too many arguments to function ‘array’
+  583 |         tmp_in = array("f", row_data);
+      |                  ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:178:5: note: declared here
+  178 | int array(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:584:19: error: too many arguments to function ‘array’
+  584 |         tmp_out = array("f", _dysq0);
+      |                   ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:178:5: note: declared here
+  178 | int array(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:602:28: error: subscripted value is neither array nor pointer nor vector
+  602 |                 v = tmp_out[_dyi8];
+      |                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:614:32: error: ‘tmp_in_n’ undeclared (first use in this function); did you mean ‘tmp_in’?
+  614 |                 while (_dyi9 < tmp_in_n) {
+      |                                ^~~~~~~~
+      |                                tmp_in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:615:31: error: subscripted value is neither array nor pointer nor vector
+  615 |                     v = tmp_in[_dyi9];
+      |                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:625:28: error: subscripted value is neither array nor pointer nor vector
+  625 |                     tmp_out[j] = drygon_pdiv((double)(exps[(j) < 0 ? exps_n + (j) : (j)]), (double)(sum_exps));
+      |                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:631:28: error: subscripted value is neither array nor pointer nor vector
+  631 |                     tmp_out[j] = drygon_pdiv((double)(1.0), (double)(12.0));
+      |                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:637:22: error: subscripted value is neither array nor pointer nor vector
+  637 |             out_field[(((long long)(i) * (long long)(12)) + j)] = tmp_out[j];
+      |                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:637:74: error: subscripted value is neither array nor pointer nor vector
+  637 |             out_field[(((long long)(i) * (long long)(12)) + j)] = tmp_out[j];
+      |                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:644:26: error: subscripted value is neither array nor pointer nor vector
+  644 |                 n = nodes[_dyi10];
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:645:23: error: request for member ‘node_id’ in something not a structure or union
+  645 |                 if ((n.node_id == self->node_map.keys()[i])) {
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:645:41: error: ‘ResonanceField’ has no member named ‘node_map’; did you mean ‘node_map_k’?
+  645 |                 if ((n.node_id == self->node_map.keys()[i])) {
+      |                                         ^~~~~~~~
+      |                                         node_map_k
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:654:53: error: request for member ‘material_id’ in something not a structure or union
+  654 |             m_id = _ResonanceField_apply_superp_node.material_id;
+      |                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:655:32: error: request for member ‘peak_library’ in something not a structure or union
+  655 |             peak_vec = compiler.peak_library.get(m_id);
+      |                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:657:38: error: request for member ‘tolist’ in something not a structure or union
+  657 |                 current_vec = tmp_out.tolist();
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:664:90: error: invalid operands to binary * (have ‘char *’ and ‘char *’)
+  664 |                         _dycp4[(_dycp4_n) < 0 ? _dycp4_n + (_dycp4_n) : (_dycp4_n)] = (a * b);
+      |                                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:674:37: error: ‘current_vec_n’ undeclared (first use in this function); did you mean ‘current_vec’?
+  674 |                     while (_dyi12 < current_vec_n) {
+      |                                     ^~~~~~~~~~~~~
+      |                                     current_vec
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:675:40: error: subscripted value is neither array nor pointer nor vector
+  675 |                         a = current_vec[_dyi12];
+      |                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:686:37: error: ‘peak_vec_n’ undeclared (first use in this function); did you mean ‘peak_vec’?
+  686 |                     while (_dyi13 < peak_vec_n) {
+      |                                     ^~~~~~~~~~
+      |                                     peak_vec
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:687:37: error: subscripted value is neither array nor pointer nor vector
+  687 |                         b = peak_vec[_dyi13];
+      |                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:696:54: error: request for member ‘blackboard’ in something not a structure or union
+  696 |                     _ResonanceField_apply_superp_node.blackboard.set("harmonic_hit", 1);
+      |                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:697:54: error: request for member ‘blackboard’ in something not a structure or union
+  697 |                     _ResonanceField_apply_superp_node.blackboard.set("last_peak_sim", similarity);
+      |                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:704:21: error: request for member ‘pack’ in something not a structure or union
+  704 |         self->packer.pack(self->current_field);
+      |                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c: In function ‘ResonanceField_apply_echo’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:712:37: error: request for member ‘pull_processed_field’ in something not a structure or union
+  712 |     processed_field = self->receiver.pull_processed_field(n_nodes);
+      |                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c: In function ‘ResonanceField_get_node_resonance’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:723:46: error: ‘ResonanceField’ has no member named ‘node_map’; did you mean ‘node_map_k’?
+  723 |     _ResonanceField_get_node_res_idx = self->node_map.get(node_id);
+      |                                              ^~~~~~~~
+      |                                              node_map_k
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c: In function ‘ResonanceField___repr__’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__physics__resonance_field.c:731:149: error: ‘ResonanceField’ has no member named ‘node_map’; did you mean ‘node_map_k’?
+  731 |     return str_concat(str_concat(str_concat(str_concat("ResonanceField(shard=", itoa10(self->shard_id)), ", nodes="), itoa10(drygon_bytes_len(self->node_map))), ")");
+      |                                                                                                                                                     ^~~~~~~~
+      |                                                                                                                                                     node_map_k

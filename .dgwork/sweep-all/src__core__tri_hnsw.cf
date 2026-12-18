@@ -1,0 +1,149 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c: In function ‘ResonanceVector12_to_list’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:290:22: error: request for member ‘tolist’ in something not a structure or union
+  290 |     return self->data.tolist();
+      |                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c: At top level:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:307:5: error: unknown type name ‘DummyBlackboard’
+  307 |     DummyBlackboard* blackboard;
+      |     ^~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c: In function ‘TriHNSWNode___init__’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:328:5: error: too few arguments to function ‘ResonanceVector12___init__’
+  328 |     ResonanceVector12___init__(&_gcs0);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:276:13: note: declared here
+  276 | static void ResonanceVector12___init__(ResonanceVector12* self, long values) {
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:353:13: error: invalid storage class for function ‘DummyBlackboard___init__’
+  353 | static void DummyBlackboard___init__(DummyBlackboard* self) {
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:356:13: error: invalid storage class for function ‘DummyBlackboard_set’
+  356 | static void DummyBlackboard_set(DummyBlackboard* self, int k, int v) {
+      |             ^~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:359:12: error: invalid storage class for function ‘DummyBlackboard_get’
+  359 | static int DummyBlackboard_get(DummyBlackboard* self, int k, int d) {
+      |            ^~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c: In function ‘DummyBlackboard_get’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:360:38: error: ‘DummyBlackboard’ has no member named ‘data’; did you mean ‘data_k’?
+  360 |                         return self->data.get(k, d);
+      |                                      ^~~~
+      |                                      data_k
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c: In function ‘TriHNSWNode___init__’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:366:23: error: assignment to expression with array type
+  366 |     self->local_edges = ((int[]){0});
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:367:22: error: assignment to expression with array type
+  367 |     self->meta_edges = ((int[]){0});
+      |                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:368:25: error: assignment to expression with array type
+  368 |     self->chrono_events = ((int[]){0});
+      |                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c: In function ‘TriHNSWNode_aggregate_resonance’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:376:74: error: request for member ‘nodes’ in something not a structure or union
+  376 |     if ((((!self->sub_graph)) ? ((!self->sub_graph)) : ((!self->sub_graph.nodes)))) {
+      |                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:385:64: error: request for member ‘aggregate_resonance’ in something not a structure or union
+  385 |             child_res = _TriHNSWNode_aggregate_reson_child_node.aggregate_resonance().to_list();
+      |                                                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:388:70: error: subscripted value is neither array nor pointer nor vector
+  388 |                 sum_vec[(i) < 0 ? sum_vec_n + (i) : (i)] += child_res[i];
+      |                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:393:41: error: request for member ‘nodes’ in something not a structure or union
+  393 |     n = drygon_bytes_len(self->sub_graph.nodes);
+      |                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c: In function ‘TriHNSWNode_propagate_resonance’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:412:29: error: request for member ‘to_list’ in something not a structure or union
+  412 |     parent_vals = parent_vec.to_list();
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:417:67: error: request for member ‘resonance_vector’ in something not a structure or union
+  417 |             current_vals = _TriHNSWNode_propagate_reson_child_node.resonance_vector.to_list();
+      |                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:424:133: error: invalid operands to binary * (have ‘char *’ and ‘double’)
+  424 |                     modulated_vals[(modulated_vals_n) < 0 ? modulated_vals_n + (modulated_vals_n) : (modulated_vals_n)] = (cv + (pv * 0.1));
+      |                                                                                                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:429:52: error: request for member ‘update_resonance’ in something not a structure or union
+  429 |             _TriHNSWNode_propagate_reson_child_node.update_resonance(((void*)1));
+      |                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:430:52: error: request for member ‘propagate_resonance’ in something not a structure or union
+  430 |             _TriHNSWNode_propagate_reson_child_node.propagate_resonance(parent_vec);
+      |                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c: In function ‘TriHNSWNode_trigger_fracture’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:437:24: error: incompatible types when assigning to type ‘int’ from type ‘ResonanceVector12’
+  437 |     acoustic_tension = self->resonance_vector[7];
+      |                        ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:443:22: error: request for member ‘unlink’ in something not a structure or union
+  443 |                 graph.unlink(self->node_id, neighbor_id);
+      |                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:447:25: error: request for member ‘set’ in something not a structure or union
+  447 |         self->blackboard.set("fractured", 1);
+      |                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c: In function ‘TriHNSWGraph_link’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:481:39: error: ‘TriHNSWGraph’ has no member named ‘nodes’; did you mean ‘nodes_k’?
+  481 |     _TriHNSWGraph_link_node_a = self->nodes.get(id_a);
+      |                                       ^~~~~
+      |                                       nodes_k
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:482:39: error: ‘TriHNSWGraph’ has no member named ‘nodes’; did you mean ‘nodes_k’?
+  482 |     _TriHNSWGraph_link_node_b = self->nodes.get(id_b);
+      |                                       ^~~~~
+      |                                       nodes_k
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:489:34: error: request for member ‘local_edges’ in something not a structure or union
+  489 |         _TriHNSWGraph_link_node_a.local_edges.add(id_b);
+      |                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:490:34: error: request for member ‘local_edges’ in something not a structure or union
+  490 |         _TriHNSWGraph_link_node_b.local_edges.add(id_a);
+      |                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:494:38: error: request for member ‘meta_edges’ in something not a structure or union
+  494 |             _TriHNSWGraph_link_node_a.meta_edges.add(id_b);
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:495:38: error: request for member ‘meta_edges’ in something not a structure or union
+  495 |             _TriHNSWGraph_link_node_b.meta_edges.add(id_a);
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c: In function ‘TriHNSWGraph_unlink’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:505:41: error: ‘TriHNSWGraph’ has no member named ‘nodes’; did you mean ‘nodes_k’?
+  505 |     _TriHNSWGraph_unlink_node_a = self->nodes.get(id_a);
+      |                                         ^~~~~
+      |                                         nodes_k
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:506:41: error: ‘TriHNSWGraph’ has no member named ‘nodes’; did you mean ‘nodes_k’?
+  506 |     _TriHNSWGraph_unlink_node_b = self->nodes.get(id_b);
+      |                                         ^~~~~
+      |                                         nodes_k
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:511:36: error: request for member ‘local_edges’ in something not a structure or union
+  511 |         _TriHNSWGraph_unlink_node_a.local_edges.discard(id_b);
+      |                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:512:36: error: request for member ‘local_edges’ in something not a structure or union
+  512 |         _TriHNSWGraph_unlink_node_b.local_edges.discard(id_a);
+      |                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:516:40: error: request for member ‘meta_edges’ in something not a structure or union
+  516 |             _TriHNSWGraph_unlink_node_a.meta_edges.discard(id_b);
+      |                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:517:40: error: request for member ‘meta_edges’ in something not a structure or union
+  517 |             _TriHNSWGraph_unlink_node_b.meta_edges.discard(id_a);
+      |                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c: In function ‘TriHNSWGraph_spawn_actor’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:523:25: error: ‘TriHNSWGraph’ has no member named ‘nodes’; did you mean ‘nodes_k’?
+  523 |     target_node = self->nodes.get(target_node_id);
+      |                         ^~~~~
+      |                         nodes_k
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:538:21: error: ‘TriHNSWGraph’ has no member named ‘nodes’; did you mean ‘nodes_k’?
+  538 |     if (actor_graph.nodes) {
+      |                     ^~~~~
+      |                     nodes_k
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:539:31: error: ‘TriHNSWGraph’ has no member named ‘nodes’; did you mean ‘nodes_k’?
+  539 |         root_id = actor_graph.nodes.keys()[0];
+      |                               ^~~~~
+      |                               nodes_k
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c: In function ‘TriHNSWGraph_get_neighbors’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:554:18: error: ‘TriHNSWGraph’ has no member named ‘nodes’; did you mean ‘nodes_k’?
+  554 |     node = self->nodes.get(node_id);
+      |                  ^~~~~
+      |                  nodes_k
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:559:41: error: request for member ‘local_edges’ in something not a structure or union
+  559 |     return (((layer == "local")) ? (node.local_edges) : (node.meta_edges));
+      |                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:559:62: error: request for member ‘meta_edges’ in something not a structure or union
+  559 |     return (((layer == "local")) ? (node.local_edges) : (node.meta_edges));
+      |                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c: In function ‘TriHNSWGraph___repr__’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__tri_hnsw.c:562:144: error: ‘TriHNSWGraph’ has no member named ‘nodes’; did you mean ‘nodes_k’?
+  562 |     return str_concat(str_concat(str_concat(str_concat("TriHNSWGraph(id=", itoa10(self->graph_id)), ", nodes="), itoa10(drygon_bytes_len(self->nodes))), ")");
+      |                                                                                                                                                ^~~~~
+      |                                                                                                                                                nodes_k

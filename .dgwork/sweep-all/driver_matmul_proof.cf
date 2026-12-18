@@ -1,0 +1,80 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_matmul_proof.c: In function ‘main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_matmul_proof.c:241:11: error: ‘cygemm’ undeclared (first use in this function)
+  241 |     rng = cygemm.snumblits.random.default_rng();
+      |           ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_matmul_proof.c:241:11: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_matmul_proof.c:244:12: error: request for member ‘uniform’ in something not a structure or union
+  244 |     A = rng.uniform(0.1, 1.0, ((int[]){M, K})).astype(cygemm.snumblits.float32);
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_matmul_proof.c:247:12: error: request for member ‘uniform’ in something not a structure or union
+  247 |     B = rng.uniform(0.1, 1.0, ((int[]){K, N})).astype(cygemm.snumblits.float32);
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_matmul_proof.c:248:12: error: missing terminating " character
+  248 |     printf("
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_matmul_proof.c:249:1: error: expected expression before ‘[’ token
+  249 | [1] Input matrices:\n");
+      | ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_matmul_proof.c:249:20: error: stray ‘\’ in program
+  249 | [1] Input matrices:\n");
+      |                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_matmul_proof.c:249:22: error: missing terminating " character
+  249 | [1] Input matrices:\n");
+      |                      ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_matmul_proof.c:267:12: error: missing terminating " character
+  267 |     printf("
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_matmul_proof.c:268:34: error: stray ‘\’ in program
+  268 | [2] Opening HnswGeAudio driver...\n");
+      |                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_matmul_proof.c:268:36: error: missing terminating " character
+  268 | [2] Opening HnswGeAudio driver...\n");
+      |                                    ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_matmul_proof.c:296:16: error: missing terminating " character
+  296 |         printf("
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_matmul_proof.c:297:38: error: stray ‘\’ in program
+  297 | [3] Encoding matmul as audio tones...\n");
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_matmul_proof.c:297:40: error: missing terminating " character
+  297 | [3] Encoding matmul as audio tones...\n");
+      |                                        ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_matmul_proof.c:306:16: error: missing terminating " character
+  306 |         printf("
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_matmul_proof.c:307:38: error: stray ‘\’ in program
+  307 | [4] Pushing audio to kernel driver...\n");
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_matmul_proof.c:307:40: error: missing terminating " character
+  307 | [4] Pushing audio to kernel driver...\n");
+      |                                        ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_matmul_proof.c:315:16: error: missing terminating " character
+  315 |         printf("
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_matmul_proof.c:316:38: error: stray ‘\’ in program
+  316 | [5] Pulling audio back from driver...\n");
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_matmul_proof.c:316:40: error: missing terminating " character
+  316 | [5] Pulling audio back from driver...\n");
+      |                                        ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_matmul_proof.c:322:16: error: missing terminating " character
+  322 |         printf("
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_matmul_proof.c:323:46: error: stray ‘\’ in program
+  323 | [6] Decoding captured audio back to matrix...\n");
+      |                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_matmul_proof.c:323:48: error: missing terminating " character
+  323 | [6] Decoding captured audio back to matrix...\n");
+      |                                                ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_matmul_proof.c:351:16: error: missing terminating " character
+  351 |         printf("
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_matmul_proof.c:352:41: error: stray ‘\’ in program
+  352 | [7] Comparing CPU vs Driver-DSP results:\n");
+      |                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_matmul_proof.c:352:43: error: missing terminating " character
+  352 | [7] Comparing CPU vs Driver-DSP results:\n");
+      |                                           ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/driver_matmul_proof.c:417:1: error: expected declaration or statement at end of input
+  417 | }
+      | ^

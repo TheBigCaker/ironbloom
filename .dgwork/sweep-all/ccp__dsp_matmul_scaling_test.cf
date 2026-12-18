@@ -1,0 +1,105 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c: In function ‘Thread_start’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:337:13: error: called object is not a function or function pointer
+  337 |             _targets[drygon_lidx((self->_tid - 1), _targets_n)]();
+      |             ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:341:17: error: called object is not a function or function pointer
+  341 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:344:17: error: called object is not a function or function pointer
+  344 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0], self->args[1]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c: In function ‘encode_ab_as_stereo_am’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:642:38: error: request for member ‘shape’ in something not a structure or union
+  642 |     long long* _tup2 = (long long*)(A.shape);
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:645:38: error: request for member ‘shape’ in something not a structure or union
+  645 |     long long* _tup3 = (long long*)(B.shape);
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:650:30: error: ‘cygemm’ undeclared (first use in this function)
+  650 |     t = drygon_pdiv((double)(cygemm.snumblits.arange(n_samples)), (double)(sample_rate));
+      |                              ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:650:30: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:660:50: error: array subscript is not an integer
+  660 |             val = drygon_pdiv((double)((double)(A[drygon_igv(_encode_ab_as_stereo_am_r, k, 2)])), (double)(_encode_ab_as_stereo_am_A_max));
+      |                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:669:50: error: array subscript is not an integer
+  669 |             val = drygon_pdiv((double)((double)(B[drygon_igv(k, _encode_ab_as_stereo_am_c, 2)])), (double)(_encode_ab_as_stereo_am_B_max));
+      |                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:677:14: error: expected expression before ‘]’ token
+  677 |         left[] = 0;
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:678:15: error: expected expression before ‘]’ token
+  678 |         right[] = 0;
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c: In function ‘decode_matrix’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:694:13: error: request for member ‘ndim’ in something not a structure or union
+  694 |     (((audio.ndim == 2)) ? (astype(cygemm.snumblits.float64)) : (audio.astype(cygemm.snumblits.float64)));
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:694:36: error: ‘cygemm’ undeclared (first use in this function)
+  694 |     (((audio.ndim == 2)) ? (astype(cygemm.snumblits.float64)) : (audio.astype(cygemm.snumblits.float64)));
+      |                                    ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:694:71: error: request for member ‘astype’ in something not a structure or union
+  694 |     (((audio.ndim == 2)) ? (astype(cygemm.snumblits.float64)) : (audio.astype(cygemm.snumblits.float64)));
+      |                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:712:110: error: subscripted value is neither array nor pointer nor vector
+  712 |                 M[drygon_igv(_decode_matrix_r, _decode_matrix_c, 2)] = drygon_pdiv((double)(((double)(fft_mag[bin_i]) * 2.0)), (double)(_decode_matrix_n));
+      |                                                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c: In function ‘decode_matrix__0’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:728:13: error: request for member ‘ndim’ in something not a structure or union
+  728 |     (((audio.ndim == 2)) ? (astype(cygemm.snumblits.float64)) : (audio.astype(cygemm.snumblits.float64)));
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:728:36: error: ‘cygemm’ undeclared (first use in this function)
+  728 |     (((audio.ndim == 2)) ? (astype(cygemm.snumblits.float64)) : (audio.astype(cygemm.snumblits.float64)));
+      |                                    ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:728:71: error: request for member ‘astype’ in something not a structure or union
+  728 |     (((audio.ndim == 2)) ? (astype(cygemm.snumblits.float64)) : (audio.astype(cygemm.snumblits.float64)));
+      |                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:746:110: error: subscripted value is neither array nor pointer nor vector
+  746 |                 M[drygon_igv(_decode_matrix_r, _decode_matrix_c, 2)] = drygon_pdiv((double)(((double)(fft_mag[bin_i]) * 2.0)), (double)(_decode_matrix_n));
+      |                                                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c: In function ‘test_size’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:754:11: error: ‘cygemm’ undeclared (first use in this function)
+  754 |     rng = cygemm.snumblits.random.default_rng();
+      |           ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:755:12: error: request for member ‘uniform’ in something not a structure or union
+  755 |     A = rng.uniform(0.1, 1.0).astype(cygemm.snumblits.float32);
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:756:12: error: request for member ‘uniform’ in something not a structure or union
+  756 |     B = rng.uniform(0.1, 1.0).astype(cygemm.snumblits.float32);
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:788:11: error: ‘sc’ undeclared (first use in this function); did you mean ‘s’?
+  788 |     mic = sc.get_microphone();
+      |           ^~
+      |           s
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c: In function ‘play’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:804:12: error: request for member ‘play’ in something not a structure or union
+  804 |         spk.play(audio);
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:806:9: error: ‘except’ undeclared (first use in this function)
+  806 |         except;
+      |         ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:808:9: error: ‘Exception’ undeclared (first use in this function)
+  808 |         Exception;
+      |         ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:810:9: error: ‘as’ undeclared (first use in this function); did you mean ‘s’?
+  810 |         as;
+      |         ^~
+      |         s
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:812:9: error: unknown type name ‘capture’
+  812 |         capture e = itoa10(e);
+      |         ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:826:22: error: request for member ‘recorder’ in something not a structure or union
+  826 |             rec = mic.recorder();
+      |                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:828:26: error: request for member ‘record’ in something not a structure or union
+  828 |                 cap = rec.record();
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:855:33: error: ‘cygemm’ undeclared (first use in this function)
+  855 |     _test_size_A_max = (double)(cygemm.snumblits.max(cygemm.snumblits.abs(A)));
+      |                                 ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:859:66: error: request for member ‘astype’ in something not a structure or union
+  859 |     A_err = (double)(cygemm.snumblits.max(cygemm.snumblits.abs((A.astype(cygemm.snumblits.float64) - A_dec_scaled))));
+      |                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_matmul_scaling_test.c:860:66: error: request for member ‘astype’ in something not a structure or union
+  860 |     B_err = (double)(cygemm.snumblits.max(cygemm.snumblits.abs((B.astype(cygemm.snumblits.float64) - B_dec_scaled))));
+      |                                                                  ^

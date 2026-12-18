@@ -1,0 +1,254 @@
+arm|anconeus|anconeus
+arm|articularis_cubiti|articularis cubiti
+arm|biceps|biceps brachii
+arm|brachialis|brachialis
+arm|triceps|triceps brachii
+foot|abductor_digiti_minimi_foot|abductor digiti minimi
+foot|abductor_hallucis|abductor hallucis
+foot|adductor_hallucis|adductor hallucis
+foot|dorsal_interosseus_1|dorsal interosseus 1
+foot|dorsal_interosseus_2|dorsal interosseus 2
+foot|dorsal_interosseus_3|dorsal interosseus 3
+foot|dorsal_interosseus_4|dorsal interosseus 4
+foot|extensor_digitorum_brevis|extensor digitorum brevis
+foot|extensor_hallucis_brevis|extensor hallucis brevis
+foot|flexor_digiti_minimi_brevis_foot|flexor digiti minimi brevis
+foot|flexor_digitorum_brevis|flexor digitorum brevis
+foot|flexor_hallucis_brevis|flexor hallucis brevis
+foot|lumbrical_foot_1|lumbrical 1
+foot|lumbrical_foot_2|lumbrical 2
+foot|lumbrical_foot_3|lumbrical 3
+foot|lumbrical_foot_4|lumbrical 4
+foot|plantar_interosseus_1|plantar interosseus 1
+foot|plantar_interosseus_2|plantar interosseus 2
+foot|plantar_interosseus_3|plantar interosseus 3
+foot|quadratus_plantae|quadratus plantae
+forearm|abductor_pollicis_longus|abductor pollicis longus
+forearm|brachioradialis|brachioradialis
+forearm|extensor_carpi_radialis_brevis|extensor carpi radialis brevis
+forearm|extensor_carpi_radialis_longus|extensor carpi radialis longus
+forearm|extensor_carpi_ulnaris|extensor carpi ulnaris
+forearm|extensor_digiti_minimi|extensor digiti minimi
+forearm|extensor_digitorum|extensor digitorum
+forearm|extensor_indicis|extensor indicis
+forearm|extensor_pollicis_brevis|extensor pollicis brevis
+forearm|extensor_pollicis_longus|extensor pollicis longus
+forearm|flexor_carpi_radialis|flexor carpi radialis
+forearm|flexor_carpi_ulnaris|flexor carpi ulnaris
+forearm|flexor_digitorum_profundus|flexor digitorum profundus
+forearm|flexor_digitorum_superficialis|flexor digitorum superficialis
+forearm|flexor_pollicis_longus|flexor pollicis longus
+forearm|palmaris_longus|palmaris longus
+forearm|pronator_quadratus|pronator quadratus
+forearm|pronator_teres|pronator teres
+forearm|supinator|supinator
+hand|abductor_digiti_minimi_hand|abductor digiti minimi
+hand|abductor_pollicis_brevis|abductor pollicis brevis
+hand|adductor_pollicis|adductor pollicis
+hand|dorsal_interossei_1|first dorsal interosseous
+hand|dorsal_interossei_2|second dorsal interosseous
+hand|dorsal_interossei_3|third dorsal interosseous
+hand|dorsal_interossei_4|fourth dorsal interosseous
+hand|flexor_digiti_minimi_brevis_hand|flexor digiti minimi brevis
+hand|flexor_pollicis_brevis|flexor pollicis brevis
+hand|lumbrical_hand_1|first lumbrical
+hand|lumbrical_hand_2|second lumbrical
+hand|lumbrical_hand_3|third lumbrical
+hand|lumbrical_hand_4|fourth lumbrical
+hand|opponens_digiti_minimi|opponens digiti minimi
+hand|opponens_pollicis|opponens pollicis
+hand|palmar_interossei_1|first palmar interosseous
+hand|palmar_interossei_2|second palmar interosseous
+hand|palmar_interossei_3|third palmar interosseous
+hand|palmaris_brevis|palmaris brevis
+head|antitragicus|antitragicus
+head|auricularis_anterior|auricularis anterior
+head|auricularis_posterior|auricularis posterior
+head|auricularis_superior|auricularis superior
+head|buccinator|buccinator
+head|corrugator_supercilii|corrugator supercilii
+head|depressor_anguli_oris|depressor anguli oris
+head|depressor_labii_inferioris|depressor labii inferioris
+head|depressor_septi_nasi|depressor septi nasi
+head|depressor_supercilii|depressor supercilii
+head|frontalis|frontalis
+head|genioglossus|genioglossus
+head|helicis_major|helicis major
+head|helicis_minor|helicis minor
+head|hyoglossus|hyoglossus
+head|inferior_longitudinal_lingual|inferior longitudinal lingual
+head|inferior_oblique|inferior oblique
+head|inferior_rectus|inferior rectus
+head|lateral_pterygoid|lateral pterygoid
+head|lateral_rectus|lateral rectus
+head|levator_anguli_oris|levator anguli oris
+head|levator_labii_superioris|levator labii superioris
+head|levator_labii_superioris_alaeque_nasi|levator labii superioris alaeque nasi
+head|levator_palpebrae|levator palpebrae superioris
+head|levator_veli_palatini|levator veli palatini
+head|masseter|masseter
+head|medial_pterygoid|medial pterygoid
+head|medial_rectus|medial rectus
+head|mentalis|mentalis
+head|nasalis|nasalis
+head|obliquus_auriculae|obliquus auriculae
+head|occipitalis|occipitalis
+head|orbicularis_oculi|orbicularis oculi
+head|orbicularis_oris|orbicularis oris
+head|palatoglossus|palatoglossus
+head|procerus|procerus
+head|risorius|risorius
+head|stapedius|stapedius
+head|styloglossus|styloglossus
+head|superior_longitudinal_lingual|superior longitudinal lingual
+head|superior_oblique|superior oblique
+head|superior_rectus|superior rectus
+head|temporalis|temporalis
+head|temporoparietalis|temporoparietalis
+head|tensor_tympani|tensor tympani
+head|tensor_veli_palatini|tensor veli palatini
+head|tragicus|tragicus
+head|transversus_auriculae|transversus auriculae
+head|transversus_linguae|transversus linguae
+head|transversus_menti|transversus menti
+head|uvulae|musculus uvulae
+head|verticalis_linguae|verticalis linguae
+head|zygomaticus_major|zygomaticus major
+head|zygomaticus_minor|zygomaticus minor
+hip|gemellus_inferior|inferior gemellus
+hip|gemellus_superior|superior gemellus
+hip|glute|gluteus maximus
+hip|gluteus_medius|gluteus medius
+hip|gluteus_minimus|gluteus minimus
+hip|iliacus|iliacus
+hip|obturator_externus|obturator externus
+hip|obturator_internus|obturator internus
+hip|pectineus|pectineus
+hip|piriformis|piriformis
+hip|psoas_major|psoas major
+hip|psoas_minor|psoas minor
+hip|quadratus_femoris|quadratus femoris
+hip|tfl|tensor fasciae latae
+neck|arytenoideus|arytenoideus
+neck|cricothyroid|cricothyroid
+neck|digastric_anterior|digastric, anterior belly
+neck|digastric_posterior|digastric, posterior belly
+neck|geniohyoid|geniohyoid
+neck|inferior_constrictor|inferior pharyngeal constrictor
+neck|lateral_cricoarytenoid|lateral cricoarytenoid
+neck|longus_capitis|longus capitis
+neck|longus_colli|longus colli
+neck|middle_constrictor|middle pharyngeal constrictor
+neck|mylohyoid|mylohyoid
+neck|obliquus_capitis_inferior|obliquus capitis inferior
+neck|obliquus_capitis_superior|obliquus capitis superior
+neck|omohyoid|omohyoid
+neck|palatopharyngeus|palatopharyngeus
+neck|platysma|platysma
+neck|posterior_cricoarytenoid|posterior cricoarytenoid
+neck|rectus_capitis_anterior|rectus capitis anterior
+neck|rectus_capitis_lateralis|rectus capitis lateralis
+neck|rectus_capitis_posterior_major|rectus capitis posterior major
+neck|rectus_capitis_posterior_minor|rectus capitis posterior minor
+neck|salpingopharyngeus|salpingopharyngeus
+neck|scalenus_anterior|scalenus anterior
+neck|scalenus_medius|scalenus medius
+neck|scalenus_posterior|scalenus posterior
+neck|semispinalis_capitis|semispinalis capitis
+neck|semispinalis_cervicis|semispinalis cervicis
+neck|splenius_capitis|splenius capitis
+neck|splenius_cervicis|splenius cervicis
+neck|sternocleidomastoid|sternocleidomastoid
+neck|sternohyoid|sternohyoid
+neck|sternothyroid|sternothyroid
+neck|stylohyoid|stylohyoid
+neck|stylopharyngeus|stylopharyngeus
+neck|superior_constrictor|superior pharyngeal constrictor
+neck|thyroarytenoid|thyroarytenoid
+neck|thyrohyoid|thyrohyoid
+neck|vocalis|vocalis
+shin|extensor_digitorum_longus|extensor digitorum longus
+shin|extensor_hallucis_longus|extensor hallucis longus
+shin|flexor_digitorum_longus|flexor digitorum longus
+shin|flexor_hallucis_longus|flexor hallucis longus
+shin|gastrocnemius_lateralis|gastrocnemius, lateral head
+shin|gastrocnemius_medialis|gastrocnemius, medial head
+shin|peroneus_brevis|peroneus brevis
+shin|peroneus_longus|peroneus longus
+shin|peroneus_tertius|peroneus tertius
+shin|plantaris|plantaris
+shin|popliteus|popliteus
+shin|soleus|soleus
+shin|tibialis|tibialis anterior
+shin|tibialis_posterior|tibialis posterior
+shoulder|coracobrachialis|coracobrachialis
+shoulder|deltoid|deltoid
+shoulder|infraspinatus|infraspinatus
+shoulder|subscapularis|subscapularis
+shoulder|supraspinatus|supraspinatus
+shoulder|teres_major|teres major
+shoulder|teres_minor|teres minor
+thigh|adductor_brevis|adductor brevis
+thigh|adductor_longus|adductor longus
+thigh|adductors|adductor magnus
+thigh|articularis_genus|articularis genus
+thigh|biceps_femoris_long|biceps femoris, long head
+thigh|biceps_femoris_short|biceps femoris, short head
+thigh|gracilis|gracilis
+thigh|rectus_femoris|rectus femoris
+thigh|sartorius|sartorius
+thigh|semimembranosus|semimembranosus
+thigh|semitendinosus|semitendinosus
+thigh|vastus_intermedius|vastus intermedius
+thigh|vastus_lateralis|vastus lateralis
+thigh|vastus_medialis|vastus medialis
+trunk|bulbospongiosus|bulbospongiosus
+trunk|coccygeus|coccygeus
+trunk|cremaster|cremaster
+trunk|diaphragm|diaphragm
+trunk|iliococcygeus|iliococcygeus
+trunk|iliocostalis_cervicis|iliocostalis cervicis
+trunk|iliocostalis_lumborum|iliocostalis lumborum
+trunk|iliocostalis_thoracis|iliocostalis thoracis
+trunk|intercostals_external|external intercostals
+trunk|intercostals_innermost|innermost intercostals
+trunk|intercostals_internal|internal intercostals
+trunk|interspinales|interspinales
+trunk|intertransversarii|intertransversarii
+trunk|ischiocavernosus|ischiocavernosus
+trunk|latissimus|latissimus dorsi
+trunk|levator_ani|levator ani
+trunk|levator_scapulae|levator scapulae
+trunk|levatores_costarum|levatores costarum
+trunk|longissimus_capitis|longissimus capitis
+trunk|longissimus_cervicis|longissimus cervicis
+trunk|longissimus_thoracis|longissimus thoracis
+trunk|multifidus|multifidus
+trunk|obliques_external|external oblique
+trunk|obliques_internal|internal oblique
+trunk|pectoralis|pectoralis major
+trunk|pectoralis_minor|pectoralis minor
+trunk|pubococcygeus|pubococcygeus
+trunk|puborectalis|puborectalis
+trunk|pyramidalis|pyramidalis
+trunk|quadratus_lumborum|quadratus lumborum
+trunk|rectus_abdominis|rectus abdominis
+trunk|rhomboid_major|rhomboid major
+trunk|rhomboid_minor|rhomboid minor
+trunk|rotatores_breves|rotatores breves
+trunk|rotatores_longi|rotatores longi
+trunk|semispinalis_thoracis|semispinalis thoracis
+trunk|serratus_anterior|serratus anterior
+trunk|serratus_posterior_inferior|serratus posterior inferior
+trunk|serratus_posterior_superior|serratus posterior superior
+trunk|sphincter_ani_externus|sphincter ani externus
+trunk|sphincter_urethrae|external urethral sphincter
+trunk|spinalis_cervicis|spinalis cervicis
+trunk|spinalis_thoracis|spinalis thoracis
+trunk|subclavius|subclavius
+trunk|subcostales|subcostales
+trunk|transverse_perinei_deep|deep transverse perinei
+trunk|transverse_perinei_superficial|superficial transverse perinei
+trunk|transversus_abdominis|transversus abdominis
+trunk|transversus_thoracis|transversus thoracis
+trunk|trapezius|trapezius

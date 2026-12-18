@@ -1,0 +1,229 @@
+points in .bin      61332
+sidecar length      61332
+declared members    206
+members in .bin     206  (ids 1..206)
+members with 0 pts  none
+ids above declared  none
+bone points         11328
+non-bone points     50004 (frame hardware, id 0)
+sum check           61332 == 61332
+
+group      bones  points
+foot          52    1080
+fore           4     528
+hand          54    1232
+head          28    1248
+knee           2      64
+neck           1     120
+pelvis         4     428
+shin           4     576
+thigh          2     432
+torso         53    5188
+upper          2     432
+
+  1  torso      #39424d     60 pts
+  2  torso      #39424d     60 pts
+  3  torso      #39424d     60 pts
+  4  torso      #39424d     60 pts
+  5  torso      #39424d     60 pts
+  6  torso      #39424d     60 pts
+  7  torso      #39424d     60 pts
+  8  torso      #39424d     60 pts
+  9  torso      #39424d     60 pts
+ 10  torso      #39424d     60 pts
+ 11  torso      #39424d     60 pts
+ 12  torso      #39424d     60 pts
+ 13  torso      #39424d     60 pts
+ 14  torso      #39424d     60 pts
+ 15  torso      #39424d     60 pts
+ 16  torso      #39424d     60 pts
+ 17  torso      #39424d     60 pts
+ 18  torso      #39424d     60 pts
+ 19  torso      #39424d     60 pts
+ 20  torso      #39424d     60 pts
+ 21  torso      #39424d     60 pts
+ 22  torso      #39424d     60 pts
+ 23  torso      #39424d     60 pts
+ 24  torso      #39424d     60 pts
+ 25  torso      #a9b3bd    144 pts
+ 26  torso      #a9b3bd    144 pts
+ 27  torso      #a9b3bd    144 pts
+ 28  torso      #a9b3bd    144 pts
+ 29  torso      #a9b3bd    144 pts
+ 30  torso      #a9b3bd    144 pts
+ 31  torso      #a9b3bd    144 pts
+ 32  torso      #a9b3bd    144 pts
+ 33  torso      #a9b3bd    144 pts
+ 34  torso      #a9b3bd    144 pts
+ 35  torso      #a9b3bd    144 pts
+ 36  torso      #a9b3bd    144 pts
+ 37  torso      #a9b3bd    144 pts
+ 38  torso      #a9b3bd    144 pts
+ 39  torso      #a9b3bd    144 pts
+ 40  torso      #a9b3bd    144 pts
+ 41  torso      #a9b3bd    144 pts
+ 42  torso      #a9b3bd    144 pts
+ 43  torso      #a9b3bd    144 pts
+ 44  torso      #a9b3bd    144 pts
+ 45  torso      #a9b3bd    144 pts
+ 46  torso      #a9b3bd    144 pts
+ 47  torso      #a9b3bd    144 pts
+ 48  torso      #a9b3bd    144 pts
+ 49  torso      #a9b3bd    100 pts
+ 50  torso      #39424d     48 pts
+ 51  torso      #39424d     48 pts
+ 52  torso      #39424d     48 pts
+ 53  torso      #39424d     48 pts
+ 54  pelvis     #a9b3bd    160 pts
+ 55  pelvis     #a9b3bd    160 pts
+ 56  pelvis     #39424d     60 pts
+ 57  pelvis     #39424d     48 pts
+ 58  head       #a9b3bd    140 pts
+ 59  head       #a9b3bd     96 pts
+ 60  head       #39424d     60 pts
+ 61  head       #dfe7ef     12 pts
+ 62  head       #dfe7ef     12 pts
+ 63  head       #dfe7ef     12 pts
+ 64  head       #a9b3bd     96 pts
+ 65  head       #39424d     60 pts
+ 66  head       #dfe7ef     12 pts
+ 67  head       #dfe7ef     12 pts
+ 68  head       #dfe7ef     12 pts
+ 69  head       #a9b3bd     96 pts
+ 70  head       #39424d     12 pts
+ 71  head       #1a2128     12 pts
+ 72  head       #39424d     60 pts
+ 73  head       #a9b3bd    112 pts
+ 74  head       #a9b3bd     32 pts
+ 75  head       #a9b3bd     12 pts
+ 76  head       #39424d     12 pts
+ 77  head       #39424d     32 pts
+ 78  head       #39424d     60 pts
+ 79  head       #a9b3bd    112 pts
+ 80  head       #a9b3bd     32 pts
+ 81  head       #a9b3bd     12 pts
+ 82  head       #39424d     12 pts
+ 83  head       #39424d     32 pts
+ 84  head       #1a2128     12 pts
+ 85  head       #39424d     72 pts
+ 86  neck       #a9b3bd    120 pts
+ 87  upper      #a9b3bd    216 pts
+ 88  fore       #a9b3bd    144 pts
+ 89  fore       #a9b3bd    120 pts
+ 90  hand       #a9b3bd     20 pts
+ 91  hand       #a9b3bd     20 pts
+ 92  hand       #a9b3bd     20 pts
+ 93  hand       #a9b3bd     20 pts
+ 94  hand       #a9b3bd     20 pts
+ 95  hand       #a9b3bd     20 pts
+ 96  hand       #a9b3bd     20 pts
+ 97  hand       #a9b3bd     20 pts
+ 98  hand       #a9b3bd     24 pts
+ 99  hand       #a9b3bd     24 pts
+100  hand       #a9b3bd     24 pts
+101  hand       #a9b3bd     24 pts
+102  hand       #a9b3bd     24 pts
+103  hand       #a9b3bd     24 pts
+104  hand       #a9b3bd     24 pts
+105  hand       #a9b3bd     24 pts
+106  hand       #a9b3bd     24 pts
+107  hand       #a9b3bd     24 pts
+108  hand       #a9b3bd     24 pts
+109  hand       #a9b3bd     24 pts
+110  hand       #a9b3bd     24 pts
+111  hand       #a9b3bd     24 pts
+112  hand       #a9b3bd     24 pts
+113  hand       #a9b3bd     24 pts
+114  hand       #a9b3bd     24 pts
+115  hand       #a9b3bd     24 pts
+116  hand       #a9b3bd     24 pts
+117  upper      #a9b3bd    216 pts
+118  fore       #a9b3bd    144 pts
+119  fore       #a9b3bd    120 pts
+120  hand       #a9b3bd     20 pts
+121  hand       #a9b3bd     20 pts
+122  hand       #a9b3bd     20 pts
+123  hand       #a9b3bd     20 pts
+124  hand       #a9b3bd     20 pts
+125  hand       #a9b3bd     20 pts
+126  hand       #a9b3bd     20 pts
+127  hand       #a9b3bd     20 pts
+128  hand       #a9b3bd     24 pts
+129  hand       #a9b3bd     24 pts
+130  hand       #a9b3bd     24 pts
+131  hand       #a9b3bd     24 pts
+132  hand       #a9b3bd     24 pts
+133  hand       #a9b3bd     24 pts
+134  hand       #a9b3bd     24 pts
+135  hand       #a9b3bd     24 pts
+136  hand       #a9b3bd     24 pts
+137  hand       #a9b3bd     24 pts
+138  hand       #a9b3bd     24 pts
+139  hand       #a9b3bd     24 pts
+140  hand       #a9b3bd     24 pts
+141  hand       #a9b3bd     24 pts
+142  hand       #a9b3bd     24 pts
+143  hand       #a9b3bd     24 pts
+144  hand       #a9b3bd     24 pts
+145  hand       #a9b3bd     24 pts
+146  hand       #a9b3bd     24 pts
+147  thigh      #a9b3bd    216 pts
+148  shin       #a9b3bd    168 pts
+149  shin       #a9b3bd    120 pts
+150  foot       #a9b3bd     12 pts
+151  foot       #a9b3bd     12 pts
+152  foot       #a9b3bd     12 pts
+153  foot       #a9b3bd     12 pts
+154  foot       #a9b3bd     12 pts
+155  foot       #a9b3bd     12 pts
+156  foot       #a9b3bd     12 pts
+157  foot       #a9b3bd     24 pts
+158  foot       #a9b3bd     24 pts
+159  foot       #a9b3bd     24 pts
+160  foot       #a9b3bd     24 pts
+161  foot       #a9b3bd     24 pts
+162  foot       #a9b3bd     24 pts
+163  foot       #a9b3bd     24 pts
+164  foot       #a9b3bd     24 pts
+165  foot       #a9b3bd     24 pts
+166  foot       #a9b3bd     24 pts
+167  foot       #a9b3bd     24 pts
+168  foot       #a9b3bd     24 pts
+169  foot       #a9b3bd     24 pts
+170  foot       #a9b3bd     24 pts
+171  foot       #a9b3bd     24 pts
+172  foot       #a9b3bd     24 pts
+173  foot       #a9b3bd     24 pts
+174  foot       #a9b3bd     24 pts
+175  foot       #a9b3bd     24 pts
+176  knee       #a9b3bd     32 pts
+177  thigh      #a9b3bd    216 pts
+178  shin       #a9b3bd    168 pts
+179  shin       #a9b3bd    120 pts
+180  foot       #a9b3bd     12 pts
+181  foot       #a9b3bd     12 pts
+182  foot       #a9b3bd     12 pts
+183  foot       #a9b3bd     12 pts
+184  foot       #a9b3bd     12 pts
+185  foot       #a9b3bd     12 pts
+186  foot       #a9b3bd     12 pts
+187  foot       #a9b3bd     24 pts
+188  foot       #a9b3bd     24 pts
+189  foot       #a9b3bd     24 pts
+190  foot       #a9b3bd     24 pts
+191  foot       #a9b3bd     24 pts
+192  foot       #a9b3bd     24 pts
+193  foot       #a9b3bd     24 pts
+194  foot       #a9b3bd     24 pts
+195  foot       #a9b3bd     24 pts
+196  foot       #a9b3bd     24 pts
+197  foot       #a9b3bd     24 pts
+198  foot       #a9b3bd     24 pts
+199  foot       #a9b3bd     24 pts
+200  foot       #a9b3bd     24 pts
+201  foot       #a9b3bd     24 pts
+202  foot       #a9b3bd     24 pts
+203  foot       #a9b3bd     24 pts
+204  foot       #a9b3bd     24 pts
+205  foot       #a9b3bd     24 pts
+206  knee       #a9b3bd     32 pts

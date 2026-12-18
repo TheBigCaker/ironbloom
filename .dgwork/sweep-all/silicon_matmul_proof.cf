@@ -1,0 +1,105 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c: In function ‘vf’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:345:10: error: ‘ctypes’ undeclared (first use in this function); did you mean ‘argtypes’?
+  345 |     fn = ctypes.cast(ctypes.cast(ptr, ctypes.POINTER(ctypes.c_void_p))[0], ctypes.POINTER(ctypes.c_void_p))[idx];
+      |          ^~~~~~
+      |          argtypes
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:345:10: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:346:57: error: expected expression before ‘)’ token
+  346 |     return ctypes.WINFUNCTYPE(restype, ctypes.c_void_p, )(fn);
+      |                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c: In function ‘fft_amp’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:358:9: error: ‘cygemm’ undeclared (first use in this function)
+  358 |     w = cygemm.snumblits.hanning(n);
+      |         ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c: In function ‘fft_amp__1’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:369:9: error: ‘cygemm’ undeclared (first use in this function)
+  369 |     w = cygemm.snumblits.hanning(n);
+      |         ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:375:12: error: incompatible types when returning type ‘int *’ but ‘double’ was expected
+  375 |     return drygon_rl;
+      |            ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c: In function ‘peak_amp’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:378:13: error: ‘cygemm’ undeclared (first use in this function)
+  378 |     bin_i = cygemm.snumblits.round(drygon_pdiv((double)((freq * n_samp)), (double)(nSR)));
+      |             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c: In function ‘peak_amp__0’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:390:13: error: ‘cygemm’ undeclared (first use in this function)
+  390 |     bin_i = cygemm.snumblits.round(drygon_pdiv((double)((freq * n_samp)), (double)(nSR)));
+      |             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:424:13: error: ‘ctypes’ undeclared (first use in this function)
+  424 |     ole32 = ctypes.windll.ole32;
+      |             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:425:10: error: request for member ‘CoInitializeEx’ in something not a structure or union
+  425 |     ole32.CoInitializeEx(NULL, 0x0);
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:438:12: error: missing terminating " character
+  438 |     printf("
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:439:1: error: expected expression before ‘[’ token
+  439 | [1/6] Opening WASAPI loopback...\n");
+      | ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:439:6: error: expected ‘)’ before ‘Opening’
+  439 | [1/6] Opening WASAPI loopback...\n");
+      |      ^~~~~~~~
+      |      )
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:438:11: note: to match this ‘(’
+  438 |     printf("
+      |           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:439:33: error: stray ‘\’ in program
+  439 | [1/6] Opening WASAPI loopback...\n");
+      |                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:439:35: error: missing terminating " character
+  439 | [1/6] Opening WASAPI loopback...\n");
+      |                                   ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:463:51: error: invalid suffix "_000_000" on integer constant
+  463 |     check(Init(pACR, AUDCLNT_SHAREMODE_SHARED, 0, 10_000_000, 0, pFmt, NULL), "Init(render)");
+      |                                                   ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:470:79: error: invalid suffix "_000_000" on integer constant
+  470 |     check(InitC(pACC, AUDCLNT_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_LOOPBACK, 10_000_000, 0, pFmt, NULL), "Init(capture)");
+      |                                                                               ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:475:12: error: missing terminating " character
+  475 |     printf("
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:476:50: error: stray ‘@’ in program
+  476 | [2/6] Building matrices A, B and computing C = A @ B on CPU...\n");
+      |                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:476:63: error: stray ‘\’ in program
+  476 | [2/6] Building matrices A, B and computing C = A @ B on CPU...\n");
+      |                                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:476:65: error: missing terminating " character
+  476 | [2/6] Building matrices A, B and computing C = A @ B on CPU...\n");
+      |                                                                 ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:571:12: error: missing terminating " character
+  571 |     printf("
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:572:52: error: stray ‘\’ in program
+  572 | [3/6] Writing audio to DAC buffer (silicon path)...\n");
+      |                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:572:54: error: missing terminating " character
+  572 | [3/6] Writing audio to DAC buffer (silicon path)...\n");
+      |                                                      ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:603:12: error: missing terminating " character
+  603 |     printf("
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:604:34: error: invalid suffix "s" on integer constant
+  604 | [4/6] Draining loopback capture (5s window)...\n");
+      |                                  ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:604:47: error: stray ‘\’ in program
+  604 | [4/6] Draining loopback capture (5s window)...\n");
+      |                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:604:49: error: missing terminating " character
+  604 | [4/6] Draining loopback capture (5s window)...\n");
+      |                                                 ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:671:12: error: missing terminating " character
+  671 |     printf("
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:672:47: error: stray ‘\’ in program
+  672 | [5/6] FFT-decoding captured audio -> matrix...\n");
+      |                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:672:49: error: missing terminating " character
+  672 | [5/6] FFT-decoding captured audio -> matrix...\n");
+      |                                                 ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_matmul_proof.c:748:1: error: expected declaration or statement at end of input
+  748 | }
+      | ^

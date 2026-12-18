@@ -1,0 +1,59 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_16x16.c: In function ‘main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_16x16.c:221:12: error: request for member ‘BASE_HZ’ in something not a structure or union
+  221 |     session.BASE_HZ = 1000.0;
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_16x16.c:222:12: error: request for member ‘STEP_HZ’ in something not a structure or union
+  222 |     session.STEP_HZ = 75.0;
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_16x16.c:223:12: error: request for member ‘CALIB_AMP’ in something not a structure or union
+  223 |     session.CALIB_AMP = 0.0015;
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_16x16.c:224:12: error: request for member ‘DATA_PEAK’ in something not a structure or union
+  224 |     session.DATA_PEAK = 0.25;
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_16x16.c:225:12: error: request for member ‘CALIB_DUR’ in something not a structure or union
+  225 |     session.CALIB_DUR = 0.05;
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_16x16.c:226:12: error: request for member ‘DATA_DUR’ in something not a structure or union
+  226 |     session.DATA_DUR = 0.05;
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_16x16.c:229:16: error: request for member ‘open’ in something not a structure or union
+  229 |         session.open();
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_16x16.c:233:78: error: request for member ‘BASE_HZ’ in something not a structure or union
+  233 |             freqs[(freqs_n) < 0 ? freqs_n + (freqs_n) : (freqs_n)] = (session.BASE_HZ + (session.STEP_HZ * i));
+      |                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_16x16.c:233:97: error: request for member ‘STEP_HZ’ in something not a structure or union
+  233 |             freqs[(freqs_n) < 0 ? freqs_n + (freqs_n) : (freqs_n)] = (session.BASE_HZ + (session.STEP_HZ * i));
+      |                                                                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_16x16.c:237:16: error: request for member ‘autotune’ in something not a structure or union
+  237 |         session.autotune();
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_16x16.c:239:15: error: ‘cygemm’ undeclared (first use in this function)
+  239 |         rng = cygemm.snumblits.random.default_rng();
+      |               ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_16x16.c:239:15: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_16x16.c:243:16: error: request for member ‘uniform’ in something not a structure or union
+  243 |         A = rng.uniform(0.1, 1.0, ((int[]){16, 16})).astype(cygemm.snumblits.float32);
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_16x16.c:247:16: error: request for member ‘uniform’ in something not a structure or union
+  247 |         B = rng.uniform(0.1, 1.0, ((int[]){16, 16})).astype(cygemm.snumblits.float32);
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_16x16.c:249:24: error: request for member ‘matmul’ in something not a structure or union
+  249 |         C_dsp = session.matmul(A, B);
+      |                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_16x16.c:251:18: error: request for member ‘astype’ in something not a structure or union
+  251 |         C_cpu = A.astype(cygemm.snumblits.float64);
+      |                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_16x16.c:257:75: error: request for member ‘flatten’ in something not a structure or union
+  257 |         cos_sim = (double)(drygon_pdiv((double)(cygemm.snumblits.dot(C_cpu.flatten(), C_dsp.flatten())), (double)(((cygemm.snumblits.linalg.norm(C_cpu) * cygemm.snumblits.linalg.norm(C_dsp)) + 1e-12))));
+      |                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_16x16.c:257:92: error: request for member ‘flatten’ in something not a structure or union
+  257 |         cos_sim = (double)(drygon_pdiv((double)(cygemm.snumblits.dot(C_cpu.flatten(), C_dsp.flatten())), (double)(((cygemm.snumblits.linalg.norm(C_cpu) * cygemm.snumblits.linalg.norm(C_dsp)) + 1e-12))));
+      |                                                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_16x16.c:283:9: error: ‘traceback’ undeclared (first use in this function)
+  283 |         traceback.print_exc();
+      |         ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/silicon_dsp_16x16.c:288:16: error: request for member ‘close’ in something not a structure or union
+  288 |         session.close();
+      |                ^

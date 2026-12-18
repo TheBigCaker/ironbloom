@@ -1,0 +1,26 @@
+drygon: warning: import 'SnumTensor' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'array' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'zeros' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'ones' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'arange' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'dot' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'matmul' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'sum_' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'mean_' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'max_' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'min_' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'argmax_' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'argmin_' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'silu' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'gelu' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'softmax' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'mat' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'uniform' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'gauss' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'randrange' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'shuffle' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'seed' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'choice' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'sample' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'random' could not be resolved; a stub returning 0 is used
+translated /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-dg/ccp__stdlib.pyx (py) -> /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-dg/ccp__stdlib.c (c)

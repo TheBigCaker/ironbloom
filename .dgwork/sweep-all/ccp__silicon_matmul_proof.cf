@@ -1,0 +1,468 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:320:5: error: conflicting types for ‘_cap__play_tone_duration_s’; have ‘int’
+  320 | int _cap__play_tone_duration_s;
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:271:8: note: previous declaration of ‘_cap__play_tone_duration_s’ with type ‘double’
+  271 | double _cap__play_tone_duration_s;
+      |        ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:325:5: error: conflicting types for ‘_als_res_tone_duration_s’; have ‘int’
+  325 | int _als_res_tone_duration_s;
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:278:8: note: previous declaration of ‘_als_res_tone_duration_s’ with type ‘double’
+  278 | double _als_res_tone_duration_s;
+      |        ^~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c: In function ‘Thread_start’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:407:13: error: called object is not a function or function pointer
+  407 |             _targets[drygon_lidx((self->_tid - 1), _targets_n)]();
+      |             ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:411:17: error: called object is not a function or function pointer
+  411 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:414:17: error: called object is not a function or function pointer
+  414 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0], self->args[1]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c: In function ‘_find_loopback_endpoint’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:724:27: error: ‘sc’ undeclared (first use in this function); did you mean ‘c’?
+  724 |                     mic = sc.get_microphone();
+      |                           ^~
+      |                           c
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:724:27: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:727:34: error: request for member ‘recorder’ in something not a structure or union
+  727 |                         rec = mic.recorder();
+      |                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:729:36: error: request for member ‘currentpadding’ in something not a structure or union
+  729 |                             _ = rec.currentpadding;
+      |                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c: In function ‘_find_loopback_endpoint__0’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:766:27: error: ‘sc’ undeclared (first use in this function); did you mean ‘c’?
+  766 |                     mic = sc.get_microphone();
+      |                           ^~
+      |                           c
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:769:34: error: request for member ‘recorder’ in something not a structure or union
+  769 |                         rec = mic.recorder();
+      |                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:771:36: error: request for member ‘currentpadding’ in something not a structure or union
+  771 |                             _ = rec.currentpadding;
+      |                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c: In function ‘_play_tone_thread’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:802:30: error: ‘cygemm’ undeclared (first use in this function)
+  802 |     t = drygon_pdiv((double)(cygemm.snumblits.arange(__play_tone_thread_n)), (double)(SAMPLE_RATE));
+      |                              ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:807:12: error: request for member ‘play’ in something not a structure or union
+  807 |     speaker.play(stereo);
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c: In function ‘_capture_amplitude’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:813:18: error: request for member ‘recorder’ in something not a structure or union
+  813 |         rec = mic.recorder();
+      |                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:815:13: error: ‘captured’ undeclared (first use in this function); did you mean ‘captured_n’?
+  815 |             captured = rec.record();
+      |             ^~~~~~~~
+      |             captured_n
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:815:27: error: request for member ‘record’ in something not a structure or union
+  815 |             captured = rec.record();
+      |                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:827:12: error: ‘cygemm’ undeclared (first use in this function)
+  827 |     astype(cygemm.snumblits.float64);
+      |            ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:843:72: error: subscripted value is neither array nor pointer nor vector
+  843 |     __capture_amplitude_peak_amp = (double)(__capture_amplitude_fft_mag[__capture_amplitude_peak_idx]);
+      |                                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:845:29: error: subscripted value is neither array nor pointer nor vector
+  845 |     __capture_amplitude_mask[__capture_amplitude_lo] = 0;
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:846:29: error: subscripted value is neither array nor pointer nor vector
+  846 |     __capture_amplitude_mask[0] = 0;
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:847:65: error: request for member ‘any’ in something not a structure or union
+  847 |     __capture_amplitude_noise_floor = ((__capture_amplitude_mask.any()) ? ((double)(cygemm.snumblits.median(__capture_amplitude_fft_mag[__capture_amplitude_mask]))) : (1.0));
+      |                                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:847:136: error: subscripted value is neither array nor pointer nor vector
+  847 |     __capture_amplitude_noise_floor = ((__capture_amplitude_mask.any()) ? ((double)(cygemm.snumblits.median(__capture_amplitude_fft_mag[__capture_amplitude_mask]))) : (1.0));
+      |                                                                                                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:851:54: error: subscripted value is neither array nor pointer nor vector
+  851 |     drygon_rl[0] = (double)(__capture_amplitude_freqs[__capture_amplitude_peak_idx]);
+      |                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c: In function ‘_make_guid’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:873:9: error: ‘uuid’ undeclared (first use in this function)
+  873 |     u = uuid.UUID(hexstr);
+      |         ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:874:10: error: request for member ‘bytes_le’ in something not a structure or union
+  874 |     b = u.bytes_le;
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:878:47: error: ‘ctypes’ undeclared (first use in this function)
+  878 |     g._fields_ = ((int[]){((char*[]){"Data1", ctypes.c_ulong}), ((char*[]){"Data2", ctypes.c_ushort}), ((char*[]){"Data3", ctypes.c_ushort}), ((char*[]){"Data4", ((long long)(ctypes.c_ubyte) * (long long)(8))})});
+      |                                               ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:879:6: error: ‘_GUID’ has no member named ‘Data1’
+  879 |     g.Data1 = int.from_bytes(drygon_substr(b, 0, 4), "little");
+      |      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:879:15: error: expected expression before ‘int’
+  879 |     g.Data1 = int.from_bytes(drygon_substr(b, 0, 4), "little");
+      |               ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:880:6: error: ‘_GUID’ has no member named ‘Data2’
+  880 |     g.Data2 = int.from_bytes(drygon_substr(b, 4, 6), "little");
+      |      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:880:15: error: expected expression before ‘int’
+  880 |     g.Data2 = int.from_bytes(drygon_substr(b, 4, 6), "little");
+      |               ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:881:6: error: ‘_GUID’ has no member named ‘Data3’
+  881 |     g.Data3 = int.from_bytes(drygon_substr(b, 6, 8), "little");
+      |      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:881:15: error: expected expression before ‘int’
+  881 |     g.Data3 = int.from_bytes(drygon_substr(b, 6, 8), "little");
+      |               ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:884:10: error: ‘_GUID’ has no member named ‘Data4’
+  884 |         g.Data4[i] = b[(8 + i)];
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:884:23: error: subscripted value is neither array nor pointer nor vector
+  884 |         g.Data4[i] = b[(8 + i)];
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c: In function ‘_set_default_endpoint_volume_scalar’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:892:17: error: ‘ctypes’ undeclared (first use in this function)
+  892 |         ole32 = ctypes.windll.ole32;
+      |                 ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:894:19: error: request for member ‘CoInitializeEx’ in something not a structure or union
+  894 |         hr = ole32.CoInitializeEx(NULL, 0x0);
+      |                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:904:23: error: request for member ‘CoCreateInstance’ in something not a structure or union
+  904 |             hr = ole32.CoCreateInstance(ctypes.byref(_CLSID_MMDeviceEnumerator), NULL, 0x17, ctypes.byref(_IID_IMMDeviceEnumerator), ctypes.byref(pEnum));
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:905:54: error: request for member ‘value’ in something not a structure or union
+  905 |             if ((((hr != 0)) ? ((hr != 0)) : ((!pEnum.value)))) {
+      |                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:912:148: error: subscripted value is neither array nor pointer nor vector
+  912 |             GetDefault = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.POINTER(ctypes.c_void_p))(vtable_arr[4]);
+      |                                                                                                                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:914:13: error: called object ‘GetDefault’ is not a function or function pointer
+  914 |             GetDefault(pEnum, 0, 0, ctypes.byref(pDevice));
+      |             ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:220:5: note: declared here
+  220 | int GetDefault;
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:917:185: error: subscripted value is neither array nor pointer nor vector
+  917 |             Activate = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(_GUID_clsid), ctypes.c_uint32, ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p))(dev_vtable_arr[3]);
+      |                                                                                                                                                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:919:13: error: called object ‘Activate’ is not a function or function pointer
+  919 |             Activate(pDevice, ctypes.byref(_IID_IAudioEndpointVolume), 0x17, NULL, ctypes.byref(pEndpointVol));
+      |             ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:224:5: note: declared here
+  224 | int Activate;
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:920:31: error: request for member ‘value’ in something not a structure or union
+  920 |             if ((!pEndpointVol.value)) {
+      |                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:934:124: error: subscripted value is neither array nor pointer nor vector
+  934 |         SetVol = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_float, ctypes.POINTER(_GUID_clsid))(vtable_arr[7]);
+      |                                                                                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:943:14: error: called object ‘SetVol’ is not a function or function pointer
+  943 |         hr = SetVol(pEndpointVol, ctypes.c_float(scalar), ctypes.byref(guid_null));
+      |              ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:226:5: note: declared here
+  226 | int SetVol;
+      |     ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c: In function ‘_set_default_endpoint_volume_scalar__0_1’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:966:17: error: ‘ctypes’ undeclared (first use in this function)
+  966 |         ole32 = ctypes.windll.ole32;
+      |                 ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:968:19: error: request for member ‘CoInitializeEx’ in something not a structure or union
+  968 |         hr = ole32.CoInitializeEx(NULL, 0x0);
+      |                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:978:23: error: request for member ‘CoCreateInstance’ in something not a structure or union
+  978 |             hr = ole32.CoCreateInstance(ctypes.byref(_CLSID_MMDeviceEnumerator), NULL, 0x17, ctypes.byref(_IID_IMMDeviceEnumerator), ctypes.byref(pEnum));
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:979:54: error: request for member ‘value’ in something not a structure or union
+  979 |             if ((((hr != 0)) ? ((hr != 0)) : ((!pEnum.value)))) {
+      |                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:986:148: error: subscripted value is neither array nor pointer nor vector
+  986 |             GetDefault = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.POINTER(ctypes.c_void_p))(vtable_arr[4]);
+      |                                                                                                                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:988:13: error: called object ‘GetDefault’ is not a function or function pointer
+  988 |             GetDefault(pEnum, 0, 0, ctypes.byref(pDevice));
+      |             ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:220:5: note: declared here
+  220 | int GetDefault;
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:991:185: error: subscripted value is neither array nor pointer nor vector
+  991 |             Activate = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(_GUID_clsid), ctypes.c_uint32, ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p))(dev_vtable_arr[3]);
+      |                                                                                                                                                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:993:13: error: called object ‘Activate’ is not a function or function pointer
+  993 |             Activate(pDevice, ctypes.byref(_IID_IAudioEndpointVolume), 0x17, NULL, ctypes.byref(pEndpointVol));
+      |             ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:224:5: note: declared here
+  224 | int Activate;
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:994:31: error: request for member ‘value’ in something not a structure or union
+  994 |             if ((!pEndpointVol.value)) {
+      |                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1008:124: error: subscripted value is neither array nor pointer nor vector
+ 1008 |         SetVol = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_float, ctypes.POINTER(_GUID_clsid))(vtable_arr[7]);
+      |                                                                                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1017:14: error: called object ‘SetVol’ is not a function or function pointer
+ 1017 |         hr = SetVol(pEndpointVol, ctypes.c_float(scalar), ctypes.byref(guid_null));
+      |              ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:226:5: note: declared here
+  226 | int SetVol;
+      |     ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c: In function ‘measure_multiply_cell’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1052:26: error: ‘_play’ undeclared (first use in this function)
+ 1052 |     Thread___init__(&th, _play, _dydf0, _dydf0_n, "Thread", 1);
+      |                          ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1058:22: error: request for member ‘recorder’ in something not a structure or union
+ 1058 |             rec = mic.recorder();
+      |                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1060:92: error: request for member ‘record’ in something not a structure or union
+ 1060 |                 captured_n = drygon_dset_is(captured_k, captured_v, captured_n, "data", rec.record());
+      |                                                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1109:12: error: ‘cygemm’ undeclared (first use in this function)
+ 1109 |     astype(cygemm.snumblits.float64);
+      |            ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1117:78: error: subscripted value is neither array nor pointer nor vector
+ 1117 |     _measure_multiply_cell_peak_amp = (double)(_measure_multiply_cell_fft_mag[_measure_multiply_cell_peak_idx]);
+      |                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1118:54: error: subscripted value is neither array nor pointer nor vector
+ 1118 |     peak_freq = (double)(_measure_multiply_cell_freqs[_measure_multiply_cell_peak_idx]);
+      |                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1120:32: error: subscripted value is neither array nor pointer nor vector
+ 1120 |     _measure_multiply_cell_mask[_measure_multiply_cell_lo] = 0;
+      |                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1121:32: error: subscripted value is neither array nor pointer nor vector
+ 1121 |     _measure_multiply_cell_mask[0] = 0;
+      |                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c: In function ‘run_silicon_matmul’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1125:25: error: ‘print’ undeclared (first use in this function); did you mean ‘int’?
+ 1125 |     log = ((verbose) ? (print) : (drygon_pow(((int[]){_dylam0}), k)));
+      |                         ^~~~~
+      |                         int
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1125:55: error: ‘_dylam0’ undeclared (first use in this function); did you mean ‘_dylit0’?
+ 1125 |     log = ((verbose) ? (print) : (drygon_pow(((int[]){_dylam0}), k)));
+      |                                                       ^~~~~~~
+      |                                                       _dylit0
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1129:5: error: called object ‘log’ is not a function or function pointer
+ 1129 |     log(drygon_strrep("=", 70));
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1130:5: error: called object ‘log’ is not a function or function pointer
+ 1130 |     log("  HNSW-GE SILICON MATMUL PROOF");
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1131:5: error: called object ‘log’ is not a function or function pointer
+ 1131 |     log("  Real hardware multiply: per-session volume = scalar on the APO");
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1132:5: error: called object ‘log’ is not a function or function pointer
+ 1132 |     log(drygon_strrep("=", 70));
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1133:5: error: called object ‘log’ is not a function or function pointer
+ 1133 |     log("");
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1151:56: error: request for member ‘name’ in something not a structure or union
+ 1151 |     log(str_concat("[1] Silicon path: ", itoa10(speaker.name)));
+      |                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1151:5: error: called object ‘log’ is not a function or function pointer
+ 1151 |     log(str_concat("[1] Silicon path: ", itoa10(speaker.name)));
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1152:11: error: ‘cygemm’ undeclared (first use in this function)
+ 1152 |     rng = cygemm.snumblits.random.default_rng();
+      |           ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1153:12: error: request for member ‘uniform’ in something not a structure or union
+ 1153 |     A = rng.uniform(0.2, 0.8).astype(cygemm.snumblits.float64);
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1154:12: error: request for member ‘uniform’ in something not a structure or union
+ 1154 |     B = rng.uniform(0.1, 1.0).astype(cygemm.snumblits.float64);
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1155:66: error: request for member ‘shape’ in something not a structure or union
+ 1155 |     log(str_concat(str_concat(str_concat("[2] A shape=", itoa10(A.shape)), ", B shape="), itoa10(B.shape)));
+      |                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1155:99: error: request for member ‘shape’ in something not a structure or union
+ 1155 |     log(str_concat(str_concat(str_concat("[2] A shape=", itoa10(A.shape)), ", B shape="), itoa10(B.shape)));
+      |                                                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1155:5: error: called object ‘log’ is not a function or function pointer
+ 1155 |     log(str_concat(str_concat(str_concat("[2] A shape=", itoa10(A.shape)), ", B shape="), itoa10(B.shape)));
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1156:5: error: called object ‘log’ is not a function or function pointer
+ 1156 |     log(str_concat("    A =\n", itoa10(A)));
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1157:5: error: called object ‘log’ is not a function or function pointer
+ 1157 |     log(str_concat("    B =\n", itoa10(B)));
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1160:5: error: called object ‘log’ is not a function or function pointer
+ 1160 |     log(str_concat("    Expected A @ B =\n", itoa10(expected)));
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1161:5: error: called object ‘log’ is not a function or function pointer
+ 1161 |     log("");
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1167:5: error: called object ‘log’ is not a function or function pointer
+ 1167 |     log(str_concat("[3] Carrier frequencies: ", itoa10()));
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1168:5: error: called object ‘log’ is not a function or function pointer
+ 1168 |     log("");
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1169:5: error: called object ‘log’ is not a function or function pointer
+ 1169 |     log("[4] Calibrating per-frequency path gain (B[k,*] = 1)...");
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1182:19: error: array subscript is not an integer
+ 1182 |             a_unit[drygon_igv(r, k, 2)] = drygon_dgeta_is(res_k, res_v, res_n, "peak_amp");
+      |                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1183:13: error: called object ‘log’ is not a function or function pointer
+ 1183 |             log(str_concat(str_concat(str_concat(str_concat(str_concat(str_concat("    A_unit[r=", itoa10(r)), ", k="), itoa10(k)), "] = "), itoa10(drygon_dgeta_is(res_k, res_v, res_n, "peak_amp"))), "  "));
+      |             ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1188:5: error: called object ‘log’ is not a function or function pointer
+ 1188 |     log("");
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1189:5: error: called object ‘log’ is not a function or function pointer
+ 1189 |     log("[5] Driving silicon multiply for each A[r,k] * B[k,c] cell...");
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1201:13: error: called object ‘log’ is not a function or function pointer
+ 1201 |             log(str_concat(str_concat(str_concat(str_concat(str_concat(str_concat(str_concat(str_concat(str_concat("    k=", itoa10(k)), ", c="), itoa10(c)), ", B["), itoa10(k)), ","), itoa10(c)), "]="), itoa10(B[drygon_igv(k, c, 2)])));
+      |             ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1219:5: error: called object ‘log’ is not a function or function pointer
+ 1219 |     log("");
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1220:5: error: called object ‘log’ is not a function or function pointer
+ 1220 |     log(str_concat("[6] Observed A @ B (silicon) =\n", itoa10(observed)));
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1221:5: error: called object ‘log’ is not a function or function pointer
+ 1221 |     log(str_concat("    Expected A @ B (numpy)  =\n", itoa10(expected)));
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1224:5: error: called object ‘log’ is not a function or function pointer
+ 1224 |     log(str_concat("    Abs error =\n", ftoa(drygon_dbits(abs_err))));
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1225:5: error: called object ‘log’ is not a function or function pointer
+ 1225 |     log(str_concat("    Rel error =\n", ftoa(drygon_dbits(rel_err))));
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1228:25: error: request for member ‘shape’ in something not a structure or union
+ 1228 |     shape_ok = (observed.shape == expected.shape);
+      |                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1228:43: error: request for member ‘shape’ in something not a structure or union
+ 1228 |     shape_ok = (observed.shape == expected.shape);
+      |                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1230:5: error: called object ‘log’ is not a function or function pointer
+ 1230 |     log("");
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1231:5: error: called object ‘log’ is not a function or function pointer
+ 1231 |     log("[7] VERDICT");
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1232:5: error: called object ‘log’ is not a function or function pointer
+ 1232 |     log(str_concat("    Shape matches expected: ", ((shape_ok) ? ("YES") : ("NO"))));
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1233:5: error: called object ‘log’ is not a function or function pointer
+ 1233 |     log(str_concat(str_concat("    Median relative error: ", drygon_ftoa_prec(drygon_dbits((double)(cygemm.snumblits.median(rel_err))), 3)), "  "));
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1236:5: error: called object ‘log’ is not a function or function pointer
+ 1236 |     log(str_concat(str_concat("    Max relative error:    ", drygon_ftoa_prec(drygon_dbits((double)(cygemm.snumblits.max(rel_err))), 3)), "  "));
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1239:5: error: called object ‘log’ is not a function or function pointer
+ 1239 |     log("    -----------------------------------------------------");
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1240:5: error: called object ‘log’ is not a function or function pointer
+ 1240 |     log(str_concat("    SILICON MATMUL VERIFIED: ", ((verified) ? ("YES") : ("NO"))));
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1241:5: error: called object ‘log’ is not a function or function pointer
+ 1241 |     log("    -----------------------------------------------------");
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:242:5: note: declared here
+  242 | int log;
+      |     ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1265:36: error: request for member ‘name’ in something not a structure or union
+ 1265 |     drygon_rdv[10] = itoa10(speaker.name);
+      |                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c: In function ‘_dylam0’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1288:15: error: ‘a’ undeclared (first use in this function)
+ 1288 |     return (* a);
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1339:33: error: incompatible types when assigning to type ‘int’ from type ‘_GUID’
+ 1339 |     _CLSID_MMDeviceEnumerator = _make_guid("BCDE0395-E52F-467C-8E3D-C4579291692E");
+      |                                 ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1340:32: error: incompatible types when assigning to type ‘int’ from type ‘_GUID’
+ 1340 |     _IID_IMMDeviceEnumerator = _make_guid("A95664D2-9614-4F35-A746-DE8DB63617E6");
+      |                                ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__silicon_matmul_proof.c:1341:33: error: incompatible types when assigning to type ‘int’ from type ‘_GUID’
+ 1341 |     _IID_IAudioEndpointVolume = _make_guid("5CDF2C82-841E-4546-9722-0CF74078229A");
+      |                                 ^~~~~~~~~~

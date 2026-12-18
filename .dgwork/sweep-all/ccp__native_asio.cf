@@ -1,0 +1,41 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_asio.c:274:13: error: static declaration of ‘AsioBufferPacker__write_header’ follows non-static declaration
+  274 | static void AsioBufferPacker__write_header(AsioBufferPacker* self, int timestamp, int checksum) {
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_asio.c:272:5: note: previous implicit declaration of ‘AsioBufferPacker__write_header’ with type ‘void(AsioBufferPacker *, int,  int)’
+  272 |     AsioBufferPacker__write_header(self, 0, 0);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_asio.c: In function ‘AsioBufferPacker__fnv1a_hash64’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_asio.c:285:24: error: ‘data_n’ undeclared (first use in this function); did you mean ‘data’?
+  285 |         while (_dyi1 < data_n) {
+      |                        ^~~~~~
+      |                        data
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_asio.c:285:24: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_asio.c:287:53: error: invalid operands to binary ^ (have ‘double’ and ‘int’)
+  287 |             _AsioBufferPacker__fnv1a_has_hash_value ^= _AsioBufferPacker__fnv1a_has_byte;
+      |                                                     ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_asio.c:288:139: error: invalid operands to binary & (have ‘double’ and ‘long unsigned int’)
+  288 |             _AsioBufferPacker__fnv1a_has_hash_value = ((_AsioBufferPacker__fnv1a_has_hash_value * _AsioBufferPacker__fnv1a_has_fnv_prime) & 0xFFFFFFFFFFFFFFFF);
+      |                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ^
+      |                                                                                                 |
+      |                                                                                                 double
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_asio.c: In function ‘AsioBufferPacker_pack’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_asio.c:296:30: error: request for member ‘tolist’ in something not a structure or union
+  296 |     data = ((0) ? (field_data.tolist()) : (field_data));
+      |                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_asio.c: At top level:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_asio.c:358:1: error: unknown type name ‘AsioBufferPacke’; did you mean ‘AsioBufferPacker’?
+  358 | AsioBufferPacke create_packer(int capacity) {
+      | ^~~~~~~~~~~~~~~
+      | AsioBufferPacker
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_asio.c: In function ‘validate_packet’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_asio.c:413:41: error: invalid operands to binary ^ (have ‘double’ and ‘char *’)
+  413 |             _validate_packet_hash_value ^= _validate_packet_byte;
+      |                                         ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_asio.c:414:103: error: invalid operands to binary & (have ‘double’ and ‘long unsigned int’)
+  414 |             _validate_packet_hash_value = ((_validate_packet_hash_value * _validate_packet_fnv_prime) & 0xFFFFFFFFFFFFFFFF);
+      |                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ^
+      |                                                                         |
+      |                                                                         double
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_asio.c:422:102: error: ‘hash_value’ undeclared (first use in this function)
+  422 |         drygon_rl[1] = str_concat(str_concat(str_concat("Checksum mismatch: calculated ", drygon_hex(hash_value)), ", stored "), drygon_hex(stored_checksum));
+      |                                                                                                      ^~~~~~~~~~

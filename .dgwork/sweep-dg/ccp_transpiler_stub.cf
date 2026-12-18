@@ -1,0 +1,5 @@
+direct_compiler: expected kind=5 got kind=50 text='' line=15283 pos=639884 snip=ot), (double)("temp_run"))), (double)(src.relative_to(root).with_suffix(".py")))
+direct_compiler: expected kind=5 got kind=1 text='printf' line=15284 pos=639924 snip=c.relative_to(root).with_suffix(".py")));|            printf("%s\n", str_concat(
+direct_compiler: expected kind=10 got kind=1 text='transpile_file' line=15285 pos=640051 snip=> "), ftoa(drygon_dbits(dest))));|            transpile_file(src);|        }|   
+direct_compiler: front-end errors=3
+drygon: compile failed: source has errors

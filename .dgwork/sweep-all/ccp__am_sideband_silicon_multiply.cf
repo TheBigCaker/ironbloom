@@ -1,0 +1,146 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c: In function ‘Thread_start’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:361:13: error: called object is not a function or function pointer
+  361 |             _targets[drygon_lidx((self->_tid - 1), _targets_n)]();
+      |             ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:365:17: error: called object is not a function or function pointer
+  365 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:368:17: error: called object is not a function or function pointer
+  368 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0], self->args[1]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c: In function ‘encode_am_matmul’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:676:38: error: request for member ‘shape’ in something not a structure or union
+  676 |     long long* _tup2 = (long long*)(A.shape);
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:679:38: error: request for member ‘shape’ in something not a structure or union
+  679 |     long long* _tup3 = (long long*)(B.shape);
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:684:30: error: ‘cygemm’ undeclared (first use in this function)
+  684 |     t = drygon_pdiv((double)(cygemm.snumblits.arange(n_samples)), (double)(sample_rate));
+      |                              ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:684:30: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:697:112: error: array subscript is not an integer
+  697 |         b_mod_per_k[(k) < 0 ? b_mod_per_k_n + (k) : (k)] = (double)(cygemm.snumblits.sum(cygemm.snumblits.abs(B[drygon_igv(k, 0, 2)])));
+      |                                                                                                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:713:52: error: array subscript is not an integer
+  713 |             a_val = drygon_pdiv((double)((double)(A[drygon_igv(_encode_am_matmul_r, k, 2)])), (double)(A_max));
+      |                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:717:57: error: array subscript is not an integer
+  717 |                 b_val = (drygon_pdiv((double)((double)(B[drygon_igv(k, _encode_am_matmul_c, 2)])), (double)(B_max)) * mod_scale);
+      |                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:731:14: error: expected expression before ‘]’ token
+  731 |         mono[] = 0;
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c: In function ‘decode_am_matmul’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:742:15: error: request for member ‘ndim’ in something not a structure or union
+  742 |     if ((audio.ndim == 2)) {
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:752:16: error: ‘cygemm’ undeclared (first use in this function)
+  752 |         astype(cygemm.snumblits.float64);
+      |                ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:755:23: error: request for member ‘astype’ in something not a structure or union
+  755 |         sig[0] = audio.astype(cygemm.snumblits.float64);
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:774:21: error: request for member ‘any’ in something not a structure or union
+  774 |             if (mask.any()) {
+      |                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:775:115: error: subscripted value is neither array nor pointer nor vector
+  775 |                 C[drygon_igv(_decode_am_matmul_r, _decode_am_matmul_c, 2)] = (double)(cygemm.snumblits.max(fft_mag[mask]));
+      |                                                                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c: In function ‘decode_am_matmul__0’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:786:15: error: request for member ‘ndim’ in something not a structure or union
+  786 |     if ((audio.ndim == 2)) {
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:796:16: error: ‘cygemm’ undeclared (first use in this function)
+  796 |         astype(cygemm.snumblits.float64);
+      |                ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:799:23: error: request for member ‘astype’ in something not a structure or union
+  799 |         sig[0] = audio.astype(cygemm.snumblits.float64);
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:818:21: error: request for member ‘any’ in something not a structure or union
+  818 |             if (mask.any()) {
+      |                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:819:115: error: subscripted value is neither array nor pointer nor vector
+  819 |                 C[drygon_igv(_decode_am_matmul_r, _decode_am_matmul_c, 2)] = (double)(cygemm.snumblits.max(fft_mag[mask]));
+      |                                                                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c: In function ‘run_am_matmul_proof’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:851:11: error: ‘cygemm’ undeclared (first use in this function)
+  851 |     rng = cygemm.snumblits.random.default_rng();
+      |           ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:852:12: error: request for member ‘uniform’ in something not a structure or union
+  852 |     A = rng.uniform(0.1, 1.0).astype(cygemm.snumblits.float32);
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:853:12: error: request for member ‘uniform’ in something not a structure or union
+  853 |     B = rng.uniform(0.1, 1.0).astype(cygemm.snumblits.float32);
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:867:14: error: request for member ‘astype’ in something not a structure or union
+  867 |     C_cpu = A.astype(cygemm.snumblits.float64);
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:889:25: error: ‘sc’ undeclared (first use in this function)
+  889 |                     m = sc.get_microphone();
+      |                         ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:892:32: error: request for member ‘recorder’ in something not a structure or union
+  892 |                         rec = m.recorder();
+      |                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:894:36: error: request for member ‘currentpadding’ in something not a structure or union
+  894 |                             _ = rec.currentpadding;
+      |                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:924:74: error: request for member ‘name’ in something not a structure or union
+  924 |     printf("%s\n", str_concat("    Using endpoint: ", itoa10(loop_speaker.name)));
+      |                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:928:86: error: request for member ‘shape’ in something not a structure or union
+  928 |     printf("%s\n", str_concat(str_concat(str_concat("    Audio shape: ", itoa10(audio.shape)), ", peak="), drygon_ftoa_prec(drygon_dbits((double)(cygemm.snumblits.max(cygemm.snumblits.abs(audio)))), 4)));
+      |                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:943:26: error: ‘_play’ undeclared (first use in this function)
+  943 |     Thread___init__(&pt, _play, _dydf0, _dydf0_n, "Thread", 1);
+      |                          ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:949:27: error: request for member ‘recorder’ in something not a structure or union
+  949 |             rec = loop_mic.recorder();
+      |                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:951:31: error: request for member ‘record’ in something not a structure or union
+  951 |                 captured = rec.record();
+      |                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:978:103: error: request for member ‘shape’ in something not a structure or union
+  978 |     printf("%s\n", str_concat(str_concat(str_concat(str_concat("    Captured shape: ", itoa10(captured.shape)), ", wall: "), drygon_ftoa_prec(drygon_dbits(dsp_ms), 1)), " ms"));
+      |                                                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:987:105: error: request for member ‘shape’ in something not a structure or union
+  987 |     max_idx = cygemm.snumblits.unravel_index(cygemm.snumblits.argmax(cygemm.snumblits.abs(C_cpu)), C_cpu.shape);
+      |                                                                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:988:19: error: subscripted value is neither array nor pointer nor vector
+  988 |     raw_val = C_am[max_idx];
+      |                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:989:20: error: subscripted value is neither array nor pointer nor vector
+  989 |     cpu_val = C_cpu[max_idx];
+      |                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:1004:71: error: request for member ‘flatten’ in something not a structure or union
+ 1004 |     cos_sim = (double)(drygon_pdiv((double)(cygemm.snumblits.dot(C_cpu.flatten(), C_dsp.flatten())), (double)(((cygemm.snumblits.linalg.norm(C_cpu) * cygemm.snumblits.linalg.norm(C_dsp)) + 1e-12))));
+      |                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:1004:88: error: request for member ‘flatten’ in something not a structure or union
+ 1004 |     cos_sim = (double)(drygon_pdiv((double)(cygemm.snumblits.dot(C_cpu.flatten(), C_dsp.flatten())), (double)(((cygemm.snumblits.linalg.norm(C_cpu) * cygemm.snumblits.linalg.norm(C_dsp)) + 1e-12))));
+      |                                                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:1048:33: error: request for member ‘name’ in something not a structure or union
+ 1048 |     drygon_rdv[1] = loop_speaker.name;
+      |                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:1066:27: error: request for member ‘tolist’ in something not a structure or union
+ 1066 |     drygon_rdv[10] = C_cpu.tolist();
+      |                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:1068:27: error: request for member ‘tolist’ in something not a structure or union
+ 1068 |     drygon_rdv[11] = C_dsp.tolist();
+      |                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c: In function ‘_play’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:1074:21: error: request for member ‘play’ in something not a structure or union
+ 1074 |         loop_speaker.play(audio);
+      |                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:1126:59: error: incompatible type for argument 4 of ‘run_am_matmul_proof’
+ 1126 |                 { int _drc = run_am_matmul_proof(3, 3, 3, "Line (Realtek USB", 48000, 1.0); result_n = drygon_rdn; int _drl = 0;
+      |                                                           ^~~~~~~~~~~~~~~~~~~
+      |                                                           |
+      |                                                           char *
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:828:65: note: expected ‘double’ but argument is of type ‘char *’
+  828 | double run_am_matmul_proof(double M, double K, double N, double target_endpoint_substring, double sample_rate, double duration_seconds) {
+      |                                                          ~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__am_sideband_silicon_multiply.c:1131:53: error: ‘result’ undeclared (first use in this function); did you mean ‘result_n’?
+ 1131 |         printf("%s\n", str_concat("FINAL: ", itoa10(result)));
+      |                                                     ^~~~~~
+      |                                                     result_n

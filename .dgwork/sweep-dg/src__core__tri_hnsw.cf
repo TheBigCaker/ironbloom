@@ -1,0 +1,8 @@
+direct_compiler: expected kind=10 got kind=50 text='' line=15148 pos=633217 snip=riHNSWNode_aggregate_reson_child_node.aggregate_resonance().to_list();|         
+direct_compiler: expected kind=10 got kind=8 text='' line=15302 pos=639676 snip=r_graph.nodes) {|        root_id = actor_graph.nodes.keys()[0];|        TriHNSWG
+direct_compiler: front-end errors=2
+drygon: link error: undefined symbol 'k' (kind=3 widx=1489935)
+drygon: link error: undefined symbol 'k' (kind=3 widx=1490104)
+drygon: link error: undefined symbol 'd' (kind=3 widx=1490122)
+drygon: link error: 3 unresolved symbol(s) detected
+drygon: compile failed: source has errors

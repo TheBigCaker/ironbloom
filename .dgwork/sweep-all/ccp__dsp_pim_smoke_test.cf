@@ -1,0 +1,85 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_smoke_test.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_smoke_test.c:264:13: error: ‘ctypes’ undeclared (first use in this function)
+  264 |     ole32 = ctypes.windll.ole32;
+      |             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_smoke_test.c:264:13: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_smoke_test.c:265:10: error: request for member ‘CoInitialize’ in something not a structure or union
+  265 |     ole32.CoInitialize(NULL);
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_smoke_test.c:266:13: error: request for member ‘insert’ in something not a structure or union
+  266 |     sys_path.insert(0, "ccp");
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_smoke_test.c:280:60: error: request for member ‘available’ in something not a structure or union
+  280 |     printf("%s\n", str_concat("Available: ", itoa10(backend.available)));
+      |                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_smoke_test.c:281:18: error: request for member ‘available’ in something not a structure or union
+  281 |     if ((!backend.available)) {
+      |                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_smoke_test.c:289:13: error: request for member ‘generate_material_matrix’ in something not a structure or union
+  289 |     compiler.generate_material_matrix("steel", 0);
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_smoke_test.c:294:13: error: too many arguments to function ‘TriHNSWNode’
+  294 |         n = TriHNSWNode(str_concat("node_", itoa10(i)));
+      |             ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_smoke_test.c:180:5: note: declared here
+  180 | int TriHNSWNode(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_smoke_test.c:295:10: error: request for member ‘material_id’ in something not a structure or union
+  295 |         n.material_id = "steel";
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_smoke_test.c:296:10: error: request for member ‘resonance_vector’ in something not a structure or union
+  296 |         n.resonance_vector = ResonanceVector12(_dysq1);
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_smoke_test.c:296:30: error: too many arguments to function ‘ResonanceVector12’
+  296 |         n.resonance_vector = ResonanceVector12(_dysq1);
+      |                              ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_smoke_test.c:181:5: note: declared here
+  181 | int ResonanceVector12(void) { return 0; }
+      |     ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_smoke_test.c:309:9: error: ‘cygemm’ undeclared (first use in this function)
+  309 |     A = cygemm.snumblits.array(_dycp0);
+      |         ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_smoke_test.c:311:5: error: ‘result’ undeclared (first use in this function); did you mean ‘result_n’?
+  311 |     result = dsp_transport_and_multiply(A, M);
+      |     ^~~~~~
+      |     result_n
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_smoke_test.c:311:14: error: too many arguments to function ‘dsp_transport_and_multiply’
+  311 |     result = dsp_transport_and_multiply(A, M);
+      |              ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_smoke_test.c:179:5: note: declared here
+  179 | int dsp_transport_and_multiply(void) { return 0; }
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_smoke_test.c:312:14: error: request for member ‘astype’ in something not a structure or union
+  312 |     C_cpu = A.astype(cygemm.snumblits.float64);
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_smoke_test.c:322:13: error: too many arguments to function ‘make_dsp_pim_resonance_field’
+  322 |     field = make_dsp_pim_resonance_field("smoke_test", ResonanceField);
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_smoke_test.c:184:5: note: declared here
+  184 | int make_dsp_pim_resonance_field(void) { return 0; }
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_smoke_test.c:328:16: error: request for member ‘uniform’ in something not a structure or union
+  328 |     A_big = rng.uniform(0.1, 1.0).astype(cygemm.snumblits.float32);
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_smoke_test.c:329:16: error: request for member ‘uniform’ in something not a structure or union
+  329 |     M_big = rng.uniform(0.1, 1.0).astype(cygemm.snumblits.float32);
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_smoke_test.c:333:22: error: request for member ‘astype’ in something not a structure or union
+  333 |     C_cpu_big = A_big.astype(cygemm.snumblits.float64);
+      |                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_smoke_test.c:336:5: error: ‘result2’ undeclared (first use in this function); did you mean ‘result2_n’?
+  336 |     result2 = dsp_transport_and_multiply(A_big, M_big);
+      |     ^~~~~~~
+      |     result2_n
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_smoke_test.c:336:15: error: too many arguments to function ‘dsp_transport_and_multiply’
+  336 |     result2 = dsp_transport_and_multiply(A_big, M_big);
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_smoke_test.c:179:5: note: declared here
+  179 | int dsp_transport_and_multiply(void) { return 0; }
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_smoke_test.c:338:75: error: request for member ‘flatten’ in something not a structure or union
+  338 |     cos_sim = (double)(drygon_pdiv((double)(cygemm.snumblits.dot(C_cpu_big.flatten(), drygon_dgeta_is(result2_k, result2_v, result2_n, "C").flatten())), (double)(((cygemm.snumblits.linalg.norm(C_cpu_big) * cygemm.snumblits.linalg.norm(drygon_dgeta_is(result2_k, result2_v, result2_n, "C"))) + 1e-12))));
+      |                                                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__dsp_pim_smoke_test.c:338:140: error: request for member ‘flatten’ in something not a structure or union
+  338 |     cos_sim = (double)(drygon_pdiv((double)(cygemm.snumblits.dot(C_cpu_big.flatten(), drygon_dgeta_is(result2_k, result2_v, result2_n, "C").flatten())), (double)(((cygemm.snumblits.linalg.norm(C_cpu_big) * cygemm.snumblits.linalg.norm(drygon_dgeta_is(result2_k, result2_v, result2_n, "C"))) + 1e-12))));
+      |                                                                                                                                            ^

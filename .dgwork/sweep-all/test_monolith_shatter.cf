@@ -1,0 +1,65 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_monolith_shatter.c: In function ‘main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_monolith_shatter.c:223:13: error: request for member ‘generate_material_matrix’ in something not a structure or union
+  223 |     compiler.generate_material_matrix();
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_monolith_shatter.c:225:16: error: too many arguments to function ‘create_resonant_monolith’
+  225 |     monolith = create_resonant_monolith("obsidian_spire");
+      |                ^~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_monolith_shatter.c:178:5: note: declared here
+  178 | int create_resonant_monolith(void) { return 0; }
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_monolith_shatter.c:226:20: error: request for member ‘nodes’ in something not a structure or union
+  226 |     _ex0 = monolith.nodes.values();
+      |                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_monolith_shatter.c:228:10: error: request for member ‘sync_nodes’ in something not a structure or union
+  228 |     field.sync_nodes(nodes_list);
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_monolith_shatter.c:230:103: error: request for member ‘nodes’ in something not a structure or union
+  230 |     printf("%s\n", str_concat("   -> Monolith local_edges on base: ", itoa10(drygon_bytes_len(monolith.nodes["obsidian_spire_base"].local_edges))));
+      |                                                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_monolith_shatter.c:231:12: error: missing terminating " character
+  231 |     printf("
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_monolith_shatter.c:232:3: error: expected ‘)’ before ‘Injecting’
+  232 | 4. Injecting 250dB Acoustic Shockwave into the base node...\n");
+      |   ^~~~~~~~~~
+      |   )
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_monolith_shatter.c:231:11: note: to match this ‘(’
+  231 |     printf("
+      |           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_monolith_shatter.c:232:14: error: invalid suffix "dB" on integer constant
+  232 | 4. Injecting 250dB Acoustic Shockwave into the base node...\n");
+      |              ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_monolith_shatter.c:232:60: error: stray ‘\’ in program
+  232 | 4. Injecting 250dB Acoustic Shockwave into the base node...\n");
+      |                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_monolith_shatter.c:232:62: error: missing terminating " character
+  232 | 4. Injecting 250dB Acoustic Shockwave into the base node...\n");
+      |                                                              ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_monolith_shatter.c:236:12: error: missing terminating " character
+  236 |     printf("
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_monolith_shatter.c:237:39: error: stray ‘\’ in program
+  237 | 5. Running Wave Superposition Ticks...\n");
+      |                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_monolith_shatter.c:237:41: error: missing terminating " character
+  237 | 5. Running Wave Superposition Ticks...\n");
+      |                                         ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_monolith_shatter.c:268:12: error: missing terminating " character
+  268 |     printf("
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_monolith_shatter.c:269:50: error: stray ‘\’ in program
+  269 | Simulation complete. Base node edges post-impact:\n");
+      |                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_monolith_shatter.c:269:52: error: missing terminating " character
+  269 | Simulation complete. Base node edges post-impact:\n");
+      |                                                    ^~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_monolith_shatter.c:232:1: error: incompatible type for argument 1 of ‘printf’
+  232 | 4. Injecting 250dB Acoustic Shockwave into the base node...\n");
+      | ^~
+      | |
+      | double
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_monolith_shatter.c:232:1: note: expected ‘const char *’ but argument is of type ‘double’
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/test_monolith_shatter.c:295:1: error: expected declaration or statement at end of input
+  295 | }
+      | ^

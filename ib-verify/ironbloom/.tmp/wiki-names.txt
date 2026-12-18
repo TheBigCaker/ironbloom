@@ -1,0 +1,288 @@
+occipitalis
+frontalis
+orbicularis oculi, orbital part
+orbicularis oculi, palpebral part
+orbicularis oculi, deep palpebral <small>(lacrimal)</small> part
+corrugator supercilii
+depressor supercilii
+levator palpebrae superioris
+superior tarsal
+rectus, superior
+rectus, inferior
+rectus, medial
+rectus, lateral
+oblique, superior
+oblique, inferior
+temporoparietalis
+auricularis anterior
+auricularis superior
+auricularis posterior
+helicis major
+helicis minor
+tragicus
+antitragicus
+auricle, transverse
+auricle, oblique
+Muscle of terminal notch
+stapedius
+tensor tympani
+procerus
+depressor septi nasi
+levator nasolabialis <small>(levator labii superioris alaeque nasi)</small>
+nasalis, transverse part
+nasalis, alar part
+levator anguli oris
+depressor anguli oris
+transversus menti
+levator labii superioris
+depressor labii inferioris
+mentalis
+bucinator <small>(buccinator)</small>
+orbicularis oris, marginal part
+orbicularis oris, labial part
+risorius
+zygomaticus major
+zygomaticus minor
+masseter, superficial part
+masseter, deep part
+temporalis
+pterygoid, lateral
+pterygoideus proprius
+pterygoid, medial
+genioglossus, inferior fibers
+genioglossus, middle fibers
+genioglossus, superior fibers
+hyoglossus <small>(ceratoglossus)</small>
+chondroglossus
+styloglossus
+palatoglossus
+superior longitudinal lingual
+transversus linguae
+inferior longitudinal lingual
+verticalis linguae
+tensor veli palatini
+levator veli palatini
+palatopharyngeus
+uvulae
+stylopharyngeus
+salpingopharyngeus
+pharyngeal constrictor, inferior, thyropharyngeal part
+pharyngeal constrictor, inferior, cricopharyngeal part
+pharyngeal constrictor, middle, chondropharyngeal part
+pharyngeal constrictor, middle, ceratopharyngeal part
+pharyngeal constrictor, superior, pterygopharyngeal part
+pharyngeal constrictor, superior, buccopharyngeal part
+pharyngeal constrictor, superior, mylopharyngeal part
+pharyngeal constrictor, superior, glossopharyngeal part
+cricothyroid, straight part
+cricothyroid, oblique part
+arytenoid, transverse
+arytenoid, oblique
+arytenoid, oblique, aryepiglottic part
+vocalis
+thyroarytenoid, thyroepiglottic part
+thyroarytenoid, external part
+cricoarytenoid, posterior
+cricoarytenoid, lateral
+ceratocricoideus
+platysma
+sternocleidomastoid
+digastric, anterior belly
+digastric, posterior belly
+stylohyoid
+mylohyoid
+geniohyoid
+sternohyoid
+sternothyroid
+thyrohyoid
+omohyoid, superior belly
+omohyoid, inferior belly
+levator glandulae thyroideae
+longus colli
+longus capitis
+rectus capitis, anterior
+rectus capitis, lateralis
+scalenus anterior
+scalenus medius
+scalenus posterior
+scalenus minimus
+levator scapulae
+obliquus capitis, superior
+obliquus capitis, inferior
+rectus capitis, posterior minor
+rectus capitis, posterior major
+rectus abdominis
+external abdominal oblique
+internal abdominal oblique
+cremaster
+transversus abdominis
+pyramidalis
+quadratus lumborum
+iliocostalis colli
+iliocostalis lumborum
+iliocostalis thoracis
+longissimus capitis
+longissimus colli
+longissimus thoracis
+longissimus thoracis, lumbar part
+spinalis capitis
+spinalis colli
+spinalis thoracis
+latissimus dorsi
+semispinalis thoracis
+semispinalis colli <small>(cervicis)</small>
+semispinalis capitis
+multifidus lumborum
+multifidus thoracis
+multifidus colli
+rotatores, long 1–11
+rotatores, short 1–11
+rotatores lumborum
+rotatores colli
+interspinales lumborum 1–4
+interspinales thoracis 1–3
+interspinales colli 1–6
+intertransversarii, anterior colli 1–7
+intertransversarii, lateral posterior colli 1–7
+intertransversarii, medial posterior colli 1–7
+intertransversarii, lateral lumborum, dorsal parts 1–5
+intertransversarii, lateral lumborum, ventral parts 1–5
+intertransversarii, medial lumborum 1–5
+intertransversarii, thoracis 1–9
+splenius capitis
+splenius colli
+external intercostal 1–11
+internal intercostal 1–11
+innermost intercostal 1–11
+subcostales 1-n
+transversus thoracis
+levatores costarum, longi 1–4
+levatores costarum, breves 1–12
+serratus posterior inferior
+serratus posterior superior
+hemidiaphragm, lumbar/costal/sternal part
+coccygeus
+iliococcygeus
+pubococcygeus
+puboanalis <small>(puborectalis)</small>
+puboperinealis
+puboprostaticus (males) / pubovaginalis (females)
+external anal sphincter, subcutaneous, superficial, and deep parts
+superficial transverse perineal
+bulbospongiosus
+ischiocavernosus
+Deep transverse perineal
+compressor urethrae
+sphincter urethrovaginalis
+external urethral sphincter
+trapezius, descending part
+trapezius, transverse part
+trapezius, ascending part
+transversus nuchae
+rhomboid major
+rhomboid minor
+sternalis
+pectoralis major
+pectoralis major, abdominal part
+pectoralis minor
+subclavius
+serratus anterior
+deltoid, clavicular/acromial/scapular spinal parts
+teres major
+supraspinatus
+infraspinatus
+teres minor
+subscapularis
+coracobrachialis
+biceps brachii
+brachialis
+triceps brachii
+articularis cubiti
+anconeus
+pronator teres
+flexor carpi radialis
+palmaris longus
+flexor carpi ulnaris
+flexor digitorum superficialis
+pronator quadratus
+flexor digitorum profundus
+flexor pollicis longus
+extensor digitorum
+extensor digiti minimi
+extensor carpi ulnaris
+brachioradialis
+extensor carpi radialis longus
+extensor carpi radialis brevis
+supinator
+extensor indicis
+abductor pollicis longus
+extensor pollicis brevis
+extensor pollicis longus
+opponens pollicis
+flexor pollicis brevis
+abductor pollicis brevis
+adductor pollicis
+palmaris brevis
+abductor digiti minimi (hand)
+flexor digiti minimi (hand)
+opponens digiti minimi (hand)
+lumbricals of the hand 1–4
+dorsal interossei (hand) 1–4
+palmar interossei 1–3
+pollical palmar interosseus
+psoas major
+psoas minor
+iliacus
+tensor fasciae latae
+gluteus maximus
+gluteus medius
+gluteus minimus
+piriformis
+obturator externus
+superior gemellus
+obturator internus
+inferior gemellus
+quadratus femoris
+articularis genus
+sartorius
+rectus femoris
+vastus lateralis
+vastus intermedius
+vastus medialis
+biceps femoris
+semitendinosus
+semimembranosus
+gracilis
+pectineus
+adductor brevis
+adductor longus
+adductor magnus, adductor part
+adductor minimus
+adductor magnus, ischiocondylar part
+tibialis anterior
+extensor hallucis longus
+extensor digitorum longus
+fibularis tertius
+gastrocnemius
+soleus
+plantaris
+popliteus
+flexor hallucis longus
+flexor digitorum longus
+tibialis posterior
+fibularis longus
+fibularis brevis
+extensor digitorum brevis
+extensor hallucis brevis
+dorsal interossei (foot) 1–4
+abductor hallucis
+flexor digitorum brevis
+abductor digiti minimi (foot)
+Abductor of fifth metatarsal <small>abductor ossis metatarsi quinti (foot)</small>
+quadratus plantae
+lumbricals of the foot 1–4
+flexor hallucis brevis
+adductor hallucis
+flexor digiti minimi brevis (foot)
+opponens digiti minimi muscle of foot <small>(opponens digiti quinti)</small>
+plantar interossei 1–3

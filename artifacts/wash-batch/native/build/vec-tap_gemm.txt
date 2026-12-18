@@ -1,0 +1,15 @@
+tap_gemm.c:32:27: optimized: loop vectorized using 32 byte vectors
+tap_gemm.c:32:27: optimized:  loop versioned for vectorization because of possible aliasing
+tap_gemm.c:32:27: optimized: loop vectorized using 16 byte vectors
+tap_gemm.c:56:23: optimized: loop vectorized using 32 byte vectors
+tap_gemm.c:56:23: optimized: loop vectorized using 16 byte vectors
+tap_gemm.c:59:19: optimized: loop vectorized using 32 byte vectors
+tap_gemm.c:59:19: optimized: loop vectorized using 16 byte vectors
+tap_gemm.c:50:19: optimized: loop vectorized using 32 byte vectors
+tap_gemm.c:50:19: optimized: loop vectorized using 16 byte vectors
+tap_gemm.c:45:19: optimized: loop vectorized using 32 byte vectors
+tap_gemm.c:45:19: optimized: loop vectorized using 16 byte vectors
+tap_gemm.c:66:19: optimized: loop vectorized using 32 byte vectors
+tap_gemm.c:66:19: optimized: loop vectorized using 16 byte vectors
+tap_gemm.c:74:19: optimized: loop vectorized using 32 byte vectors
+tap_gemm.c:74:19: optimized: loop vectorized using 16 byte vectors

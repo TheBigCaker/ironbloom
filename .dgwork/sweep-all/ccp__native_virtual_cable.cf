@@ -1,0 +1,820 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c: In function ‘Thread_start’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:370:13: error: called object is not a function or function pointer
+  370 |             _targets[drygon_lidx((self->_tid - 1), _targets_n)]();
+      |             ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:374:17: error: called object is not a function or function pointer
+  374 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:377:17: error: called object is not a function or function pointer
+  377 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0], self->args[1]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c: In function ‘NativeWASAPILoopback__com_call’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:744:34: error: subscripted value is neither array nor pointer nor vector
+  744 |     argtypes_ = args_and_argtypes[(- 1)];
+      |                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:746:43: error: ‘ctypes’ undeclared (first use in this function)
+  746 |     _NativeWASAPILoopback__com_c_vtable = ctypes.cast(pObj, POINTER(c_void_p))[0];
+      |                                           ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:746:43: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:746:61: error: too many arguments to function ‘POINTER’
+  746 |     _NativeWASAPILoopback__com_c_vtable = ctypes.cast(pObj, POINTER(c_void_p))[0];
+      |                                                             ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:747:96: error: too many arguments to function ‘POINTER’
+  747 |     _NativeWASAPILoopback__com_c_vtable_arr = ctypes.cast(_NativeWASAPILoopback__com_c_vtable, POINTER(c_void_p));
+      |                                                                                                ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:748:10: error: too many arguments to function ‘WINFUNCTYPE’
+  748 |     fn = WINFUNCTYPE(c_long)(_NativeWASAPILoopback__com_c_vtable_arr[idx]);
+      |          ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:193:5: note: declared here
+  193 | int WINFUNCTYPE(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:748:69: error: subscripted value is neither array nor pointer nor vector
+  748 |     fn = WINFUNCTYPE(c_long)(_NativeWASAPILoopback__com_c_vtable_arr[idx]);
+      |                                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:748:10: error: called object is not a function or function pointer
+  748 |     fn = WINFUNCTYPE(c_long)(_NativeWASAPILoopback__com_c_vtable_arr[idx]);
+      |          ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:749:12: error: called object ‘fn’ is not a function or function pointer
+  749 |     return fn(pObj);
+      |            ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:216:5: note: declared here
+  216 | int fn;
+      |     ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c: In function ‘NativeWASAPILoopback_enumerate_render_endpoints’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:753:17: error: request for member ‘CoInitializeEx’ in something not a structure or union
+  753 |     if ((((ole32.CoInitializeEx(NULL, 0x2) != 0)) ? ((ole32.CoInitializeEx(NULL, 0x2) != 1)) : ((ole32.CoInitializeEx(NULL, 0x2) != 0)))) {
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:753:60: error: request for member ‘CoInitializeEx’ in something not a structure or union
+  753 |     if ((((ole32.CoInitializeEx(NULL, 0x2) != 0)) ? ((ole32.CoInitializeEx(NULL, 0x2) != 1)) : ((ole32.CoInitializeEx(NULL, 0x2) != 0)))) {
+      |                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:753:103: error: request for member ‘CoInitializeEx’ in something not a structure or union
+  753 |     if ((((ole32.CoInitializeEx(NULL, 0x2) != 0)) ? ((ole32.CoInitializeEx(NULL, 0x2) != 1)) : ((ole32.CoInitializeEx(NULL, 0x2) != 0)))) {
+      |                                                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:757:42: error: too many arguments to function ‘CoCreateInstance’
+  757 |     _NativeWASAPILoopback_enumer_pEnum = CoCreateInstance(CLSID_MMDeviceEnumerator);
+      |                                          ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:198:5: note: declared here
+  198 | int CoCreateInstance(void) { return 0; }
+      |     ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:758:43: error: ‘ctypes’ undeclared (first use in this function)
+  758 |     _NativeWASAPILoopback_enumer_vtable = ctypes.cast(_NativeWASAPILoopback_enumer_pEnum, POINTER(c_void_p))[0];
+      |                                           ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:758:91: error: too many arguments to function ‘POINTER’
+  758 |     _NativeWASAPILoopback_enumer_vtable = ctypes.cast(_NativeWASAPILoopback_enumer_pEnum, POINTER(c_void_p))[0];
+      |                                                                                           ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:759:96: error: too many arguments to function ‘POINTER’
+  759 |     _NativeWASAPILoopback_enumer_vtable_arr = ctypes.cast(_NativeWASAPILoopback_enumer_vtable, POINTER(c_void_p));
+      |                                                                                                ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:760:64: error: too many arguments to function ‘POINTER’
+  760 |     EnumAudio = WINFUNCTYPE(c_long, c_void_p, c_int, c_uint32, POINTER(c_void_p))(_NativeWASAPILoopback_enumer_vtable_arr[3]);
+      |                                                                ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:760:17: error: too many arguments to function ‘WINFUNCTYPE’
+  760 |     EnumAudio = WINFUNCTYPE(c_long, c_void_p, c_int, c_uint32, POINTER(c_void_p))(_NativeWASAPILoopback_enumer_vtable_arr[3]);
+      |                 ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:193:5: note: declared here
+  193 | int WINFUNCTYPE(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:760:122: error: subscripted value is neither array nor pointer nor vector
+  760 |     EnumAudio = WINFUNCTYPE(c_long, c_void_p, c_int, c_uint32, POINTER(c_void_p))(_NativeWASAPILoopback_enumer_vtable_arr[3]);
+      |                                                                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:760:17: error: called object is not a function or function pointer
+  760 |     EnumAudio = WINFUNCTYPE(c_long, c_void_p, c_int, c_uint32, POINTER(c_void_p))(_NativeWASAPILoopback_enumer_vtable_arr[3]);
+      |                 ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:762:57: error: too many arguments to function ‘byref’
+  762 |     EnumAudio(_NativeWASAPILoopback_enumer_pEnum, 0, 1, byref(pColl));
+      |                                                         ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:189:5: note: declared here
+  189 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:762:5: error: called object ‘EnumAudio’ is not a function or function pointer
+  762 |     EnumAudio(_NativeWASAPILoopback_enumer_pEnum, 0, 1, byref(pColl));
+      |     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:220:5: note: declared here
+  220 | int EnumAudio;
+      |     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:763:29: error: too many arguments to function ‘POINTER’
+  763 |     cv = ctypes.cast(pColl, POINTER(c_void_p))[0];
+      |                             ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:764:26: error: too many arguments to function ‘POINTER’
+  764 |     ca = ctypes.cast(cv, POINTER(c_void_p));
+      |                          ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:765:46: error: too many arguments to function ‘POINTER’
+  765 |     GetCount = WINFUNCTYPE(c_long, c_void_p, POINTER(c_uint32))(ca[3]);
+      |                                              ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:765:16: error: too many arguments to function ‘WINFUNCTYPE’
+  765 |     GetCount = WINFUNCTYPE(c_long, c_void_p, POINTER(c_uint32))(ca[3]);
+      |                ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:193:5: note: declared here
+  193 | int WINFUNCTYPE(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:765:67: error: subscripted value is neither array nor pointer nor vector
+  765 |     GetCount = WINFUNCTYPE(c_long, c_void_p, POINTER(c_uint32))(ca[3]);
+      |                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:765:16: error: called object is not a function or function pointer
+  765 |     GetCount = WINFUNCTYPE(c_long, c_void_p, POINTER(c_uint32))(ca[3]);
+      |                ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:767:21: error: too many arguments to function ‘byref’
+  767 |     GetCount(pColl, byref(count));
+      |                     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:189:5: note: declared here
+  189 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:767:5: error: called object ‘GetCount’ is not a function or function pointer
+  767 |     GetCount(pColl, byref(count));
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:224:5: note: declared here
+  224 | int GetCount;
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:768:52: error: too many arguments to function ‘POINTER’
+  768 |     Item = WINFUNCTYPE(c_long, c_void_p, c_uint32, POINTER(c_void_p))(ca[4]);
+      |                                                    ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:768:12: error: too many arguments to function ‘WINFUNCTYPE’
+  768 |     Item = WINFUNCTYPE(c_long, c_void_p, c_uint32, POINTER(c_void_p))(ca[4]);
+      |            ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:193:5: note: declared here
+  193 | int WINFUNCTYPE(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:768:73: error: subscripted value is neither array nor pointer nor vector
+  768 |     Item = WINFUNCTYPE(c_long, c_void_p, c_uint32, POINTER(c_void_p))(ca[4]);
+      |                                                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:768:12: error: called object is not a function or function pointer
+  768 |     Item = WINFUNCTYPE(c_long, c_void_p, c_uint32, POINTER(c_void_p))(ca[4]);
+      |            ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:770:39: error: request for member ‘value’ in something not a structure or union
+  770 |     for (i = (0 - 1); ((i + 1) < count.value); i = i) {
+      |                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:773:24: error: too many arguments to function ‘byref’
+  773 |         Item(pColl, i, byref(_NativeWASAPILoopback_enumer_pDev));
+      |                        ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:189:5: note: declared here
+  189 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:773:9: error: called object ‘Item’ is not a function or function pointer
+  773 |         Item(pColl, i, byref(_NativeWASAPILoopback_enumer_pDev));
+      |         ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:226:5: note: declared here
+  226 | int Item;
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:774:48: error: request for member ‘value’ in something not a structure or union
+  774 |         if ((!_NativeWASAPILoopback_enumer_pDev.value)) {
+      |                                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:777:94: error: too many arguments to function ‘POINTER’
+  777 |         _NativeWASAPILoopback_enumer_dev_vt = ctypes.cast(_NativeWASAPILoopback_enumer_pDev, POINTER(c_void_p))[0];
+      |                                                                                              ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:778:97: error: too many arguments to function ‘POINTER’
+  778 |         _NativeWASAPILoopback_enumer_dev_arr = ctypes.cast(_NativeWASAPILoopback_enumer_dev_vt, POINTER(c_void_p));
+      |                                                                                                 ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:779:47: error: too many arguments to function ‘POINTER’
+  779 |         GetId = WINFUNCTYPE(c_long, c_void_p, POINTER(c_void_p))(_NativeWASAPILoopback_enumer_dev_arr[5]);
+      |                                               ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:779:17: error: too many arguments to function ‘WINFUNCTYPE’
+  779 |         GetId = WINFUNCTYPE(c_long, c_void_p, POINTER(c_void_p))(_NativeWASAPILoopback_enumer_dev_arr[5]);
+      |                 ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:193:5: note: declared here
+  193 | int WINFUNCTYPE(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:779:102: error: subscripted value is neither array nor pointer nor vector
+  779 |         GetId = WINFUNCTYPE(c_long, c_void_p, POINTER(c_void_p))(_NativeWASAPILoopback_enumer_dev_arr[5]);
+      |                                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:779:17: error: called object is not a function or function pointer
+  779 |         GetId = WINFUNCTYPE(c_long, c_void_p, POINTER(c_void_p))(_NativeWASAPILoopback_enumer_dev_arr[5]);
+      |                 ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:781:50: error: too many arguments to function ‘byref’
+  781 |         GetId(_NativeWASAPILoopback_enumer_pDev, byref(pStr));
+      |                                                  ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:189:5: note: declared here
+  189 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:781:9: error: called object ‘GetId’ is not a function or function pointer
+  781 |         GetId(_NativeWASAPILoopback_enumer_pDev, byref(pStr));
+      |         ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:231:5: note: declared here
+  231 | int GetId;
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:782:17: error: request for member ‘value’ in something not a structure or union
+  782 |         if (pStr.value) {
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:783:41: error: request for member ‘value’ in something not a structure or union
+  783 |             wid = ctypes.wstring_at(pStr.value);
+      |                                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:787:18: error: request for member ‘CoTaskMemFree’ in something not a structure or union
+  787 |             ole32.CoTaskMemFree(pStr);
+      |                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c: At top level:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:830:13: error: static declaration of ‘NativeWASAPILoopback_open’ follows non-static declaration
+  830 | static void NativeWASAPILoopback_open(NativeWASAPILoopback* self, int device_id) {
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:808:21: note: previous implicit declaration of ‘NativeWASAPILoopback_open’ with type ‘void(NativeWASAPILoopback *, int)’
+  808 |                 if (NativeWASAPILoopback_open(self, endpoint_id)) {
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c: In function ‘NativeWASAPILoopback_open’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:833:40: error: too many arguments to function ‘CoCreateInstance’
+  833 |     _NativeWASAPILoopback_open_pEnum = CoCreateInstance(CLSID_MMDeviceEnumerator);
+      |                                        ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:198:5: note: declared here
+  198 | int CoCreateInstance(void) { return 0; }
+      |     ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:834:19: error: ‘ctypes’ undeclared (first use in this function)
+  834 |     enum_vtable = ctypes.cast(_NativeWASAPILoopback_open_pEnum, POINTER(c_void_p))[0];
+      |                   ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:834:65: error: too many arguments to function ‘POINTER’
+  834 |     enum_vtable = ctypes.cast(_NativeWASAPILoopback_open_pEnum, POINTER(c_void_p))[0];
+      |                                                                 ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:835:41: error: too many arguments to function ‘POINTER’
+  835 |     enum_arr = ctypes.cast(enum_vtable, POINTER(c_void_p));
+      |                                         ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:836:58: error: too many arguments to function ‘POINTER’
+  836 |     GetDevice = WINFUNCTYPE(c_long, c_void_p, c_wchar_p, POINTER(c_void_p))(enum_arr[5]);
+      |                                                          ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:836:17: error: too many arguments to function ‘WINFUNCTYPE’
+  836 |     GetDevice = WINFUNCTYPE(c_long, c_void_p, c_wchar_p, POINTER(c_void_p))(enum_arr[5]);
+      |                 ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:193:5: note: declared here
+  193 | int WINFUNCTYPE(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:836:85: error: subscripted value is neither array nor pointer nor vector
+  836 |     GetDevice = WINFUNCTYPE(c_long, c_void_p, c_wchar_p, POINTER(c_void_p))(enum_arr[5]);
+      |                                                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:836:17: error: called object is not a function or function pointer
+  836 |     GetDevice = WINFUNCTYPE(c_long, c_void_p, c_wchar_p, POINTER(c_void_p))(enum_arr[5]);
+      |                 ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:838:81: error: too many arguments to function ‘c_wchar_p’
+  838 |     _NativeWASAPILoopback_open_hr = GetDevice(_NativeWASAPILoopback_open_pEnum, c_wchar_p(device_id), byref(_NativeWASAPILoopback_open_pDev));
+      |                                                                                 ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:191:5: note: declared here
+  191 | int c_wchar_p(void) { return 0; }
+      |     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:838:103: error: too many arguments to function ‘byref’
+  838 |     _NativeWASAPILoopback_open_hr = GetDevice(_NativeWASAPILoopback_open_pEnum, c_wchar_p(device_id), byref(_NativeWASAPILoopback_open_pDev));
+      |                                                                                                       ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:189:5: note: declared here
+  189 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:838:37: error: called object ‘GetDevice’ is not a function or function pointer
+  838 |     _NativeWASAPILoopback_open_hr = GetDevice(_NativeWASAPILoopback_open_pEnum, c_wchar_p(device_id), byref(_NativeWASAPILoopback_open_pDev));
+      |                                     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:238:5: note: declared here
+  238 | int GetDevice;
+      |     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:839:126: error: request for member ‘value’ in something not a structure or union
+  839 |     if ((((_NativeWASAPILoopback_open_hr != 0)) ? ((_NativeWASAPILoopback_open_hr != 0)) : ((!_NativeWASAPILoopback_open_pDev.value)))) {
+      |                                                                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:841:112: error: ‘hr’ undeclared (first use in this function)
+  841 |         pyx_addarg(str_concat(str_concat(str_concat("GetDevice(", itoa10(device_id)), ") failed: 0x"), itoa10((hr & 0xFFFFFFFF))));
+      |                                                                                                                ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:844:52: error: request for member ‘value’ in something not a structure or union
+  844 |     self->pDevice = _NativeWASAPILoopback_open_pDev.value;
+      |                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:845:86: error: too many arguments to function ‘POINTER’
+  845 |     _NativeWASAPILoopback_open_dev_vt = ctypes.cast(_NativeWASAPILoopback_open_pDev, POINTER(c_void_p))[0];
+      |                                                                                      ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:846:89: error: too many arguments to function ‘POINTER’
+  846 |     _NativeWASAPILoopback_open_dev_arr = ctypes.cast(_NativeWASAPILoopback_open_dev_vt, POINTER(c_void_p));
+      |                                                                                         ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:847:46: error: too many arguments to function ‘POINTER’
+  847 |     Activate = WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), c_uint32, c_void_p, POINTER(c_void_p))(_NativeWASAPILoopback_open_dev_arr[3]);
+      |                                              ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:847:81: error: too many arguments to function ‘POINTER’
+  847 |     Activate = WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), c_uint32, c_void_p, POINTER(c_void_p))(_NativeWASAPILoopback_open_dev_arr[3]);
+      |                                                                                 ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:847:16: error: too many arguments to function ‘WINFUNCTYPE’
+  847 |     Activate = WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), c_uint32, c_void_p, POINTER(c_void_p))(_NativeWASAPILoopback_open_dev_arr[3]);
+      |                ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:193:5: note: declared here
+  193 | int WINFUNCTYPE(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:847:134: error: subscripted value is neither array nor pointer nor vector
+  847 |     Activate = WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), c_uint32, c_void_p, POINTER(c_void_p))(_NativeWASAPILoopback_open_dev_arr[3]);
+      |                                                                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:847:16: error: called object is not a function or function pointer
+  847 |     Activate = WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), c_uint32, c_void_p, POINTER(c_void_p))(_NativeWASAPILoopback_open_dev_arr[3]);
+      |                ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:849:79: error: too many arguments to function ‘byref’
+  849 |     _NativeWASAPILoopback_open_hr = Activate(_NativeWASAPILoopback_open_pDev, byref(IID_IAudioClient), CLSCTX_ALL, NULL, byref(pAC));
+      |                                                                               ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:189:5: note: declared here
+  189 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:849:122: error: too many arguments to function ‘byref’
+  849 |     _NativeWASAPILoopback_open_hr = Activate(_NativeWASAPILoopback_open_pDev, byref(IID_IAudioClient), CLSCTX_ALL, NULL, byref(pAC));
+      |                                                                                                                          ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:189:5: note: declared here
+  189 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:849:37: error: called object ‘Activate’ is not a function or function pointer
+  849 |     _NativeWASAPILoopback_open_hr = Activate(_NativeWASAPILoopback_open_pDev, byref(IID_IAudioClient), CLSCTX_ALL, NULL, byref(pAC));
+      |                                     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:243:5: note: declared here
+  243 | int Activate;
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:850:98: error: request for member ‘value’ in something not a structure or union
+  850 |     if ((((_NativeWASAPILoopback_open_hr != 0)) ? ((_NativeWASAPILoopback_open_hr != 0)) : ((!pAC.value)))) {
+      |                                                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:855:20: error: request for member ‘value’ in something not a structure or union
+  855 |     self->pAC = pAC.value;
+      |                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:856:57: error: too many arguments to function ‘POINTER’
+  856 |     _NativeWASAPILoopback_open_ac_vt = ctypes.cast(pAC, POINTER(c_void_p))[0];
+      |                                                         ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:857:87: error: too many arguments to function ‘POINTER’
+  857 |     _NativeWASAPILoopback_open_ac_arr = ctypes.cast(_NativeWASAPILoopback_open_ac_vt, POINTER(c_void_p));
+      |                                                                                       ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:858:58: error: too many arguments to function ‘POINTER’
+  858 |     GetMixFormat = WINFUNCTYPE(c_long, c_void_p, POINTER(POINTER(WAVEFORMATEXTENSIBLE_clsid)))(_NativeWASAPILoopback_open_ac_arr[8]);
+      |                                                          ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:858:50: error: too many arguments to function ‘POINTER’
+  858 |     GetMixFormat = WINFUNCTYPE(c_long, c_void_p, POINTER(POINTER(WAVEFORMATEXTENSIBLE_clsid)))(_NativeWASAPILoopback_open_ac_arr[8]);
+      |                                                  ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:858:20: error: too many arguments to function ‘WINFUNCTYPE’
+  858 |     GetMixFormat = WINFUNCTYPE(c_long, c_void_p, POINTER(POINTER(WAVEFORMATEXTENSIBLE_clsid)))(_NativeWASAPILoopback_open_ac_arr[8]);
+      |                    ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:193:5: note: declared here
+  193 | int WINFUNCTYPE(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:858:129: error: subscripted value is neither array nor pointer nor vector
+  858 |     GetMixFormat = WINFUNCTYPE(c_long, c_void_p, POINTER(POINTER(WAVEFORMATEXTENSIBLE_clsid)))(_NativeWASAPILoopback_open_ac_arr[8]);
+      |                                                                                                                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:858:20: error: called object is not a function or function pointer
+  858 |     GetMixFormat = WINFUNCTYPE(c_long, c_void_p, POINTER(POINTER(WAVEFORMATEXTENSIBLE_clsid)))(_NativeWASAPILoopback_open_ac_arr[8]);
+      |                    ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:859:12: error: too many arguments to function ‘POINTER’
+  859 |     pFmt = POINTER(WAVEFORMATEXTENSIBLE_clsid)();
+      |            ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:859:12: error: called object is not a function or function pointer
+  859 |     pFmt = POINTER(WAVEFORMATEXTENSIBLE_clsid)();
+      |            ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:860:55: error: too many arguments to function ‘byref’
+  860 |     _NativeWASAPILoopback_open_hr = GetMixFormat(pAC, byref(pFmt));
+      |                                                       ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:189:5: note: declared here
+  189 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:860:37: error: called object ‘GetMixFormat’ is not a function or function pointer
+  860 |     _NativeWASAPILoopback_open_hr = GetMixFormat(pAC, byref(pFmt));
+      |                                     ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:247:5: note: declared here
+  247 | int GetMixFormat;
+      |     ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:866:15: error: subscripted value is neither array nor pointer nor vector
+  866 |     fmt = pFmt[0];
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:867:28: error: request for member ‘Format’ in something not a structure or union
+  867 |     self->sample_rate = fmt.Format.nSamplesPerSec;
+      |                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:868:25: error: request for member ‘Format’ in something not a structure or union
+  868 |     self->channels = fmt.Format.nChannels;
+      |                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:869:32: error: request for member ‘Format’ in something not a structure or union
+  869 |     self->bits_per_sample = fmt.Format.wBitsPerSample;
+      |                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:870:28: error: request for member ‘Format’ in something not a structure or union
+  870 |     self->block_align = fmt.Format.nBlockAlign;
+      |                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:876:68: error: expected identifier before ‘sizeof’
+  876 |     ctypes.memmove(ctypes.byref(fmt_in), ctypes.byref(fmt), ctypes.sizeof(WAVEFORMATEXTENSIBLE_clsid));
+      |                                                                    ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:877:10: error: request for member ‘CoTaskMemFree’ in something not a structure or union
+  877 |     ole32.CoTaskMemFree(pFmt);
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:878:86: error: too many arguments to function ‘POINTER’
+  878 |     Initialize = WINFUNCTYPE(c_long, c_void_p, c_uint32, c_uint32, c_int64, c_int64, POINTER(WAVEFORMATEXTENSIBLE_clsid), c_void_p)(_NativeWASAPILoopback_open_ac_arr[3]);
+      |                                                                                      ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:878:18: error: too many arguments to function ‘WINFUNCTYPE’
+  878 |     Initialize = WINFUNCTYPE(c_long, c_void_p, c_uint32, c_uint32, c_int64, c_int64, POINTER(WAVEFORMATEXTENSIBLE_clsid), c_void_p)(_NativeWASAPILoopback_open_ac_arr[3]);
+      |                  ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:193:5: note: declared here
+  193 | int WINFUNCTYPE(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:878:166: error: subscripted value is neither array nor pointer nor vector
+  878 |     Initialize = WINFUNCTYPE(c_long, c_void_p, c_uint32, c_uint32, c_int64, c_int64, POINTER(WAVEFORMATEXTENSIBLE_clsid), c_void_p)(_NativeWASAPILoopback_open_ac_arr[3]);
+      |                                                                                                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:878:18: error: called object is not a function or function pointer
+  878 |     Initialize = WINFUNCTYPE(c_long, c_void_p, c_uint32, c_uint32, c_int64, c_int64, POINTER(WAVEFORMATEXTENSIBLE_clsid), c_void_p)(_NativeWASAPILoopback_open_ac_arr[3]);
+      |                  ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:879:122: error: too many arguments to function ‘byref’
+  879 |     _NativeWASAPILoopback_open_hr = Initialize(pAC, AUDCLNT_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_LOOPBACK, 10000000, 0, byref(fmt_in), NULL);
+      |                                                                                                                          ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:189:5: note: declared here
+  189 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:879:37: error: called object ‘Initialize’ is not a function or function pointer
+  879 |     _NativeWASAPILoopback_open_hr = Initialize(pAC, AUDCLNT_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_LOOPBACK, 10000000, 0, byref(fmt_in), NULL);
+      |                                     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:251:5: note: declared here
+  251 | int Initialize;
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:885:48: error: too many arguments to function ‘POINTER’
+  885 |     GetService = WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), POINTER(c_void_p))(_NativeWASAPILoopback_open_ac_arr[14]);
+      |                                                ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:885:63: error: too many arguments to function ‘POINTER’
+  885 |     GetService = WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), POINTER(c_void_p))(_NativeWASAPILoopback_open_ac_arr[14]);
+      |                                                               ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:885:18: error: too many arguments to function ‘WINFUNCTYPE’
+  885 |     GetService = WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), POINTER(c_void_p))(_NativeWASAPILoopback_open_ac_arr[14]);
+      |                  ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:193:5: note: declared here
+  193 | int WINFUNCTYPE(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:885:115: error: subscripted value is neither array nor pointer nor vector
+  885 |     GetService = WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), POINTER(c_void_p))(_NativeWASAPILoopback_open_ac_arr[14]);
+      |                                                                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:885:18: error: called object is not a function or function pointer
+  885 |     GetService = WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), POINTER(c_void_p))(_NativeWASAPILoopback_open_ac_arr[14]);
+      |                  ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:887:53: error: too many arguments to function ‘byref’
+  887 |     _NativeWASAPILoopback_open_hr = GetService(pAC, byref(IID_IAudioCaptureClient), byref(pCap));
+      |                                                     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:189:5: note: declared here
+  189 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:887:85: error: too many arguments to function ‘byref’
+  887 |     _NativeWASAPILoopback_open_hr = GetService(pAC, byref(IID_IAudioCaptureClient), byref(pCap));
+      |                                                                                     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:189:5: note: declared here
+  189 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:887:37: error: called object ‘GetService’ is not a function or function pointer
+  887 |     _NativeWASAPILoopback_open_hr = GetService(pAC, byref(IID_IAudioCaptureClient), byref(pCap));
+      |                                     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:252:5: note: declared here
+  252 | int GetService;
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:888:99: error: request for member ‘value’ in something not a structure or union
+  888 |     if ((((_NativeWASAPILoopback_open_hr != 0)) ? ((_NativeWASAPILoopback_open_hr != 0)) : ((!pCap.value)))) {
+      |                                                                                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:893:22: error: request for member ‘value’ in something not a structure or union
+  893 |     self->pCap = pCap.value;
+      |                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:894:51: error: too many arguments to function ‘POINTER’
+  894 |     GetBufferSize = WINFUNCTYPE(c_long, c_void_p, POINTER(c_uint32))(_NativeWASAPILoopback_open_ac_arr[4]);
+      |                                                   ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:894:21: error: too many arguments to function ‘WINFUNCTYPE’
+  894 |     GetBufferSize = WINFUNCTYPE(c_long, c_void_p, POINTER(c_uint32))(_NativeWASAPILoopback_open_ac_arr[4]);
+      |                     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:193:5: note: declared here
+  193 | int WINFUNCTYPE(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:894:103: error: subscripted value is neither array nor pointer nor vector
+  894 |     GetBufferSize = WINFUNCTYPE(c_long, c_void_p, POINTER(c_uint32))(_NativeWASAPILoopback_open_ac_arr[4]);
+      |                                                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:894:21: error: called object is not a function or function pointer
+  894 |     GetBufferSize = WINFUNCTYPE(c_long, c_void_p, POINTER(c_uint32))(_NativeWASAPILoopback_open_ac_arr[4]);
+      |                     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:896:24: error: too many arguments to function ‘byref’
+  896 |     GetBufferSize(pAC, byref(_NativeWASAPILoopback_open_sz));
+      |                        ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:189:5: note: declared here
+  189 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:896:5: error: called object ‘GetBufferSize’ is not a function or function pointer
+  896 |     GetBufferSize(pAC, byref(_NativeWASAPILoopback_open_sz));
+      |     ^~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:254:5: note: declared here
+  254 | int GetBufferSize;
+      |     ^~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:897:54: error: request for member ‘value’ in something not a structure or union
+  897 |     self->buffer_size = _NativeWASAPILoopback_open_sz.value;
+      |                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:898:13: error: too many arguments to function ‘WINFUNCTYPE’
+  898 |     Start = WINFUNCTYPE(c_long, c_void_p)(_NativeWASAPILoopback_open_ac_arr[10]);
+      |             ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:193:5: note: declared here
+  193 | int WINFUNCTYPE(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:898:76: error: subscripted value is neither array nor pointer nor vector
+  898 |     Start = WINFUNCTYPE(c_long, c_void_p)(_NativeWASAPILoopback_open_ac_arr[10]);
+      |                                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:898:13: error: called object is not a function or function pointer
+  898 |     Start = WINFUNCTYPE(c_long, c_void_p)(_NativeWASAPILoopback_open_ac_arr[10]);
+      |             ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:899:37: error: called object ‘Start’ is not a function or function pointer
+  899 |     _NativeWASAPILoopback_open_hr = Start(pAC);
+      |                                     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:256:5: note: declared here
+  256 | int Start;
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c: In function ‘NativeWASAPILoopback_capture’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:919:14: error: ‘ctypes’ undeclared (first use in this function)
+  919 |     cap_vt = ctypes.cast(self->pCap, POINTER(c_void_p))[0];
+      |              ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:919:38: error: too many arguments to function ‘POINTER’
+  919 |     cap_vt = ctypes.cast(self->pCap, POINTER(c_void_p))[0];
+      |                                      ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:920:35: error: too many arguments to function ‘POINTER’
+  920 |     cap_arr = ctypes.cast(cap_vt, POINTER(c_void_p));
+      |                                   ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:921:45: error: too many arguments to function ‘POINTER’
+  921 |     GetNext = WINFUNCTYPE(c_long, c_void_p, POINTER(c_uint32))(cap_arr[5]);
+      |                                             ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:921:15: error: too many arguments to function ‘WINFUNCTYPE’
+  921 |     GetNext = WINFUNCTYPE(c_long, c_void_p, POINTER(c_uint32))(cap_arr[5]);
+      |               ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:193:5: note: declared here
+  193 | int WINFUNCTYPE(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:921:71: error: subscripted value is neither array nor pointer nor vector
+  921 |     GetNext = WINFUNCTYPE(c_long, c_void_p, POINTER(c_uint32))(cap_arr[5]);
+      |                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:921:15: error: called object is not a function or function pointer
+  921 |     GetNext = WINFUNCTYPE(c_long, c_void_p, POINTER(c_uint32))(cap_arr[5]);
+      |               ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:922:55: error: too many arguments to function ‘POINTER’
+  922 |     GetBuffer = WINFUNCTYPE(c_long, c_void_p, POINTER(POINTER(c_ubyte)), POINTER(c_uint32), POINTER(c_uint32))(cap_arr[3]);
+      |                                                       ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:922:47: error: too many arguments to function ‘POINTER’
+  922 |     GetBuffer = WINFUNCTYPE(c_long, c_void_p, POINTER(POINTER(c_ubyte)), POINTER(c_uint32), POINTER(c_uint32))(cap_arr[3]);
+      |                                               ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:922:74: error: too many arguments to function ‘POINTER’
+  922 |     GetBuffer = WINFUNCTYPE(c_long, c_void_p, POINTER(POINTER(c_ubyte)), POINTER(c_uint32), POINTER(c_uint32))(cap_arr[3]);
+      |                                                                          ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:922:93: error: too many arguments to function ‘POINTER’
+  922 |     GetBuffer = WINFUNCTYPE(c_long, c_void_p, POINTER(POINTER(c_ubyte)), POINTER(c_uint32), POINTER(c_uint32))(cap_arr[3]);
+      |                                                                                             ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:922:17: error: too many arguments to function ‘WINFUNCTYPE’
+  922 |     GetBuffer = WINFUNCTYPE(c_long, c_void_p, POINTER(POINTER(c_ubyte)), POINTER(c_uint32), POINTER(c_uint32))(cap_arr[3]);
+      |                 ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:193:5: note: declared here
+  193 | int WINFUNCTYPE(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:922:119: error: subscripted value is neither array nor pointer nor vector
+  922 |     GetBuffer = WINFUNCTYPE(c_long, c_void_p, POINTER(POINTER(c_ubyte)), POINTER(c_uint32), POINTER(c_uint32))(cap_arr[3]);
+      |                                                                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:922:17: error: called object is not a function or function pointer
+  922 |     GetBuffer = WINFUNCTYPE(c_long, c_void_p, POINTER(POINTER(c_ubyte)), POINTER(c_uint32), POINTER(c_uint32))(cap_arr[3]);
+      |                 ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:923:21: error: too many arguments to function ‘WINFUNCTYPE’
+  923 |     ReleaseBuffer = WINFUNCTYPE(c_long, c_void_p, c_uint32)(cap_arr[4]);
+      |                     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:193:5: note: declared here
+  193 | int WINFUNCTYPE(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:923:68: error: subscripted value is neither array nor pointer nor vector
+  923 |     ReleaseBuffer = WINFUNCTYPE(c_long, c_void_p, c_uint32)(cap_arr[4]);
+      |                                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:923:21: error: called object is not a function or function pointer
+  923 |     ReleaseBuffer = WINFUNCTYPE(c_long, c_void_p, c_uint32)(cap_arr[4]);
+      |                     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:929:29: error: too many arguments to function ‘byref’
+  929 |         GetNext(self->pCap, byref(_NativeWASAPILoopback_captur_sz));
+      |                             ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:189:5: note: declared here
+  189 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:929:9: error: called object ‘GetNext’ is not a function or function pointer
+  929 |         GetNext(self->pCap, byref(_NativeWASAPILoopback_captur_sz));
+      |         ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:260:5: note: declared here
+  260 | int GetNext;
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:930:45: error: request for member ‘value’ in something not a structure or union
+  930 |         if ((_NativeWASAPILoopback_captur_sz.value == 0)) {
+      |                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:934:18: error: too many arguments to function ‘POINTER’
+  934 |         ppData = POINTER(c_ubyte)();
+      |                  ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:934:18: error: called object is not a function or function pointer
+  934 |         ppData = POINTER(c_ubyte)();
+      |                  ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:937:65: error: too many arguments to function ‘byref’
+  937 |         _NativeWASAPILoopback_captur_hr = GetBuffer(self->pCap, byref(ppData), byref(nFrames), byref(flags));
+      |                                                                 ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:189:5: note: declared here
+  189 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:937:80: error: too many arguments to function ‘byref’
+  937 |         _NativeWASAPILoopback_captur_hr = GetBuffer(self->pCap, byref(ppData), byref(nFrames), byref(flags));
+      |                                                                                ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:189:5: note: declared here
+  189 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:937:96: error: too many arguments to function ‘byref’
+  937 |         _NativeWASAPILoopback_captur_hr = GetBuffer(self->pCap, byref(ppData), byref(nFrames), byref(flags));
+      |                                                                                                ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:189:5: note: declared here
+  189 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:937:43: error: called object ‘GetBuffer’ is not a function or function pointer
+  937 |         _NativeWASAPILoopback_captur_hr = GetBuffer(self->pCap, byref(ppData), byref(nFrames), byref(flags));
+      |                                           ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:261:5: note: declared here
+  261 | int GetBuffer;
+      |     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:941:27: error: request for member ‘value’ in something not a structure or union
+  941 |         n_bytes = (nFrames.value * self->block_align);
+      |                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:943:19: error: ‘cygemm’ undeclared (first use in this function)
+  943 |         samples = cygemm.snumblits.frombuffer(raw).reshape((- 1), self->channels).copy();
+      |                   ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:944:9: error: called object ‘ReleaseBuffer’ is not a function or function pointer
+  944 |         ReleaseBuffer(self->pCap, nFrames);
+      |         ^~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:262:5: note: declared here
+  262 | int ReleaseBuffer;
+      |     ^~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:948:25: error: request for member ‘value’ in something not a structure or union
+  948 |         total += nFrames.value;
+      |                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c: In function ‘NativeWASAPILoopback_close’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:968:45: error: ‘ctypes’ undeclared (first use in this function)
+  968 |         _NativeWASAPILoopback_close_ac_vt = ctypes.cast(self->pAC, POINTER(c_void_p))[0];
+      |                                             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:968:68: error: too many arguments to function ‘POINTER’
+  968 |         _NativeWASAPILoopback_close_ac_vt = ctypes.cast(self->pAC, POINTER(c_void_p))[0];
+      |                                                                    ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:970:93: error: too many arguments to function ‘POINTER’
+  970 |         _NativeWASAPILoopback_close_ac_arr = ctypes.cast(_NativeWASAPILoopback_close_ac_vt, POINTER(c_void_p));
+      |                                                                                             ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:188:5: note: declared here
+  188 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:972:16: error: too many arguments to function ‘WINFUNCTYPE’
+  972 |         Stop = WINFUNCTYPE(c_long, c_void_p)(_NativeWASAPILoopback_close_ac_arr[11]);
+      |                ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:193:5: note: declared here
+  193 | int WINFUNCTYPE(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:972:80: error: subscripted value is neither array nor pointer nor vector
+  972 |         Stop = WINFUNCTYPE(c_long, c_void_p)(_NativeWASAPILoopback_close_ac_arr[11]);
+      |                                                                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:972:16: error: called object is not a function or function pointer
+  972 |         Stop = WINFUNCTYPE(c_long, c_void_p)(_NativeWASAPILoopback_close_ac_arr[11]);
+      |                ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:974:9: error: called object ‘Stop’ is not a function or function pointer
+  974 |         Stop(self->pAC);
+      |         ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:275:5: note: declared here
+  275 | int Stop;
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c: In function ‘find_loopback_endpoint’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:995:10: error: request for member ‘CoInitializeEx’ in something not a structure or union
+  995 |     ole32.CoInitializeEx(NULL, 0x2);
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:1002:13: error: void value not ignored as it ought to be
+ 1002 |         if (NativeWASAPILoopback_open_first_with_loopback_support(&_find_loopback_endpoint_lb, target_substring)) {
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:1003:36: error: incompatible types when initializing type ‘int’ using type ‘NativeWASAPILoopback’
+ 1003 |                         int _ryv = _find_loopback_endpoint_lb;
+      |                                    ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:1056:32: error: too many arguments to function ‘GUID’
+ 1056 |     CLSID_MMDeviceEnumerator = GUID("{BCDE0395-E52F-467C-8E3D-C4579291692E}");
+      |                                ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:197:5: note: declared here
+  197 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:1057:31: error: too many arguments to function ‘GUID’
+ 1057 |     IID_IMMDeviceEnumerator = GUID("{A95664D2-9614-4F35-A746-DE8DB63617E6}");
+      |                               ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:197:5: note: declared here
+  197 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:1058:21: error: too many arguments to function ‘GUID’
+ 1058 |     IID_IMMDevice = GUID("{D666063F-1587-4E43-81F1-B948E807363F}");
+      |                     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:197:5: note: declared here
+  197 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:1059:24: error: too many arguments to function ‘GUID’
+ 1059 |     IID_IAudioClient = GUID("{1CB9AD4C-DBFA-4C32-B178-C2F568A703B2}");
+      |                        ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:197:5: note: declared here
+  197 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:1060:31: error: too many arguments to function ‘GUID’
+ 1060 |     IID_IAudioCaptureClient = GUID("{C8ADBD64-E71E-48A0-A4DE-185C395CD317}");
+      |                               ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:197:5: note: declared here
+  197 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:1064:13: error: ‘ctypes’ undeclared (first use in this function)
+ 1064 |     ole32 = ctypes.windll.ole32;
+      |             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:1066:14: error: request for member ‘CoInitializeEx’ in something not a structure or union
+ 1066 |         ole32.CoInitializeEx(NULL, 0x2);
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:1099:18: error: incompatible types when assigning to type ‘NativeWASAPILoopback’ from type ‘int’
+ 1099 |             lb = find_loopback_endpoint("Realtek");
+      |                  ^~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:1101:17: error: used struct type value where scalar is required
+ 1101 |             if (lb) {
+      |                 ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:1111:103: error: request for member ‘shape’ in something not a structure or union
+ 1111 |                     printf("%s\n", str_concat(str_concat(str_concat("    Captured: shape=", itoa10(cap.shape)), ", max="), itoa10(cygemm.snumblits.max(cygemm.snumblits.abs(cap)))));
+      |                                                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:1111:131: error: ‘cygemm’ undeclared (first use in this function)
+ 1111 |                     printf("%s\n", str_concat(str_concat(str_concat("    Captured: shape=", itoa10(cap.shape)), ", max="), itoa10(cygemm.snumblits.max(cygemm.snumblits.abs(cap)))));
+      |                                                                                                                                   ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_virtual_cable.c:1125:18: error: request for member ‘CoUninitialize’ in something not a structure or union
+ 1125 |             ole32.CoUninitialize();
+      |                  ^

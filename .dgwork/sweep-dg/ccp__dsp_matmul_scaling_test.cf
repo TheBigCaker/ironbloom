@@ -1,0 +1,13 @@
+direct_compiler: expected kind=9 got kind=23 text='' line=15440 pos=640388 snip=ygemm.snumblits.linspace(1.0, 0.0, fade_n);|        left[] = 0;|        right[] 
+direct_compiler: expected kind=10 got kind=1 text='right' line=15441 pos=640405 snip=inspace(1.0, 0.0, fade_n);|        left[] = 0;|        right[] = 0;|    }|    _d
+direct_compiler: expected kind=10 got kind=50 text='' line=15518 pos=644296 snip=umblits.random.default_rng();|    A = rng.uniform(0.1, 1.0).astype(cygemm.snumbl
+direct_compiler: expected kind=10 got kind=50 text='' line=15519 pos=644360 snip=pe(cygemm.snumblits.float32);|    B = rng.uniform(0.1, 1.0).astype(cygemm.snumbl
+direct_compiler: front-end errors=4
+drygon: link error: undefined symbol 'astype' (kind=1 widx=1468808)
+drygon: link error: undefined symbol 'astype' (kind=1 widx=1469893)
+drygon: link error: undefined symbol 'astype' (kind=1 widx=1473963)
+drygon: link error: undefined symbol 'except' (kind=3 widx=1480649)
+drygon: link error: undefined symbol 'Exception' (kind=3 widx=1480676)
+drygon: link error: undefined symbol 'as' (kind=3 widx=1480703)
+drygon: link error: 6 unresolved symbol(s) detected
+drygon: compile failed: source has errors

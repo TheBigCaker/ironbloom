@@ -1,0 +1,106 @@
+            }
+            /* THE SUBSTITUTION, THEN THE PARSE. */
+            dg_awk_substitute(aprog);
+            /* THE FILE LIST, AS ARGV. */
+            static char* g_awk_argv[256];
+            int k = 0;
+            while (k < nfiles) { g_awk_argv[k] = g_awk_files[k]; k = k + 1; }
+            return drygon_awk(asep, g_awk_subst, nfiles, g_awk_argv);
+        }
+
+    }
+    char* explicit_out = 0;
+    char* inline_src = 0;
+    int ai = 1;
+    g_num_include_dirs = 0;
+    /* THE COMPILER'S OWN HEADER TREE.  The vendored headers (vulkan/,
+     * cuda/, directx/ and the standard set) live in include/ beside the
+     * compiler, so `#include <vulkan/vulkan.h>` resolves with no -I and no
+     * install step.  argv[0] is the compiler's own path; the search starts in
+     * its directory, which is also where `-I include` points. */
+    {
+        char* a0 = (argc > 0) ? (char*)get_ptr_64(argv, 0) : (char*)0;
+        int sl = -1;
+        int ai2 = 0;
+        if (a0) { while (a0[ai2]) { if (a0[ai2] == '/') sl = ai2; ai2 = ai2 + 1; } }
+        if (sl >= 0 && g_num_include_dirs < 64) {
+            char* inc = (char*)sys_mmap(0, 1024, 3, 34, -1, 0);
+            if (sys_mmap_ok((long)inc)) {
+                int z = 0;
+                while (z <= sl) { inc[z] = a0[z]; z = z + 1; }
+                inc[z] = '/'; z = z + 1;
+                inc[z] = 'i'; z = z + 1;
+                inc[z] = 'n'; z = z + 1;
+                inc[z] = 'c'; z = z + 1;
+                inc[z] = 'l'; z = z + 1;
+                inc[z] = 'u'; z = z + 1;
+                inc[z] = 'd'; z = z + 1;
+                inc[z] = 'e'; z = z + 1;
+                inc[z] = 0;
+                g_include_dirs[g_num_include_dirs] = inc;
+                g_num_include_dirs = g_num_include_dirs + 1;
+            }
+        }
+    }
+
+    while (ai < argc) {
+        char* a = (char*)get_ptr_64(argv, ai);
+        if (!a) { ai++; continue; }
+        /* `-c <code>`: python -c style inline source.  The text is materialised
+         * to a pid-unique temp .dry below and then flows through the ordinary
+         * live path, so there is one execution engine, not two. */
+        if (d_strcmp(a, "-c") == 0) {
+            ai++;
+            if (ai < argc) inline_src = (char*)get_ptr_64(argv, ai);
+            ai++;
+            continue;
+        }
+        if (d_strcmp(a, "-h") == 0 || d_strcmp(a, "--help") == 0) {
+            d_puts("Usage: drygon [options] <source> [-o <output>]\n\n");
+            d_puts("Options:\n");
+            d_puts("  -o <file>       Place the output into <file> (.elf, .exe, or .ros)\n");
+            d_puts("  --ros           Write <source>.ros beside the source; do not run it\n");
+            d_puts("  -I <dir>        Add directory to include search path\n");
+            d_puts("  -c <code>       Execute inline source (like python -c)\n");
+            d_puts("  -c <src> <out.c>  Assemble <src> into <out.c> and stop\n");
+            d_puts("  -v, --version   Display compiler version information\n");
+            d_puts("  -h, --help      Display this information\n");
+            d_puts("  --rebuild [<out>]  Recompile drygon.dry over <out> (default drygon_self.elf)\n");
+    d_puts("  --selftest      Run the compiler's own cast-semantics check\n");
+    d_puts("  --poison        Fill fresh mappings with 0xAA (uninitialised-read probe)\n");
+    d_puts("  --mmap-base=0x  Prefer this base for every anonymous mapping\n");
+            d_puts("  --translate <src> <tgt> <input> [output]\n");
+            d_puts("                  Translate source between languages\n");
+            d_puts("  --binast <src> -o <out>\n");
+            d_puts("                  Compile <src> through the v2 (BinAST) backend\n");
+            d_puts("  --search <file> <query>\n");
+            d_puts("                  Sovereign exact text search in file\n");
+            d_puts("  --search-symbol <file> [query]\n");
+            d_puts("                  Search/list AST symbols (fn, class, struct, macro)\n");
+            d_puts("  --view <file> <start_line> [end_line]\n");
+            d_puts("                  View lines from file with 1-based indexing\n");
+            d_puts("  --edit <file> <start> <end> <target> <replacement>\n");
+            d_puts("                  Surgical verified atomic in-place edit\n");
+            d_puts("  --same <a> <b>  Exit 0 when the files are byte-identical (cmp -s)\n");
+            d_puts("  --sift [-l|-w|-c] <file...>  Lines, words, bytes (wc)\n");
+            d_puts("  --sort -d<sep> -f<N> <file...>  Select fields (cut)\n");
+            d_puts("  --split <a> <b>  Compare two files (diff)\n");
+            d_puts("  --stuffin <file...>  Write each file to stdout (cat)\n");
+            d_puts("  --seek <pattern> <file...>  Match lines (grep)\n");
+            d_puts("  --skim 's/OLD/NEW/' <file...>  Substitute (sed)\n");
+            d_puts("  --strain <sep> <program> <file...>  Field processor (awk)\n");
+            d_puts("  --shape <+x|octal> <file...>  Change mode (chmod)\n");
+            d_puts("  --spawn <path...>  Create directories and parents (mkdir -p)\n");
+            d_puts("  --scrape [-f] [-r] <path...>  Remove files (rm)\n");
+            d_puts("  --state <file...>  Syntax check (clarify)\n");
+            d_puts("  --threads <N>   Set maximum worker threads for partitricks (default: autoscale)\n");
+            d_puts("  --arena-max <sz> Set maximum arbit arena capacity (e.g. 256M, 1G) (default: autoscale)\n");
+            d_puts("  --resource-scan Scan OS CPU cores, priority/nice, and available RAM\n");
+            return 0;
+        }
+        if (d_strcmp(a, "-v") == 0 || d_strcmp(a, "--version") == 0) {
+            d_puts("Drygon 1.0 (AArch64 sovereign compiler)\n");
+            return 0;
+        }
+        if (d_strcmp(a, "-o") == 0) {
+            ai++;

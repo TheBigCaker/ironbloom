@@ -1,0 +1,49 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/setup.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/setup.c:249:21: error: too many arguments to function ‘Extension’
+  249 |     extensions[0] = Extension("ccp.native_asio");
+      |                     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/setup.c:179:5: note: declared here
+  179 | int Extension(void) { return 0; }
+      |     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/setup.c:251:21: error: too many arguments to function ‘Extension’
+  251 |     extensions[1] = Extension("src.core.tri_hnsw");
+      |                     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/setup.c:179:5: note: declared here
+  179 | int Extension(void) { return 0; }
+      |     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/setup.c:253:21: error: too many arguments to function ‘Extension’
+  253 |     extensions[2] = Extension("src.physics.resonance_field");
+      |                     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/setup.c:179:5: note: declared here
+  179 | int Extension(void) { return 0; }
+      |     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/setup.c:255:21: error: too many arguments to function ‘Extension’
+  255 |     extensions[3] = Extension("src.physics.asio_receiver");
+      |                     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/setup.c:179:5: note: declared here
+  179 | int Extension(void) { return 0; }
+      |     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/setup.c:257:21: error: too many arguments to function ‘Extension’
+  257 |     extensions[4] = Extension("src.compiler.acoustic_compiler");
+      |                     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/setup.c:179:5: note: declared here
+  179 | int Extension(void) { return 0; }
+      |     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/setup.c:259:21: error: too many arguments to function ‘Extension’
+  259 |     extensions[5] = Extension("src.rendering.holographic_renderer");
+      |                     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/setup.c:179:5: note: declared here
+  179 | int Extension(void) { return 0; }
+      |     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/setup.c:261:21: error: too many arguments to function ‘Extension’
+  261 |     extensions[6] = Extension("src.cognition.aism_aizen");
+      |                     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/setup.c:179:5: note: declared here
+  179 | int Extension(void) { return 0; }
+      |     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/setup.c:263:21: error: too many arguments to function ‘Extension’
+  263 |     extensions[7] = Extension("src.ui.hypersurface_bridge");
+      |                     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/setup.c:179:5: note: declared here
+  179 | int Extension(void) { return 0; }
+      |     ^~~~~~~~~

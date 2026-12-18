@@ -1,0 +1,78 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c: In function ‘Thread_start’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c:316:13: error: called object is not a function or function pointer
+  316 |             _targets[drygon_lidx((self->_tid - 1), _targets_n)]();
+      |             ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c:320:17: error: called object is not a function or function pointer
+  320 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c:323:17: error: called object is not a function or function pointer
+  323 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0], self->args[1]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c: In function ‘encode_resonance_as_tones’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c:623:30: error: ‘cygemm’ undeclared (first use in this function)
+  623 |     t = drygon_pdiv((double)(cygemm.snumblits.arange(_encode_resonance_as_tones_n)), (double)(sr));
+      |                              ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c:623:30: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c:627:71: error: subscripted value is neither array nor pointer nor vector
+  627 |         _encode_resonance_as_tones_audio += ((0.05 * (double)(node_vec[_encode_resonance_as_tones_s])) * cygemm.snumblits.sin(((((long long)(2) * (long long)(cygemm.snumblits.pi)) * freqs[(_encode_resonance_as_tones_s) < 0 ? freqs_n + (_encode_resonance_as_tones_s) : (_encode_resonance_as_tones_s)]) * t)));
+      |                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c: In function ‘decode_amplitudes’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c:642:22: error: subscripted value is neither array nor pointer nor vector
+  642 |             f = freqs[_dyi1];
+      |                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c:644:19: error: ‘cygemm’ undeclared (first use in this function)
+  644 |             fft = cygemm.snumblits.abs(cygemm.snumblits.fft.rfft(cap.astype(cygemm.snumblits.float64)));
+      |                   ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c:644:69: error: request for member ‘astype’ in something not a structure or union
+  644 |             fft = cygemm.snumblits.abs(cygemm.snumblits.fft.rfft(cap.astype(cygemm.snumblits.float64)));
+      |                                                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c: In function ‘matmul_acoustic’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c:658:38: error: request for member ‘shape’ in something not a structure or union
+  658 |     long long* _tup2 = (long long*)(A.shape);
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c:661:38: error: request for member ‘shape’ in something not a structure or union
+  661 |     long long* _tup3 = (long long*)(B.shape);
+      |                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c:666:11: error: ‘sc’ undeclared (first use in this function); did you mean ‘sr’?
+  666 |     spk = sc.default_speaker();
+      |           ^~
+      |           sr
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c:670:61: error: subscripted value is neither array nor pointer nor vector
+  670 |         _matmul_acoustic_audio = encode_resonance_as_tones(A[r], freqs, freqs_n, sr, dur);
+      |                                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c:673:18: error: ‘cygemm’ undeclared (first use in this function)
+  673 |         stereo = cygemm.snumblits.stack(((int[]){_matmul_acoustic_audio, _matmul_acoustic_audio}));
+      |                  ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c: In function ‘_play’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c:675:27: error: ‘ctypes’ undeclared (first use in this function)
+  675 |             ole32_local = ctypes.windll.ole32;
+      |                           ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c:676:24: error: request for member ‘CoInitialize’ in something not a structure or union
+  676 |             ole32_local.CoInitialize(NULL);
+      |                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c:679:20: error: request for member ‘play’ in something not a structure or union
+  679 |                 spk.play(a);
+      |                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c:684:28: error: request for member ‘CoUninitialize’ in something not a structure or union
+  684 |                 ole32_local.CoUninitialize();
+      |                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c: In function ‘matmul_acoustic’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c:694:22: error: request for member ‘recorder’ in something not a structure or union
+  694 |             rec = mic.recorder();
+      |                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c:696:26: error: request for member ‘record’ in something not a structure or union
+  696 |                 cap = rec.record();
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c:708:33: error: too few arguments to function ‘decode_amplitudes’
+  708 |         _matmul_acoustic_amps = decode_amplitudes(drygon_substr(cap, 0, 2147483647), 0, 10.0);
+      |                                 ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c:635:5: note: declared here
+  635 | int decode_amplitudes(char* cap, int freqs, int sr, int band_hz) {
+      |     ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c:720:12: error: incompatible types when returning type ‘int *’ but ‘double’ was expected
+  720 |     return drygon_rl;
+      |            ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c: In function ‘main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__acoustic_dsp_matmul.c:753:9: error: ‘cygemm’ undeclared (first use in this function)
+  753 |     A = cygemm.snumblits.array(((int[]){((int[]){0.5, 0.3, 0.2}), ((int[]){0.4, 0.7, 0.1}), ((int[]){0.3, 0.4, 0.5})}));
+      |         ^~~~~~

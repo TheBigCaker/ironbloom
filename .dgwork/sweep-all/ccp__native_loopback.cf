@@ -1,0 +1,521 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c: In function ‘Thread_start’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:338:13: error: called object is not a function or function pointer
+  338 |             _targets[drygon_lidx((self->_tid - 1), _targets_n)]();
+      |             ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:342:17: error: called object is not a function or function pointer
+  342 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:345:17: error: called object is not a function or function pointer
+  345 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0], self->args[1]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c: In function ‘AgileCompletionHandler_IUnknown_QueryInterface’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:721:64: error: request for member ‘from_address’ in something not a structure or union
+  721 |     riid_bytes = bytes(((long long)(c_ubyte) * (long long)(16)).from_address(riid_ptr));
+      |                                                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:726:16: error: subscripted value is neither array nor pointer nor vector
+  726 |         ppv_ptr[0] = ctypes.cast(ctypes.pointer(ctypes.c_void_p(id(self))), POINTER(c_void_p))[0];
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:726:22: error: ‘ctypes’ undeclared (first use in this function)
+  726 |         ppv_ptr[0] = ctypes.cast(ctypes.pointer(ctypes.c_void_p(id(self))), POINTER(c_void_p))[0];
+      |                      ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:726:22: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:726:77: error: too many arguments to function ‘POINTER’
+  726 |         ppv_ptr[0] = ctypes.cast(ctypes.pointer(ctypes.c_void_p(id(self))), POINTER(c_void_p))[0];
+      |                                                                             ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:729:12: error: subscripted value is neither array nor pointer nor vector
+  729 |     ppv_ptr[0] = c_void_p(0);
+      |            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:729:18: error: too many arguments to function ‘c_void_p’
+  729 |     ppv_ptr[0] = c_void_p(0);
+      |                  ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:182:5: note: declared here
+  182 | int c_void_p(void) { return 0; }
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c: In function ‘AgileCompletionHandler_ActivateCompleted’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:748:18: error: ‘ctypes’ undeclared (first use in this function)
+  748 |         op_ptr = ctypes.cast(activateOperation, POINTER(c_void_p))[0];
+      |                  ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:748:49: error: too many arguments to function ‘POINTER’
+  748 |         op_ptr = ctypes.cast(activateOperation, POINTER(c_void_p))[0];
+      |                                                 ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:750:41: error: too many arguments to function ‘POINTER’
+  750 |         op_vtable = ctypes.cast(op_ptr, POINTER(c_void_p))[0];
+      |                                         ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:752:41: error: too many arguments to function ‘POINTER’
+  752 |         op_arr = ctypes.cast(op_vtable, POINTER(c_void_p));
+      |                                         ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:754:50: error: too many arguments to function ‘POINTER’
+  754 |         QI_proto = WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), POINTER(c_void_p))(op_arr[0]);
+      |                                                  ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:754:65: error: too many arguments to function ‘POINTER’
+  754 |         QI_proto = WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), POINTER(c_void_p))(op_arr[0]);
+      |                                                                 ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:754:20: error: too many arguments to function ‘WINFUNCTYPE’
+  754 |         QI_proto = WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), POINTER(c_void_p))(op_arr[0]);
+      |                    ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:191:5: note: declared here
+  191 | int WINFUNCTYPE(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:754:90: error: subscripted value is neither array nor pointer nor vector
+  754 |         QI_proto = WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), POINTER(c_void_p))(op_arr[0]);
+      |                                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:754:20: error: called object is not a function or function pointer
+  754 |         QI_proto = WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), POINTER(c_void_p))(op_arr[0]);
+      |                    ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:758:71: error: too many arguments to function ‘byref’
+  758 |         _AgileCompletionHandler_Acti_hr = QI_proto(activateOperation, byref(IID_IAudioClient), byref(pAC));
+      |                                                                       ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:190:5: note: declared here
+  190 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:758:96: error: too many arguments to function ‘byref’
+  758 |         _AgileCompletionHandler_Acti_hr = QI_proto(activateOperation, byref(IID_IAudioClient), byref(pAC));
+      |                                                                                                ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:190:5: note: declared here
+  190 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:758:43: error: called object ‘QI_proto’ is not a function or function pointer
+  758 |         _AgileCompletionHandler_Acti_hr = QI_proto(activateOperation, byref(IID_IAudioClient), byref(pAC));
+      |                                           ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:214:5: note: declared here
+  214 | int QI_proto;
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:760:61: error: request for member ‘value’ in something not a structure or union
+  760 |         if ((((_AgileCompletionHandler_Acti_hr == 0)) ? (pAC.value) : ((_AgileCompletionHandler_Acti_hr == 0)))) {
+      |                                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:761:29: error: request for member ‘value’ in something not a structure or union
+  761 |             self->_pAC = pAC.value;
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c: In function ‘build_handler_vtable’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:793:53: error: too many arguments to function ‘POINTER’
+  793 |     QI_fn = WINFUNCTYPE(c_long, c_void_p, c_void_p, POINTER(c_void_p))(QI);
+      |                                                     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:793:13: error: too many arguments to function ‘WINFUNCTYPE’
+  793 |     QI_fn = WINFUNCTYPE(c_long, c_void_p, c_void_p, POINTER(c_void_p))(QI);
+      |             ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:191:5: note: declared here
+  191 | int WINFUNCTYPE(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:793:72: error: ‘QI’ undeclared (first use in this function)
+  793 |     QI_fn = WINFUNCTYPE(c_long, c_void_p, c_void_p, POINTER(c_void_p))(QI);
+      |                                                                        ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:793:13: error: called object is not a function or function pointer
+  793 |     QI_fn = WINFUNCTYPE(c_long, c_void_p, c_void_p, POINTER(c_void_p))(QI);
+      |             ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:794:17: error: too many arguments to function ‘WINFUNCTYPE’
+  794 |     AddRef_fn = WINFUNCTYPE(c_uint32, c_void_p)(AddRef);
+      |                 ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:191:5: note: declared here
+  191 | int WINFUNCTYPE(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:794:49: error: ‘AddRef’ undeclared (first use in this function); did you mean ‘AddRef_fn’?
+  794 |     AddRef_fn = WINFUNCTYPE(c_uint32, c_void_p)(AddRef);
+      |                                                 ^~~~~~
+      |                                                 AddRef_fn
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:794:17: error: called object is not a function or function pointer
+  794 |     AddRef_fn = WINFUNCTYPE(c_uint32, c_void_p)(AddRef);
+      |                 ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:795:18: error: too many arguments to function ‘WINFUNCTYPE’
+  795 |     Release_fn = WINFUNCTYPE(c_uint32, c_void_p)(Release);
+      |                  ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:191:5: note: declared here
+  191 | int WINFUNCTYPE(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:795:50: error: ‘Release’ undeclared (first use in this function); did you mean ‘Release_fn’?
+  795 |     Release_fn = WINFUNCTYPE(c_uint32, c_void_p)(Release);
+      |                                                  ^~~~~~~
+      |                                                  Release_fn
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:795:18: error: called object is not a function or function pointer
+  795 |     Release_fn = WINFUNCTYPE(c_uint32, c_void_p)(Release);
+      |                  ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:796:28: error: too many arguments to function ‘WINFUNCTYPE’
+  796 |     ActivateCompleted_fn = WINFUNCTYPE(c_long, c_void_p, c_void_p)(build_handler_vtable_ActivateCompleted);
+      |                            ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:191:5: note: declared here
+  191 | int WINFUNCTYPE(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:796:68: error: ‘build_handler_vtable_ActivateCompleted’ undeclared (first use in this function)
+  796 |     ActivateCompleted_fn = WINFUNCTYPE(c_long, c_void_p, c_void_p)(build_handler_vtable_ActivateCompleted);
+      |                                                                    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:796:28: error: called object is not a function or function pointer
+  796 |     ActivateCompleted_fn = WINFUNCTYPE(c_long, c_void_p, c_void_p)(build_handler_vtable_ActivateCompleted);
+      |                            ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:797:55: error: ‘ctypes’ undeclared (first use in this function)
+  797 |     vtable = ((long long)(c_void_p) * (long long)(4))(ctypes.cast(QI_fn, c_void_p), ctypes.cast(AddRef_fn, c_void_p), ctypes.cast(Release_fn, c_void_p), ctypes.cast(ActivateCompleted_fn, c_void_p));
+      |                                                       ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:797:37: error: called object is not a function or function pointer
+  797 |     vtable = ((long long)(c_void_p) * (long long)(4))(ctypes.cast(QI_fn, c_void_p), ctypes.cast(AddRef_fn, c_void_p), ctypes.cast(Release_fn, c_void_p), ctypes.cast(ActivateCompleted_fn, c_void_p));
+      |              ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c: In function ‘activate_process_loopback’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:812:40: error: ‘ctypes’ undeclared (first use in this function)
+  812 |     _activate_process_loopback_ole32 = ctypes.windll.ole32;
+      |                                        ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:817:11: error: ‘AUDIOCLIENT_ACTIVATION_PARAMS’ has no member named ‘ActivationType’
+  817 |     params.ActivationType = AUDIOCLIENT_ACTIVATION_TYPE_PROCESS_LOOPBACK;
+      |           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:818:11: error: ‘AUDIOCLIENT_ACTIVATION_PARAMS’ has no member named ‘TargetProcessId’
+  818 |     params.TargetProcessId = ctypes.c_uint32(target_pid);
+      |           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:819:11: error: ‘AUDIOCLIENT_ACTIVATION_PARAMS’ has no member named ‘ProcessLoopbackMode’
+  819 |     params.ProcessLoopbackMode = PROCESS_LOOPBACK_MODE_INCLUDE_TARGET_PROCESS_TREE;
+      |           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:827:40: error: incompatible types when assigning to type ‘int’ from type ‘AgileCompletionHandler’
+  827 |     holder[drygon_lidx(0, holder_n)] = handler;
+      |                                        ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:829:25: error: incompatible types when assigning to type ‘int’ from type ‘AgileCompletionHandler’
+  829 |     handler_dict_v[0] = handler;
+      |                         ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:833:52: error: incompatible types when assigning to type ‘int’ from type ‘AgileCompletionHandler’
+  833 |     _activate_process_loopback_handler_holder[0] = handler;
+      |                                                    ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:835:52: error: ‘handler_dict’ undeclared (first use in this function); did you mean ‘handler_dict_n’?
+  835 |     _activate_process_loopback_handler_holder[1] = handler_dict;
+      |                                                    ^~~~~~~~~~~~
+      |                                                    handler_dict_n
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:851:32: error: request for member ‘argtypes’ in something not a structure or union
+  851 |     ActivateAudioInterfaceAsync.argtypes = ((int[]){c_wchar_p, POINTER(GUID), c_void_p, c_void_p, POINTER(POINTER(c_void_p))});
+      |                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:851:64: error: too many arguments to function ‘POINTER’
+  851 |     ActivateAudioInterfaceAsync.argtypes = ((int[]){c_wchar_p, POINTER(GUID), c_void_p, c_void_p, POINTER(POINTER(c_void_p))});
+      |                                                                ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:851:107: error: too many arguments to function ‘POINTER’
+  851 |     ActivateAudioInterfaceAsync.argtypes = ((int[]){c_wchar_p, POINTER(GUID), c_void_p, c_void_p, POINTER(POINTER(c_void_p))});
+      |                                                                                                           ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:851:99: error: too many arguments to function ‘POINTER’
+  851 |     ActivateAudioInterfaceAsync.argtypes = ((int[]){c_wchar_p, POINTER(GUID), c_void_p, c_void_p, POINTER(POINTER(c_void_p))});
+      |                                                                                                   ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:852:32: error: request for member ‘restype’ in something not a structure or union
+  852 |     ActivateAudioInterfaceAsync.restype = c_long;
+      |                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:854:41: error: called object is not a function or function pointer
+  854 |     obj_memory = ((long long)(c_void_p) * (long long)(2))(vtable_ptr, id(handler));
+      |                  ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:856:65: error: too many arguments to function ‘c_wchar_p’
+  856 |     _activate_process_loopback_hr = ActivateAudioInterfaceAsync(c_wchar_p(VIRTUAL_AUDIO_DEVICE_PROCESS_LOOPBACK), byref(IID_IAudioClient), c_void_p(0), obj_ptr, byref(pOp));
+      |                                                                 ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:188:5: note: declared here
+  188 | int c_wchar_p(void) { return 0; }
+      |     ^~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:856:115: error: too many arguments to function ‘byref’
+  856 |     _activate_process_loopback_hr = ActivateAudioInterfaceAsync(c_wchar_p(VIRTUAL_AUDIO_DEVICE_PROCESS_LOOPBACK), byref(IID_IAudioClient), c_void_p(0), obj_ptr, byref(pOp));
+      |                                                                                                                   ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:190:5: note: declared here
+  190 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:856:140: error: too many arguments to function ‘c_void_p’
+  856 |     _activate_process_loopback_hr = ActivateAudioInterfaceAsync(c_wchar_p(VIRTUAL_AUDIO_DEVICE_PROCESS_LOOPBACK), byref(IID_IAudioClient), c_void_p(0), obj_ptr, byref(pOp));
+      |                                                                                                                                            ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:182:5: note: declared here
+  182 | int c_void_p(void) { return 0; }
+      |     ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:856:162: error: too many arguments to function ‘byref’
+  856 |     _activate_process_loopback_hr = ActivateAudioInterfaceAsync(c_wchar_p(VIRTUAL_AUDIO_DEVICE_PROCESS_LOOPBACK), byref(IID_IAudioClient), c_void_p(0), obj_ptr, byref(pOp));
+      |                                                                                                                                                                  ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:190:5: note: declared here
+  190 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:856:37: error: called object ‘ActivateAudioInterfaceAsync’ is not a function or function pointer
+  856 |     _activate_process_loopback_hr = ActivateAudioInterfaceAsync(c_wchar_p(VIRTUAL_AUDIO_DEVICE_PROCESS_LOOPBACK), byref(IID_IAudioClient), c_void_p(0), obj_ptr, byref(pOp));
+      |                                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:225:5: note: declared here
+  225 | int ActivateAudioInterfaceAsync;
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:864:38: error: ‘timeout’ undeclared (first use in this function)
+  864 |     if ((!Event_wait(handler._event, timeout))) {
+      |                                      ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c: In function ‘init_audio_client’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:879:86: error: too many arguments to function ‘POINTER’
+  879 |     Initialize = WINFUNCTYPE(c_long, c_void_p, c_uint32, c_uint32, c_int64, c_int64, POINTER(WAVEFORMATEXTENSIBLE_clsid), c_void_p)(((0) ? (ctypes.cast(pAC, POINTER(c_void_p))[0]) : (0)));
+      |                                                                                      ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:879:18: error: too many arguments to function ‘WINFUNCTYPE’
+  879 |     Initialize = WINFUNCTYPE(c_long, c_void_p, c_uint32, c_uint32, c_int64, c_int64, POINTER(WAVEFORMATEXTENSIBLE_clsid), c_void_p)(((0) ? (ctypes.cast(pAC, POINTER(c_void_p))[0]) : (0)));
+      |                  ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:191:5: note: declared here
+  191 | int WINFUNCTYPE(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:879:141: error: ‘ctypes’ undeclared (first use in this function)
+  879 |     Initialize = WINFUNCTYPE(c_long, c_void_p, c_uint32, c_uint32, c_int64, c_int64, POINTER(WAVEFORMATEXTENSIBLE_clsid), c_void_p)(((0) ? (ctypes.cast(pAC, POINTER(c_void_p))[0]) : (0)));
+      |                                                                                                                                             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:879:158: error: too many arguments to function ‘POINTER’
+  879 |     Initialize = WINFUNCTYPE(c_long, c_void_p, c_uint32, c_uint32, c_int64, c_int64, POINTER(WAVEFORMATEXTENSIBLE_clsid), c_void_p)(((0) ? (ctypes.cast(pAC, POINTER(c_void_p))[0]) : (0)));
+      |                                                                                                                                                              ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:879:18: error: called object is not a function or function pointer
+  879 |     Initialize = WINFUNCTYPE(c_long, c_void_p, c_uint32, c_uint32, c_int64, c_int64, POINTER(WAVEFORMATEXTENSIBLE_clsid), c_void_p)(((0) ? (ctypes.cast(pAC, POINTER(c_void_p))[0]) : (0)));
+      |                  ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:880:53: error: too many arguments to function ‘POINTER’
+  880 |     _init_audio_client_ac_vtable = ctypes.cast(pAC, POINTER(c_void_p))[0];
+      |                                                     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:881:75: error: too many arguments to function ‘POINTER’
+  881 |     _init_audio_client_ac_arr = ctypes.cast(_init_audio_client_ac_vtable, POINTER(c_void_p));
+      |                                                                           ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:882:86: error: too many arguments to function ‘POINTER’
+  882 |     Initialize = WINFUNCTYPE(c_long, c_void_p, c_uint32, c_uint32, c_int64, c_int64, POINTER(WAVEFORMATEXTENSIBLE_clsid), c_void_p)(_init_audio_client_ac_arr[3]);
+      |                                                                                      ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:882:18: error: too many arguments to function ‘WINFUNCTYPE’
+  882 |     Initialize = WINFUNCTYPE(c_long, c_void_p, c_uint32, c_uint32, c_int64, c_int64, POINTER(WAVEFORMATEXTENSIBLE_clsid), c_void_p)(_init_audio_client_ac_arr[3]);
+      |                  ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:191:5: note: declared here
+  191 | int WINFUNCTYPE(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:882:158: error: subscripted value is neither array nor pointer nor vector
+  882 |     Initialize = WINFUNCTYPE(c_long, c_void_p, c_uint32, c_uint32, c_int64, c_int64, POINTER(WAVEFORMATEXTENSIBLE_clsid), c_void_p)(_init_audio_client_ac_arr[3]);
+      |                                                                                                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:882:18: error: called object is not a function or function pointer
+  882 |     Initialize = WINFUNCTYPE(c_long, c_void_p, c_uint32, c_uint32, c_int64, c_int64, POINTER(WAVEFORMATEXTENSIBLE_clsid), c_void_p)(_init_audio_client_ac_arr[3]);
+      |                  ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:888:11: error: ‘WAVEFORMATEXTENSIBLE’ has no member named ‘Format’
+  888 |     fmt_in.Format.wFormatTag = fmt.Format.wFormatTag;
+      |           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:888:35: error: request for member ‘Format’ in something not a structure or union
+  888 |     fmt_in.Format.wFormatTag = fmt.Format.wFormatTag;
+      |                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:889:11: error: ‘WAVEFORMATEXTENSIBLE’ has no member named ‘Format’
+  889 |     fmt_in.Format.nChannels = fmt.Format.nChannels;
+      |           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:889:34: error: request for member ‘Format’ in something not a structure or union
+  889 |     fmt_in.Format.nChannels = fmt.Format.nChannels;
+      |                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:890:11: error: ‘WAVEFORMATEXTENSIBLE’ has no member named ‘Format’
+  890 |     fmt_in.Format.nSamplesPerSec = fmt.Format.nSamplesPerSec;
+      |           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:890:39: error: request for member ‘Format’ in something not a structure or union
+  890 |     fmt_in.Format.nSamplesPerSec = fmt.Format.nSamplesPerSec;
+      |                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:891:11: error: ‘WAVEFORMATEXTENSIBLE’ has no member named ‘Format’
+  891 |     fmt_in.Format.nAvgBytesPerSec = fmt.Format.nAvgBytesPerSec;
+      |           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:891:40: error: request for member ‘Format’ in something not a structure or union
+  891 |     fmt_in.Format.nAvgBytesPerSec = fmt.Format.nAvgBytesPerSec;
+      |                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:892:11: error: ‘WAVEFORMATEXTENSIBLE’ has no member named ‘Format’
+  892 |     fmt_in.Format.nBlockAlign = fmt.Format.nBlockAlign;
+      |           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:892:36: error: request for member ‘Format’ in something not a structure or union
+  892 |     fmt_in.Format.nBlockAlign = fmt.Format.nBlockAlign;
+      |                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:893:11: error: ‘WAVEFORMATEXTENSIBLE’ has no member named ‘Format’
+  893 |     fmt_in.Format.wBitsPerSample = fmt.Format.wBitsPerSample;
+      |           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:893:39: error: request for member ‘Format’ in something not a structure or union
+  893 |     fmt_in.Format.wBitsPerSample = fmt.Format.wBitsPerSample;
+      |                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:894:11: error: ‘WAVEFORMATEXTENSIBLE’ has no member named ‘Format’
+  894 |     fmt_in.Format.cbSize = fmt.Format.cbSize;
+      |           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:894:31: error: request for member ‘Format’ in something not a structure or union
+  894 |     fmt_in.Format.cbSize = fmt.Format.cbSize;
+      |                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:895:11: error: ‘WAVEFORMATEXTENSIBLE’ has no member named ‘wValidBitsPerSample’
+  895 |     fmt_in.wValidBitsPerSample = fmt.wValidBitsPerSample;
+      |           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:895:37: error: request for member ‘wValidBitsPerSample’ in something not a structure or union
+  895 |     fmt_in.wValidBitsPerSample = fmt.wValidBitsPerSample;
+      |                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:896:11: error: ‘WAVEFORMATEXTENSIBLE’ has no member named ‘dwChannelMask’
+  896 |     fmt_in.dwChannelMask = fmt.dwChannelMask;
+      |           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:896:31: error: request for member ‘dwChannelMask’ in something not a structure or union
+  896 |     fmt_in.dwChannelMask = fmt.dwChannelMask;
+      |                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:899:15: error: ‘WAVEFORMATEXTENSIBLE’ has no member named ‘SubFormat’
+  899 |         fmt_in.SubFormat[j] = fmt.SubFormat[j];
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:899:34: error: request for member ‘SubFormat’ in something not a structure or union
+  899 |         fmt_in.SubFormat[j] = fmt.SubFormat[j];
+      |                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:901:87: error: too many arguments to function ‘byref’
+  901 |     _init_audio_client_hr = Initialize(pAC, AUDCLNT_SHAREMODE_SHARED, 0, 10000000, 0, byref(fmt_in), NULL);
+      |                                                                                       ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:190:5: note: declared here
+  190 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:901:29: error: called object ‘Initialize’ is not a function or function pointer
+  901 |     _init_audio_client_hr = Initialize(pAC, AUDCLNT_SHAREMODE_SHARED, 0, 10000000, 0, byref(fmt_in), NULL);
+      |                             ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:231:5: note: declared here
+  231 | int Initialize;
+      |     ^~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c: In function ‘get_mix_format’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:906:33: error: ‘ctypes’ undeclared (first use in this function)
+  906 |     _get_mix_format_ac_vtable = ctypes.cast(pAC, POINTER(c_void_p))[0];
+      |                                 ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:906:50: error: too many arguments to function ‘POINTER’
+  906 |     _get_mix_format_ac_vtable = ctypes.cast(pAC, POINTER(c_void_p))[0];
+      |                                                  ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:907:69: error: too many arguments to function ‘POINTER’
+  907 |     _get_mix_format_ac_arr = ctypes.cast(_get_mix_format_ac_vtable, POINTER(c_void_p));
+      |                                                                     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:908:58: error: too many arguments to function ‘POINTER’
+  908 |     GetMixFormat = WINFUNCTYPE(c_long, c_void_p, POINTER(POINTER(WAVEFORMATEXTENSIBLE_clsid)))(_get_mix_format_ac_arr[8]);
+      |                                                          ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:908:50: error: too many arguments to function ‘POINTER’
+  908 |     GetMixFormat = WINFUNCTYPE(c_long, c_void_p, POINTER(POINTER(WAVEFORMATEXTENSIBLE_clsid)))(_get_mix_format_ac_arr[8]);
+      |                                                  ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:908:20: error: too many arguments to function ‘WINFUNCTYPE’
+  908 |     GetMixFormat = WINFUNCTYPE(c_long, c_void_p, POINTER(POINTER(WAVEFORMATEXTENSIBLE_clsid)))(_get_mix_format_ac_arr[8]);
+      |                    ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:191:5: note: declared here
+  191 | int WINFUNCTYPE(void) { return 0; }
+      |     ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:908:118: error: subscripted value is neither array nor pointer nor vector
+  908 |     GetMixFormat = WINFUNCTYPE(c_long, c_void_p, POINTER(POINTER(WAVEFORMATEXTENSIBLE_clsid)))(_get_mix_format_ac_arr[8]);
+      |                                                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:908:20: error: called object is not a function or function pointer
+  908 |     GetMixFormat = WINFUNCTYPE(c_long, c_void_p, POINTER(POINTER(WAVEFORMATEXTENSIBLE_clsid)))(_get_mix_format_ac_arr[8]);
+      |                    ^~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:909:12: error: too many arguments to function ‘POINTER’
+  909 |     pFmt = POINTER(WAVEFORMATEXTENSIBLE_clsid)();
+      |            ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:909:12: error: called object is not a function or function pointer
+  909 |     pFmt = POINTER(WAVEFORMATEXTENSIBLE_clsid)();
+      |            ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:910:44: error: too many arguments to function ‘byref’
+  910 |     _get_mix_format_hr = GetMixFormat(pAC, byref(pFmt));
+      |                                            ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:190:5: note: declared here
+  190 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:910:26: error: called object ‘GetMixFormat’ is not a function or function pointer
+  910 |     _get_mix_format_hr = GetMixFormat(pAC, byref(pFmt));
+      |                          ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:239:5: note: declared here
+  239 | int GetMixFormat;
+      |     ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:918:15: error: subscripted value is neither array nor pointer nor vector
+  918 |     fmt = pFmt[0];
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c: In function ‘test_process_loopback’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:948:90: error: request for member ‘Format’ in something not a structure or union
+  948 |     printf("%s\n", str_concat(str_concat(str_concat(str_concat("    Format: ", itoa10(fmt.Format.nSamplesPerSec)), "Hz "), itoa10(fmt.Format.nChannels)), "ch "));
+      |                                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:948:134: error: request for member ‘Format’ in something not a structure or union
+  948 |     printf("%s\n", str_concat(str_concat(str_concat(str_concat("    Format: ", itoa10(fmt.Format.nSamplesPerSec)), "Hz "), itoa10(fmt.Format.nChannels)), "ch "));
+      |                                                                                                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:949:37: error: request for member ‘Format’ in something not a structure or union
+  949 |     str_concat(str_concat(itoa10(fmt.Format.wBitsPerSample), "bit blockAlign="), itoa10(fmt.Format.nBlockAlign));
+      |                                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:949:92: error: request for member ‘Format’ in something not a structure or union
+  949 |     str_concat(str_concat(itoa10(fmt.Format.wBitsPerSample), "bit blockAlign="), itoa10(fmt.Format.nBlockAlign));
+      |                                                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:960:78: error: request for member ‘Format’ in something not a structure or union
+  960 |     printf("%s\n", str_concat(str_concat("         Sample rate: ", itoa10(fmt.Format.nSamplesPerSec)), " Hz"));
+      |                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:961:64: error: request for member ‘Format’ in something not a structure or union
+  961 |     printf("%s\n", str_concat("         Channels: ", itoa10(fmt.Format.nChannels)));
+      |                                                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c: In function ‘QI’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:966:13: error: request for member ‘IUnknown_QueryInterface’ in something not a structure or union
+  966 |     return h.IUnknown_QueryInterface(riid_ptr, ppv_ptr);
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c: In function ‘AddRef’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:970:13: error: request for member ‘IUnknown_AddRef’ in something not a structure or union
+  970 |     return h.IUnknown_AddRef();
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c: In function ‘Release’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:974:13: error: request for member ‘IUnknown_Release’ in something not a structure or union
+  974 |     return h.IUnknown_Release();
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c: In function ‘build_handler_vtable_ActivateCompleted’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:978:13: error: request for member ‘ActivateCompleted’ in something not a structure or union
+  978 |     return h.ActivateCompleted(activateOperation);
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:1013:24: error: too many arguments to function ‘GUID’
+ 1013 |     IID_IAudioClient = GUID("{1CB9AD4C-DBFA-4C32-B178-C2F568A703B2}");
+      |                        ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:192:5: note: declared here
+  192 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:1014:52: error: too many arguments to function ‘GUID’
+ 1014 |     IID_IActivateAudioInterfaceCompletionHandler = GUID("{41D1B649-3C9F-4E5E-B6D6-8CE5A0A7B9E8}");
+      |                                                    ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:192:5: note: declared here
+  192 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:1015:20: error: too many arguments to function ‘GUID’
+ 1015 |     IID_IUnknown = GUID("{00000000-0000-0000-C000-000000000046}");
+      |                    ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:192:5: note: declared here
+  192 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:1016:24: error: too many arguments to function ‘GUID’
+ 1016 |     IID_IAgileObject = GUID("{94EA2B94-E9CC-49E0-C0FF-EE64CA8E5BCC}");
+      |                        ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:192:5: note: declared here
+  192 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:1017:49: error: too many arguments to function ‘GUID’
+ 1017 |     IID_IActivateAudioInterfaceAsyncOperation = GUID("{72E22E18-4DD0-4E45-93AE-89AE94E5B1F2}");
+      |                                                 ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:192:5: note: declared here
+  192 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:1024:17: error: ‘ctypes’ undeclared (first use in this function)
+ 1024 |         ole32 = ctypes.windll.ole32;
+      |                 ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:1025:19: error: request for member ‘CoInitializeEx’ in something not a structure or union
+ 1025 |         hr = ole32.CoInitializeEx(NULL, 0x2);
+      |                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__native_loopback.c:1048:18: error: request for member ‘CoUninitialize’ in something not a structure or union
+ 1048 |             ole32.CoUninitialize();
+      |                  ^

@@ -1,0 +1,356 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c: In function ‘Thread_start’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:373:13: error: called object is not a function or function pointer
+  373 |             _targets[drygon_lidx((self->_tid - 1), _targets_n)]();
+      |             ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:377:17: error: called object is not a function or function pointer
+  377 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:380:17: error: called object is not a function or function pointer
+  380 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0], self->args[1]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c: In function ‘get_default_render_device_with_endpoint_volume’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:680:44: error: request for member ‘CoCreateInstance’ in something not a structure or union
+  680 |     _get_default_render_device_w_hr = ole32.CoCreateInstance(byref(CLSID_MMDeviceEnumerator), NULL, CLSCTX_ALL, byref(IID_IMMDeviceEnumerator), byref(pEnum));
+      |                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:680:62: error: too many arguments to function ‘byref’
+  680 |     _get_default_render_device_w_hr = ole32.CoCreateInstance(byref(CLSID_MMDeviceEnumerator), NULL, CLSCTX_ALL, byref(IID_IMMDeviceEnumerator), byref(pEnum));
+      |                                                              ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:190:5: note: declared here
+  190 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:680:113: error: too many arguments to function ‘byref’
+  680 |     _get_default_render_device_w_hr = ole32.CoCreateInstance(byref(CLSID_MMDeviceEnumerator), NULL, CLSCTX_ALL, byref(IID_IMMDeviceEnumerator), byref(pEnum));
+      |                                                                                                                 ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:190:5: note: declared here
+  190 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:680:145: error: too many arguments to function ‘byref’
+  680 |     _get_default_render_device_w_hr = ole32.CoCreateInstance(byref(CLSID_MMDeviceEnumerator), NULL, CLSCTX_ALL, byref(IID_IMMDeviceEnumerator), byref(pEnum));
+      |                                                                                                                                                 ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:190:5: note: declared here
+  190 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:681:104: error: request for member ‘value’ in something not a structure or union
+  681 |     if ((((_get_default_render_device_w_hr != 0)) ? ((_get_default_render_device_w_hr != 0)) : ((!pEnum.value)))) {
+      |                                                                                                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:683:70: error: ‘hr’ undeclared (first use in this function)
+  683 |         pyx_addarg(str_concat("CoCreateInstance failed: 0x", itoa10((hr & 0xFFFFFFFF))));
+      |                                                                      ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:683:70: note: each undeclared identifier is reported only once for each function it appears in
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:686:43: error: ‘ctypes’ undeclared (first use in this function)
+  686 |     _get_default_render_device_w_vtable = ctypes.cast(pEnum, POINTER(c_void_p))[0];
+      |                                           ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:686:62: error: too many arguments to function ‘POINTER’
+  686 |     _get_default_render_device_w_vtable = ctypes.cast(pEnum, POINTER(c_void_p))[0];
+      |                                                              ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:687:96: error: too many arguments to function ‘POINTER’
+  687 |     _get_default_render_device_w_vtable_arr = ctypes.cast(_get_default_render_device_w_vtable, POINTER(c_void_p));
+      |                                                                                                ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:688:88: error: too many arguments to function ‘POINTER’
+  688 |     GetDefaultAudioEndpoint_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, c_int, c_int, POINTER(c_void_p))(_get_default_render_device_w_vtable_arr[4]);
+      |                                                                                        ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:688:146: error: subscripted value is neither array nor pointer nor vector
+  688 |     GetDefaultAudioEndpoint_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, c_int, c_int, POINTER(c_void_p))(_get_default_render_device_w_vtable_arr[4]);
+      |                                                                                                                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:690:82: error: too many arguments to function ‘byref’
+  690 |     _get_default_render_device_w_hr = GetDefaultAudioEndpoint_proto(pEnum, 0, 0, byref(pDevice));
+      |                                                                                  ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:190:5: note: declared here
+  190 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:690:39: error: called object ‘GetDefaultAudioEndpoint_proto’ is not a function or function pointer
+  690 |     _get_default_render_device_w_hr = GetDefaultAudioEndpoint_proto(pEnum, 0, 0, byref(pDevice));
+      |                                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:208:5: note: declared here
+  208 | int GetDefaultAudioEndpoint_proto;
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:691:106: error: request for member ‘value’ in something not a structure or union
+  691 |     if ((((_get_default_render_device_w_hr != 0)) ? ((_get_default_render_device_w_hr != 0)) : ((!pDevice.value)))) {
+      |                                                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:696:39: error: too many arguments to function ‘POINTER’
+  696 |     dev_vtable = ctypes.cast(pDevice, POINTER(c_void_p))[0];
+      |                                       ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:697:46: error: too many arguments to function ‘POINTER’
+  697 |     dev_vtable_arr = ctypes.cast(dev_vtable, POINTER(c_void_p));
+      |                                              ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:698:59: error: too many arguments to function ‘POINTER’
+  698 |     Activate_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), c_uint32, c_void_p, POINTER(c_void_p))(dev_vtable_arr[3]);
+      |                                                           ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:698:94: error: too many arguments to function ‘POINTER’
+  698 |     Activate_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), c_uint32, c_void_p, POINTER(c_void_p))(dev_vtable_arr[3]);
+      |                                                                                              ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:698:127: error: subscripted value is neither array nor pointer nor vector
+  698 |     Activate_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(GUID), c_uint32, c_void_p, POINTER(c_void_p))(dev_vtable_arr[3]);
+      |                                                                                                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:700:63: error: too many arguments to function ‘byref’
+  700 |     _get_default_render_device_w_hr = Activate_proto(pDevice, byref(IID_IAudioEndpointVolume), CLSCTX_ALL, NULL, byref(pEndpointVol));
+      |                                                               ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:190:5: note: declared here
+  190 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:700:114: error: too many arguments to function ‘byref’
+  700 |     _get_default_render_device_w_hr = Activate_proto(pDevice, byref(IID_IAudioEndpointVolume), CLSCTX_ALL, NULL, byref(pEndpointVol));
+      |                                                                                                                  ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:190:5: note: declared here
+  190 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:700:39: error: called object ‘Activate_proto’ is not a function or function pointer
+  700 |     _get_default_render_device_w_hr = Activate_proto(pDevice, byref(IID_IAudioEndpointVolume), CLSCTX_ALL, NULL, byref(pEndpointVol));
+      |                                       ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:212:5: note: declared here
+  212 | int Activate_proto;
+      |     ^~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:701:111: error: request for member ‘value’ in something not a structure or union
+  701 |     if ((((_get_default_render_device_w_hr != 0)) ? ((_get_default_render_device_w_hr != 0)) : ((!pEndpointVol.value)))) {
+      |                                                                                                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c: In function ‘set_endpoint_volume’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:714:35: error: ‘ctypes’ undeclared (first use in this function)
+  714 |     _set_endpoint_volume_vtable = ctypes.cast(pEndpointVol, POINTER(c_void_p))[0];
+      |                                   ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:714:61: error: too many arguments to function ‘POINTER’
+  714 |     _set_endpoint_volume_vtable = ctypes.cast(pEndpointVol, POINTER(c_void_p))[0];
+      |                                                             ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:715:80: error: too many arguments to function ‘POINTER’
+  715 |     _set_endpoint_volume_vtable_arr = ctypes.cast(_set_endpoint_volume_vtable, POINTER(c_void_p));
+      |                                                                                ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:716:86: error: too many arguments to function ‘POINTER’
+  716 |     SetMasterVolumeLevelScalar_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, c_float, POINTER(GUID))(_set_endpoint_volume_vtable_arr[7]);
+      |                                                                                      ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:716:132: error: subscripted value is neither array nor pointer nor vector
+  716 |     SetMasterVolumeLevelScalar_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, c_float, POINTER(GUID))(_set_endpoint_volume_vtable_arr[7]);
+      |                                                                                                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:718:78: error: too many arguments to function ‘c_float’
+  718 |     _set_endpoint_volume_hr = SetMasterVolumeLevelScalar_proto(pEndpointVol, c_float(level), byref(guid_null));
+      |                                                                              ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:185:5: note: declared here
+  185 | int c_float(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:718:94: error: too many arguments to function ‘byref’
+  718 |     _set_endpoint_volume_hr = SetMasterVolumeLevelScalar_proto(pEndpointVol, c_float(level), byref(guid_null));
+      |                                                                                              ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:190:5: note: declared here
+  190 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:718:31: error: called object ‘SetMasterVolumeLevelScalar_proto’ is not a function or function pointer
+  718 |     _set_endpoint_volume_hr = SetMasterVolumeLevelScalar_proto(pEndpointVol, c_float(level), byref(guid_null));
+      |                               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:216:5: note: declared here
+  216 | int SetMasterVolumeLevelScalar_proto;
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:721:80: error: ‘hr’ undeclared (first use in this function)
+  721 |         pyx_addarg(str_concat("SetMasterVolumeLevelScalar failed: 0x", itoa10((hr & 0xFFFFFFFF))));
+      |                                                                                ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c: In function ‘set_endpoint_volume__0_2’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:727:35: error: ‘ctypes’ undeclared (first use in this function)
+  727 |     _set_endpoint_volume_vtable = ctypes.cast(pEndpointVol, POINTER(c_void_p))[0];
+      |                                   ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:727:61: error: too many arguments to function ‘POINTER’
+  727 |     _set_endpoint_volume_vtable = ctypes.cast(pEndpointVol, POINTER(c_void_p))[0];
+      |                                                             ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:728:80: error: too many arguments to function ‘POINTER’
+  728 |     _set_endpoint_volume_vtable_arr = ctypes.cast(_set_endpoint_volume_vtable, POINTER(c_void_p));
+      |                                                                                ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:729:86: error: too many arguments to function ‘POINTER’
+  729 |     SetMasterVolumeLevelScalar_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, c_float, POINTER(GUID))(_set_endpoint_volume_vtable_arr[7]);
+      |                                                                                      ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:729:132: error: subscripted value is neither array nor pointer nor vector
+  729 |     SetMasterVolumeLevelScalar_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, c_float, POINTER(GUID))(_set_endpoint_volume_vtable_arr[7]);
+      |                                                                                                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:731:78: error: too many arguments to function ‘c_float’
+  731 |     _set_endpoint_volume_hr = SetMasterVolumeLevelScalar_proto(pEndpointVol, c_float(level), byref(guid_null));
+      |                                                                              ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:185:5: note: declared here
+  185 | int c_float(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:731:94: error: too many arguments to function ‘byref’
+  731 |     _set_endpoint_volume_hr = SetMasterVolumeLevelScalar_proto(pEndpointVol, c_float(level), byref(guid_null));
+      |                                                                                              ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:190:5: note: declared here
+  190 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:731:31: error: called object ‘SetMasterVolumeLevelScalar_proto’ is not a function or function pointer
+  731 |     _set_endpoint_volume_hr = SetMasterVolumeLevelScalar_proto(pEndpointVol, c_float(level), byref(guid_null));
+      |                               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:216:5: note: declared here
+  216 | int SetMasterVolumeLevelScalar_proto;
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:734:80: error: ‘hr’ undeclared (first use in this function)
+  734 |         pyx_addarg(str_concat("SetMasterVolumeLevelScalar failed: 0x", itoa10((hr & 0xFFFFFFFF))));
+      |                                                                                ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c: In function ‘get_endpoint_volume’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:739:35: error: ‘ctypes’ undeclared (first use in this function)
+  739 |     _get_endpoint_volume_vtable = ctypes.cast(pEndpointVol, POINTER(c_void_p))[0];
+      |                                   ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:739:61: error: too many arguments to function ‘POINTER’
+  739 |     _get_endpoint_volume_vtable = ctypes.cast(pEndpointVol, POINTER(c_void_p))[0];
+      |                                                             ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:740:80: error: too many arguments to function ‘POINTER’
+  740 |     _get_endpoint_volume_vtable_arr = ctypes.cast(_get_endpoint_volume_vtable, POINTER(c_void_p));
+      |                                                                                ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:741:77: error: too many arguments to function ‘POINTER’
+  741 |     GetMasterVolumeLevelScalar_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(c_float))(_get_endpoint_volume_vtable_arr[9]);
+      |                                                                             ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:189:5: note: declared here
+  189 | int POINTER(void) { return 0; }
+      |     ^~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:741:126: error: subscripted value is neither array nor pointer nor vector
+  741 |     GetMasterVolumeLevelScalar_proto = ctypes.WINFUNCTYPE(c_long, c_void_p, POINTER(c_float))(_get_endpoint_volume_vtable_arr[9]);
+      |                                                                                                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:743:78: error: too many arguments to function ‘byref’
+  743 |     _get_endpoint_volume_hr = GetMasterVolumeLevelScalar_proto(pEndpointVol, byref(level));
+      |                                                                              ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:190:5: note: declared here
+  190 | int byref(void) { return 0; }
+      |     ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:743:31: error: called object ‘GetMasterVolumeLevelScalar_proto’ is not a function or function pointer
+  743 |     _get_endpoint_volume_hr = GetMasterVolumeLevelScalar_proto(pEndpointVol, byref(level));
+      |                               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:221:5: note: declared here
+  221 | int GetMasterVolumeLevelScalar_proto;
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:744:26: error: request for member ‘value’ in something not a structure or union
+  744 |     return (double)(level.value);
+      |                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c: In function ‘encode_constant_tone’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:748:30: error: ‘cygemm’ undeclared (first use in this function)
+  748 |     t = drygon_pdiv((double)(cygemm.snumblits.arange(n_samples)), (double)(sample_rate));
+      |                              ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c: In function ‘decode_amplitude’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:764:13: error: request for member ‘ndim’ in something not a structure or union
+  764 |     (((audio.ndim == 2)) ? (astype(cygemm.snumblits.float64)) : (audio.astype(cygemm.snumblits.float64)));
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:764:36: error: ‘cygemm’ undeclared (first use in this function)
+  764 |     (((audio.ndim == 2)) ? (astype(cygemm.snumblits.float64)) : (audio.astype(cygemm.snumblits.float64)));
+      |                                    ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:764:71: error: request for member ‘astype’ in something not a structure or union
+  764 |     (((audio.ndim == 2)) ? (astype(cygemm.snumblits.float64)) : (audio.astype(cygemm.snumblits.float64)));
+      |                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:772:54: error: subscripted value is neither array nor pointer nor vector
+  772 |         return drygon_pdiv((double)(((double)(fft_mag[bin_i]) * 2.0)), (double)(_decode_amplitude_n));
+      |                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c: In function ‘decode_amplitude__0’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:786:13: error: request for member ‘ndim’ in something not a structure or union
+  786 |     (((audio.ndim == 2)) ? (astype(cygemm.snumblits.float64)) : (audio.astype(cygemm.snumblits.float64)));
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:786:36: error: ‘cygemm’ undeclared (first use in this function)
+  786 |     (((audio.ndim == 2)) ? (astype(cygemm.snumblits.float64)) : (audio.astype(cygemm.snumblits.float64)));
+      |                                    ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:786:71: error: request for member ‘astype’ in something not a structure or union
+  786 |     (((audio.ndim == 2)) ? (astype(cygemm.snumblits.float64)) : (audio.astype(cygemm.snumblits.float64)));
+      |                                                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:794:54: error: subscripted value is neither array nor pointer nor vector
+  794 |         return drygon_pdiv((double)(((double)(fft_mag[bin_i]) * 2.0)), (double)(_decode_amplitude_n));
+      |                                                      ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c: In function ‘run_endpoint_volume_proof’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:810:84: error: request for member ‘value’ in something not a structure or union
+  810 |     printf("%s\n", str_concat("    Got IAudioEndpointVolume: ", itoa10(pEndpointVol.value)));
+      |                                                                                    ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:821:25: error: ‘sc’ undeclared (first use in this function)
+  821 |                     m = sc.get_microphone();
+      |                         ^~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:849:74: error: request for member ‘name’ in something not a structure or union
+  849 |     printf("%s\n", str_concat("    Using endpoint: ", itoa10(loop_speaker.name)));
+      |                                                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c: In function ‘_play’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:888:31: error: ‘ctypes’ undeclared (first use in this function)
+  888 |                 ole32_local = ctypes.windll.ole32;
+      |                               ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:889:28: error: request for member ‘CoInitialize’ in something not a structure or union
+  889 |                 ole32_local.CoInitialize(NULL);
+      |                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:892:33: error: request for member ‘play’ in something not a structure or union
+  892 |                     loop_speaker.play(audio);
+      |                                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:906:32: error: request for member ‘CoUninitialize’ in something not a structure or union
+  906 |                     ole32_local.CoUninitialize();
+      |                                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c: In function ‘run_endpoint_volume_proof’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:918:35: error: request for member ‘recorder’ in something not a structure or union
+  918 |                     rec = loop_mic.recorder();
+      |                                   ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:920:39: error: request for member ‘record’ in something not a structure or union
+  920 |                         captured = rec.record();
+      |                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:989:20: error: ‘cygemm’ undeclared (first use in this function)
+  989 |             exps = cygemm.snumblits.array(_dycp0);
+      |                    ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c: In function ‘drygon_main’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:1123:32: error: too many arguments to function ‘GUID’
+ 1123 |     CLSID_MMDeviceEnumerator = GUID("{BCDE0395-E52F-467C-8E3D-C4579291692E}");
+      |                                ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:192:5: note: declared here
+  192 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:1124:31: error: too many arguments to function ‘GUID’
+ 1124 |     IID_IMMDeviceEnumerator = GUID("{A95664D2-9614-4F35-A746-DE8DB63617E6}");
+      |                               ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:192:5: note: declared here
+  192 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:1125:21: error: too many arguments to function ‘GUID’
+ 1125 |     IID_IMMDevice = GUID("{D666063F-1587-4E43-81F1-B948E807363F}");
+      |                     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:192:5: note: declared here
+  192 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:1126:32: error: too many arguments to function ‘GUID’
+ 1126 |     IID_IAudioEndpointVolume = GUID("{5CDF2C82-841E-4546-9722-0CF74078229A}");
+      |                                ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:192:5: note: declared here
+  192 | int GUID(void) { return 0; }
+      |     ^~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:1128:13: error: ‘ctypes’ undeclared (first use in this function)
+ 1128 |     ole32 = ctypes.windll.ole32;
+      |             ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:1129:10: error: request for member ‘CoInitialize’ in something not a structure or union
+ 1129 |     ole32.CoInitialize(NULL);
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__endpoint_volume_silicon_multiply.c:1135:53: error: ‘result’ undeclared (first use in this function); did you mean ‘results’?
+ 1135 |         printf("%s\n", str_concat("FINAL: ", itoa10(result)));
+      |                                                     ^~~~~~
+      |                                                     results

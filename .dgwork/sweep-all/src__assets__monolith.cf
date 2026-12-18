@@ -1,0 +1,70 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__assets__monolith.c: In function ‘create_resonant_monolith’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__assets__monolith.c:209:13: error: too many arguments to function ‘TriHNSWGraph’
+  209 |     graph = TriHNSWGraph(graph_id);
+      |             ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__assets__monolith.c:178:5: note: declared here
+  178 | int TriHNSWGraph(void) { return 0; }
+      |     ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__assets__monolith.c:210:17: error: request for member ‘add_node’ in something not a structure or union
+  210 |     base = graph.add_node(str_concat(graph_id, "_base"));
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__assets__monolith.c:211:9: error: request for member ‘material_id’ in something not a structure or union
+  211 |     base.material_id = "brittle_crystal";
+      |         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__assets__monolith.c:212:9: error: request for member ‘resonance_vector’ in something not a structure or union
+  212 |     base.resonance_vector[7] = 0.0;
+      |         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__assets__monolith.c:216:21: error: request for member ‘add_node’ in something not a structure or union
+  216 |         node = graph.add_node(str_concat(str_concat(graph_id, "_pillar_"), itoa10(i)));
+      |                     ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__assets__monolith.c:217:13: error: request for member ‘material_id’ in something not a structure or union
+  217 |         node.material_id = "brittle_crystal";
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__assets__monolith.c:218:14: error: request for member ‘link’ in something not a structure or union
+  218 |         graph.link(prev_node.node_id, node.node_id);
+      |              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__assets__monolith.c:218:29: error: request for member ‘node_id’ in something not a structure or union
+  218 |         graph.link(prev_node.node_id, node.node_id);
+      |                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__assets__monolith.c:218:43: error: request for member ‘node_id’ in something not a structure or union
+  218 |         graph.link(prev_node.node_id, node.node_id);
+      |                                           ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__assets__monolith.c:220:18: error: request for member ‘link’ in something not a structure or union
+  220 |             graph.link(base.node_id, node.node_id);
+      |                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__assets__monolith.c:220:28: error: request for member ‘node_id’ in something not a structure or union
+  220 |             graph.link(base.node_id, node.node_id);
+      |                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__assets__monolith.c:220:42: error: request for member ‘node_id’ in something not a structure or union
+  220 |             graph.link(base.node_id, node.node_id);
+      |                                          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__assets__monolith.c:224:23: error: request for member ‘add_node’ in something not a structure or union
+  224 |     left_prong = graph.add_node(str_concat(graph_id, "_prong_L"));
+      |                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__assets__monolith.c:225:24: error: request for member ‘add_node’ in something not a structure or union
+  225 |     right_prong = graph.add_node(str_concat(graph_id, "_prong_R"));
+      |                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__assets__monolith.c:226:15: error: request for member ‘material_id’ in something not a structure or union
+  226 |     left_prong.material_id = "brittle_crystal";
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__assets__monolith.c:227:16: error: request for member ‘material_id’ in something not a structure or union
+  227 |     right_prong.material_id = "brittle_crystal";
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__assets__monolith.c:228:10: error: request for member ‘link’ in something not a structure or union
+  228 |     graph.link(prev_node.node_id, left_prong.node_id);
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__assets__monolith.c:228:25: error: request for member ‘node_id’ in something not a structure or union
+  228 |     graph.link(prev_node.node_id, left_prong.node_id);
+      |                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__assets__monolith.c:228:45: error: request for member ‘node_id’ in something not a structure or union
+  228 |     graph.link(prev_node.node_id, left_prong.node_id);
+      |                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__assets__monolith.c:229:10: error: request for member ‘link’ in something not a structure or union
+  229 |     graph.link(prev_node.node_id, right_prong.node_id);
+      |          ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__assets__monolith.c:229:25: error: request for member ‘node_id’ in something not a structure or union
+  229 |     graph.link(prev_node.node_id, right_prong.node_id);
+      |                         ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__assets__monolith.c:229:46: error: request for member ‘node_id’ in something not a structure or union
+  229 |     graph.link(prev_node.node_id, right_prong.node_id);
+      |                                              ^

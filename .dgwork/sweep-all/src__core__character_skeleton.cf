@@ -1,0 +1,81 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c: In function ‘CharacterSkeleton___init__’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c:248:19: error: too many arguments to function ‘TriHNSWGraph’
+  248 |     self->graph = TriHNSWGraph(str_concat("skeleton_", itoa10(char_id)));
+      |                   ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c:181:5: note: declared here
+  181 | int TriHNSWGraph(void) { return 0; }
+      |     ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c: At top level:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c:251:13: error: static declaration of ‘CharacterSkeleton__build_skeleton’ follows non-static declaration
+  251 | static void CharacterSkeleton__build_skeleton(CharacterSkeleton* self) {
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c:249:5: note: previous implicit declaration of ‘CharacterSkeleton__build_skeleton’ with type ‘void(CharacterSkeleton *)’
+  249 |     CharacterSkeleton__build_skeleton(self);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c: In function ‘CharacterSkeleton__build_skeleton’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c:298:60: error: request for member ‘add_node’ in something not a structure or union
+  298 |             _CharacterSkeleton__build_sk_node = self->graph.add_node(bone);
+      |                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c:299:46: error: request for member ‘material_id’ in something not a structure or union
+  299 |             _CharacterSkeleton__build_sk_node.material_id = "bone_calcium";
+      |                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c:300:46: error: request for member ‘sub_graph’ in something not a structure or union
+  300 |             _CharacterSkeleton__build_sk_node.sub_graph = TriHNSWGraph(str_concat("tissue_", bone));
+      |                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c:300:59: error: too many arguments to function ‘TriHNSWGraph’
+  300 |             _CharacterSkeleton__build_sk_node.sub_graph = TriHNSWGraph(str_concat("tissue_", bone));
+      |                                                           ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c:181:5: note: declared here
+  181 | int TriHNSWGraph(void) { return 0; }
+      |     ^~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c:301:93: error: request for member ‘sub_graph’ in something not a structure or union
+  301 |             CharacterSkeleton__build_tissue_subgraph(self, _CharacterSkeleton__build_sk_node.sub_graph);
+      |                                                                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c:385:15: error: redeclaration of ‘bone_a’ with no linkage
+  385 |         char* bone_a;
+      |               ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c:383:15: note: previous definition of ‘bone_a’ with type ‘char *’
+  383 |         char* bone_a = 0;
+      |               ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c:386:15: error: redeclaration of ‘bone_b’ with no linkage
+  386 |         char* bone_b;
+      |               ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c:384:15: note: previous definition of ‘bone_b’ with type ‘char *’
+  384 |         char* bone_b = 0;
+      |               ^~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c:391:24: error: request for member ‘link’ in something not a structure or union
+  391 |             self->graph.link(bone_a, bone_b);
+      |                        ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c: At top level:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c:396:13: error: static declaration of ‘CharacterSkeleton__build_tissue_subgraph’ follows non-static declaration
+  396 | static void CharacterSkeleton__build_tissue_subgraph(CharacterSkeleton* self, long tissue_graph) {
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c:301:13: note: previous implicit declaration of ‘CharacterSkeleton__build_tissue_subgraph’ with type ‘void(CharacterSkeleton *, long int)’
+  301 |             CharacterSkeleton__build_tissue_subgraph(self, _CharacterSkeleton__build_sk_node.sub_graph);
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c: In function ‘CharacterSkeleton__build_tissue_subgraph’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c:410:61: error: request for member ‘add_node’ in something not a structure or union
+  410 |             _CharacterSkeleton__build_ti_node = tissue_graph.add_node(m);
+      |                                                             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c:411:46: error: request for member ‘material_id’ in something not a structure or union
+  411 |             _CharacterSkeleton__build_ti_node.material_id = "muscle_tissue";
+      |                                              ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c:415:17: error: request for member ‘link’ in something not a structure or union
+  415 |     tissue_graph.link("muscle_flexor", "muscle_extensor");
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c:416:17: error: request for member ‘link’ in something not a structure or union
+  416 |     tissue_graph.link("muscle_extensor", "connective_fascia");
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c:417:17: error: request for member ‘link’ in something not a structure or union
+  417 |     tissue_graph.link("connective_fascia", "muscle_flexor");
+      |                 ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c: In function ‘CharacterSkeleton_apply_pose_resonance’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c:428:60: error: request for member ‘nodes’ in something not a structure or union
+  428 |             _CharacterSkeleton_apply_pos_node = self->graph.nodes.get(bone);
+      |                                                            ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c:430:50: error: request for member ‘update_resonance’ in something not a structure or union
+  430 |                 _CharacterSkeleton_apply_pos_node.update_resonance(res_vec);
+      |                                                  ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__core__character_skeleton.c:431:50: error: request for member ‘propagate_resonance’ in something not a structure or union
+  431 |                 _CharacterSkeleton_apply_pos_node.propagate_resonance(res_vec);
+      |                                                  ^

@@ -1,0 +1,32 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__compiler__acoustic_compiler.c:294:13: error: conflicting types for ‘AcousticCompiler__voxelize’; have ‘int *(AcousticCompiler *, long int)’
+  294 | static int* AcousticCompiler__voxelize(AcousticCompiler* self, long mesh_data) {
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__compiler__acoustic_compiler.c:275:23: note: previous implicit declaration of ‘AcousticCompiler__voxelize’ with type ‘int()’
+  275 |         { int* _lcp = AcousticCompiler__voxelize(self, mesh_data); int _lcn = drygon_rl_n; if (_lcn > DRYGON_SLOT_CAP) _lcn = DRYGON_SLOT_CAP; int _lci; for (_lci = 0; _lci < _lcn; _lci++) voxels[_lci] = _lcp[_lci]; voxels_n = _lcn; }
+      |                       ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__compiler__acoustic_compiler.c:307:12: error: static declaration of ‘AcousticCompiler__map_to_resonance’ follows non-static declaration
+  307 | static int AcousticCompiler__map_to_resonance(AcousticCompiler* self, int* voxel, char** props_k, double* props_v, int props_n) {
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__compiler__acoustic_compiler.c:282:22: note: previous implicit declaration of ‘AcousticCompiler__map_to_resonance’ with type ‘int()’
+  282 |             vector = AcousticCompiler__map_to_resonance(self, voxel, material_properties);
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__compiler__acoustic_compiler.c: In function ‘AcousticCompiler__map_to_resonance’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__compiler__acoustic_compiler.c:334:39: error: invalid operands to binary + (have ‘double *’ and ‘int *’)
+  334 |     return ResonanceVector12((spatial + energy));
+      |                                       ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__compiler__acoustic_compiler.c:334:12: error: too many arguments to function ‘ResonanceVector12’
+  334 |     return ResonanceVector12((spatial + energy));
+      |            ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__compiler__acoustic_compiler.c:188:5: note: declared here
+  188 | int ResonanceVector12(void) { return 0; }
+      |     ^~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__compiler__acoustic_compiler.c: In function ‘AcousticCompiler_generate_material_matrix’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__compiler__acoustic_compiler.c:344:15: error: subscripted value is neither array nor pointer nor vector
+  344 |         matrix[(((long long)(i) * (long long)(12)) + i)] = scale;
+      |               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__compiler__acoustic_compiler.c:346:11: error: too many arguments to function ‘array’
+  346 |     res = array("f", matrix);
+      |           ^~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/src__compiler__acoustic_compiler.c:183:5: note: declared here
+  183 | int array(void) { return 0; }
+      |     ^~~~~

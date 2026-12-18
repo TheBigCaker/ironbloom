@@ -1,0 +1,36 @@
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hardware_multiply_bridge.c: In function ‘Thread_start’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hardware_multiply_bridge.c:259:13: error: called object is not a function or function pointer
+  259 |             _targets[drygon_lidx((self->_tid - 1), _targets_n)]();
+      |             ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hardware_multiply_bridge.c:263:17: error: called object is not a function or function pointer
+  263 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hardware_multiply_bridge.c:266:17: error: called object is not a function or function pointer
+  266 |                 _targets[drygon_lidx((self->_tid - 1), _targets_n)](self->args[0], self->args[1]);
+      |                 ^~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hardware_multiply_bridge.c: In function ‘NodeAudioChannel_open_session’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hardware_multiply_bridge.c:595:12: error: too many arguments to function ‘NodeAudioSession’
+  595 |     sess = NodeAudioSession(self->node_id);
+      |            ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hardware_multiply_bridge.c:178:5: note: declared here
+  178 | int NodeAudioSession(void) { return 0; }
+      |     ^~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hardware_multiply_bridge.c:598:13: error: request for member ‘open’ in something not a structure or union
+  598 |         sess.open("Realtek");
+      |             ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hardware_multiply_bridge.c: In function ‘NodeAudioChannel_set_volume’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hardware_multiply_bridge.c:626:31: error: request for member ‘set_volume’ in something not a structure or union
+  626 |                 self->_session.set_volume(vol);
+      |                               ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hardware_multiply_bridge.c: In function ‘HardwareMultiplyBridge_add_node’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hardware_multiply_bridge.c:674:12: error: incompatible types when returning type ‘NodeAudioChannel’ but ‘int’ was expected
+  674 |     return _HardwareMultiplyBridge_add__ch;
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hardware_multiply_bridge.c: In function ‘HardwareMultiplyBridge_multiply_entry’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hardware_multiply_bridge.c:678:16: error: request for member ‘set_volume’ in something not a structure or union
+  678 |     row_channel.set_volume(scalar);
+      |                ^
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hardware_multiply_bridge.c: In function ‘HardwareMultiplyBridge_cleanup’:
+/workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hardware_multiply_bridge.c:689:48: error: request for member ‘set_volume’ in something not a structure or union
+  689 |                 _HardwareMultiplyBridge_clea_ch.set_volume(0.0);
+      |                                                ^

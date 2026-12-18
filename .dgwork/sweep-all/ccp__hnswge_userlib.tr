@@ -1,0 +1,22 @@
+drygon: warning: import 'annotations' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'c_void_p' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'c_ubyte' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'c_uint32' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'c_uint8' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'c_float' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'c_long' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'c_int' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'c_size_t' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'POINTER' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'byref' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'Structure' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'sizeof' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'create_string_buffer' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'WinDLL' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'get_last_error' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'FormatError' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'Optional' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'Tuple' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'Dict' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'List' could not be resolved; a stub returning 0 is used
+translated /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.pyx (py) -> /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-all/ccp__hnswge_userlib.c (c)
