@@ -19,7 +19,7 @@
 // WHICH CORNER GETS WHICH PAIR IS A CHOICE, NOT A MEASUREMENT. The pairs' measured
 // signatures (PULL in loop.js) do not fall on four separated regions, so no
 // tetrahedron can be fitted to them; the corners are placed by what each pair does,
-// and that assignment is the open question.
+// and that assignment is the open question (§12).
 //
 // posterior ∝ prior × likelihood, a Gaussian on the squared distance, so one axis
 // out cannot outvote the other two. Two updates move the prior: an ACTION raises
@@ -157,18 +157,23 @@ export class Belief {
   // Threat: 0, Reward: 0, Novelty: 0 — the three the chemistry is most sensitive to
   // were never driven at all. Heat is a threat, stress is pain and less safety, and
   // available drive is focused training and breath. The gains are small next to the
-  // kernel's own coefficients on purpose.
+  // kernel's own coefficients on purpose: at four times these values the coupling
+  // stopped being a voice and became the driver (Tend 5.4% → 44.0%, Realign 14.2% →
+  // 0.4%, Submit 6.7% → 0.0%).
   inputs(base = {}) {
     const d = this.demand();
     // A REPAIR IS NOT A PRESS. Mend and Tend share the `engage` corner, and reading
     // the corner alone had Mend asking its own chemistry for heat — a body that is
-    // repairing, buying arousal it does not want. The repair states raise no alarm
-    // of their own.
-    //
+    // repairing, buying arousal it does not want. On the loop as it shipped, Mend
+    // opened the gap by 2.4 mm/s; with the unflipped demand it opened it by 0.15,
+    // i.e. the repair state walked back into the exchange. The repair states ask for
+    // the opposite of heat: less activity, not more, and no threat at all.
     // The flip is on Threat ONLY. Flipping ActivityDemand too was the runaway: a
     // body in Mend asked for less activity, which lowered its own arousal, which
     // read as the engage corner again, which kept it in Mend — Mend held 27–32% of
-    // two of three fights and stopped giving ground at all.
+    // two of three fights and stopped giving ground at all (−0.00131 m/frame). A
+    // repairing body not raising its own alarm is a statement about fear; how much
+    // work it asks of itself is the loop's to decide.
     const heat = REPAIR.has(this.step) ? -d.heat : d.heat;
     const out = { ...base };
     out.Threat = clamp((base.Threat || 0) + 0.20 * Math.max(0, heat), 0, 1);

@@ -43,15 +43,22 @@ const MATCH_CEIL = 0.35;
 const REALIGN_WORKING = 0.50;
 const REALIGN_HANDS = 0.08;
 const REALIGN_FLOOR = 500;
+// Mend opens 0.2–0.6 mm a frame, and the bar is the SIGN plus the ordering rather
+// than a magnitude the pairing can move: with the belief wired in, the same code
+// measured +0.00064, +0.00037 and −0.00021 over three runs of two matches. The runs
+// below pool four matches for that reason — one crowded pairing was enough to carry
+// a two-match mean across zero on its own.
 // MEND IS GUARDED ON ITS COMMAND, NOT ON ITS OUTCOME. Four outcome measures were
 // tried over four matches each and none of them held across runs: hp per frame in
-// Mend against elsewhere went 0.019/0.003 and then 0.000/-0.023; hits landed per
+// Mend against elsewhere went 0.019/0.003 and then 0.000/−0.023; hits landed per
 // 1000 frames went 7.8/5.2/2.2 in Mend against 4.2/4.1/5.2 elsewhere; the gap
-// changed by +0.00064/+0.00037 and by -0.00124/-0.00159; and the share of frames
-// stepping away went 75/68/51/45% in Mend against 43/44/37/39% out of it. The fight
-// is stochastic and Mend is picked from inside damage, so an outcome the state does
-// not itself control cannot be a guard. What it does control is the command, and the
-// command is guarded in its own test below: Mend overrules a brain walking in.
+// opened by +0.00064/+0.00037 and closed by −0.00124/−0.00159; and the share of
+// frames stepping away went 75/68/51/45% in Mend against 43/44/37/39% out of it.
+// The fight is stochastic and Mend is picked from inside damage, so an outcome
+// that the state does not itself control cannot be a guard. What Mend does control
+// is the command, and the command is the thing worth guarding: Mend overrules a
+// brain walking in, from either side. That is the branch that makes the state mean
+// 'give up the line', and it is asserted directly in its own test below.
 const MEND_FLOOR = 400;
 
 const LEVELS = [0, 0.45, 0.9];
@@ -131,10 +138,10 @@ test('advance walks at the foe, whatever the body is facing', () => {
 });
 
 test('Mend overrules a brain walking in, from either side', () => {
-  // THE COMMAND IS WHAT THE STATE CONVERTS. Mend's shape is advance -0.7, and in a
-  // state that means give up the line the loop keeps only the brain's walk OUT: the
-  // brain's walk in is not a vote at all. If that branch goes, Mend becomes a state
-  // that walks into the exchange while its own chemistry asks for repair.
+  // THE COMMAND IS WHAT THE STATE CONVERTS. Mend's shape is advance −0.7, and the
+  // loop keeps only the brain's walk OUT in a state that means give up the line:
+  // the brain's walk in is not a vote at all. If that branch goes, Mend becomes a
+  // state that walks into the exchange while its own chemistry asks for repair.
   for (const foeSide of [1, -1]) {
     const inner = { axes: () => ({ x: foeSide }) };   // a brain at full stick, inward
     const b = new LoopBrain(inner);
