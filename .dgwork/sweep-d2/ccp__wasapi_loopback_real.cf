@@ -1,0 +1,7 @@
+direct_compiler: expected kind=5 got kind=50 text='' line=15662 pos=656407 snip=numblits.unique(cygemm.snumblits.round((left_ch * 32768.0)).astype(cygemm.snumbl
+direct_compiler: expected kind=10 got kind=1 text='n_unique' line=15663 pos=656452 snip=ch * 32768.0)).astype(cygemm.snumblits.int32));|    n_unique = drygon_bytes_len(
+direct_compiler: front-end errors=2
+drygon: link error: undefined symbol 'astype' (kind=1 widx=1501417)
+drygon: link error: undefined symbol 'result' (kind=3 widx=1515998)
+drygon: link error: 2 unresolved symbol(s) detected
+drygon: compile failed: source has errors

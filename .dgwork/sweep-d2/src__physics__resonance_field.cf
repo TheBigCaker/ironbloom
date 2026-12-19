@@ -1,0 +1,31 @@
+direct_compiler: expected kind=10 got kind=50 text='' line=15365 pos=647329 snip=                A_tensor = cygemm.snumblits.array(group_in).reshape(indices_n, 1
+direct_compiler: expected kind=10 got kind=50 text='' line=15367 pos=647473 snip=                  B_tensor = cygemm.snumblits.array(matrix).reshape(12, 12);|   
+direct_compiler: expected kind=5 got kind=50 text='' line=15376 pos=647960 snip=                  group_out = array("f", C_tensor.flatten().astype(cygemm.snumbl
+direct_compiler: expected kind=10 got kind=37 text='if' line=15377 pos=648030 snip=emm.snumblits.float32).tolist());|                        if (pyx_pendq()) goto 
+direct_compiler: expected kind=10 got kind=50 text='' line=15391 pos=648800 snip=                A_tensor = cygemm.snumblits.array(group_in).reshape(indices_n, 1
+direct_compiler: expected kind=10 got kind=50 text='' line=15392 pos=648894 snip=                  B_tensor = cygemm.snumblits.array(matrix).reshape(12, 12);|   
+direct_compiler: expected kind=5 got kind=50 text='' line=15394 pos=649062 snip=                  group_out = array("f", C_tensor.flatten().astype(cygemm.snumbl
+direct_compiler: expected kind=10 got kind=7 text='' line=15395 pos=649131 snip=gemm.snumblits.float32).tolist());|                        }|                   
+direct_compiler: expected kind=10 got kind=50 text='' line=15404 pos=649436 snip=                A_tensor = cygemm.snumblits.array(group_in).reshape(indices_n, 1
+direct_compiler: expected kind=10 got kind=50 text='' line=15405 pos=649526 snip=                  B_tensor = cygemm.snumblits.array(matrix).reshape(12, 12);|   
+direct_compiler: expected kind=5 got kind=50 text='' line=15407 pos=649686 snip=                  group_out = array("f", C_tensor.flatten().astype(cygemm.snumbl
+direct_compiler: expected kind=10 got kind=7 text='' line=15408 pos=649751 snip=e(cygemm.snumblits.float32).tolist());|                    }|                }| 
+direct_compiler: expected kind=5 got kind=8 text='' line=15494 pos=652874 snip=0];|                if ((n.node_id == self->node_map.keys()[i])) {|             
+direct_compiler: expected kind=5 got kind=1 text='_dyi10' line=15498 pos=653053 snip=n = (_dycp3_n + 1);|                }|                _dyi10 = _dyi10 + 1;|     
+direct_compiler: expected kind=7 got kind=0 text='' line=15642 pos=658901 snip=\n", pyx_type_s(), pyx_repr()); return 1; }|    return 0;|}|
+direct_compiler: front-end errors=15
+drygon: link error: undefined symbol 'drygon_main' (kind=1 widx=18)
+drygon: link error: undefined symbol 'nodes_n' (kind=3 widx=1502395)
+drygon: link error: undefined symbol '_dycp0' (kind=3 widx=1502740)
+drygon: link error: undefined symbol 'nodes_n' (kind=3 widx=1502869)
+drygon: link error: undefined symbol 'nodes_n' (kind=3 widx=1503788)
+drygon: link error: undefined symbol 'max' (kind=1 widx=1513118)
+drygon: link error: undefined symbol 'tmp_in_n' (kind=3 widx=1513231)
+drygon: link error: undefined symbol 'nodes_n' (kind=3 widx=1515621)
+drygon: link error: undefined symbol 'current_vec_n' (kind=3 widx=1516878)
+drygon: link error: undefined symbol 'peak_vec_n' (kind=3 widx=1517634)
+drygon: link error: undefined symbol 'n_nodes' (kind=3 widx=1519283)
+drygon: link error: undefined symbol 'n_nodes' (kind=3 widx=1519388)
+drygon: link error: undefined symbol 'any' (kind=1 widx=1519534)
+drygon: link error: 13 unresolved symbol(s) detected
+drygon: compile failed: source has errors

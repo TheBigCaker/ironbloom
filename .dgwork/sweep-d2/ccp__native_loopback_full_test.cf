@@ -1,0 +1,5 @@
+drygon: link error: undefined symbol 'astype' (kind=1 widx=1492798)
+drygon: link error: 1 unresolved symbol(s) detected
+drygon: link error: undefined symbol 'astype' (kind=1 widx=1492798)
+drygon: link error: unresolved symbol(s) detected. Refusing to emit ELF executable.
+drygon: compile failed: unresolved symbols

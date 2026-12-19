@@ -1,0 +1,19 @@
+direct_compiler: expected kind=5 got kind=8 text='' line=15349 pos=647147 snip=     = cases[_dyi7];|            int* _tup3 = parse__0(case[0]);|            w =
+direct_compiler: expected kind=10 got kind=1 text='w' line=15350 pos=647165 snip=];|            int* _tup3 = parse__0(case[0]);|            w = _tup3[0];|       
+direct_compiler: expected kind=5 got kind=8 text='' line=15352 pos=647243 snip=       h = _tup3[1];|            int* _tup4 = parse__0(case[1]);|            ow 
+direct_compiler: expected kind=10 got kind=1 text='ow' line=15353 pos=647262 snip=;|            int* _tup4 = parse__0(case[1]);|            ow = _tup4[0];|       
+direct_compiler: expected kind=5 got kind=8 text='' line=15355 pos=647354 snip=up4[1];|            label = drygon_pfmt("%s -> %s", 0, case[0], case[1], 0, 0, 0
+direct_compiler: expected kind=10 got kind=1 text='out' line=15356 pos=647395 snip=%s -> %s", 0, case[0], case[1], 0, 0, 0, 0);|            out = (U * ((long long)
+direct_compiler: front-end errors=6
+drygon: link error: undefined symbol 'max' (kind=1 widx=1410243)
+drygon: link error: undefined symbol 'min' (kind=1 widx=1410448)
+drygon: link error: undefined symbol 'max' (kind=1 widx=1411239)
+drygon: link error: undefined symbol 'min' (kind=1 widx=1411444)
+drygon: link error: undefined symbol 'res_n' (kind=3 widx=1415149)
+drygon: link error: undefined symbol 'pair_n' (kind=3 widx=1415752)
+drygon: link error: undefined symbol 'min' (kind=1 widx=1422080)
+drygon: link error: undefined symbol 'min' (kind=1 widx=1422128)
+drygon: link error: undefined symbol 'min' (kind=1 widx=1422176)
+drygon: link error: undefined symbol 'min' (kind=1 widx=1422255)
+drygon: link error: 10 unresolved symbol(s) detected
+drygon: compile failed: source has errors

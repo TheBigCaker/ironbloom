@@ -1,0 +1,10 @@
+direct_compiler: expected kind=5 got kind=1 text='captured_n' line=15203 pos=642159 snip=|            }|            captured[drygon_lidx(, captured_n)] = 0;|            
+direct_compiler: expected kind=9 got kind=37 text='if' line=15204 pos=642181 snip=     captured[drygon_lidx(, captured_n)] = 0;|            if (1 > audio_data_cap
+direct_compiler: expected kind=10 got kind=1 text='audio_data' line=15205 pos=642332 snip=_cap, 1, (int)sizeof(*audio_data)); }|            audio_data[0] = _dysq1;|      
+direct_compiler: expected kind=5 got kind=1 text='audio_data_n' line=15213 pos=642550 snip=         }|            audio_data[drygon_lidx(, audio_data_n)] = 0;|        }|  
+direct_compiler: expected kind=9 got kind=7 text='' line=15214 pos=642567 snip=      audio_data[drygon_lidx(, audio_data_n)] = 0;|        }|        if (pyx_pen
+direct_compiler: expected kind=10 got kind=7 text='' line=15214 pos=642567 snip=      audio_data[drygon_lidx(, audio_data_n)] = 0;|        }|        if (pyx_pen
+direct_compiler: expected kind=9 got kind=23 text='' line=15324 pos=647841 snip=prove_dsp_digital_direct_n_frames, 2}));|    test_signal[] = (0.3 * cygemm.snumb
+direct_compiler: expected kind=10 got kind=1 text='test_signal' line=15325 pos=647980 snip=.snumblits.pi))) * (long long)(440)) * t)));|    test_signal[] = (0.3 * cygemm.s
+direct_compiler: front-end errors=8
+drygon: compile failed: source has errors

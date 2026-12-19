@@ -1,0 +1,15 @@
+drygon: warning: import 'c_void_p' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'c_uint32' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'c_int' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'c_ubyte' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'c_wchar_p' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'c_uint64' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'POINTER' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'byref' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'c_long' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'WINFUNCTYPE' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'GUID' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'IUnknown' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'COMMETHOD' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'CoCreateInstance' could not be resolved; a stub returning 0 is used
+translated /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-d2/ccp__node_audio_session.pyx (py) -> /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-d2/ccp__node_audio_session.c (c)

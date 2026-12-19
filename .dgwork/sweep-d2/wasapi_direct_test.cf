@@ -1,0 +1,4 @@
+direct_compiler: expected kind=9 got kind=23 text='' line=15365 pos=645988 snip=ts.zeros(((int[]){n_frames, channels}));|    test_signal[] = (0.3 * cygemm.snumb
+direct_compiler: expected kind=10 got kind=37 text='if' line=15366 pos=646124 snip=emm.snumblits.pi))) * (long long)(440)) * t_audio)));|    if ((channels > 1)) {|
+direct_compiler: front-end errors=2
+drygon: compile failed: source has errors

@@ -1,0 +1,8 @@
+drygon: warning: import 'DSPTransportBackend' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'dsp_transport_and_multiply' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'TriHNSWNode' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'ResonanceVector12' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'AcousticCompiler' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'ResonanceField' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'make_dsp_pim_resonance_field' could not be resolved; a stub returning 0 is used
+translated /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-d2/ccp__dsp_pim_smoke_test.pyx (py) -> /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-d2/ccp__dsp_pim_smoke_test.c (c)

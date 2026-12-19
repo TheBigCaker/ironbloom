@@ -1,0 +1,12 @@
+direct_compiler: expected kind=10 got kind=50 text='' line=15229 pos=643151 snip=_is(self->nodes_k, self->nodes_v, self->nodes_n, from_node).add_connection(from_
+direct_compiler: expected kind=10 got kind=50 text='' line=15230 pos=643271 snip=et_is(self->nodes_k, self->nodes_v, self->nodes_n, to_node).add_connection(to_pi
+direct_compiler: front-end errors=2
+drygon: link error: undefined symbol 'visit' (kind=1 widx=1770084)
+drygon: link error: undefined symbol 'nodes_n' (kind=3 widx=1770563)
+drygon: link error: undefined symbol 'visit' (kind=1 widx=1770670)
+drygon: link error: undefined symbol '_ccp_validate_ace_runtime_contract' (kind=1 widx=1781596)
+drygon: link error: undefined symbol '_ccp_render_component' (kind=1 widx=1781865)
+drygon: link error: undefined symbol '_ccp_render_component_with_backend' (kind=1 widx=1782104)
+drygon: link error: undefined symbol '_ccp_ace_search' (kind=1 widx=1782544)
+drygon: link error: 7 unresolved symbol(s) detected
+drygon: compile failed: source has errors

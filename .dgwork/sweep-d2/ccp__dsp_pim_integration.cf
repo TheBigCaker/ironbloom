@@ -1,0 +1,19 @@
+direct_compiler: expected kind=10 got kind=50 text='' line=15249 pos=644018 snip=     group_in = cygemm.snumblits.array(self->current_field).reshape((- 1), 12);|
+direct_compiler: expected kind=10 got kind=50 text='' line=15251 pos=644163 snip=             matrix_tensor = cygemm.snumblits.array(matrix).reshape(12, 12);|   
+direct_compiler: expected kind=5 got kind=8 text='' line=15328 pos=647099 snip=6];|                if ((n.node_id == self->node_map.keys()[i])) {|             
+direct_compiler: expected kind=5 got kind=1 text='_dyi6' line=15332 pos=647277 snip=_n = (_dycp1_n + 1);|                }|                _dyi6 = _dyi6 + 1;|      
+direct_compiler: expected kind=7 got kind=0 text='' line=15515 pos=655243 snip=\n", pyx_type_s(), pyx_repr()); return 1; }|    return 0;|}|
+direct_compiler: front-end errors=5
+drygon: link error: undefined symbol 'drygon_main' (kind=1 widx=18)
+drygon: link error: undefined symbol 'tmp_in_n' (kind=3 widx=1423618)
+drygon: link error: undefined symbol 'current_vec_n' (kind=3 widx=1427420)
+drygon: link error: undefined symbol 'peak_vec_n' (kind=3 widx=1428176)
+drygon: link error: undefined symbol 'shard_id' (kind=3 widx=1431166)
+drygon: link error: undefined symbol 'fallback_resonance_field_class' (kind=1 widx=1431188)
+drygon: link error: undefined symbol 'shard_id' (kind=3 widx=1432006)
+drygon: link error: undefined symbol 'fallback_resonance_field_class' (kind=1 widx=1432028)
+drygon: link error: undefined symbol 'shard_id' (kind=3 widx=1434765)
+drygon: link error: undefined symbol 'cpu_field' (kind=3 widx=1434838)
+drygon: link error: undefined symbol 'make_dsp_pim_resonance_field' (kind=1 widx=1434885)
+drygon: link error: 11 unresolved symbol(s) detected
+drygon: compile failed: source has errors

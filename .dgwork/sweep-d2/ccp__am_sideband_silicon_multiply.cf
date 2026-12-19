@@ -1,0 +1,11 @@
+direct_compiler: expected kind=9 got kind=23 text='' line=15580 pos=651477 snip=ygemm.snumblits.linspace(1.0, 0.0, fade_n);|        mono[] = 0;|        drygon_s
+direct_compiler: expected kind=10 got kind=1 text='drygon_substr' line=15581 pos=651502 snip=1.0, 0.0, fade_n);|        mono[] = 0;|        drygon_substr(mono, (- fade_n), 2
+direct_compiler: expected kind=10 got kind=50 text='' line=15701 pos=657465 snip=umblits.random.default_rng();|    A = rng.uniform(0.1, 1.0).astype(cygemm.snumbl
+direct_compiler: expected kind=10 got kind=50 text='' line=15702 pos=657529 snip=pe(cygemm.snumblits.float32);|    B = rng.uniform(0.1, 1.0).astype(cygemm.snumbl
+direct_compiler: front-end errors=4
+drygon: link error: undefined symbol 'astype' (kind=1 widx=1497396)
+drygon: link error: undefined symbol 'astype' (kind=1 widx=1498468)
+drygon: link error: undefined symbol 'astype' (kind=1 widx=1502867)
+drygon: link error: undefined symbol 'result' (kind=3 widx=1533072)
+drygon: link error: 4 unresolved symbol(s) detected
+drygon: compile failed: source has errors

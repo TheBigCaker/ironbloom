@@ -1,0 +1,5 @@
+drygon: link error: undefined symbol 'result' (kind=3 widx=1653605)
+drygon: link error: 1 unresolved symbol(s) detected
+drygon: link error: undefined symbol 'result' (kind=3 widx=1653605)
+drygon: link error: unresolved symbol(s) detected. Refusing to emit ELF executable.
+drygon: compile failed: unresolved symbols

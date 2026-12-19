@@ -1,0 +1,75 @@
+CF-FAIL ccp__acoustic_dsp_matmul :: drygon: link error: undefined symbol 'a' (kind=3 widx=1492560) 
+CF-FAIL ccp__dsp_matmul_scaling_test :: direct_compiler: front-end errors=4 
+CF-FAIL ccp__dsp_matmul_proof :: direct_compiler: front-end errors=7 
+CF-FAIL ccp__am_sideband_silicon_multiply :: direct_compiler: front-end errors=4 
+CF-FAIL ccp__direct_render_silicon_multiply :: direct_compiler: front-end errors=18 
+CF-FAIL ccp__dsp_pim_integration :: direct_compiler: front-end errors=5 
+CF-FAIL ccp__dsp_pim_smoke_test :: direct_compiler: front-end errors=2 
+CF-FAIL ccp__dsp_proof_digital :: direct_compiler: front-end errors=8 
+CF-FAIL ccp__dsp_pim_backend :: direct_compiler: front-end errors=4 
+CF-FAIL ccp__dsp_stereo_compute_proof :: direct_compiler: front-end errors=4 
+OK      ccp____init__
+OK      ccp__dsp_hardware_bridge
+CF-FAIL ccp__endpoint_volume_silicon_multiply :: direct_compiler: front-end errors=10 
+CF-FAIL ccp__hnswge_userlib :: direct_compiler: front-end errors=2 
+CF-FAIL ccp__hnsw_query_through_dsp :: direct_compiler: front-end errors=4 
+OK      ccp__build_wdac_policy
+CF-FAIL ccp__native_asio :: drygon: link error: undefined symbol 'data_n' (kind=3 widx=1415281) 
+CF-FAIL ccp__native_loopback_full_test :: drygon: link error: undefined symbol 'astype' (kind=1 widx=1492798) 
+CF-FAIL ccp__native_loopback :: direct_compiler: front-end errors=9 
+CF-FAIL ccp__native_virtual_cable :: direct_compiler: front-end errors=10 
+CF-FAIL ccp__node_audio_session :: direct_compiler: front-end errors=13 
+CF-FAIL ccp__scriptographs :: drygon: link error: undefined symbol 'result' (kind=3 widx=1653605) 
+CF-FAIL ccp__physics_through_dsp :: direct_compiler: front-end errors=3 
+CF-FAIL ccp__session_volume_silicon_multiply :: drygon: link error: undefined symbol 'astype' (kind=1 widx=1509450) 
+CF-FAIL ccp__sign_wdac_policy :: drygon: link error: undefined symbol 'Path_stat' (kind=1 widx=1426191) 
+OK      ccp__hardware_multiply_bridge
+CF-FAIL ccp__session_volume_v2 :: direct_compiler: front-end errors=14 
+CF-FAIL ccp__silicon_dsp_direct :: direct_compiler: front-end errors=36 
+CF-FAIL ccp__src_exploit_dsp :: direct_compiler: front-end errors=1 
+CF-FAIL ccp__silicon_matmul_proof :: direct_compiler: front-end errors=17 
+OK      ccp__native_db
+CF-FAIL ccp__wasapi_loopback :: direct_compiler: front-end errors=25 
+CF-FAIL ccp__wasapi_loopback_real :: direct_compiler: front-end errors=2 
+CF-FAIL ccp_transpiler_stub :: direct_compiler: front-end errors=3 
+CF-FAIL driver_matmul_proof :: direct_compiler: front-end errors=2 
+CF-FAIL ccp__stdlib :: direct_compiler: front-end errors=8 
+CF-FAIL loopback_probe :: direct_compiler: front-end errors=12 
+CF-FAIL main :: direct_compiler: front-end errors=2 
+CF-FAIL run_dsp_loop :: direct_compiler: front-end errors=2 
+CF-FAIL silicon_dsp_16x16 :: direct_compiler: front-end errors=2 
+CF-FAIL silicon_dsp_32x32 :: direct_compiler: front-end errors=2 
+CF-FAIL silicon_dsp_session :: direct_compiler: front-end errors=27 
+CF-FAIL silicon_matmul_proof :: direct_compiler: front-end errors=19 
+CF-FAIL src__cognition__aism_aizen :: direct_compiler: front-end errors=1 
+OK      driver_physics_proof
+OK      play_tone_subprocess
+OK      setup
+CF-FAIL src__core__tri_hnsw :: direct_compiler: front-end errors=2 
+OK      setup_kernels
+OK      src__assets__monolith
+CF-FAIL src__physics__resonance_field :: direct_compiler: front-end errors=15 
+CF-FAIL src__native__wash_bridge_smoke :: direct_compiler: front-end errors=17 
+OK      src__compiler__acoustic_compiler
+OK      src__core__character_skeleton
+CF-FAIL src__rendering__holographic_renderer :: drygon: link error: undefined symbol 'val' (kind=3 widx=1502084) 
+CF-FAIL src__rendering__native_viewport :: direct_compiler: front-end errors=2 
+OK      src__dist__uzuyama_rdma
+OK      src__native__ppm2png
+CF-FAIL src__ui__script_editor :: direct_compiler: front-end errors=2 
+OK      src__physics__asio_receiver
+CF-FAIL test_native_viewport :: direct_compiler: front-end errors=4 
+CF-FAIL start_visualizer :: direct_compiler: front-end errors=8 
+CF-FAIL tools__bench_wash_cloud :: direct_compiler: front-end errors=6 
+CF-FAIL tools__skeleton-harness__render_frame :: drygon: link error: undefined symbol 'ids_n' (kind=3 widx=1406336) 
+CF-FAIL tools__skeleton-harness__compare_frames :: direct_compiler: front-end errors=2 
+OK      src__rendering__wave_wash_native
+OK      src__ui__hypersurface_bridge
+OK      test_monolith_shatter
+CF-FAIL wasapi_direct_test :: direct_compiler: front-end errors=2 
+CF-FAIL wasapi_find_endpoint :: direct_compiler: front-end errors=15 
+CF-FAIL wasapi_find_loopback :: direct_compiler: front-end errors=16 
+CF-FAIL wasapi_real_hardware :: direct_compiler: front-end errors=22 
+OK      toolchain__drygon__patches__pe_include_lseek_apply
+CF-FAIL tools__skeleton-harness__build_bones :: direct_compiler: front-end errors=10 
+OK      tools__skeleton-harness__verify_bones

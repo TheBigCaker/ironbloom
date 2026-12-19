@@ -1,0 +1,17 @@
+direct_compiler: expected kind=9 got kind=23 text='' line=15626 pos=654595 snip=r_as_audio_fade_n);|        _encode_vector_as_audio_mono[] = 0;|        drygon_s
+direct_compiler: expected kind=10 got kind=1 text='drygon_substr' line=15627 pos=654620 snip=   _encode_vector_as_audio_mono[] = 0;|        drygon_substr(_encode_vector_as_a
+direct_compiler: expected kind=9 got kind=23 text='' line=15655 pos=658091 snip=_as_a_fade_n);|        _encode_query_node_pair_as_a_mono[] = 0;|        drygon_s
+direct_compiler: expected kind=10 got kind=1 text='drygon_substr' line=15656 pos=658116 snip=ncode_query_node_pair_as_a_mono[] = 0;|        drygon_substr(_encode_query_node_
+direct_compiler: front-end errors=4
+drygon: link error: undefined symbol 'astype' (kind=1 widx=1493914)
+drygon: link error: undefined symbol 'astype' (kind=1 widx=1498640)
+drygon: link error: undefined symbol 'astype' (kind=1 widx=1499694)
+drygon: link error: undefined symbol 'astype' (kind=1 widx=1506163)
+drygon: link error: undefined symbol 'node_vectors_n' (kind=3 widx=1534114)
+drygon: link error: undefined symbol 'node_vectors_n' (kind=3 widx=1540076)
+drygon: link error: undefined symbol '_play' (kind=3 widx=1541763)
+drygon: link error: undefined symbol 'set' (kind=1 widx=1550549)
+drygon: link error: undefined symbol 'set' (kind=1 widx=1550619)
+drygon: link error: undefined symbol 'result' (kind=3 widx=1564431)
+drygon: link error: 10 unresolved symbol(s) detected
+drygon: compile failed: source has errors

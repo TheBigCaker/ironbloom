@@ -1,0 +1,27 @@
+direct_compiler: expected kind=10 got kind=8 text='' line=15529 pos=648153 snip=rator);|    enum_vt = ctypes.cast(pEnum, POINTER(c_void_p))[0];|    enum_arr = c
+direct_compiler: expected kind=10 got kind=8 text='' line=15534 pos=648422 snip=ref(pColl));|    cv = ctypes.cast(pColl, POINTER(c_void_p))[0];|    ca = ctypes.
+direct_compiler: expected kind=10 got kind=8 text='' line=15548 pos=648996 snip=    }|        dev_vt = ctypes.cast(pDev, POINTER(c_void_p))[0];|        dev_arr 
+direct_compiler: expected kind=5 got kind=8 text='' line=15570 pos=650118 snip=((drygon_slen(ctypes.cast(self->pDevice, POINTER(c_void_p))[0]) != 0) ? (ctypes.
+direct_compiler: expected kind=5 got kind=1 text='dev_vt' line=15571 pos=650436 snip=s.cast(self->pDevice, POINTER(c_void_p))[0])))));|    dev_vt = ctypes.cast(self-
+direct_compiler: expected kind=5 got kind=1 text='dev_arr' line=15572 pos=650500 snip=types.cast(self->pDevice, POINTER(c_void_p))[0];|    dev_arr = ctypes.cast(dev_v
+direct_compiler: expected kind=5 got kind=1 text='Activate' line=15573 pos=650555 snip=v_arr = ctypes.cast(dev_vt, POINTER(c_void_p));|    Activate = WINFUNCTYPE(c_lon
+direct_compiler: expected kind=5 got kind=1 text='pSessionMgr' line=15574 pos=650670 snip=2, c_void_p, POINTER(c_void_p))(dev_arr[3]);|    pSessionMgr = c_void_p();|    _
+direct_compiler: expected kind=5 got kind=1 text='_NodeAudioSession_open_hr' line=15575 pos=650714 snip=|    pSessionMgr = c_void_p();|    _NodeAudioSession_open_hr = Activate(self->pD
+direct_compiler: expected kind=10 got kind=37 text='if' line=15576 pos=650820 snip=sionManager2), CLSCTX_ALL, NULL, byref(pSessionMgr));|    if ((((_NodeAudioSessi
+direct_compiler: expected kind=10 got kind=8 text='' line=15582 pos=651302 snip=  sm_vt = ctypes.cast(self->pSessionMgr, POINTER(c_void_p))[0];|    sm_arr = cty
+direct_compiler: expected kind=10 got kind=8 text='' line=15604 pos=652622 snip=e_vtable = ctypes.cast(self->pSimpleVol, POINTER(c_void_p))[0];|    _NodeAudioSe
+direct_compiler: expected kind=10 got kind=8 text='' line=15621 pos=653622 snip=e_vtable = ctypes.cast(self->pSimpleVol, POINTER(c_void_p))[0];|    _NodeAudioSe
+direct_compiler: front-end errors=13
+drygon: link error: undefined symbol 'c_ulong' (kind=3 widx=1502554)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1503351)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1503499)
+drygon: link error: undefined symbol 'c_float' (kind=3 widx=1504682)
+drygon: link error: undefined symbol 'c_float' (kind=1 widx=1505082)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1505324)
+drygon: link error: undefined symbol 'hr' (kind=3 widx=1505472)
+drygon: link error: undefined symbol 'c_float' (kind=3 widx=1506264)
+drygon: link error: undefined symbol 'c_float' (kind=1 widx=1506524)
+drygon: link error: undefined symbol '_play' (kind=3 widx=1507845)
+drygon: link error: undefined symbol 'timeout' (kind=3 widx=1508312)
+drygon: link error: 11 unresolved symbol(s) detected
+drygon: compile failed: source has errors

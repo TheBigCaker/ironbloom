@@ -1,0 +1,7 @@
+drygon: link error: undefined symbol 'a' (kind=3 widx=1492560)
+drygon: link error: undefined symbol '_play' (kind=3 widx=1492785)
+drygon: link error: 2 unresolved symbol(s) detected
+drygon: link error: undefined symbol 'a' (kind=3 widx=1492560)
+drygon: link error: undefined symbol '_play' (kind=3 widx=1492785)
+drygon: link error: unresolved symbol(s) detected. Refusing to emit ELF executable.
+drygon: compile failed: unresolved symbols

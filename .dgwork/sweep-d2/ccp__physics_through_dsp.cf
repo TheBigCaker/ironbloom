@@ -1,0 +1,9 @@
+direct_compiler: expected kind=9 got kind=23 text='' line=15600 pos=653001 snip=ygemm.snumblits.linspace(1.0, 0.0, fade_n);|        mono[] = 0;|        drygon_s
+direct_compiler: expected kind=10 got kind=1 text='drygon_substr' line=15601 pos=653026 snip=1.0, 0.0, fade_n);|        mono[] = 0;|        drygon_substr(mono, (- fade_n), 2
+direct_compiler: expected kind=10 got kind=50 text='' line=15607 pos=653197 snip=|    stereo = cygemm.snumblits.stack(((int[]){mono, mono})).astype(cygemm.snumbl
+direct_compiler: front-end errors=3
+drygon: link error: undefined symbol 'astype' (kind=1 widx=1493950)
+drygon: link error: undefined symbol 'astype' (kind=1 widx=1499209)
+drygon: link error: undefined symbol 'result' (kind=3 widx=1537112)
+drygon: link error: 3 unresolved symbol(s) detected
+drygon: compile failed: source has errors

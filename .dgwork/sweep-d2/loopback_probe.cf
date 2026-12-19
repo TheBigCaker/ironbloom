@@ -1,0 +1,17 @@
+direct_compiler: expected kind=10 got kind=8 text='' line=15131 pos=636965 snip= fn = ctypes.cast(vt(ptr), ctypes.POINTER(ctypes.c_void_p))[idx];|    return cty
+direct_compiler: expected kind=5 got kind=10 text='' line=15132 pos=637033 snip=  return ctypes.WINFUNCTYPE(restype, ctypes.c_void_p, )(fn);|}|int check(int hr,
+direct_compiler: expected kind=5 got kind=1 text='_000_000' line=15211 pos=641724 snip=|    hr = Init(pACR, AUDCLNT_SHAREMODE_SHARED, 0, 10_000_000, 0, pFmt, NULL);|  
+direct_compiler: expected kind=10 got kind=1 text='check' line=15212 pos=641751 snip=T_SHAREMODE_SHARED, 0, 10_000_000, 0, pFmt, NULL);|    check(hr, "Initialize(ren
+direct_compiler: expected kind=5 got kind=1 text='_000_000' line=15224 pos=642598 snip=T_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_LOOPBACK, 10_000_000, 0, pFmt, NULL);|  
+direct_compiler: expected kind=10 got kind=1 text='check' line=15225 pos=642625 snip=_STREAMFLAGS_LOOPBACK, 10_000_000, 0, pFmt, NULL);|    check(hr, "Initialize(cap
+direct_compiler: expected kind=10 got kind=50 text='' line=15239 pos=643322 snip=   audio = cygemm.snumblits.stack(((int)drygon_alloc(256))).copy();|    printf("
+direct_compiler: expected kind=10 got kind=4 text='' line=15255 pos=644122 snip= written));|        ppData = ctypes.POINTER(ctypes.c_ubyte)();|        hr = GBuf
+direct_compiler: expected kind=10 got kind=4 text='' line=15296 pos=646046 snip=;|        }|        ppData = ctypes.POINTER(ctypes.c_ubyte)();|        nFrames =
+direct_compiler: expected kind=10 got kind=50 text='' line=15307 pos=646677 snip=        chunks[chunks_n] = cygemm.snumblits.frombuffer(raw).copy();|        chun
+direct_compiler: expected kind=10 got kind=4 text='' line=15311 pos=646808 snip=alue);|    }|    vf(pACR, 11, ctypes.c_long, (int[]){0}, 0)(pACR);|    vf(pACC, 
+direct_compiler: expected kind=10 got kind=4 text='' line=15312 pos=646862 snip=}, 0)(pACR);|    vf(pACC, 11, ctypes.c_long, (int[]){0}, 0)(pACC);|            _
+direct_compiler: front-end errors=12
+drygon: link error: undefined symbol 'drygon_struct_unpack_from' (kind=1 widx=1410374)
+drygon: link error: undefined symbol 'len' (kind=1 widx=1428619)
+drygon: link error: 2 unresolved symbol(s) detected
+drygon: compile failed: source has errors

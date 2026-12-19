@@ -1,0 +1,24 @@
+direct_compiler: expected kind=10 got kind=8 text='' line=15240 pos=642602 snip=ypes.cast(device_enum_ptr, ctypes.POINTER(ctypes.c_void_p))[0];|    vtable_arr =
+direct_compiler: expected kind=10 got kind=4 text='' line=15242 pos=642831 snip=c_uint32, ctypes.c_uint32, ctypes.POINTER(ctypes.c_void_p))(vtable_arr[4]);|    
+direct_compiler: expected kind=10 got kind=8 text='' line=15252 pos=643401 snip= = ctypes.cast(device_ptr, ctypes.POINTER(ctypes.c_void_p))[0];|    dev_vtable_a
+direct_compiler: expected kind=10 got kind=4 text='' line=15254 pos=643640 snip=c_uint32, ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p))(dev_vtable_arr[3]);|
+direct_compiler: expected kind=10 got kind=4 text='' line=15273 pos=644745 snip=));|    mix_format_ptr = ctypes.POINTER(WAVEFORMATEX_clsid)();|    ac_vtable = c
+direct_compiler: expected kind=10 got kind=8 text='' line=15274 pos=644820 snip=e = ctypes.cast(render_ac, ctypes.POINTER(ctypes.c_void_p))[0];|    ac_vtable_ar
+direct_compiler: expected kind=10 got kind=4 text='' line=15276 pos=645029 snip=void_p, ctypes.POINTER(ctypes.POINTER(WAVEFORMATEX_clsid)))(ac_vtable_arr[8]);| 
+direct_compiler: expected kind=10 got kind=4 text='' line=15290 pos=646015 snip=int64, ctypes.POINTER(WAVEFORMATEX_clsid), ctypes.c_void_p)(ac_vtable_arr[3]);| 
+direct_compiler: expected kind=10 got kind=4 text='' line=15308 pos=647385 snip=s.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32))(ac_vtable_arr[4]);| 
+direct_compiler: expected kind=10 got kind=8 text='' line=15312 pos=647706 snip= = ctypes.cast(capture_ac, ctypes.POINTER(ctypes.c_void_p))[0];|    cac_vtable_a
+direct_compiler: expected kind=10 got kind=4 text='' line=15314 pos=647990 snip=int64, ctypes.POINTER(WAVEFORMATEX_clsid), ctypes.c_void_p)(cac_vtable_arr[3]);|
+direct_compiler: expected kind=10 got kind=4 text='' line=15333 pos=649304 snip=c_void_p, ctypes.c_char_p, ctypes.POINTER(ctypes.c_void_p))(ac_vtable_arr[14]);|
+direct_compiler: expected kind=10 got kind=4 text='' line=15350 pos=650222 snip=_proto = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p)(ac_vtable_arr[10]);|
+direct_compiler: expected kind=10 got kind=4 text='' line=15351 pos=650310 snip=_proto = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p)(ac_vtable_arr[11]);|
+direct_compiler: expected kind=9 got kind=23 text='' line=15365 pos=650962 snip=ts.zeros(((int[]){n_frames, channels}));|    test_signal[] = (0.5 * cygemm.snumb
+direct_compiler: expected kind=10 got kind=37 text='if' line=15366 pos=651092 snip=g)(cygemm.snumblits.pi))) * (long long)(440)) * t)));|    if ((channels > 1)) {|
+direct_compiler: expected kind=10 got kind=8 text='' line=15372 pos=651681 snip= = ctypes.cast(render_svc, ctypes.POINTER(ctypes.c_void_p))[0];|    rs_vtable_ar
+direct_compiler: expected kind=10 got kind=4 text='' line=15374 pos=651882 snip=c_void_p, ctypes.c_uint32, ctypes.POINTER(ctypes.c_void_p))(rs_vtable_arr[3]);| 
+direct_compiler: expected kind=10 got kind=4 text='' line=15375 pos=652009 snip=.c_long, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32)(rs_vtable_arr[4]);| 
+direct_compiler: expected kind=10 got kind=8 text='' line=15398 pos=653333 snip== ctypes.cast(capture_svc, ctypes.POINTER(ctypes.c_void_p))[0];|    cs_vtable_ar
+direct_compiler: expected kind=10 got kind=4 text='' line=15400 pos=653649 snip=.POINTER(ctypes.c_uint64), ctypes.POINTER(ctypes.c_uint64))(cs_vtable_arr[3]);| 
+direct_compiler: expected kind=10 got kind=4 text='' line=15401 pos=653759 snip=INFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32)(cs_vtable_arr[4]);| 
+direct_compiler: front-end errors=22
+drygon: compile failed: source has errors

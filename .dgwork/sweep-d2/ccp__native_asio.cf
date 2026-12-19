@@ -1,0 +1,9 @@
+drygon: link error: undefined symbol 'data_n' (kind=3 widx=1415281)
+drygon: link error: undefined symbol 'drygon_struct_pack_into' (kind=1 widx=1417128)
+drygon: link error: undefined symbol 'hash_value' (kind=3 widx=1425262)
+drygon: link error: 3 unresolved symbol(s) detected
+drygon: link error: undefined symbol 'data_n' (kind=3 widx=1415281)
+drygon: link error: undefined symbol 'drygon_struct_pack_into' (kind=1 widx=1417128)
+drygon: link error: undefined symbol 'hash_value' (kind=3 widx=1425262)
+drygon: link error: unresolved symbol(s) detected. Refusing to emit ELF executable.
+drygon: compile failed: unresolved symbols

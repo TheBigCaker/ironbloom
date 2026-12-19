@@ -1,0 +1,46 @@
+direct_compiler: expected kind=5 got kind=8 text='' line=15242 pos=639843 snip=ypes.cast(ctypes.cast(ptr, ctypes.POINTER(ctypes.c_void_p))[0], ctypes.POINTER(c
+direct_compiler: expected kind=10 got kind=36 text='return' line=15243 pos=639896 snip=id_p))[0], ctypes.POINTER(ctypes.c_void_p))[idx];|    return ctypes.WINFUNCTYPE(
+direct_compiler: expected kind=5 got kind=1 text='_000_000' line=15376 pos=645743 snip=hr(Init(self->_pACR, AUDCLNT_SHAREMODE_SHARED, 0, 10_000_000, 0, pFmt, NULL), "I
+direct_compiler: expected kind=5 got kind=1 text='bufsz' line=15377 pos=645787 snip=D, 0, 10_000_000, 0, pFmt, NULL), "Init(render)");|    bufsz = ctypes.c_uint32()
+direct_compiler: expected kind=10 got kind=1 text='_vf' line=15378 pos=645816 snip=LL), "Init(render)");|    bufsz = ctypes.c_uint32();|    _vf(self->_pACR, 4, cty
+direct_compiler: expected kind=5 got kind=1 text='_000_000' line=15384 pos=646458 snip=T_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_LOOPBACK, 10_000_000, 0, pFmt, NULL), "I
+direct_compiler: expected kind=5 got kind=1 text='self' line=15385 pos=646502 snip=BACK, 10_000_000, 0, pFmt, NULL), "Init(capture)");|    self->_ole32.CoTaskMemFr
+direct_compiler: expected kind=10 got kind=1 text='GetSvcC' line=15386 pos=646566 snip=le32.CoTaskMemFree(ctypes.c_void_p(pFmt.value));|    GetSvcC = _vf(self->_pACC, 
+direct_compiler: expected kind=10 got kind=4 text='' line=15404 pos=647252 snip=                  _vf(ac, 11, ctypes.c_long, (int[]){0}, 0)(ac);|               
+direct_compiler: expected kind=10 got kind=4 text='' line=15424 pos=647846 snip=dyi1 + 1;|        }|    }|        cygemm _write_and_capture(int self, int audio)
+direct_compiler: expected kind=10 got kind=4 text='' line=15508 pos=652745 snip=, 2147483647, nch, 0, 0);|    }|        cygemm _build_audio(int self, int freqs,
+direct_compiler: expected kind=5 got kind=8 text='' line=15566 pos=656750 snip=its.where((energy > (0.35 * cygemm.snumblits.max(energy))))[0]))[0];|           
+direct_compiler: expected kind=5 got kind=1 text='start_idx' line=15567 pos=656780 snip=gemm.snumblits.max(energy))))[0]))[0];|            start_idx = (skip_samples + (
+direct_compiler: expected kind=10 got kind=1 text='printf' line=15568 pos=656921 snip=t_idx - drygon_floordiv(window_sz, 2))));|            printf("%s\n", str_concat(
+direct_compiler: expected kind=10 got kind=4 text='' line=15621 pos=660524 snip=d.");|        self->_tuned = 1;|    }|        cygemm matmul(int self, int A, int
+direct_compiler: expected kind=10 got kind=8 text='' line=15690 pos=664591 snip=           while (_dyi8 < in_n) {|                TUPLE = 0[_dyi8];|            
+direct_compiler: expected kind=9 got kind=23 text='' line=15696 pos=665219 snip=                  ch = ch + 1;|                    audio[] = 0;|                
+direct_compiler: expected kind=10 got kind=1 text='drygon_substr' line=15697 pos=665256 snip=              audio[] = 0;|                    drygon_substr(audio, nc, 21474836
+direct_compiler: expected kind=5 got kind=8 text='' line=15718 pos=666248 snip=its.where((energy > (0.35 * cygemm.snumblits.max(energy))))[0]))[0];|        sta
+direct_compiler: expected kind=5 got kind=1 text='start_idx' line=15719 pos=666274 snip=* cygemm.snumblits.max(energy))))[0]))[0];|        start_idx = (skip_samples + (
+direct_compiler: expected kind=10 got kind=1 text='printf' line=15720 pos=666411 snip=onset_idx - drygon_floordiv(window_sz, 2))));|        printf("%s\n", str_concat(
+direct_compiler: expected kind=10 got kind=8 text='' line=15737 pos=667614 snip=           while (_dyi9 < in_n) {|                TUPLE = 0[_dyi9];|            
+direct_compiler: expected kind=10 got kind=8 text='' line=15766 pos=669220 snip= = 0;|        while (_dyi10 < in_n) {|            TUPLE = 0[_dyi10];|           
+direct_compiler: expected kind=10 got kind=50 text='' line=15858 pos=675406 snip=[1] = 3;|        A = rng.uniform(0.1, 1.0, ((int[]){3, 3})).astype(cygemm.snumbl
+direct_compiler: expected kind=10 got kind=50 text='' line=15861 pos=675539 snip=[1] = 3;|        B = rng.uniform(0.1, 1.0, ((int[]){3, 3})).astype(cygemm.snumbl
+direct_compiler: expected kind=10 got kind=50 text='' line=15872 pos=676263 snip=               int _pra1 = cygemm.snumblits.round(C_cpu, 4).tolist();|if (!pyx_p
+direct_compiler: expected kind=10 got kind=50 text='' line=15874 pos=676395 snip=               int _pra1 = cygemm.snumblits.round(C_dsp, 4).tolist();|if (!pyx_p
+direct_compiler: front-end errors=27
+drygon: link error: undefined symbol 'drygon_struct_unpack_from' (kind=1 widx=1505834)
+drygon: link error: undefined symbol 'except' (kind=3 widx=1510354)
+drygon: link error: undefined symbol 'n_repeats' (kind=3 widx=1512022)
+drygon: link error: undefined symbol 'n_repeats' (kind=3 widx=1512939)
+drygon: link error: undefined symbol 'SiliconDSPSession__build_audio' (kind=1 widx=1513303)
+drygon: link error: undefined symbol 'SiliconDSPSession__write_and_capture' (kind=1 widx=1513398)
+drygon: link error: undefined symbol 'n_repeats' (kind=3 widx=1516135)
+drygon: link error: undefined symbol 'n_repeats' (kind=3 widx=1524276)
+drygon: link error: undefined symbol 'n_repeats' (kind=3 widx=1524403)
+drygon: link error: undefined symbol 'n_repeats' (kind=3 widx=1524711)
+drygon: link error: undefined symbol 'in_n' (kind=3 widx=1525782)
+drygon: link error: undefined symbol 'SiliconDSPSession__write_and_capture' (kind=1 widx=1527793)
+drygon: link error: undefined symbol 'in_n' (kind=3 widx=1531441)
+drygon: link error: undefined symbol 'in_n' (kind=3 widx=1534925)
+drygon: link error: undefined symbol 'SiliconDSPSession_autotune' (kind=1 widx=1546482)
+drygon: link error: undefined symbol 'SiliconDSPSession_matmul' (kind=1 widx=1548550)
+drygon: link error: 16 unresolved symbol(s) detected
+drygon: compile failed: source has errors

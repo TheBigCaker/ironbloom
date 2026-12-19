@@ -1,0 +1,29 @@
+direct_compiler: expected kind=5 got kind=10 text='' line=15845 pos=676270 snip=|    drygon_rl_n = drygon_rl_n;|    dim = render(0.5, , , );|    bright = render
+direct_compiler: expected kind=10 got kind=1 text='bright' line=15846 pos=676281 snip=_rl_n = drygon_rl_n;|    dim = render(0.5, , , );|    bright = render(2.0, , , )
+direct_compiler: expected kind=5 got kind=10 text='' line=15848 pos=676513 snip=bits(mean(dim)), 0, 0, 0, 0));|    flat = render(, , 0.0, );|    halo = render(,
+direct_compiler: expected kind=10 got kind=1 text='halo' line=15849 pos=676522 snip=(dim)), 0, 0, 0, 0));|    flat = render(, , 0.0, );|    halo = render(, , 0.9, )
+direct_compiler: expected kind=5 got kind=2 text='F0.0' line=15852 pos=676879 snip=lo), max(flat), 0, 0, 0, 0));|    smooth_flat = render(, 0.0, 0.0, 0);|    smoot
+direct_compiler: expected kind=10 got kind=1 text='smooth_dither' line=15853 pos=676907 snip=;|    smooth_flat = render(, 0.0, 0.0, 0);|    smooth_dither = render(, 0.0, 0.0
+direct_compiler: expected kind=10 got kind=23 text='' line=15897 pos=680811 snip=nviron_k, os_environ_v, os_environ_n, "HNSWGE_MAX_SPLATS") = itoa10(budget);|   
+direct_compiler: expected kind=10 got kind=23 text='' line=15909 pos=681373 snip=nviron_k, os_environ_v, os_environ_n, "HNSWGE_MAX_SPLATS") = _splat_budget_check
+direct_compiler: expected kind=10 got kind=23 text='' line=15919 pos=682644 snip=nviron_k, os_environ_v, os_environ_n, "HNSWGE_MAX_SPLATS") = "100000000";|    py
+direct_compiler: expected kind=10 got kind=23 text='' line=15931 pos=683203 snip=nviron_k, os_environ_v, os_environ_n, "HNSWGE_MAX_SPLATS") = _splat_budget_check
+direct_compiler: expected kind=5 got kind=2 text='F0.2' line=15995 pos=689576 snip=rame", (f4 != f10), "");|    int* _tup17 = shoot(0.06, , 0.2, );|    _ = _tup17[
+direct_compiler: expected kind=10 got kind=1 text='_' line=15996 pos=689586 snip= != f10), "");|    int* _tup17 = shoot(0.06, , 0.2, );|    _ = _tup17[0];|    f_
+direct_compiler: expected kind=5 got kind=2 text='F1.0' line=16000 pos=689695 snip=7[2];|    _ = _tup17[3];|    int* _tup18 = shoot(0.06, , 1.0, );|    _ = _tup18[
+direct_compiler: expected kind=10 got kind=1 text='_' line=16001 pos=689705 snip=_ = _tup17[3];|    int* _tup18 = shoot(0.06, , 1.0, );|    _ = _tup18[0];|    f_
+direct_compiler: expected kind=10 got kind=23 text='' line=16065 pos=693732 snip=s_environ_k, os_environ_v, os_environ_n, "HNSWGE_THREADS") = "1";|        if (py
+direct_compiler: expected kind=10 got kind=23 text='' line=16069 pos=693970 snip=s_environ_k, os_environ_v, os_environ_n, "HNSWGE_THREADS") = "8";|        if (py
+direct_compiler: expected kind=10 got kind=23 text='' line=16080 pos=694379 snip=s_environ_k, os_environ_v, os_environ_n, "HNSWGE_THREADS") = _main_prev;|       
+direct_compiler: front-end errors=17
+drygon: link error: undefined symbol 'sum' (kind=1 widx=1474424)
+drygon: link error: undefined symbol 'sum' (kind=1 widx=1474475)
+drygon: link error: undefined symbol 'max' (kind=1 widx=1475036)
+drygon: link error: undefined symbol 'max' (kind=1 widx=1475087)
+drygon: link error: undefined symbol 'max' (kind=1 widx=1475254)
+drygon: link error: undefined symbol 'max' (kind=1 widx=1475302)
+drygon: link error: undefined symbol 'set' (kind=1 widx=1508262)
+drygon: link error: undefined symbol 'sorted' (kind=1 widx=1508536)
+drygon: link error: undefined symbol 'sum' (kind=1 widx=1524454)
+drygon: link error: 9 unresolved symbol(s) detected
+drygon: compile failed: source has errors

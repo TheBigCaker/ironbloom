@@ -1,0 +1,4 @@
+drygon: warning: import 'setup' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'Extension' could not be resolved; a stub returning 0 is used
+drygon: warning: import 'cythonize' could not be resolved; a stub returning 0 is used
+translated /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-d2/setup_kernels.pyx (py) -> /workspace/chats/8fb3092fac3b51b14e813c17/.dgwork/sweep-d2/setup_kernels.c (c)

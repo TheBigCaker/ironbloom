@@ -1,0 +1,20 @@
+direct_compiler: expected kind=10 got kind=8 text='' line=15134 pos=637906 snip=ble_ptr = ctypes.cast(obj, ctypes.POINTER(ctypes.c_void_p))[0];|    vtable = cty
+direct_compiler: expected kind=5 got kind=10 text='' line=15137 pos=638080 snip=  functype = ctypes.WINFUNCTYPE(restype, ctypes.c_void_p, );|    return functype
+direct_compiler: expected kind=10 got kind=36 text='return' line=15138 pos=638091 snip== ctypes.WINFUNCTYPE(restype, ctypes.c_void_p, );|    return functype(_call_vtab
+direct_compiler: expected kind=10 got kind=8 text='' line=15243 pos=642907 snip=ll = ctypes.cast(coll_ptr, ctypes.POINTER(ctypes.c_void_p))[0];|    vtable_coll_
+direct_compiler: expected kind=10 got kind=4 text='' line=15245 pos=643107 snip=c_void_p, ctypes.c_uint32, ctypes.POINTER(ctypes.c_void_p))(vtable_coll_arr[4]);
+direct_compiler: expected kind=10 got kind=8 text='' line=15255 pos=643602 snip=_dev = ctypes.cast(device, ctypes.POINTER(ctypes.c_void_p))[0];|        vtable_d
+direct_compiler: expected kind=10 got kind=4 text='' line=15258 pos=643827 snip=.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.c_wchar_p))(vtable_dev_arr[5]);|
+direct_compiler: expected kind=10 got kind=4 text='' line=15264 pos=644273 snip=c_uint32, ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p))(vtable_dev_arr[3]);|
+direct_compiler: expected kind=10 got kind=4 text='' line=15270 pos=644569 snip= }|        mix_fmt_ptr = ctypes.POINTER(WAVEFORMATEX_clsid)();|        vtable_ac
+direct_compiler: expected kind=10 got kind=8 text='' line=15271 pos=644648 snip=c = ctypes.cast(render_ac, ctypes.POINTER(ctypes.c_void_p))[0];|        vtable_a
+direct_compiler: expected kind=10 got kind=4 text='' line=15273 pos=644859 snip=void_p, ctypes.POINTER(ctypes.POINTER(WAVEFORMATEX_clsid)))(vtable_ac_arr[8]);| 
+direct_compiler: expected kind=10 got kind=8 text='' line=15301 pos=646351 snip= = ctypes.cast(capture_ac, ctypes.POINTER(ctypes.c_void_p))[0];|        vtable_c
+direct_compiler: expected kind=10 got kind=4 text='' line=15303 pos=646627 snip=int64, ctypes.POINTER(WAVEFORMATEX_clsid), ctypes.c_void_p)(vtable_cac_arr[3]);|
+direct_compiler: expected kind=10 got kind=4 text='' line=15308 pos=646971 snip=ctypes.c_void_p);|            Stop_proto(vtable_ac_arr[10])(render_ac);|        
+direct_compiler: expected kind=10 got kind=4 text='' line=15309 pos=647026 snip=10])(render_ac);|            Stop_proto(vtable_cac_arr[10])(capture_ac);|       
+direct_compiler: front-end errors=15
+drygon: link error: undefined symbol 'func' (kind=1 widx=1405694)
+drygon: link error: undefined symbol 'func' (kind=1 widx=1406148)
+drygon: link error: 2 unresolved symbol(s) detected
+drygon: compile failed: source has errors

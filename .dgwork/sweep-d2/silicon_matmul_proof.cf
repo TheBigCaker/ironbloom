@@ -1,0 +1,26 @@
+direct_compiler: expected kind=5 got kind=8 text='' line=15194 pos=638441 snip=ypes.cast(ctypes.cast(ptr, ctypes.POINTER(ctypes.c_void_p))[0], ctypes.POINTER(c
+direct_compiler: expected kind=10 got kind=36 text='return' line=15195 pos=638494 snip=id_p))[0], ctypes.POINTER(ctypes.c_void_p))[idx];|    return ctypes.WINFUNCTYPE(
+direct_compiler: expected kind=5 got kind=1 text='_000_000' line=15316 pos=645129 snip=    check(Init(pACR, AUDCLNT_SHAREMODE_SHARED, 0, 10_000_000, 0, pFmt, NULL), "I
+direct_compiler: expected kind=5 got kind=1 text='BufSz' line=15317 pos=645173 snip=D, 0, 10_000_000, 0, pFmt, NULL), "Init(render)");|    BufSz = ctypes.c_uint32()
+direct_compiler: expected kind=10 got kind=1 text='vf' line=15318 pos=645201 snip=ULL), "Init(render)");|    BufSz = ctypes.c_uint32();|    vf(pACR, 4, ctypes.c_l
+direct_compiler: expected kind=5 got kind=1 text='_000_000' line=15323 pos=645753 snip=T_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_LOOPBACK, 10_000_000, 0, pFmt, NULL), "I
+direct_compiler: expected kind=5 got kind=1 text='ole32' line=15324 pos=645798 snip=ACK, 10_000_000, 0, pFmt, NULL), "Init(capture)");|    ole32.CoTaskMemFree(ctype
+direct_compiler: expected kind=10 got kind=1 text='GetSvcC' line=15325 pos=645854 snip=le32.CoTaskMemFree(ctypes.c_void_p(pFmt.value));|    GetSvcC = vf(pACC, 14, ctyp
+direct_compiler: expected kind=10 got kind=50 text='' line=15335 pos=646315 snip=lit0[1] = K;|    A = rng.uniform(0.1, 1.0, ((int[]){M, K})).astype(cygemm.snumbl
+direct_compiler: expected kind=10 got kind=50 text='' line=15338 pos=646436 snip=lit1[1] = N;|    B = rng.uniform(0.1, 1.0, ((int[]){K, N})).astype(cygemm.snumbl
+direct_compiler: expected kind=9 got kind=23 text='' line=15411 pos=649320 snip=ch) {|                ch = ch + 1;|                audio[] = 0;|                
+direct_compiler: expected kind=10 got kind=1 text='drygon_substr' line=15412 pos=649353 snip=;|                audio[] = 0;|                drygon_substr(audio, n_calib, 214
+direct_compiler: expected kind=10 got kind=4 text='' line=15424 pos=650134 snip=ath)...\n");|    vf(pACC, 10, ctypes.c_long, (int[]){0}, 0)(pACC);|    (drygon_t
+direct_compiler: expected kind=10 got kind=4 text='' line=15426 pos=650222 snip=p(0.15), 0);|    vf(pACR, 10, ctypes.c_long, (int[]){0}, 0)(pACR);|    GBuf = vf
+direct_compiler: expected kind=10 got kind=4 text='' line=15442 pos=651060 snip=written)));|        ppData = ctypes.POINTER(ctypes.c_ubyte)();|        hr = GBuf
+direct_compiler: expected kind=10 got kind=4 text='' line=15486 pos=653178 snip=;|        }|        ppData = ctypes.POINTER(ctypes.c_ubyte)();|        nF = ctyp
+direct_compiler: expected kind=10 got kind=50 text='' line=15497 pos=653798 snip=(ppData, ((long long)((nF.value * nCh)) * (long long)(4)))).copy();|        chun
+direct_compiler: expected kind=10 got kind=4 text='' line=15501 pos=653924 snip=alue);|    }|    vf(pACR, 11, ctypes.c_long, (int[]){0}, 0)(pACR);|    vf(pACC, 
+direct_compiler: expected kind=10 got kind=4 text='' line=15502 pos=653978 snip=}, 0)(pACR);|    vf(pACC, 11, ctypes.c_long, (int[]){0}, 0)(pACC);|            _
+direct_compiler: front-end errors=19
+drygon: link error: undefined symbol 'drygon_struct_unpack_from' (kind=1 widx=1414714)
+drygon: link error: undefined symbol 'A_n' (kind=3 widx=1419710)
+drygon: link error: undefined symbol 'B_n' (kind=3 widx=1420553)
+drygon: link error: undefined symbol 'C_cpu_n' (kind=3 widx=1421396)
+drygon: link error: 4 unresolved symbol(s) detected
+drygon: compile failed: source has errors

@@ -1,0 +1,4 @@
+direct_compiler: expected kind=10 got kind=50 text='' line=15453 pos=652536 snip=  _content_box_c = _content_box_c + 1;|            m |= int.from_bytes(drygon_tr
+direct_compiler: expected kind=10 got kind=50 text='' line=15513 pos=656143 snip=  _content_box_c = _content_box_c + 1;|            m |= int.from_bytes(drygon_tr
+direct_compiler: front-end errors=2
+drygon: compile failed: source has errors

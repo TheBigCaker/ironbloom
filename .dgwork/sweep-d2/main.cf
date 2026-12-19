@@ -1,0 +1,4 @@
+direct_compiler: expected kind=5 got kind=8 text='' line=15440 pos=651194 snip=idian") < 0 ? materials_n + ("obsidian") : ("obsidian")])))[0]);|    }|    field
+direct_compiler: expected kind=10 got kind=7 text='' line=15441 pos=651204 snip=0 ? materials_n + ("obsidian") : ("obsidian")])))[0]);|    }|    field = Resonan
+direct_compiler: front-end errors=2
+drygon: compile failed: source has errors
