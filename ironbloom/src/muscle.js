@@ -6,8 +6,8 @@
 // the anatomy to drift out of step: change a belly here and the tissue that pulls
 // the joint changes with it.
 //
-// The inventory, by construction: 132 entries, 357 drawn bellies with heads and
-// sides — head 38, neck 18, trunk 83, shoulder 16, arm 16, forearm 48, hand 36,
+// The inventory, by construction: 131 entries, 353 drawn bellies with heads and
+// sides — head 38, neck 18, trunk 79, shoulder 16, arm 16, forearm 48, hand 36,
 // hip 26, thigh 22, shin 28, foot 26. The grouped entries carry their heads
 // (the quadriceps is rectus femoris and the three vasti; the hamstrings are
 // biceps femoris, semitendinosus, semimembranosus), so the canon is complete
@@ -152,7 +152,9 @@ export const MUSCLE_LIBRARY = [
   { id: 'latissimus', name: 'latissimus dorsi', region: 'trunk', origin: 'lumbar', insert: 'humerus', side: true, z: -0.115, girth: 0.048, mass: 0.26, force: 0.45, groups: 2, t0: 0.05, t1: 0.80 },
   { id: 'serratus', name: 'serratus anterior', region: 'trunk', origin: 'ribs', insert: 'scapula', side: true, z: 0.110, girth: 0.030, mass: 0.10, force: 0.22, groups: 1, heads: 3, spread: 0.9, t0: 0.08, t1: 0.84 },
   { id: 'serratus_posterior', name: 'serratus posterior', region: 'trunk', origin: 'spine', insert: 'ribs', side: true, z: -0.080, girth: 0.026, mass: 0.050, force: 0.14, groups: 1, t0: 0.10, t1: 0.86 },
-  { id: 'erector_spinae', name: 'erector spinae', region: 'trunk', origin: 'sacrum', insert: 'ribs', side: true, z: -0.065, girth: 0.034, mass: 0.24, force: 0.35, groups: 2, heads: 2, spread: 0.8, t0: 0.04, t1: 0.90 },
+  // the erector spinae is its three named columns, not a fourth muscle — the
+  // columns below carry its 0.24 mass and 0.35 force between them, so the back
+  // is not double-counted
   { id: 'multifidus', name: 'multifidus', region: 'trunk', origin: 'sacrum', insert: 'lumbar', side: true, z: -0.045, girth: 0.022, mass: 0.080, force: 0.18, groups: 1, t0: 0.05, t1: 0.90 },
   { id: 'rectus_abdominis', name: 'rectus abdominis', region: 'trunk', origin: 'pubis', insert: 'sternum', side: true, z: 0.125, girth: 0.032, mass: 0.18, force: 0.30, groups: 2, heads: 2, spread: 0.55, t0: 0.04, t1: 0.88 },
   { id: 'obliques', name: 'external oblique', region: 'trunk', origin: 'pelvis', insert: 'ribs', side: true, z: 0.105, girth: 0.036, mass: 0.20, force: 0.35, groups: 2, t0: 0.04, t1: 0.86 },
@@ -202,10 +204,10 @@ export const MUSCLE_LIBRARY = [
   { id: 'iliopsoas', name: 'iliopsoas', region: 'hip', origin: 'lumbar', insert: 'femur', side: true, z: 0.055, girth: 0.032, mass: 0.14, force: 0.90, groups: 2, t0: 0.04, t1: 0.80 },
   { id: 'tfl', name: 'tensor fasciae latae', region: 'hip', origin: 'pelvis', insert: 'knee', side: true, girth: 0.022, mass: 0.060, force: 0.20, groups: 1, t0: 0.02, t1: 0.42 },
   { id: 'pectineus', name: 'pectineus', region: 'hip', origin: 'pubis', insert: 'femur_med', side: true, girth: 0.020, mass: 0.050, force: 0.16, groups: 1, t0: 0.06, t1: 0.70 },
-  { id: 'obturator', name: 'obturator internus', region: 'hip', origin: 'pubis', insert: 'femur', side: true, z: 0.060, girth: 0.020, mass: 0.050, force: 0.12, groups: 1, t0: 0.14, t1: 0.74 },
+  { id: 'obturator', name: 'obturator internus', region: 'hip', origin: 'ischium', insert: 'femur', side: true, z: -0.060, girth: 0.020, mass: 0.050, force: 0.12, groups: 1, t0: 0.14, t1: 0.74 },
   // the short rotators: the ones that actually hold the head of the femur in the
   // socket when the leg is loaded, which the big glutes cannot do
-  { id: 'gemelli', name: 'gemelli', region: 'hip', origin: 'ischium', insert: 'gt', side: true, z: 0.052, girth: 0.014, mass: 0.022, force: 0.07, groups: 1, heads: 2, spread: 0.4, t0: 0.10, t1: 0.60 },
+  { id: 'gemelli', name: 'gemelli', region: 'hip', origin: 'ischium', insert: 'gt', side: true, z: -0.052, girth: 0.014, mass: 0.022, force: 0.07, groups: 1, heads: 2, spread: 0.4, t0: 0.10, t1: 0.60 },
   { id: 'quadratus_femoris', name: 'quadratus femoris', region: 'hip', origin: 'ischium', insert: 'gt', side: true, z: -0.030, girth: 0.018, mass: 0.030, force: 0.09, groups: 1, t0: 0.08, t1: 0.62 },
 
   // ---- thigh ----------------------------------------------------------------
@@ -241,17 +243,17 @@ export const MUSCLE_LIBRARY = [
   // not as a summary), authored to the same table: girth in body units, mass in
   // kilograms at the reference frame, force the spec the contractile model rates.
   // ---- head: the face beyond the ring muscles
-  { id: 'corrugator', name: 'corrugator supercilii', region: 'head', origin: 'skull', insert: 'orbit', side: true, z: 0.088, girth: 0.008, mass: 0.004, force: 0.012, groups: 1, t0: 0.15, t1: 0.85 },
-  { id: 'nasalis', name: 'nasalis', region: 'head', origin: 'orbit', insert: 'jaw', side: true, z: 0.085, girth: 0.008, mass: 0.004, force: 0.010, groups: 1, t0: 0.12, t1: 0.88 },
-  { id: 'mentalisis', name: 'mentalis', region: 'head', origin: 'jaw', insert: 'skull', side: true, z: 0.070, girth: 0.008, mass: 0.004, force: 0.010, groups: 1, t0: 0.15, t1: 0.85 },
-  { id: 'risorius', name: 'risorius', region: 'head', origin: 'skull', insert: 'jaw', side: true, z: 0.072, girth: 0.008, mass: 0.004, force: 0.010, groups: 1, t0: 0.10, t1: 0.90 },
+  { id: 'corrugator', name: 'corrugator supercilii', region: 'head', origin: 'skull', insert: 'orbit', side: true, z: 0.088, girth: 0.008, mass: 0.001, force: 0.012, groups: 1, t0: 0.15, t1: 0.85 },
+  { id: 'nasalis', name: 'nasalis', region: 'head', origin: 'orbit', insert: 'jaw', side: true, z: 0.085, girth: 0.008, mass: 0.001, force: 0.010, groups: 1, t0: 0.12, t1: 0.88 },
+  { id: 'mentalis', name: 'mentalis', region: 'head', origin: 'jaw', insert: 'skull', side: true, z: 0.070, girth: 0.008, mass: 0.002, force: 0.010, groups: 1, t0: 0.15, t1: 0.85 },
+  { id: 'risorius', name: 'risorius', region: 'head', origin: 'skull', insert: 'jaw', side: true, z: 0.072, girth: 0.008, mass: 0.001, force: 0.010, groups: 1, t0: 0.10, t1: 0.90 },
   // ---- neck: the strap and the infrahyoids
   { id: 'omohyoid', name: 'omohyoid', region: 'neck', origin: 'scapula', insert: 'hyoid', side: true, z: 0.040, girth: 0.010, mass: 0.008, force: 0.03, groups: 1, t0: 0.06, t1: 0.90 },
   { id: 'sternohyoid', name: 'sternohyoid', region: 'neck', origin: 'sternum', insert: 'hyoid', side: true, z: 0.035, girth: 0.010, mass: 0.008, force: 0.03, groups: 1, t0: 0.06, t1: 0.90 },
   // ---- spine: the erector spinae is three columns and a deep rotator set
   { id: 'iliocostalis', name: 'iliocostalis', region: 'trunk', origin: 'sacrum', insert: 'ribs', side: true, z: -0.075, girth: 0.022, mass: 0.090, force: 0.14, groups: 1, t0: 0.05, t1: 0.90 },
   { id: 'longissimus', name: 'longissimus', region: 'trunk', origin: 'sacrum', insert: 'ribs_upper', side: true, z: -0.070, girth: 0.024, mass: 0.110, force: 0.16, groups: 1, t0: 0.05, t1: 0.90 },
-  { id: 'spinalis', name: 'spinalis', region: 'trunk', origin: 'lumbar', insert: 'ribs_upper', side: true, z: -0.055, girth: 0.016, mass: 0.050, force: 0.10, groups: 1, t0: 0.06, t1: 0.90 },
+  { id: 'spinalis', name: 'spinalis', region: 'trunk', origin: 'lumbar', insert: 'ribs_upper', side: true, z: -0.055, girth: 0.016, mass: 0.040, force: 0.05, groups: 1, t0: 0.06, t1: 0.90 },
   { id: 'splenius_cervicis', name: 'splenius cervicis', region: 'trunk', origin: 'spine', insert: 'neck', side: true, z: -0.058, girth: 0.018, mass: 0.040, force: 0.10, groups: 1, t0: 0.06, t1: 0.88 },
   { id: 'rotatores', name: 'rotatores', region: 'trunk', origin: 'sacrum', insert: 'lumbar', side: true, z: -0.040, girth: 0.010, mass: 0.020, force: 0.05, groups: 1, heads: 2, spread: 0.4, t0: 0.08, t1: 0.92 },
   { id: 'interspinales', name: 'interspinales', region: 'trunk', origin: 'lumbar', insert: 'thoracic', side: true, z: -0.032, girth: 0.008, mass: 0.012, force: 0.03, groups: 1, t0: 0.10, t1: 0.90 },
