@@ -133,7 +133,11 @@ export const MUSCLE_LIBRARY = [
   { id: 'longus_colli', name: 'longus colli', region: 'neck', origin: 'thoracic', insert: 'neck', side: true, z: 0.045, girth: 0.014, mass: 0.020, force: 0.06, groups: 1, t0: 0.04, t1: 0.90 },
 
   // ---- trunk ----------------------------------------------------------------
-  { id: 'trapezius', name: 'trapezius', region: 'trunk', origin: 'skull', insert: 'scapula', side: true, z: 0.085, girth: 0.043, mass: 0.14, force: 0.30, groups: 2, heads: 2, spread: 0.7, t0: 0.10, t1: 0.72 },
+  // the shawl of the upper back: skull to scapula on the BACK of the ribcage,
+  // superficial to the rhomboids at the same depth band as the latissimus.
+  // The 0.085 that shipped put the sheet on the chest, inside the pectoralis'
+  // territory, and the back read bare.
+  { id: 'trapezius', name: 'trapezius', region: 'trunk', origin: 'skull', insert: 'scapula', side: true, z: -0.115, girth: 0.043, mass: 0.14, force: 0.30, groups: 2, heads: 2, spread: 0.7, t0: 0.10, t1: 0.72 },
   { id: 'rhomboid', name: 'rhomboids', region: 'trunk', origin: 'spine', insert: 'scapula', side: true, z: -0.090, girth: 0.028, mass: 0.060, force: 0.20, groups: 1, t0: 0.05, t1: 0.88 },
   { id: 'levator_scapulae', name: 'levator scapulae', region: 'trunk', origin: 'neck', insert: 'scapula', side: true, z: -0.060, girth: 0.024, mass: 0.040, force: 0.16, groups: 1, t0: 0.06, t1: 0.86 },
   { id: 'pectoralis', name: 'pectoralis major', region: 'trunk', origin: 'sternum', insert: 'humerus', side: true, z: 0.115, girth: 0.050, mass: 0.28, force: 0.50, groups: 2, heads: 2, spread: 0.75, t0: 0.04, t1: 0.78 },
