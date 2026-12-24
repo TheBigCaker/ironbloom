@@ -706,6 +706,7 @@ export class World3D {
       radius: armJ.map((A) => avg(A.elbow, A.wrist)),
       wrist: armJ.map((A) => A.wrist),
       palm: armJ.map((A) => off(A.wrist, f.facing * 0.04, -0.01)),
+      fingers: armJ.map((A) => ({ x: A.wrist.x + (A.wrist.x - A.elbow.x) * 0.42, y: A.wrist.y + (A.wrist.y - A.elbow.y) * 0.42 })),
       hand: armJ.map((A) => ({ x: A.wrist.x + (A.wrist.x - A.elbow.x) * 0.35, y: A.wrist.y + (A.wrist.y - A.elbow.y) * 0.35 })),
       hip: legJ.map((L) => L.hip),
       hip_back: legJ.map((L) => off(L.hip, -f.facing * 0.05, -0.01)),

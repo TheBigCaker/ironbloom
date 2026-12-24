@@ -24,6 +24,10 @@ import { frame_of } from './skeleton.js';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 const UP = new THREE.Vector3(0, 1, 0);
+// body units → scene units. The same number world3d.js and main.js carry; the
+// belly geometry is built at scene scale, so it needs it too. Kept in step by
+// the census test, not by trust.
+const VIS = 2.35;
 
 // ---- the sliding filament --------------------------------------------------
 // Myosin heads can only grab actin where the two filaments overlap, so force falls
@@ -256,16 +260,63 @@ export function muscle_census(frame) {
 }
 
 // ---- the bodies ------------------------------------------------------------
-// A spindle: round across, flatter front to back, thick in the belly and tapering
-// to the tendon at both ends. Authored 0..1 along +Y with unit radius.
-function spindle_geo(rings = 8, seg = 10) {
-  const pos = [], idx = [];
+// A belly is a loft, not a balloon: authored 0..1 along +Y — origin tendon, the
+// belly filling its compartment, insertion tendon — with the radii, the fan of
+// a compound muscle's heads and the tendon cords baked into the geometry, so
+// what the pose layer does is hang one end on each joint and stretch. The
+// tendons are part of the same surface: the t0/t1 gap in the library is not
+// empty space, it is where the tendon lives, and a belly floating between two
+// shortened endpoints is a belly attached to nothing.
+//
+// One geometry per belly (per head of a compound muscle), built from the same
+// spec the simulation pulls the joint with — a bigger muscle really is a bigger
+// body on screen, and nothing downstream can drift out of the anatomy.
+const MUSCLE_SURFACE = new THREE.Color(0x94403a);   // a belly at the surface
+const MUSCLE_DEEP = new THREE.Color(0x74302c);      // a belly under one
+const TENDON = new THREE.Color(0xd6cabb);           // the cords that attach
+
+function belly_geometry(m, head, heads) {
+  const span = m.span || REGION_SPAN[m.region] || 0.35;
+  const aspect = (m.girth || 0.03) / Math.max(0.08, span);
+  const t0 = m.t0 ?? 0.08, t1 = m.t1 ?? 0.90;
+  const flat = m.flat ?? 0.78;
+  // the heads of one muscle share its volume: shrink them slowly as they fan
+  const headsK = 1 / Math.pow(heads, 0.3);
+  const rBelly = (m.girth || 0.03) * 0.82 * VIS * headsK;
+  const rTendon = Math.max(0.006, (m.girth || 0.03) * 0.20) * VIS;
+  // thin straps read as straps, thick bellies fill their compartment
+  const k = clamp(0.92 - aspect * 3.4, 0.34, 1.05);
+  const rings = (m.girth || 0) > 0.045 ? 13 : (m.girth || 0) > 0.028 ? 11 : 9;
+  const seg = (m.girth || 0) > 0.04 ? 14 : 12;
+  // the fan of a compound muscle: full spread at its own origin, one shared
+  // insertion where the heads converge onto the common tendon
+  const spread = (m.spread || 0.6) * (m.girth || 0.03) * 0.82 * VIS * (heads > 1 ? 0.45 : 0);
+  const ang = heads > 1 ? ((head + 0.5) / heads) * Math.PI * 2 : 0;
+  const ox = Math.cos(ang) * spread, oz = Math.sin(ang) * spread;
+  const converge = (u) => 1 - clamp((u - t0) / Math.max(1e-3, t1 - t0), 0, 1);
+  const offX = (u) => ox * converge(u);
+  const offZ = (u) => oz * converge(u);
+
+  const base = (m.z != null && m.z < 0) ? MUSCLE_DEEP : MUSCLE_SURFACE;
+  // a head off the midline tints a hair darker, so a fanned thigh reads as
+  // four bellies and not one red log
+  const tint = heads > 1 ? 0.96 + 0.08 * (head / heads) : 1;
+
+  const pos = [], col = [], idx = [];
   for (let r = 0; r < rings; r++) {
     const u = r / (rings - 1);
-    const k = Math.pow(Math.sin(Math.PI * (0.08 + 0.84 * u)), 0.62);
+    const b = (u - t0) / Math.max(1e-3, t1 - t0);
+    const inBelly = b > 0 && b < 1;
+    const bulge = inBelly ? Math.pow(Math.sin(Math.PI * b), k) : 0;
+    const rad = (rTendon * (1 - bulge) + rBelly * bulge)
+      * Math.sin(Math.min(1, Math.min(u, 1 - u) / 0.06) * Math.PI / 2);
+    const cx = offX(u), cz = offZ(u);
+    const isTendon = u < t0 * 0.85 || u > t1 * 1.15;
+    const c = isTendon ? TENDON : base.clone().multiplyScalar(tint);
     for (let j = 0; j < seg; j++) {
       const a = (j / seg) * Math.PI * 2;
-      pos.push(Math.cos(a) * k, u, Math.sin(a) * k * 0.78);
+      pos.push(cx + Math.cos(a) * rad, u, cz + Math.sin(a) * rad * flat);
+      col.push(c.r, c.g, c.b);
     }
   }
   for (let r = 0; r < rings - 1; r++) {
@@ -277,6 +328,7 @@ function spindle_geo(rings = 8, seg = 10) {
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   g.setIndex(idx);
   g.computeVertexNormals();
   return g;
@@ -287,16 +339,26 @@ export function build_muscle_layer(frame) {
   const group = new THREE.Group();
   group.name = 'muscles';
   group.visible = false;
+  // one material, vertex-coloured: the belly tones and the tendon cords live in
+  // the geometry, so every belly can be its own shape at no extra draw cost
   const mat = new THREE.MeshStandardMaterial({
-    color: 0x8f3b33, metalness: 0.06, roughness: 0.56, side: THREE.DoubleSide,
+    vertexColors: true, metalness: 0.06, roughness: 0.56, side: THREE.DoubleSide,
   });
-  const geo = spindle_geo();
   const parts = [];
+  const geoCache = new Map();
+  let tris = 0;
   for (const lib of MUSCLE_LIBRARY) {
     const m = muscle_spec(lib, f);
     const heads = m.heads || 1;
     for (const side of (m.side ? [0, 1] : [null])) {
       for (let h = 0; h < heads; h++) {
+        const key = m.id + (heads > 1 ? ':' + h : '');
+        let geo = geoCache.get(key);
+        if (!geo) {
+          geo = belly_geometry(m, h, heads);
+          geoCache.set(key, geo);
+        }
+        tris += geo.index.count / 3;
         const mesh = new THREE.Mesh(geo, mat);
         mesh.name = `muscle:${m.id}${side === null ? '' : ':' + side}${heads > 1 ? ':' + h : ''}`;
         mesh.userData.muscle = m.id;
@@ -307,13 +369,14 @@ export function build_muscle_layer(frame) {
       }
     }
   }
-  return { group, parts, mat, tris: Math.round((geo.index.count / 3) * parts.length) };
+  return { group, parts, mat, tris: Math.round(tris) };
 }
 
 // Pose every belly between the two joints it spans, in the mech's own root space.
 // The joints come from the same solve the bones use, so a muscle cannot be on a
-// bone that is not where the body thinks it is. Compound muscles fan their heads
-// around the bone axis: four quadriceps heads read as a thigh, not a sausage.
+// bone that is not where the body thinks it is. The belly's own geometry already
+// carries its tendons and its heads' fan; the pose only hangs origin on joint
+// and insertion on joint and stretches — like bone_to does for a long bone.
 export function pose_muscle_layer(layer, joints, { root_x, VIS, depth }) {
   if (!layer) return;
   const at = (name, side) => {
@@ -325,30 +388,17 @@ export function pose_muscle_layer(layer, joints, { root_x, VIS, depth }) {
     const A = at(p.m.origin, p.side);
     const B = at(p.m.insert, p.side);
     if (!A || !B) { p.mesh.visible = false; continue; }
-    const t0 = p.m.t0 ?? 0.08, t1 = p.m.t1 ?? 0.90;
-    const ax = A.x + (B.x - A.x) * t0, ay = A.y + (B.y - A.y) * t0;
-    const bx = A.x + (B.x - A.x) * t1, by = A.y + (B.y - A.y) * t1;
-    const dx = bx - ax, dy = by - ay;
+    const dx = B.x - A.x, dy = B.y - A.y;
     const len = Math.hypot(dx, dy);
     if (len < 1e-4) { p.mesh.visible = false; continue; }
     // Torso bellies belong on the ribcage, not out in the arm plane: an entry with
     // its own z sits exactly there, on both sides. Limb muscles have no z of their
-    // own and follow the limb's depth, mirrored per side.
+    // own and follow the limb's depth, mirrored per side. z is in scene units, as
+    // DEPTH is in the renderer.
     let z = p.m.z != null ? p.m.z : (p.side === null ? 0 : (p.side ? depth : -depth));
-    // a belly is not a balloon: it fills its own compartment and stops
-    const g = (p.m.girth || 0.03) * 0.82 * VIS;
-    const heads = p.m.heads || 1;
-    // the heads of one muscle share its volume and must overlap into a single
-    // belly: shrink them slowly, and keep the fan inside the compartment
-    const gh = g / Math.pow(heads, 0.3);
-    // fan the heads around the bone: offset across the limb and through it
-    const px = -dy / len, py = dx / len;
-    const spread = (p.m.spread || 0.6) * ((p.m.girth || 0.03) * 0.82) * (heads > 1 ? 0.45 : 0);
-    const ang = heads > 1 ? ((p.head + 0.5) / heads) * Math.PI * 2 : 0;
-    const ox = Math.cos(ang) * spread, oz = Math.sin(ang) * spread;
-    p.mesh.position.set((ax - root_x) * VIS + px * ox * VIS, ay * VIS + py * ox * VIS, z + oz * VIS);
+    p.mesh.position.set((A.x - root_x) * VIS, A.y * VIS, z);
     p.mesh.quaternion.setFromUnitVectors(UP, new THREE.Vector3(dx, dy, 0).normalize());
-    p.mesh.scale.set(gh, len * VIS, gh * (p.m.flat ?? 0.78));
+    p.mesh.scale.set(1, len * VIS, 1);
     p.mesh.visible = true;
   }
 }
