@@ -160,7 +160,15 @@ export class World3D {
     this.proj = [];
     this.t = 0;
     this.root_x = 0;
-    // which interior layer the skeleton view shows: 1 bone, 2 bone + muscle
+    // THE FRAME IS THE WORKING VIEW. The armour mounts under it but draws over
+    // nothing until it is asked back (?armor): the tissue work needs the bare
+    // endoframe, and the kit is deferred until the tissue layers are done.
+    this.skel_only = true;
+    // which interior layer the skeleton view shows, on the tissue stack's own
+    // dial: 1 bone, 2 bone + muscle, 2.5 the organs under the muscle, then
+    // vessel, gland, nerve, fascia, shared (tissue.js LAYER_ORDER). A layer
+    // shows at its own rung, so the next tissue drawn appears as the dial
+    // climbs past it.
     this.layer = 1;
   }
 
@@ -949,12 +957,16 @@ export class World3D {
       }
     }
 
-    // opt-in: the frame is a work view, not the default look of the game
+    // the frame is the working view: the armour is mounted but draws over
+    // nothing, and ?armor is what asks the kit back onto the body
     if (this.skel_only === true) this.hide_to_skeleton(rig);
   }
 
-  // Skeleton-only view: the armour comes off, the frame stays, and the interior
-  // layer asked for is drawn over it.
+  // Skeleton view: the armour comes off, the frame stays, and the interior
+  // layer asked for is drawn over it. The dial is the tissue stack's own order
+  // (tissue.js LAYER_ORDER, plus the organ rung at 2.5), and each drawn layer
+  // appears at its own rung — so the rest of the tissue, as it gets drawn,
+  // needs no new switch.
   hide_to_skeleton(rig) {
     for (const c of rig.group.children) {
       if (c === rig.skel?.group || c.isLight) c.visible = true;

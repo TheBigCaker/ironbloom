@@ -44,7 +44,7 @@ await sleep(900);
 const play_errors = errors.slice();
 
 for (const [file, shot] of shots) {
-  await page.goto(`${BASE}/?shot=${shot}`, { waitUntil: 'load' });
+  await page.goto(`${BASE}/?shot=${shot}&armor`, { waitUntil: 'load' });
   try {
     await page.waitForFunction('window.__shotReady === true', { timeout: 8000 });
   } catch {

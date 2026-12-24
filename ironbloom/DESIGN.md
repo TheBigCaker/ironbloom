@@ -5,6 +5,12 @@ exists so the intent survives until the phase it belongs to.
 
 ## Armour (deferred — after the tissue layers)
 
+The armour is stripped from the working view while the tissue is built: the game
+boots on the bare endoframe (skeleton view), the kit still mounts underneath it,
+and `?armor` in the URL is the one way back to the full kit on the body. The
+capture tool's hand-in stills pass `&armor`, so the shipped look keeps its
+plates while the work happens on the frame.
+
 Direction given for the per-titan armour sets:
 
 - **Jupiter — Roman legionnaire in full plate.** Not a gladiator, and not a

@@ -294,6 +294,9 @@ ui_canvas.addEventListener('mouseleave', () => { pointer.x = -1; pointer.y = -1;
 ui_canvas.addEventListener('click', on_click);
 
 world = new World3D(world_canvas);
+// ?armor is the one way back to the full kit on the body: the working view is
+// the bare frame, because the tissue layers are what get built next.
+if (new URLSearchParams(location.search).has('armor')) world.skel_only = false;
 resize();
 addEventListener('resize', resize);
 last = performance.now();
@@ -578,7 +581,9 @@ window.__ironbloom = {
   },
   matmul_bench(n) { return bench_matmul(n || 20000); },
 
-  // skeleton only: the frame before any armour goes on
+  // skeleton: the bare frame the tissue work runs on. It is the boot default
+  // now — the armour mounts but draws over nothing — and `?armor` in the URL
+  // is what asks the kit back onto the body (the hand-in stills' look).
   skeleton(on) {
     world.skel_only = on === undefined ? true : !!on;
     world.renderer.render(world.scene, world.camera);
@@ -589,10 +594,12 @@ window.__ironbloom = {
       fighter: f.cls.id, tris: r.skel.tris, bones: r.skel.bones, frame: r.skel.frame,
     } : { fighter: f.cls.id, skel: null }));
   },
-  // layer two: muscle over bone. layer(1) is the bone work view, layer(2) adds the
-  // bellies; the numbers behind them are reported, not asserted.
+  // the tissue dial: the layer number is the stack's own order — 1 bone, 2 bone
+  // + muscle, 2.5 the organs under the muscle, then vessel, gland, nerve,
+  // fascia, shared — and a drawn layer appears at its own rung. The clamp is
+  // the stack's top, not the two layers drawn so far.
   layer(n) {
-    world.layer = n === undefined ? 1 : Math.max(1, Math.min(2, n | 0));
+    world.layer = n === undefined ? 1 : Math.max(1, Math.min(7, n));
     for (const [, r] of world.rigs) {
       if (r.muscles) r.muscles.group.visible = world.skel_only === true && world.layer >= 2;
     }
