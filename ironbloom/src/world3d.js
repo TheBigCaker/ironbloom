@@ -1136,7 +1136,14 @@ export class World3D {
 
     const mid = camx * VIS;
     if (!this.cam_lock) {
-      this.camera.position.set(mid, 2.75, 11.7);
+      if (this.orbit != null) {
+        // work view: the camera walks a ring around the mid, so a layer can be
+        // read from the front, the back and the flanks without a player camera
+        const r = 11.7;
+        this.camera.position.set(mid + Math.sin(this.orbit) * r, 2.75, Math.cos(this.orbit) * r);
+      } else {
+        this.camera.position.set(mid, 2.75, 11.7);
+      }
       this.camera.lookAt(mid, 2.55, 0);
     }
     this.pick_pauldron_lod();

@@ -606,6 +606,13 @@ window.__ironbloom = {
     world.renderer.render(world.scene, world.camera);
     return world.layer;
   },
+  // work-view only: orbit the camera around the mid by an angle in radians —
+  // 0 is the game's own 3/4 seat, PI puts you behind the bench. The game never
+  // sets it; a capture or a probe does, and the player camera stays untouched.
+  orbit(angle) {
+    this.world.orbit = angle === undefined ? null : angle;
+    return this.world.orbit;
+  },
   muscle_stats(id) { return world.muscle_stats(id); },
   // the frame's own bounds in world space, for framing a shot on it
   skel_view(id) { return world.skel_bounds(id); },

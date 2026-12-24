@@ -397,9 +397,16 @@ export function pose_muscle_layer(layer, joints, { root_x, VIS, depth }) {
     if (len < 1e-4) { p.mesh.visible = false; continue; }
     // Torso bellies belong on the ribcage, not out in the arm plane: an entry with
     // its own z sits exactly there, on both sides. Limb muscles have no z of their
-    // own and follow the limb's depth, mirrored per side. z is in scene units, as
-    // DEPTH is in the renderer.
-    let z = p.m.z != null ? p.m.z : (p.side === null ? 0 : (p.side ? depth : -depth));
+    // own and follow the limb's depth, mirrored per side.
+    //
+    // THE Z IS A BODY UNIT, LIKE THE GIRTH IT SITS BESIDE. The library says a
+    // pectoralis hangs 0.115 off the sternum line, and the ribcage the skeleton
+    // builds is 0.23 deep at the chest — so a z handed to the renderer raw put
+    // the whole trunk sheet INSIDE the ribcage volume, and the front of the body
+    // read bare. Scale it like every other body-unit number in this layer.
+    let z = p.m.z != null
+      ? p.m.z * VIS
+      : (p.side === null ? 0 : (p.side ? depth : -depth));
     p.mesh.position.set((A.x - root_x) * VIS, A.y * VIS, z);
     p.mesh.quaternion.setFromUnitVectors(UP, new THREE.Vector3(dx, dy, 0).normalize());
     p.mesh.scale.set(1, len * VIS, 1);
