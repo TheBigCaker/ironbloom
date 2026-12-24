@@ -8,6 +8,7 @@ import { Brain } from '../ironbloom/src/brain.js';
 import { simulate, Match, cam_resolve } from '../ironbloom/src/match.js';
 import { Tournament } from '../ironbloom/src/tournament.js';
 import { wing_pose, wing_chain } from '../ironbloom/src/wings.js';
+import { ANCHORS, reach_time } from '../ironbloom/src/anchor.js';
 
 // Deterministic: the cam count is a statistic, and an unlucky seed must not be
 // able to fail the suite. Same seeds, same matches, every run.
@@ -786,8 +787,11 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
   for (const id of ['hammer', 'longsword', 'gladius', 'aegis']) {
     if (!out.hands_picks.main.includes(id)) fail(`jupiter's front hand cannot reach the ${id}`);
   }
-  if (out.hands_picks.off.join(',') !== 'gladius,aegis') {
-    fail(`jupiter's back hand reaches ${out.hands_picks.off.join(', ')}, not the gladius and the board`);
+  // THE RACK HAS NO PER-HAND LIST. One weapon to a point, and both hands reach
+  // the same points: what limits a back hand is a weapon that locks the haft or
+  // a bow read by the front hand, never a list of names.
+  if (out.hands_picks.off.join(',') !== out.hands_picks.main.join(',')) {
+    fail(`jupiter's back hand reaches ${out.hands_picks.off.join(', ')} where the front hand reaches ${out.hands_picks.main.join(', ')}`);
   }
   const d1 = mk(1);
   if (!d1.start_draw(0, idx(d1, 'hammer'))) fail('the hammer would not draw');
@@ -798,14 +802,16 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
   };
   if (out.hands_two.hands_on !== 2) fail('a two-hander drawn into the front hand did not take the back hand');
 
-  // the back hand leaves the haft and draws its own steel. The natural reach is
-  // the board; the gladius is the deliberate one.
-  const naturalOff = d1.default_slot(1) === idx(d1, 'aegis');
+  // the back hand leaves the haft and draws its own steel. A centred hand takes
+  // what hangs at the point nearest where it rests — its own hip — and the board
+  // is the deliberate reach, pointed at the far shoulder (one weapon to a point,
+  // and the place is the choice; see §28).
+  const naturalOff = d1.default_slot(1) === idx(d1, 'longsword');
   d1.press_hand(1, hold({ rh: true, x: 1 }), { draw: true });
   out.hands_split = d1.drawing ? { hand: d1.drawing.hand, slot: d1.slots[d1.drawing.slot].id } : null;
-  if (!naturalOff) fail('the back hand does not reach for the board by default');
+  if (!naturalOff) fail('the back hand does not take the point nearest where it rests');
   if (!out.hands_split || out.hands_split.hand !== 1) fail('the back hand did not leave the haft for its own draw');
-  if (out.hands_split.slot !== 'aegis') fail(`the back hand drew ${out.hands_split.slot}, not the board`);
+  if (out.hands_split.slot !== 'longsword') fail(`the back hand drew ${out.hands_split.slot}, not what hangs at its own hip`);
   for (let k = 0; k < 220 && !(d1.hands_idle && !d1.drawing); k++) d1.update(hold({}));
   // and now the deliberate alternative: the gladius in the back hand
   if (!d1.start_draw(1, idx(d1, 'gladius'))) fail('the back hand would not reach for the gladius');
@@ -883,17 +889,20 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
   if (!(glad.tax < board.tax)) fail('a gladius in the back hand costs as much as the board');
   if (!(board.tax < ham.tax)) fail('a hammer in the back hand is not the heaviest tax');
 
-  // (5) the wheel: a full yaw during the reach changes the sheath the hand lands in
+  // (5) THE POINT IS THE CHOICE. A yaw before the reach picks the place the hand
+  // travels to; a yaw during the reach does not swap it — the hand is already on
+  // its way, and the aim counts for the next reach.
   const wheel = mk(1);
+  wheel.reach_dir = { f: 0, r: -1 };
   wheel.start_draw(0);
-  const natural = wheel.drawing.slot;
+  const pointed = wheel.drawing.slot;
+  out.hands_point = { at: wheel.slots[pointed].id, anchor: wheel.anchor_of(pointed) };
+  if (wheel.anchor_of(pointed) !== 'shoulder') fail(`a hand pointed left did not reach the shoulder (${wheel.anchor_of(pointed)})`);
+  if (wheel.slots[pointed].id !== 'aegis') fail(`the shoulder carried ${wheel.slots[pointed].id}, not the board`);
   wheel.update(hold({ yaw: 1 }));
-  const turned = wheel.drawing.slot;
-  out.hands_wheel = { natural: wheel.slots[natural].id, turned: wheel.slots[turned].id };
-  if (natural === turned) fail('a full yaw during the reach did not change the sheath the hand was going to');
-  if (wheel.slots[turned].id !== 'aegis') fail(`a full-right yaw picked ${wheel.slots[turned].id}`);
+  if (wheel.drawing && wheel.drawing.slot !== pointed) fail('a yaw mid-reach swapped the point the hand was already travelling to');
   for (let k = 0; k < 160 && wheel.drawing; k++) wheel.update(hold({}));
-  if (wheel.hand_slot !== turned) fail('the hand did not arrive at the sheath the yaw chose');
+  if (wheel.hand_slot !== pointed) fail('the hand did not arrive at the point it left for');
 
   // (6) an iaijutsu hand banks the angle while the steel is still travelling: the
   // cut it lands is the one the hand turned to, not the one it pressed with
@@ -984,10 +993,11 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
   if (Math.abs(leadTotsuka / soloTotsuka - wantLead) > 0.01) {
     fail(`the lead hand cut at ${(leadTotsuka / soloTotsuka).toFixed(3)}×, not ${wantLead.toFixed(3)}×`);
   }
-  // the lead case also carries the kusanagi on the back hand, so it cannot simply
-  // out-hit the rear case: what matters is that the braced hand added its 5% on
-  // top of the load it was carrying
-  if (!(leadTotsuka / soloTotsuka > 1 - leadTax)) fail('the braced front hand added nothing over the tax');
+  // the split is the point (§6.1): the front hand guides — under-powered, and
+  // quicker for it — and the back hand drives. On the same blade, off the same
+  // solo baseline and carrying the same other weapon, the driving hand's cut
+  // lands above the guiding hand's; the exact ratios are the two checks above.
+  if (!(rearTotsuka > leadTotsuka)) fail('the guiding hand out-hit the driving hand');
 
   // the deliberate one-hand lock: the back hand comes off the haft and STAYS off
   const g = mk(1);
@@ -1025,35 +1035,40 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
 
 // ---- 18. THE WHEEL'S OWN AXIS, AND A BOW INSIDE ITS OWN RANGE ---------------
 {
-  // the real Input class without a DOM: the constructor only binds listeners
+  // THE DIRECTION CONTROL AIMS THE HAND. The walk axis is the reach's forward
+  // component (forward sends the hand to the hip), the yaw keys are its fine
+  // left/right axis, and the lean is for the body, not the hand. The wheel is
+  // gone: nothing here cycles a list.
   let bound = 0;
   const prev = globalThis.addEventListener;
   globalThis.addEventListener = () => { bound++; };
   const { Input } = await import('../ironbloom/src/input.js');
-  // THE DIRECTION CONTROL AIMS THE HAND: the same stick that walks the body picks
-  // the sheath. Leaning is the body's axis, and it is a different decision.
   const walker = new Input();
   walker.down.add(KEYS.right);
-  const walkYaw = walker.axes().yaw;
-  const leaner = new Input();
-  leaner.down.add(KEYS.strafe_l);
-  const leanYaw = leaner.axes().yaw;
+  const walk = walker.axes();
   const turner = new Input();
   turner.down.add(KEYS.yaw_r);
-  const turnYaw = turner.axes().yaw;
   const backer = new Input();
   backer.down.add(KEYS.yaw_l);
-  const backYaw = backer.axes().yaw;
-  const both = new Input();
-  both.down.add(KEYS.up);
-  both.down.add(KEYS.right);
-  const lean = both.axes();
+  const leaner = new Input();
+  leaner.down.add(KEYS.strafe_r);
+  const lean = leaner.axes();
   globalThis.addEventListener = prev;
-  out.wheel_axis = { walk_yaw: walkYaw, lean_yaw: leanYaw, turn: turnYaw, back: backYaw, lean_x: lean.x, listeners: bound };
-  if (walkYaw !== 1) fail('the direction control does not aim the draw wheel: the hand does not follow the stick');
-  if (leanYaw !== 0) fail('leaning the lane still turns the draw wheel: the lean is for the body, not the hand');
-  if (turnYaw !== 1 || backYaw !== -1) fail('the wheel keys do not turn the wheel');
-  if (lean.x !== 1) fail('the lean stopped leaning when the wheel got its own axis');
+  out.reach_axis = { walk_x: walk.x, walk_yaw: walk.yaw, turn: turner.axes().yaw, back: backer.axes().yaw, lean_x: lean.sx, lean_yaw: lean.yaw, listeners: bound };
+  if (walk.x !== 1) fail('the walk axis stopped walking');
+  if (walk.yaw !== 0) fail('the walk keys also turned the hand: the fine axis is the yaw keys, not the walk');
+  if (turner.axes().yaw !== 1 || backer.axes().yaw !== -1) fail('the yaw keys do not aim the reach sideways');
+  if (lean.sx !== 1 || lean.yaw !== 0) fail('the lean stopped leaning, or leans through the reach');
+  // and the body composes them: the reach is forward-ness from the walk and
+  // side-ness from the yaw keys, read off the same channels
+  const composer = new Fighter({ cls: CLASSES[1], x: 0, facing: 1, driven: true });
+  composer.update(hold({ x: 1 }));
+  const fwd = { ...composer.reach_dir };
+  composer.update(hold({ yaw: -1 }));
+  const fine = { ...composer.reach_dir };
+  out.reach_axis.composed = { fwd, fine };
+  if (fwd.f !== 1 || fwd.r !== 0) fail(`the walk axis did not aim the reach forward (${JSON.stringify(fwd)})`);
+  if (fine.r !== -1) fail(`the yaw keys did not aim the reach sideways (${JSON.stringify(fine)})`);
 
   // a bow inside its own range is not a bow: the archer puts it away and fights
   const archer = new Fighter({ cls: CLASSES[3], x: 0, facing: 1 });
@@ -2301,49 +2316,84 @@ if (pm.a.hp >= 100) fail('the AI never landed on a player who stood still');
   }
 }
 
-// ---- 28. the wheel on every body, the grapple, and the hedge's vines ---------
-// The direction control aims a hand for the whole reach; a grab is the same reach
-// turned onto a body instead of the belt; and a standing wall grows its own line.
+// ---- 28. THE POINTS ON EVERY BODY, THE GRAPPLE, AND THE HEDGE'S VINES ---------
+// The direction control points the hand at a place on the body; a grab is the same
+// reach turned onto a body instead of the belt; and a standing wall grows its own line.
+function nearest_point(id) {
+  const cls = CLASSES.find((c) => c.id === id);
+  const f = new Fighter({ cls, x: 0, facing: 1, driven: true });
+  f.reach_dir = { f: 0, r: 0 };
+  return f.reach_anchor(0);
+}
 {
-  // THE WHEEL IS ON EVERY BODY. Every belt lays out along the direction control
-  // from one end to the other, and the yaw spans it.
-  const wheels = CLASSES.map((cls) => {
+  // THE POINTS ARE ON EVERY BODY. One weapon to a point, and the direction
+  // control reaches each of them: point right for a point on the right of the
+  // body, left for the left, back for a point behind it, and centred for the
+  // nearest point it can take something from. The wheel is gone; the place is
+  // the choice.
+  const racks = CLASSES.map((cls) => {
     const f = new Fighter({ cls, x: 0, facing: 1, driven: true });
-    const cand = f.draw_candidates(0);
+    const cand = f.draw_candidates(0).filter((k) => !f.holstered(k));
+    const names = [...new Set(cand.map((k) => f.anchor_of(k)))];
+    const pick = (dir) => { f.reach_dir = dir; return f.reach_anchor(0); };
     return {
-      id: cls.id, cand: cand.length,
-      lo: f.wheel_pick(0, -1), hi: f.wheel_pick(0, 1),
-      first: cand[0], last: cand[cand.length - 1],
+      id: cls.id, cand: cand.length, names,
+      right: pick({ f: 0, r: 1 }), left: pick({ f: 0, r: -1 }),
+      back: pick({ f: -1, r: 0 }), centred: pick({ f: 0, r: 0 }),
     };
   });
-  out.wheel = { belts: wheels };
-  for (const w of wheels) {
-    if (w.cand < 2) fail(`${w.id} has ${w.cand} sheaths a hand can reach: no wheel to turn`);
-    if (w.lo !== w.first || w.hi !== w.last) fail(`${w.id}'s direction control does not span its belt`);
+  out.points = { racks: racks.map(({ id, cand, names, ...p }) => ({ id, cand, names, ...p })) };
+  for (const r of racks) {
+    if (r.cand < 2) fail(`${r.id} has ${r.cand} points a hand can reach: nothing to point between`);
+    const ext = (key, fn) => Math[fn](...r.names.map((n) => ANCHORS[n][key]));
+    for (const [dir, name] of [['right', r.right], ['left', r.left], ['back', r.back], ['centred', r.centred]]) {
+      if (!name) fail(`${r.id}: pointing ${dir} found no point at all`);
+      else if (!r.names.includes(name)) fail(`${r.id}: pointing ${dir} reached ${name}, which holds nothing this hand can take`);
+    }
+    if (ANCHORS[r.right].r !== ext('r', 'max')) fail(`${r.id}: pointing right did not reach the rightmost point (${r.right})`);
+    if (ANCHORS[r.left].r !== ext('r', 'min')) fail(`${r.id}: pointing left did not reach the leftmost point (${r.left})`);
+    if (ANCHORS[r.back].f !== ext('f', 'min')) fail(`${r.id}: pulling back did not reach the point furthest behind (${r.back})`);
+    if (r.centred !== nearest_point(r.id)) fail(`${r.id}: a centred hand did not take the nearest point (${r.centred}, not ${nearest_point(r.id)})`);
   }
 
-  // THE HAND KEEPS AIMING FOR THE WHOLE REACH. A board takes 0.50 s to draw; the
-  // direction control pointed the other way at 0.30 s still changes the sheath,
-  // which is the whole difference between a wheel and a one-frame menu.
+  // A DRAW PAYS THE HAND'S TRAVEL. The time is not a timer: the hand crosses the
+  // distance from where it hangs to the point at a speed, so the hip is the floor
+  // and the far shoulder is not — for every weapon, on every body.
+  for (const cls of CLASSES) {
+    for (let k = 0; k < cls.loadout.length; k++) {
+      if (WEAPONS[cls.loadout[k]].wing) continue;    // a wing is worn, not drawn
+      const f = new Fighter({ cls, x: 0, facing: 1, driven: true });
+      if (!f.start_draw(0, k)) fail(`${cls.id}: slot ${k} would not draw`);
+      if (!f.drawing) continue;
+      const want = reach_time(0, f.anchor_of(k));
+      if (Math.abs(f.drawing.travel - want) > 1e-9) {
+        fail(`${cls.id}: drawing ${cls.loadout[k]} paid ${f.drawing.travel.toFixed(3)} s of travel, not ${want.toFixed(3)}`);
+      }
+    }
+  }
+
+  // THE POINT IS CHOSEN WHEN THE REACH BEGINS. The wheel changed its pick with a
+  // yaw mid-reach; a point is a place, and a hand already travelling to it does
+  // not change its mind. The direction control aims the next reach, not this one.
   const aim = (() => {
     const f = new Fighter({ cls: CLASSES[1], x: 0, facing: 1, driven: true });
+    f.reach_dir = { f: 0, r: -1 };                 // point left: the board at the shoulder
     const k = f.slots.findIndex((s) => s.id === 'aegis');
     f.start_draw(0, k);
     if (!f.drawing) return { started: false };
     const before = f.drawing.slot;
     let steps = 0;
-    while (f.drawing && steps < Math.round(0.30 / dt)) { f.update(hold({ yaw: -1 })); steps++; }
+    while (f.drawing && steps < Math.round(0.30 / dt)) { f.update(hold({ yaw: 1 })); steps++; }
     return {
       started: true, before, after: f.drawing ? f.drawing.slot : null,
-      still: !!f.drawing, yaw: f.wheel_yaw, steps,
+      still: !!f.drawing, steps,
     };
   })();
-  out.wheel.aim = aim;
-  if (!aim.started) fail('the wheel-aim test never began a draw');
+  out.points.aim = aim;
+  if (!aim.started) fail('the anchor-aim test never began a draw');
   else {
     if (!aim.still) fail(`the draw finished inside the aim window (${aim.steps} steps)`);
-    if (aim.after === aim.before) fail('the direction control could not change the sheath mid-reach');
-    if (aim.yaw !== -1) fail(`the body did not read the direction control (${aim.yaw})`);
+    if (aim.after !== aim.before) fail('a yaw mid-reach swapped the point the hand was already travelling to');
   }
 
   // THE GRAPPLE IS UNIVERSAL WHEN UNARMED, AND TWO CHASSIS CAN TAKE HOLD WITH
