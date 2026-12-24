@@ -622,8 +622,14 @@ export class World3D {
       this.bone_to(L.shin, leg.knee, ankle, z);
       L.knee.position.copy(W(leg.knee, z));
       L.ankle.position.copy(W(ankle, z));
-      L.foot.position.set((leg.foot.x - this.root_x) * VIS, leg.foot.y * VIS, z);
-      L.foot.rotation.y = i === 0 ? 0.0 : 0.0;
+      // THE FOOT IS BONES, NOT A PAD. It hangs from the ankle ball — the ankle
+      // is where its own geometry puts it, sole down on the ground — and the
+      // toes point where the body faces. Left unposed, the group sat at ground
+      // level with every bone under the floor and its long axis down the
+      // camera's depth: a flat pad where seven tarsals, five metatarsals and
+      // fourteen phalanges were drawn all along.
+      L.foot.position.copy(L.ankle.position);
+      L.foot.rotation.y = f.facing * Math.PI / 2;
 
       // The chassis arm reaches along the weapon tip; a skeleton cannot, because a
       // femur-length forearm is not an arm. The frame keeps human proportions and

@@ -34,3 +34,13 @@ test('the tissue dial spans the whole stack, not just what is drawn so far', () 
 test('the hand-in stills keep the plated look the entry shipped', () => {
   assert.match(capture, /\?shot=\$\{shot\}&armor/, 'the capture tool lost the armour');
 });
+
+test('the foot bones hang from the ankle and face the way the body faces', () => {
+  // the bones were always drawn (7 tarsals, 5 metatarsals, 14 phalanges); the
+  // pose left the group at ground level with its long axis down the camera's
+  // depth, so the eye saw a flat pad sunk in the floor instead
+  assert.match(world, /L\.foot\.position\.copy\(L\.ankle\.position\)/,
+    'the foot is not hung from the ankle');
+  assert.match(world, /L\.foot\.rotation\.y = f\.facing \* Math\.PI \/ 2/,
+    'the toes do not follow the facing');
+});
