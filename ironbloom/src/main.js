@@ -776,3 +776,41 @@ window.__ironbloom = {
   pause(v = true) { sim_paused = v; return sim_paused; },
   world,
 };
+
+// ---- capture mode ----------------------------------------------------------
+// ?shot=duel|super|ko|title stages the named still deterministically and signals
+// window.__shotReady, so a headless capture can wait for the frame instead of
+// sleeping. Nothing here runs without the query parameter: a plain load plays
+// the game exactly as before. The staging uses the same hooks a probe uses —
+// the stills are the game's own state, not props.
+const shot_name = new URLSearchParams(location.search).get('shot');
+if (shot_name) {
+  window.__state = () => window.__ironbloom.state();
+  const next_frame = () => new Promise((r) => requestAnimationFrame(r));
+  const settle = async () => { sim_paused = true; await next_frame(); await next_frame(); };
+  (async () => {
+    if (shot_name === 'title') { scene = 'select'; await settle(); return; }
+    window.__ironbloom.duel('susanoo', shot_name === 'ko' ? 'persephone' : 'jupiter');
+    await next_frame(); await next_frame();          // the armour kits mount async
+    window.__ironbloom.wield('susanoo', 'kusanagi'); // the storm blade, out and settled
+    if (shot_name === 'duel') {
+      window.__ironbloom.wield('jupiter', 'longsword');
+      window.__ironbloom.swing('jupiter', 0);        // Jupiter's cut frozen at full reach
+      await settle();
+    } else if (shot_name === 'super') {
+      const f = match.fighters.find((x) => x.cls.id === 'susanoo');
+      if (f.try_nova()) {
+        let guard = 0;
+        // the nova lives in the back hand: stop the frame it reaches full reach
+        while (f.hands[1].phase !== 'extend' && guard++ < 240) f.update(zero_axes());
+      }
+      await settle();
+    } else if (shot_name === 'ko') {
+      let guard = 0;
+      while (!match.a.ko && !match.b.ko && match.state !== 'done' && guard++ < 60000) {
+        match.step(WORLD.dt, zero_axes());
+      }
+      await settle();
+    }
+  })().then(() => { window.__shotReady = true; });
+}

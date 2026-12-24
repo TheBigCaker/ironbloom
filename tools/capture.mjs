@@ -4,7 +4,7 @@ import { launch } from './browser.mjs';
 import { mkdirSync } from 'node:fs';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const BASE = process.env.BASE || 'http://127.0.0.1:8080';
+const BASE = process.env.BASE || 'http://127.0.0.1:3000';
 const OUT = process.argv[2] || '../ironbloom/screenshots';
 mkdirSync(OUT, { recursive: true });
 
