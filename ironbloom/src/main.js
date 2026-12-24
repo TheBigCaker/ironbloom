@@ -600,9 +600,7 @@ window.__ironbloom = {
   // the stack's top, not the two layers drawn so far.
   layer(n) {
     world.layer = n === undefined ? 1 : Math.max(1, Math.min(7, n));
-    for (const [, r] of world.rigs) {
-      if (r.muscles) r.muscles.group.visible = world.skel_only === true && world.layer >= 2;
-    }
+    for (const [, r] of world.rigs) world.set_layer(r, world.layer);
     world.renderer.render(world.scene, world.camera);
     return world.layer;
   },

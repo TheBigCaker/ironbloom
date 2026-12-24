@@ -488,9 +488,20 @@ export class Anatomy {
       ));
     }
 
-    // ---- vessels: leg and arm beds
+    // ---- vessels: leg and arm beds ------------------------------------------
+    // The beds the drawn venous tree hangs from: every vessel on screen is one
+    // of these (viscera.js draws the same list), and the trunks mirror the
+    // names the organ table feeds by. Flow is what the bed carries.
     this.veins = {
+      vena_cava: new Vein('vena_cava', { region: 'trunk', flow: 1.0 }),
+      portal: new Vein('portal', { region: 'abdomen', flow: 0.9 }),
+      jugular: [0, 1].map((i) => new Vein(`jugular-${i}`, { region: 'neck', flow: 0.8 })),
+      subclavian: [0, 1].map((i) => new Vein(`subclavian-${i}`, { region: 'arm', flow: 0.85 })),
+      iliac: [0, 1].map((i) => new Vein(`iliac-${i}`, { region: 'leg', flow: 0.9 })),
+      renal: [0, 1].map((i) => new Vein(`renal-${i}`, { region: 'abdomen', flow: 0.8 })),
       femoral: [0, 1].map((i) => new Vein(`femoral-${i}`, { region: 'leg', flow: 1.0 })),
+      great_saphenous: [0, 1].map((i) => new Vein(`great_saphenous-${i}`, { region: 'leg', flow: 0.7 })),
+      posterior_tibial: [0, 1].map((i) => new Vein(`posterior_tibial-${i}`, { region: 'leg', flow: 0.6 })),
       brachial: [0, 1].map((i) => new Vein(`brachial-${i}`, { region: 'arm', flow: 0.85 })),
     };
 

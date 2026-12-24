@@ -11,6 +11,8 @@ import { load_kit, mount, pose_kit, arm_joints, weapon_solve, HEAD_LIFT } from '
 import { wing_pose, wing_chain } from './wings.js';
 import { build_skeleton } from './skeleton.js';
 import { build_muscle_layer, pose_muscle_layer, muscle_census, muscle_table } from './muscle.js';
+import { build_organ_layer, pose_organ_layer, build_vein_layer, pose_vein_layer } from './viscera.js';
+import { organ_report } from './organs.js';
 
 const VIS = 2.35;          // body units → metres of chassis
 const DEPTH = 0.28;        // near/far limb separation
@@ -360,6 +362,16 @@ export class World3D {
       for (const s of rig.muscles.sheaths.parts) tissue.classes.fascia.bind(s.mesh);
     }
     rig.skel.group.add(rig.muscles.group);
+    // layer 2.5: the viscera the manifesto's audit names, drawn from the same
+    // specs the tissue list adopts; layer 3: the venous tree, one tube per bed
+    rig.organs = build_organ_layer(cls);
+    rig.veins = build_vein_layer({ VIS });
+    if (tissue && tissue.classes) {
+      for (const p of rig.organs.parts) tissue.classes.organ.bind(p.mesh);
+      for (const v of rig.veins.parts) tissue.classes.vein.bind(v.mesh);
+    }
+    rig.skel.group.add(rig.organs.group);
+    rig.skel.group.add(rig.veins.group);
     // steel stays solid: a holographic sword would be a lie about where the edge is
     for (const m of [...rig.blade, ...rig.shaft, ...rig.bow, ...rig.fan_ribs.flat()]) {
       const i = body.indexOf(m);
@@ -728,6 +740,10 @@ export class World3D {
       toe: legJ.map((L) => ({ x: L.foot.x + f.facing * 0.13, y: L.foot.y + 0.02 })),
     };
     pose_muscle_layer(rig.muscles, J, { root_x: this.root_x, VIS, depth: DEPTH });
+    // the viscera and the vessels hang off the same solve: an organ cannot sit
+    // where the body is not
+    pose_organ_layer(rig.organs, J, { root_x: this.root_x, VIS, facing: f.facing });
+    pose_vein_layer(rig.veins, J, { root_x: this.root_x, VIS, depth: DEPTH });
   }
 
   pose_mech(f, rig) {
@@ -976,13 +992,42 @@ export class World3D {
   // layer asked for is drawn over it. The dial is the tissue stack's own order
   // (tissue.js LAYER_ORDER, plus the organ rung at 2.5), and each drawn layer
   // appears at its own rung — so the rest of the tissue, as it gets drawn,
-  // needs no new switch.
+  // needs no new switch. The rung below the dial's top goes to glass so the
+  // layer the dial is asking about is the one the eye reads.
+  set_layer(rig, dial) {
+    const skel = this.skel_only === true;
+    if (rig.muscles) {
+      rig.muscles.group.visible = skel && dial >= 2;
+      rig.muscles.mat.transparent = dial >= 2.5;
+      rig.muscles.mat.opacity = dial >= 2.5 ? 0.14 : 1;
+      rig.muscles.mat.depthWrite = dial < 2.5;
+    }
+    if (rig.organs) {
+      rig.organs.group.visible = skel && dial >= 2.5;
+      rig.organs.mat.transparent = dial >= 3;
+      rig.organs.mat.opacity = dial >= 3 ? 0.38 : 1;
+      rig.organs.mat.depthWrite = dial < 3;
+    }
+    if (rig.veins) rig.veins.group.visible = skel && dial >= 3;
+    // the frame itself is the rung under the organs: at 2.5 and up it goes to
+    // glass too, or the viscera draw inside a closed bone box and the eye
+    // never sees them
+    if (rig.skel && rig.skel.mats) {
+      const glass = skel && dial >= 2.5;
+      for (const m of Object.values(rig.skel.mats)) {
+        m.transparent = glass;
+        m.opacity = glass ? 0.16 : 1;
+        m.depthWrite = !glass;
+      }
+    }
+  }
+
   hide_to_skeleton(rig) {
     for (const c of rig.group.children) {
       if (c === rig.skel?.group || c.isLight) c.visible = true;
       else c.visible = false;
     }
-    if (rig.muscles) rig.muscles.group.visible = (this.layer || 1) >= 2;
+    this.set_layer(rig, this.layer || 1);
   }
 
   // what a layer is made of, counted rather than asserted
@@ -998,6 +1043,8 @@ export class World3D {
         tris: r.muscles?.tris || 0,
         census: muscle_census(f.cls),
         table: muscle_table(f.cls),
+        organs: f.tissue ? organ_report(f.tissue.organs) : null,
+        veins: r.veins ? { drawn: r.veins.parts.length, beds: f.tissue ? Object.values(f.tissue.veins).flat().length : 0 } : null,
         tissue: rep ? { muscles: rep.muscles, fascicles: rep.fascicles, fibres: rep.fibres, myofibrils: rep.myofibrils, sarcomeres: rep.sarcomeres } : null,
         classes: f.tissue ? f.tissue.classes.all.map((c) => ({ id: c.id, children: c.count, drawn: c.parts.length })) : null,
         layer: f.tissue ? f.tissue.layer('muscle') : null,

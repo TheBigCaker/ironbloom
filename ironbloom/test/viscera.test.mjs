@@ -1,0 +1,133 @@
+// THE VISCERA AND THE VEINS DRAW WHAT THE BODY OWNS. One library, two
+// consumers, the rule the muscle layer lives by: organs.js turns each entry
+// into the organ the sim perfuses, viscera.js turns the same entry into the
+// mesh the eye reads, and every tube on screen is a Vein the tissue list
+// holds. These guards run headless: build the layers, pose them against a
+// complete joint table, and count what shows.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { organ_specs, organ_report } from '../src/organs.js';
+import {
+  build_organ_layer, pose_organ_layer, build_vein_layer, pose_vein_layer,
+  VASCULAR_TREE, ORGAN_LAYOUT,
+} from '../src/viscera.js';
+import { Anatomy } from '../src/tissue.js';
+import { CLASSES } from '../src/config.js';
+import { World3D } from '../src/world3d.js';
+
+// a joint table with every name the two layers attach to, solved the way the
+// renderer's own J is: distinct points, sides where the vessel is sided
+const JOINTS = {};
+for (const row of Object.values(ORGAN_LAYOUT)) {
+  for (const name of [row.a, row.to]) {
+    if (!name || JOINTS[name]) continue;
+    const i = Object.keys(JOINTS).length;
+    JOINTS[name] = { x: (i % 5) * 0.29 - 0.58, y: 1.2 - (i % 9) * 0.19 };
+  }
+}
+for (const v of VASCULAR_TREE) {
+  for (const name of [v.from, v.to]) {
+    if (JOINTS[name]) continue;
+    const sided = v.mode === 'side' || v.mode === 'limb';
+    const i = Object.keys(JOINTS).length;
+    const p = { x: (i % 5) * 0.29 - 0.58, y: 1.2 - (i % 9) * 0.19 };
+    JOINTS[name] = sided ? [p, { x: -p.x, y: p.y }] : p;
+  }
+}
+for (const name of ['shoulder', 'elbow', 'wrist', 'hip', 'knee', 'ankle']) {
+  if (!JOINTS[name]) JOINTS[name] = [{ x: -0.3, y: 0.3 }, { x: 0.3, y: 0.3 }];
+}
+
+test('every organ in the audit builds, sized by its own litres', () => {
+  for (const id of ['susanoo', 'jupiter', 'persephone', 'apollo']) {
+    const specs = organ_specs({ id });
+    const layer = build_organ_layer({ id });
+    assert.equal(layer.parts.length, specs.length, `${id}: the organ layer and the audit disagree`);
+    for (const p of layer.parts) {
+      assert.ok(p.mesh.geometry.getAttribute('color'), `${p.m.id}: no vertex colour`);
+      assert.ok(p.sx > 0 && p.sy > 0 && p.sz > 0, `${p.m.id}: no size out of its litres`);
+    }
+  }
+  // the litres decide the read: the farm is the biggest thing in the chest,
+  // the recorder the smallest thing in the body
+  const layer = build_organ_layer({ id: 'susanoo' });
+  const eden = layer.parts.find((p) => p.m.id === 'eden_core');
+  const pineal = layer.parts.find((p) => p.m.id === 'pineal');
+  const liver = layer.parts.find((p) => p.m.id === 'liver');
+  const heart = layer.parts.find((p) => p.m.id === 'heart');
+  const big = (p) => Math.max(p.sx, p.sy, p.sz);
+  assert.ok(big(eden) > big(liver), 'the farm does not outsize the refinery');
+  assert.ok(big(liver) > big(heart), 'the refinery does not outsize the cistern');
+  assert.ok(big(pineal) < big(heart), 'the recorder reads bigger than the heart');
+});
+
+test('every organ poses visible against a complete joint table', () => {
+  for (const id of ['susanoo', 'jupiter', 'persephone', 'apollo']) {
+    const layer = build_organ_layer({ id });
+    pose_organ_layer(layer, JOINTS, { root_x: 0, VIS: 2.35, facing: 1 });
+    const hidden = layer.parts.filter((p) => !p.mesh.visible).map((p) => `${p.m.id}@${p.anchor}`);
+    assert.deepEqual(hidden, [], `${id}: hidden organs`);
+  }
+});
+
+test('the artery spans the trunk as a tube sized by its litres and its length', () => {
+  const layer = build_organ_layer({ id: 'susanoo' });
+  const artery = layer.parts.find((p) => p.m.id === 'artery');
+  assert.equal(artery.kind, 'spanned', 'the artery is not drawn as a span');
+  pose_organ_layer(layer, { sacrum: { x: 0, y: 0.9 }, chest: { x: 0, y: 1.4 } }, { root_x: 0, VIS: 2.35 });
+  // 11 L over the span it actually drew: the radius is the tube that holds it
+  const len = 0.5 * 2.35;
+  const want = Math.sqrt(0.011 / (Math.PI * len));
+  assert.ok(Math.abs(artery.mesh.scale.x - want) < 1e-4,
+    `the artery reads ${artery.mesh.scale.x.toFixed(4)} where 11 L over the span says ${want.toFixed(4)}`);
+});
+
+test('every drawn vessel is a vein the tissue list owns, and every bed is drawn', () => {
+  const anatomy = new Anatomy({}, CLASSES[0]);
+  const beds = Object.values(anatomy.veins).flat().map((v) => v.name.replace(/-\d+$/, ''));
+  const drawn = VASCULAR_TREE.map((v) => v.id);
+  assert.deepEqual([...new Set(drawn)].sort(), [...new Set(beds)].sort(),
+    'the drawn tree and the vein beds disagree');
+  const layer = build_vein_layer();
+  assert.equal(layer.parts.length, beds.length, 'a bed lost its tube');
+  for (const p of layer.parts) assert.ok(JOINTS[p.m.from] && JOINTS[p.m.to], `${p.m.id}: no joint to hang on`);
+  pose_vein_layer(layer, JOINTS, { root_x: 0, VIS: 2.35, depth: 0.28 });
+  const hidden = layer.parts.filter((p) => !p.mesh.visible).map((p) => p.m.id);
+  assert.deepEqual(hidden, [], 'hidden vessels');
+  // the great trunk outreads a calf bed: the radius is the flow
+  const cava = layer.parts.find((p) => p.m.id === 'vena_cava');
+  const tibial = layer.parts.find((p) => p.m.id === 'posterior_tibial' && p.side === 0);
+  assert.ok(cava.mesh.scale.x > tibial.mesh.scale.x, 'the vena cava reads no thicker than a calf bed');
+});
+
+test('the dial shows each drawn layer at its own rung, the rung below as glass', () => {
+  const world = Object.create(World3D.prototype);
+  world.skel_only = true;
+  const mat = () => ({ transparent: false, opacity: 1, depthWrite: true });
+  const grp = () => ({ visible: false });
+  const rig = { muscles: { group: grp(), mat: mat() }, organs: { group: grp(), mat: mat() }, veins: { group: grp(), mat: mat() } };
+  world.set_layer(rig, 1);
+  assert.ok(!rig.muscles.group.visible && !rig.organs.group.visible && !rig.veins.group.visible, 'layer 1 is not bare bone');
+  world.set_layer(rig, 2);
+  assert.ok(rig.muscles.group.visible && !rig.organs.group.visible, 'muscle rung moved');
+  assert.ok(rig.muscles.mat.opacity === 1 && !rig.muscles.mat.transparent, 'the muscle went glass with nothing above it');
+  world.set_layer(rig, 2.5);
+  assert.ok(rig.muscles.mat.transparent && rig.muscles.mat.opacity < 0.2, 'the muscle did not go glass under the organs');
+  assert.ok(rig.organs.group.visible && rig.organs.mat.opacity === 1, 'the organ rung is not on the dial');
+  assert.ok(!rig.veins.group.visible, 'the veins showed below their rung');
+  world.set_layer(rig, 3);
+  assert.ok(rig.organs.mat.transparent && rig.veins.group.visible, 'the vein rung is not on the dial');
+  world.set_layer(rig, 4);
+  assert.ok(rig.muscles.group.visible && rig.organs.group.visible && rig.veins.group.visible, 'the stack does not hold from the top');
+});
+
+test('the organ layer reports through the tissue class it binds into', () => {
+  const anatomy = new Anatomy({}, CLASSES[0]);
+  const specs = organ_specs(CLASSES[0]);
+  assert.equal(anatomy.organs.length, specs.length, 'the body adopted a different organ set than the audit lists');
+  const rep = organ_report(anatomy.organs);
+  assert.equal(rep.count, specs.length);
+  assert.ok(rep.intact, 'an organ started hurt');
+  // the veins sit in their class too, so a drawn tube is a tissue with a name
+  assert.equal(anatomy.classes.vein.count, Object.values(anatomy.veins).flat().length, 'a vein bed is outside its class');
+});
