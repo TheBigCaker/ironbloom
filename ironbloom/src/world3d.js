@@ -11,7 +11,7 @@ import { load_kit, mount, pose_kit, arm_joints, weapon_solve, HEAD_LIFT } from '
 import { wing_pose, wing_chain } from './wings.js';
 import { build_skeleton } from './skeleton.js';
 import { build_muscle_layer, pose_muscle_layer, muscle_census, muscle_table } from './muscle.js';
-import { build_organ_layer, pose_organ_layer, build_vein_layer, pose_vein_layer } from './viscera.js';
+import { build_organ_layer, pose_organ_layer, build_vein_layer, pose_vein_layer, build_endocrine_layer, pose_endocrine_layer, build_nerve_layer, pose_nerve_layer } from './viscera.js';
 import { organ_report } from './organs.js';
 
 const VIS = 2.35;          // body units → metres of chassis
@@ -366,12 +366,18 @@ export class World3D {
     // specs the tissue list adopts; layer 3: the venous tree, one tube per bed
     rig.organs = build_organ_layer(cls);
     rig.veins = build_vein_layer({ VIS });
+    rig.endocrine = build_endocrine_layer();
+    rig.nerves = build_nerve_layer({ VIS });
     if (tissue && tissue.classes) {
       for (const p of rig.organs.parts) tissue.classes.organ.bind(p.mesh);
       for (const v of rig.veins.parts) tissue.classes.vein.bind(v.mesh);
+      for (const p of rig.endocrine.parts) tissue.classes.endocrine.bind(p.mesh);
+      for (const n of rig.nerves.parts) tissue.classes.nerve.bind(n.mesh);
     }
     rig.skel.group.add(rig.organs.group);
     rig.skel.group.add(rig.veins.group);
+    rig.skel.group.add(rig.endocrine.group);
+    rig.skel.group.add(rig.nerves.group);
     // steel stays solid: a holographic sword would be a lie about where the edge is
     for (const m of [...rig.blade, ...rig.shaft, ...rig.bow, ...rig.fan_ribs.flat()]) {
       const i = body.indexOf(m);
@@ -744,6 +750,8 @@ export class World3D {
     // where the body is not
     pose_organ_layer(rig.organs, J, { root_x: this.root_x, VIS, facing: f.facing });
     pose_vein_layer(rig.veins, J, { root_x: this.root_x, VIS, depth: DEPTH });
+    pose_endocrine_layer(rig.endocrine, J, { root_x: this.root_x, VIS, facing: f.facing });
+    pose_nerve_layer(rig.nerves, J, { root_x: this.root_x, VIS, depth: DEPTH });
   }
 
   pose_mech(f, rig) {
@@ -996,19 +1004,31 @@ export class World3D {
   // layer the dial is asking about is the one the eye reads.
   set_layer(rig, dial) {
     const skel = this.skel_only === true;
-    if (rig.muscles) {
-      rig.muscles.group.visible = skel && dial >= 2;
-      rig.muscles.mat.transparent = dial >= 2.5;
-      rig.muscles.mat.opacity = dial >= 2.5 ? 0.14 : 1;
-      rig.muscles.mat.depthWrite = dial < 2.5;
+    // [layer key, the rung it appears at, its opacity once a higher rung is
+    // on top]. The top drawn layer at the dial is solid; every drawn layer
+    // under it goes to glass. The fascia sleeves ride the muscle layer in and
+    // keep their own translucent wall — at the fascia rung everything under
+    // them has gone to glass and they become the subject.
+    const RUNGS = [
+      ['muscles', 2, 0.14],
+      ['organs', 2.5, 0.30],
+      ['veins', 3, 0.30],
+      ['endocrine', 4, 0.30],
+      ['nerves', 5, 0.30],
+      // the fascia rung is not its own group — the sleeves ride the muscle
+      // layer in — but it is the top at dial 6, and what is under it knows
+      ['fascia', 6, 0],
+    ];
+    for (const [key, rung, glass] of RUNGS) {
+      const layer = rig[key];
+      if (!layer) continue;
+      layer.group.visible = skel && dial >= rung;
+      const next = RUNGS.filter(([, r]) => r > rung).map(([, r]) => r)[0];
+      const onTop = next === undefined || dial < next;
+      layer.mat.transparent = !onTop;
+      layer.mat.opacity = onTop ? 1 : glass;
+      layer.mat.depthWrite = onTop;
     }
-    if (rig.organs) {
-      rig.organs.group.visible = skel && dial >= 2.5;
-      rig.organs.mat.transparent = dial >= 3;
-      rig.organs.mat.opacity = dial >= 3 ? 0.38 : 1;
-      rig.organs.mat.depthWrite = dial < 3;
-    }
-    if (rig.veins) rig.veins.group.visible = skel && dial >= 3;
     // the frame itself is the rung under the organs: at 2.5 and up it goes to
     // glass too, or the viscera draw inside a closed bone box and the eye
     // never sees them

@@ -8,6 +8,8 @@ import assert from 'node:assert/strict';
 import { MUSCLE_LIBRARY, muscle_spec, build_muscle_layer, pose_muscle_layer, muscle_census } from '../src/muscle.js';
 import { frame_of } from '../src/skeleton.js';
 
+const FASCIA_SLEEVES = new Set(['brachial', 'antebrachial', 'lata', 'crural']);
+
 // a joint table with every name the library attaches to, solved the way the
 // renderer's own J is: a point per name, one per side where the entry is sided.
 // The points are distinct per name, so a belly whose joints resolve still has
@@ -21,7 +23,7 @@ for (const lib of MUSCLE_LIBRARY) {
     JOINTS[name] = lib.side ? [p, { x: -p.x, y: p.y }] : p;
   }
 }
-for (const name of ['shoulder', 'elbow', 'wrist', 'hip', 'knee', 'ankle']) {
+for (const name of ['shoulder', 'elbow', 'wrist', 'hip', 'knee', 'ankle', 'sacrum', 'thoracic', 'heel', 'toe']) {
   if (!JOINTS[name]) JOINTS[name] = [{ x: -0.3, y: -0.3 }, { x: 0.3, y: -0.3 }];
 }
 
@@ -46,8 +48,14 @@ test('every belly poses visible against a complete joint table', () => {
 
 test('each limb compartment is wrapped in its fascia sleeve, posed like the bellies', () => {
   const layer = build_muscle_layer(frame_of({ id: 'jupiter' }));
-  // brachial, antebrachial, lata, crural — one sleeve a side
-  assert.equal(layer.sheaths.parts.length, 8, 'a limb compartment lost its wrapper');
+  // brachial, antebrachial, lata, crural — one sleeve a side, plus the flat
+  // sheets the fascia class owns: the thoracolumbar down the back of the
+  // trunk, the plantar under each foot
+  const sleeves = layer.sheaths.parts.filter((s) => FASCIA_SLEEVES.has(s.id));
+  assert.equal(sleeves.length, 8, 'a limb compartment lost its wrapper');
+  const sheets = layer.sheaths.parts.filter((s) => !FASCIA_SLEEVES.has(s.id));
+  assert.deepEqual(sheets.map((s) => s.id).sort(), ['plantar', 'plantar', 'thoracolumbar'],
+    'the flat fascia sheets are not all there');
   for (const s of layer.sheaths.parts) {
     assert.ok(JOINTS[s.origin] && JOINTS[s.insert], `${s.id}: the sleeve has no joint to hang on`);
   }

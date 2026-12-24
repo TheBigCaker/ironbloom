@@ -505,7 +505,11 @@ export class Anatomy {
       brachial: [0, 1].map((i) => new Vein(`brachial-${i}`, { region: 'arm', flow: 0.85 })),
     };
 
-    // ---- nerves: the length that matters is the distance from the spine
+    // ---- nerves: the length that matters is the distance from the spine ----
+    // The limb trunks the release chain reads, plus the cranial and autonomic
+    // lines the organ table names as its own nerve supply — vagus, optic,
+    // trigeminal, cardiac, phrenic. The new ones are substrate: the drive
+    // loop still reads the trunks it always read.
     const hipLen = hip * 1.02;
     const kneeLen = hipLen + (body.thigh ?? 0.45) * 1.0;
     const ankleLen = kneeLen + (body.shin ?? 0.43) * 1.0;
@@ -516,13 +520,20 @@ export class Anatomy {
       brachial: [0, 1].map((i) => new Nerve(`brachial-${i}`, { length: 0.5, velocity: 55 })),
       radial: [0, 1].map((i) => new Nerve(`radial-${i}`, { length: 0.86, velocity: 55 })),
       median: [0, 1].map((i) => new Nerve(`median-${i}`, { length: 0.94, velocity: 55 })),
+      vagus: new Nerve('vagus', { length: 0.90, velocity: 8 }),
+      optic: [0, 1].map((i) => new Nerve(`optic-${i}`, { length: 0.06, velocity: 30 })),
+      trigeminal: [0, 1].map((i) => new Nerve(`trigeminal-${i}`, { length: 0.10, velocity: 28 })),
+      cardiac: new Nerve('cardiac', { length: 0.25, velocity: 4 }),
+      phrenic: [0, 1].map((i) => new Nerve(`phrenic-${i}`, { length: 0.30, velocity: 40 })),
     };
 
-    // ---- fascia: the sheets that make the column move as one
+    // ---- fascia: the sheets that make the column move as one ---------------
     this.fascia = {
       thoracolumbar: new Fascia('thoracolumbar', { compliance: 0.3 }),
       iliotibial: [0, 1].map((i) => new Fascia(`iliotibial-${i}`, { compliance: 0.4 })),
       brachial: [0, 1].map((i) => new Fascia(`brachial-${i}`, { compliance: 0.35 })),
+      antebrachial: [0, 1].map((i) => new Fascia(`antebrachial-${i}`, { compliance: 0.38 })),
+      crural: [0, 1].map((i) => new Fascia(`crural-${i}`, { compliance: 0.42 })),
       plantar: [0, 1].map((i) => new Fascia(`plantar-${i}`, { compliance: 0.5 })),
     };
 
@@ -547,6 +558,13 @@ export class Anatomy {
     this.hyd = this.chem.hydro(); // hydrostatia reading: all 1.0 at baseline
 
     this.endocrine = new Endocrine('adrenal', this.chem);
+    // the other glands: the same view-onto-the-chemistry shape, at their own
+    // addresses. The adrenal view stays the one the drive loop reads; these
+    // are substrate until a subsystem asks them for a tone.
+    this.glands = {
+      thyroid: new Endocrine('thyroid', this.chem),
+      pituitary: new Endocrine('pituitary', this.chem),
+    };
 
     // ---- shared children: every one of these has two or more parents
     this.tendons = {};
@@ -599,6 +617,7 @@ export class Anatomy {
     for (const n of flat(this.nerves)) this.classes.nerve.adopt(n);
     for (const f of flat(this.fascia)) this.classes.fascia.adopt(f);
     this.classes.endocrine.adopt(this.endocrine);
+    for (const g of Object.values(this.glands)) this.classes.endocrine.adopt(g);
     for (const t of this.all_shared) (this.classes[t.kind] || this.classes.shared).adopt(t);
   }
 

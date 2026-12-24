@@ -1,13 +1,16 @@
-// LAYERS 2.5 AND 3 — VISCERA AND THE VEINS.
+// LAYERS 2.5 THROUGH 5 — VISCERA, VEINS, GLANDS, NERVES.
 //
 // The organ layer draws the manifesto's own table (organs.js): every organ is
 // the one the audit names, sized by the litres it claims and placed where its
-// region says it sits. The vein layer draws the venous tree, and every vessel
-// on screen is a Vein in the body's tissue list — one library, two consumers,
-// the same rule the muscle layer lives by.
+// region says it sits. The vein layer draws the venous tree, the gland layer
+// the body's three endocrine views, the nerve layer the trunks the conduction
+// model runs — and every vessel, gland and trunk on screen is a Tissue the
+// body's tissue list owns: one library, two consumers, the same rule the
+// muscle layer lives by.
 //
 // Nothing here is invented: an organ with no entry in organs.js has no mesh,
-// and a vessel with no Vein behind it has no tube.
+// a vessel with no Vein behind it has no tube, and a nerve with no Nerve in
+// the body has no cord.
 import * as THREE from '../vendor/three.module.js';
 import { organ_specs } from './organs.js';
 
@@ -300,6 +303,124 @@ export function pose_organ_layer(layer, joints, { root_x, VIS, facing = 1 }) {
     p.mesh.scale.set(
       fixed ? 1 : p.sx, fixed ? 1 : p.sy, fixed ? 1 : p.sz,
     );
+    p.mesh.visible = true;
+  }
+}
+
+// ---- the glands (layer 4) --------------------------------------------------
+// Three views onto the chemistry, at their own addresses: the pituitary under
+// the skull, the thyroid over the windpipe, the adrenals sitting on the
+// kidneys. The adrenal pair is one tissue entry and one mesh, the way the
+// kidneys are.
+const ENDOCRINE_LAYOUT = [
+  { id: 'pituitary', a: 'skull', dx: 0, dy: -0.020, dz: 0.000, r: 0.011, shape: 'sphere', surface: 0xd4c48e, deep: 0x5c5228 },
+  { id: 'thyroid', a: 'neck', dx: 0.006, dy: -0.020, dz: 0.046, r: 0.020, shape: 'pair', surface: 0xb8624e, deep: 0x4e201a },
+  { id: 'adrenal', a: 'lumbar', dx: 0, dy: 0.095, dz: -0.062, r: 0.020, shape: 'pair', surface: 0xc9b06a, deep: 0x544418 },
+];
+
+export function build_endocrine_layer() {
+  const group = new THREE.Group();
+  group.name = 'endocrine';
+  group.visible = false;
+  const mat = new THREE.MeshStandardMaterial({
+    vertexColors: true, metalness: 0.10, roughness: 0.40, side: THREE.DoubleSide,
+  });
+  const parts = [];
+  for (const row of ENDOCRINE_LAYOUT) {
+    const geo = row.shape === 'pair' ? pair(row.surface, row.deep) : sphere(row.surface, row.deep);
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.name = `endocrine:${row.id}`;
+    mesh.userData.endocrine = row.id;
+    mesh.scale.set(row.r, row.r, row.r);
+    mesh.visible = true;
+    group.add(mesh);
+    // the gland's read comes off the chemistry, not off a size of its own —
+    // the volumes in the tissue list are the body's claim, so the draw keeps
+    // the gland at the size a gland reads, not a size the litres dictate
+    parts.push({ m: { id: row.id }, mesh, kind: 'placed', anchor: row.a, dx: row.dx, dy: row.dy, dz: row.dz, sx: 0.028, sy: 0.028, sz: 0.028 });
+  }
+  return { group, parts, mat };
+}
+
+export function pose_endocrine_layer(layer, joints, { root_x, VIS, facing = 1 }) {
+  if (!layer) return;
+  const at = (name) => {
+    const j = joints[name];
+    if (!j) return null;
+    return Array.isArray(j) ? j[0] : j;
+  };
+  for (const p of layer.parts) {
+    const A = at(p.anchor);
+    if (!A) { p.mesh.visible = false; continue; }
+    p.mesh.position.set((A.x + p.dx * facing - root_x) * VIS, (A.y + p.dy) * VIS, p.dz * VIS);
+    p.mesh.visible = true;
+  }
+}
+
+// ---- the nerves (layer 5) --------------------------------------------------
+// Every cord on screen is a Nerve the tissue list owns, and the radius is the
+// trunk's own calibre — the sciatic is the widest cord in the body and the
+// draw says so. The autonomic and cranial lines the organ table names run
+// where the organ table puts them.
+export const NERVE_TREE = [
+  { id: 'sciatic', from: 'sacrum', to: 'knee', mode: 'limb', share: 0.55, r: 0.013 },
+  { id: 'tibial', from: 'knee', to: 'ankle', mode: 'limb', share: 0.55, r: 0.007 },
+  { id: 'femoral', from: 'lumbar', to: 'femur_low', mode: 'limb', share: 0.40, r: 0.007 },
+  { id: 'brachial', from: 'clavicle', to: 'elbow', mode: 'limb', share: 0.35, r: 0.007 },
+  { id: 'radial', from: 'elbow', to: 'wrist', mode: 'limb', share: 0.45, r: 0.005 },
+  { id: 'median', from: 'elbow', to: 'wrist', mode: 'limb', share: 0.30, r: 0.005 },
+  { id: 'vagus', from: 'neck_base', to: 'sternum_low', mode: 'trunk', z: 0.028, r: 0.006 },
+  { id: 'cardiac', from: 'sternum', to: 'chest', mode: 'trunk', z: 0.018, r: 0.005 },
+  { id: 'phrenic', from: 'neck_base', to: 'ribs', mode: 'side', z: 0.020, r: 0.005 },
+  { id: 'optic', from: 'orbit', to: 'skull', mode: 'side', z: 0.030, r: 0.004 },
+  { id: 'trigeminal', from: 'jaw', to: 'mastoid', mode: 'side', z: 0.026, r: 0.004 },
+];
+
+export function build_nerve_layer({ VIS = 2.35 } = {}) {
+  const group = new THREE.Group();
+  group.name = 'nerves';
+  group.visible = false;
+  const mat = new THREE.MeshStandardMaterial({
+    vertexColors: true, metalness: 0.05, roughness: 0.44, side: THREE.DoubleSide,
+  });
+  const parts = [];
+  for (const n of NERVE_TREE) {
+    const proto = new THREE.Mesh(tube(0xd8c86a, 0x6a5c1e, 0.90), mat);
+    proto.name = `nerve:${n.id}`;
+    proto.userData.nerve = n.id;
+    const r = n.r * VIS;
+    proto.scale.set(r, 1, r);
+    const sided = n.mode === 'side' || n.mode === 'limb';
+    for (const side of (sided ? [0, 1] : [null])) {
+      const mesh = proto.clone();
+      mesh.name = `nerve:${n.id}${side === null ? '' : ':' + side}`;
+      mesh.visible = true;
+      group.add(mesh);
+      parts.push({ m: { ...n }, side, mesh });
+    }
+  }
+  return { group, parts, mat };
+}
+
+export function pose_nerve_layer(layer, joints, { root_x, VIS, depth }) {
+  if (!layer) return;
+  const at = (name, side) => {
+    const j = joints[name];
+    if (!j) return null;
+    return Array.isArray(j) ? (side === null ? j[0] : j[side]) : j;
+  };
+  for (const p of layer.parts) {
+    const A = at(p.m.from, p.side), B = at(p.m.to, p.side);
+    if (!A || !B) { p.mesh.visible = false; continue; }
+    const dx = B.x - A.x, dy = B.y - A.y;
+    const len = Math.hypot(dx, dy);
+    if (len < 1e-4) { p.mesh.visible = false; continue; }
+    const z = p.m.mode === 'limb'
+      ? (p.side ? depth * p.m.share : -depth * p.m.share)
+      : (p.m.mode === 'side' ? (p.side ? p.m.z : -p.m.z) : p.m.z) * VIS;
+    p.mesh.position.set((A.x - root_x) * VIS, A.y * VIS, z);
+    p.mesh.quaternion.setFromUnitVectors(UP, new THREE.Vector3(dx, dy, 0).normalize());
+    p.mesh.scale.y = len * VIS;
     p.mesh.visible = true;
   }
 }

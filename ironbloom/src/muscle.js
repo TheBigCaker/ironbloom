@@ -465,6 +465,14 @@ const FASCIA_COMPARTMENTS = [
   { id: 'crural', region: 'shin', from: 'knee', to: 'ankle' },
 ];
 
+// the flat sheets, not the limb sleeves: the thoracolumbar fascia strung down
+// the back of the trunk, the plantar aponeurosis under the foot. A sheet is
+// spanned like a sleeve but rides a body-unit depth of its own.
+const FASCIA_SHEETS = [
+  { id: 'thoracolumbar', from: 'sacrum', to: 'thoracic', z: -0.095, w: 0.17, side: [null] },
+  { id: 'plantar', from: 'heel', to: 'toe', z: null, w: 0.075, side: [0, 1] },
+];
+
 function build_fascia_sheaths(f) {
   const sheaths = [];
   const mat = new THREE.MeshStandardMaterial({
@@ -517,6 +525,38 @@ function build_fascia_sheaths(f) {
       sheaths.push({ mesh, origin: c.from, insert: c.to, side, id: c.id });
     }
   }
+  // the sheets: a flat span, the width carried in the geometry, the depth in
+  // body units for the trunk sheet and the limb plane for the plantar
+  for (const s of FASCIA_SHEETS) {
+    for (const side of s.side) {
+      const w = s.w * VIS, t = 0.012 * VIS;
+      const rings = 8, seg = 10;
+      const pos = [], idx = [];
+      for (let i = 0; i < rings; i++) {
+        const u = i / (rings - 1);
+        const profile = 0.90 + 0.10 * Math.sin(Math.PI * clamp(u, 0, 1));
+        for (let j = 0; j < seg; j++) {
+          const a = (j / (seg - 1)) * Math.PI - Math.PI / 2;   // half-cylinder: a sheet, not a tube
+          pos.push(Math.cos(a) * w * 0.5 * profile, u, Math.sin(a) * t * 0.5 * profile);
+        }
+      }
+      for (let i = 0; i < rings - 1; i++) {
+        for (let j = 0; j < seg - 1; j++) {
+          const a = i * seg + j, b = i * seg + j + 1, cc = (i + 1) * seg + j, d = (i + 1) * seg + j + 1;
+          idx.push(a, cc, d, a, d, b);
+        }
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setIndex(idx);
+      g.computeVertexNormals();
+      const mesh = new THREE.Mesh(g, mat);
+      mesh.name = `fascia:${s.id}${side === null ? '' : ':' + side}`;
+      mesh.userData.fascia = s.id;
+      mesh.visible = true;
+      sheaths.push({ mesh, origin: s.from, insert: s.to, side, id: s.id, z: s.z });
+    }
+  }
   return { parts: sheaths, mat };
 }
 
@@ -557,14 +597,17 @@ export function pose_muscle_layer(layer, joints, { root_x, VIS, depth }) {
     p.mesh.visible = true;
   }
   // the fascia sheaths ride the same solve: a sleeve over each limb
-  // compartment, hung joint to joint at the limb's own depth
+  // compartment, hung joint to joint at the limb's own depth — and a flat
+  // sheet at the body-unit depth its entry names, the thoracolumbar on the
+  // back of the trunk, the plantar under the foot
   for (const s of layer.sheaths ? layer.sheaths.parts : []) {
     const A = at(s.origin, s.side), B = at(s.insert, s.side);
     if (!A || !B) { s.mesh.visible = false; continue; }
     const dx = B.x - A.x, dy = B.y - A.y;
     const len = Math.hypot(dx, dy);
     if (len < 1e-4) { s.mesh.visible = false; continue; }
-    s.mesh.position.set((A.x - root_x) * VIS, A.y * VIS, s.side ? depth : -depth);
+    const z = s.z != null ? s.z * VIS : (s.side ? depth : -depth);
+    s.mesh.position.set((A.x - root_x) * VIS, A.y * VIS, z);
     s.mesh.quaternion.setFromUnitVectors(UP, new THREE.Vector3(dx, dy, 0).normalize());
     s.mesh.scale.set(1, len * VIS, 1);
     s.mesh.visible = true;
