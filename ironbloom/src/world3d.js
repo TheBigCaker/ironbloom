@@ -355,7 +355,10 @@ export class World3D {
     // layer two: muscle over bone, built from the library the contractile model
     // reads — the belly on screen and the tissue pulling the joint share one id.
     rig.muscles = build_muscle_layer(cls);
-    if (tissue && tissue.classes) for (const p of rig.muscles.parts) tissue.classes.muscle.bind(p.mesh);
+    if (tissue && tissue.classes) {
+      for (const p of rig.muscles.parts) tissue.classes.muscle.bind(p.mesh);
+      for (const s of rig.muscles.sheaths.parts) tissue.classes.fascia.bind(s.mesh);
+    }
     rig.skel.group.add(rig.muscles.group);
     // steel stays solid: a holographic sword would be a lie about where the edge is
     for (const m of [...rig.blade, ...rig.shaft, ...rig.bow, ...rig.fan_ribs.flat()]) {

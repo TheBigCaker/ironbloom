@@ -373,7 +373,78 @@ export function build_muscle_layer(frame) {
       }
     }
   }
-  return { group, parts, mat, tris: Math.round(tris) };
+  const sheaths = build_fascia_sheaths(f);
+  for (const s of sheaths.parts) group.add(s.mesh);
+  return { group, parts, mat, tris: Math.round(tris), sheaths };
+}
+
+// ---- the fascia that makes a body out of bellies ---------------------------
+// A compartment is not a bundle of cords with bone showing between them: the
+// deep fascia (brachial, antebrachial, fascia lata, crural) wraps each muscle
+// group into one mass, and it is that wrapper the eye reads as a body. The
+// sheath's radius is not invented: it is the outer envelope of the bellies it
+// wraps, so the compartment is exactly as big as the muscle inside it says.
+// The fascia is its own tissue class (tissue.js layer 6) and binds there.
+const FASCIA_COMPARTMENTS = [
+  { id: 'brachial', region: 'arm', from: 'shoulder', to: 'elbow' },
+  { id: 'antebrachial', region: 'forearm', from: 'elbow', to: 'wrist' },
+  { id: 'lata', region: 'thigh', from: 'hip', to: 'knee' },
+  { id: 'crural', region: 'shin', from: 'knee', to: 'ankle' },
+];
+
+function build_fascia_sheaths(f) {
+  const sheaths = [];
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0xc7b299, metalness: 0.03, roughness: 0.5, side: THREE.DoubleSide,
+    transparent: true, opacity: 0.3, depthWrite: false,
+  });
+  for (const c of FASCIA_COMPARTMENTS) {
+    const lib = MUSCLE_LIBRARY.filter((x) => x.region === c.region);
+    for (const side of [0, 1]) {
+      // the envelope of the bellies it wraps: the widest belly radius plus its
+      // share of the fan, with a sheath's own thin wall over that
+      let outer = 0;
+      for (const x of lib) {
+        const m = muscle_spec(x, f);
+        const heads = m.heads || 1;
+        const rBelly = (m.girth || 0.03) * 0.82 * VIS / Math.pow(heads, 0.3);
+        const fan = heads > 1 ? (m.spread || 0.6) * (m.girth || 0.03) * 0.82 * VIS * 0.45 : 0;
+        outer = Math.max(outer, rBelly + fan * 0.9);
+      }
+      if (outer <= 0) continue;
+      // close-fitting: the sheath is the skin of the compartment, not a sleeve
+      // around it — it fills the gaps between the bellies and nothing more
+      const r = outer * 1.02;
+      // the sheath tapers toward its joints: it is a sleeve, not a cylinder
+      const rings = 10, seg = 14;
+      const pos = [], idx = [];
+      for (let i = 0; i < rings; i++) {
+        const u = i / (rings - 1);
+        const profile = 0.80 + 0.20 * Math.sin(Math.PI * clamp(u, 0, 1));
+        for (let j = 0; j < seg; j++) {
+          const a = (j / seg) * Math.PI * 2;
+          pos.push(Math.cos(a) * r * profile, u, Math.sin(a) * r * profile * 0.9);
+        }
+      }
+      for (let i = 0; i < rings - 1; i++) {
+        for (let j = 0; j < seg; j++) {
+          const a = i * seg + j, b = i * seg + ((j + 1) % seg);
+          const cc = (i + 1) * seg + j, d = (i + 1) * seg + ((j + 1) % seg);
+          idx.push(a, cc, d, a, d, b);
+        }
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setIndex(idx);
+      g.computeVertexNormals();
+      const mesh = new THREE.Mesh(g, mat);
+      mesh.name = `fascia:${c.id}:${side}`;
+      mesh.userData.fascia = c.id;
+      mesh.visible = true;
+      sheaths.push({ mesh, origin: c.from, insert: c.to, side, id: c.id });
+    }
+  }
+  return { parts: sheaths, mat };
 }
 
 // Pose every belly between the two joints it spans, in the mech's own root space.
@@ -411,5 +482,18 @@ export function pose_muscle_layer(layer, joints, { root_x, VIS, depth }) {
     p.mesh.quaternion.setFromUnitVectors(UP, new THREE.Vector3(dx, dy, 0).normalize());
     p.mesh.scale.set(1, len * VIS, 1);
     p.mesh.visible = true;
+  }
+  // the fascia sheaths ride the same solve: a sleeve over each limb
+  // compartment, hung joint to joint at the limb's own depth
+  for (const s of layer.sheaths ? layer.sheaths.parts : []) {
+    const A = at(s.origin, s.side), B = at(s.insert, s.side);
+    if (!A || !B) { s.mesh.visible = false; continue; }
+    const dx = B.x - A.x, dy = B.y - A.y;
+    const len = Math.hypot(dx, dy);
+    if (len < 1e-4) { s.mesh.visible = false; continue; }
+    s.mesh.position.set((A.x - root_x) * VIS, A.y * VIS, s.side ? depth : -depth);
+    s.mesh.quaternion.setFromUnitVectors(UP, new THREE.Vector3(dx, dy, 0).normalize());
+    s.mesh.scale.set(1, len * VIS, 1);
+    s.mesh.visible = true;
   }
 }

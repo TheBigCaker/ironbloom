@@ -11,7 +11,7 @@ import { frame_of } from '../src/skeleton.js';
 // a joint table with every name the library attaches to, solved the way the
 // renderer's own J is: a point per name, one per side where the entry is sided.
 // The points are distinct per name, so a belly whose joints resolve still has
-// a length to stretch across.
+// a length to stretch across. The sleeve joints ride along too.
 const JOINTS = {};
 for (const lib of MUSCLE_LIBRARY) {
   for (const name of [lib.origin, lib.insert]) {
@@ -20,6 +20,9 @@ for (const lib of MUSCLE_LIBRARY) {
     const p = { x: (i % 5) * 0.31 - 0.62, y: (i % 7) * 0.23 };
     JOINTS[name] = lib.side ? [p, { x: -p.x, y: p.y }] : p;
   }
+}
+for (const name of ['shoulder', 'elbow', 'wrist', 'hip', 'knee', 'ankle']) {
+  if (!JOINTS[name]) JOINTS[name] = [{ x: -0.3, y: -0.3 }, { x: 0.3, y: -0.3 }];
 }
 
 test('every belly in the library builds, and no two bellies share a shape', () => {
@@ -37,6 +40,18 @@ test('every belly poses visible against a complete joint table', () => {
   pose_muscle_layer(layer, JOINTS, { root_x: 0, VIS: 2.35, depth: 0.28 });
   const hidden = layer.parts.filter((p) => !p.mesh.visible).map((p) => `${p.m.origin}->${p.m.insert}`);
   assert.deepEqual(hidden, [], `hidden bellies: ${[...new Set(hidden)].join(', ')}`);
+});
+
+test('each limb compartment is wrapped in its fascia sleeve, posed like the bellies', () => {
+  const layer = build_muscle_layer(frame_of({ id: 'jupiter' }));
+  // brachial, antebrachial, lata, crural — one sleeve a side
+  assert.equal(layer.sheaths.parts.length, 8, 'a limb compartment lost its wrapper');
+  for (const s of layer.sheaths.parts) {
+    assert.ok(JOINTS[s.origin] && JOINTS[s.insert], `${s.id}: the sleeve has no joint to hang on`);
+  }
+  pose_muscle_layer(layer, JOINTS, { root_x: 0, VIS: 2.35, depth: 0.28 });
+  const hidden = layer.sheaths.parts.filter((s) => !s.mesh.visible).length;
+  assert.equal(hidden, 0, 'a fascia sleeve failed to pose');
 });
 
 test('a belly carries its own tendons: thin cords at the ends, belly between', () => {
