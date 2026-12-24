@@ -481,8 +481,10 @@ double tap, and a jump is a drop and a launch — but none of the three has been
 pressed on a pad, because there is no pad on this machine. The channels and the body
 say the right things in the tests; whether the timings *feel* like verbs is unmeasured.
 
-The channels carry a per-hand `aim` (each hand's line off its own column) and the
-body still reads the single `a.x`/`a.y` pair, so both hands cut on one plane today.
+The channels carry a per-hand `aim` (each hand's line off its own column), and
+`begin_cut` reads it: a pad-driven hand cuts on its own column's line, while the
+keyboard and a brain — which produce no per-hand aim — still cut on the single
+`a.x`/`a.y` plane, as they always did.
 
 Still not built, deliberately: grip orientation (§5.3), the high step, blade
 release, and reversed grip. The body also still runs `windup / extend / recover`: the

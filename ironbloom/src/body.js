@@ -1412,7 +1412,14 @@ export class Fighter {
     h.phase = 'windup';
     h.t = 0; h.cut = cut_id; h.nova = false; h.throw = false; h.hasHit = false;
     h.power = power; h.slow = slow;
-    h.aim = { x: clamp(a.x, -1, 1), y: clamp(a.y, -1, 1) };
+    // THE HAND'S OWN LINE. A pad's channels carry a per-hand aim — each hand's
+    // line comes off its own column (docs/CONTROLS.md §4, §10) — and a keyboard
+    // or a brain drives both hands on the body's one plane, which is what the
+    // fallback reads.
+    const own = a.aim && a.aim[i];
+    h.aim = own
+      ? { x: clamp(own.x, -1, 1), y: clamp(own.y, -1, 1) }
+      : { x: clamp(a.x, -1, 1), y: clamp(a.y, -1, 1) };
     h.elbow = elbow_held ? 1 : 0;
     h.weapon = wid;
     h.slot = slotIdx;
