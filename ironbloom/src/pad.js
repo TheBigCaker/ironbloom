@@ -20,12 +20,10 @@ const P = Fighter.prototype;
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const lerp = (a, b, t) => a + (b - a) * t;
 // OPEN — how fast a hinge pulls the body back onto the distance it is holding, in
-// units/s. A hinge is a constraint, not a snap: the body is dragged onto it at a
-// finite rate, so a body driven away from its foot strains and is pulled, and the
-// refusal is visible instead of the body teleporting onto the leg.
-// TODO(PAD): this belongs in `PAD` beside `pivot`; it is here because the file the
-// pad's numbers live in is not the file this constraint is enforced in.
-const HINGE_PULL = 2.4;
+// units/s. The number lives in `PAD` (hinge_pull) beside the pad's other numbers:
+// the pad's verbs say "hold", and the rate the body answers with belongs beside
+// them. A hinge is a constraint, not a snap, so the body is dragged onto it at a
+// finite rate and the refusal is visible instead of a teleport.
 const approach = (a, b, r) => {
   const d = b - a;
   return Math.abs(d) <= r ? b : a + Math.sign(d) * r;
@@ -337,7 +335,7 @@ P.update = function (a, target) {
       // where the hips have to be for the distance to hold, and the pull towards it
       const rest = f.x - this.pad_lock_foot[i];
       const err = rest - this.x;
-      const step = HINGE_PULL * WORLD.dt;
+      const step = PAD.hinge_pull * WORLD.dt;
       if (Math.abs(err) > 1e-9) this.x += clamp(err, -step, step);
     }
     const hand = !!(a.hinge_hand && a.hinge_hand[i]);

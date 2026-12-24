@@ -53,6 +53,13 @@ export const PAD = {
 
   heel: 0.30,          // OPEN — a side below this share of the load is the free one
   pivot: 0.30,         // OPEN — what a locked heel allows before the knee must bend
+  // The hinge is a constraint, not a snap: how fast a held hinge pulls the body
+  // back onto the distance it is holding, in units/s. The body is dragged onto it
+  // at a finite rate, so a body driven away from its own foot strains and is
+  // pulled, and the refusal is visible instead of the body teleporting onto the
+  // leg. The pad's verbs say "hold"; this is the body's answer, so it lives with
+  // the pad's other numbers.
+  hinge_pull: 2.4,     // OPEN — units/s of gap a held hinge closes (§7.1)
   // The ten. The triggers are the hands (the two that are always on something); the
   // bumpers are the feet, where a TAP takes the ball of the foot up and a HOLD presses
   // it down and pivots on it; the face buttons are the elbows and the knees, with the
