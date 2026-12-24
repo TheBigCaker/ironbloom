@@ -14,17 +14,6 @@
 
 import { HANDS } from './config.js';
 
-// THE SPLIT, CORRECTED BEFORE ANY BODY IS BUILT. HANDS shipped with the FRONT hand
-// carrying the power (1.05) and the back hand the speed (0.95), against the config's
-// own header and against grip_of(), which calls the back hand the power hand. The
-// four numbers are corrected here, once, at import time.
-// TODO(config): move these into `HANDS` in config.js and delete this block — it is
-// a forward fix, not a home for the numbers.
-Object.assign(HANDS, {
-  lead: { power: 0.95, slow: 0.93 },   // the front hand: guides, quicker, under-powered
-  off: { power: 1.05, slow: 1.06 },    // the back hand: drives, heavier, slower
-});
-
 export const DRIVEN = 'driven';
 export const CARRIED = 'carried';
 export const RELEASED = 'released';

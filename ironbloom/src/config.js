@@ -83,13 +83,15 @@ export const HANDS = {
   heft_ref: 0.1075,
   heft_cam: 0.05,      // a handier weapon binds better, a head-heavy one worse
   one_heft: 0.18,      // a heavy weapon loses more when the back hand leaves it
-  // The hands are not equal either. With steel in both hands the front hand is
-  // braced — it holds the line and hits through structure — and the back hand is
-  // loose: quicker, and a little under-powered. This is the lead/rear split of
-  // every two-handed discipline, and it only applies when each hand has its own
-  // weapon: on one weapon, both hands are on one lever.
-  lead: { power: 1.05, slow: 1.06 },
-  off: { power: 0.95, slow: 0.93 },
+  // The hands are not equal either. The front hand guides the cut: under-powered,
+  // and quicker for it. The back hand drives: the weight of the swing is there, and
+  // it pays for that in time. This is the lead/rear split of every two-handed
+  // discipline, and it only applies when each hand has its own weapon: on one
+  // weapon, both hands are on one lever. (The split first shipped with the roles
+  // exchanged — docs/CONTROLS.md §6.1 has the finding and the re-measurement — and
+  // these are the corrected numbers, in the file that owns them.)
+  lead: { power: 0.95, slow: 0.93 },
+  off: { power: 1.05, slow: 1.06 },
   guide_scale: 0.82,   // the steering hand alone, relative to the driving hand
   one_hand: 0.70,      // default: a two-hand form forced into one hand
   strap: { power: 0.88, slow: 1.10 },   // both hands on the haft, board on the arm

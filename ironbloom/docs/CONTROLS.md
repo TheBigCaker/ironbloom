@@ -462,9 +462,9 @@ The scheme is in the code as of this pass. What exists:
 - **`src/ui.js`** — no belt row and no ring: the HUD shows the front hand's weapon,
   its charge and the hands' grip, and a single line for the weapon the back hand drew
   for itself. A body's state is its hands, not a list of what it owns.
-- **`src/config.js`** — the corrected `HANDS.lead` / `HANDS.off` (§6.1) is applied at
-  import time in `controls.js` with a `TODO(config)`, because that file is the one
-  that owns the numbers and the split does not belong in the control layer.
+- **`src/config.js`** — the corrected `HANDS.lead` / `HANDS.off` (§6.1) lives in the
+  file that owns the numbers, and the split is no longer patched at import time in
+  the control layer.
 - **`test/controls.test.mjs`** — twenty-six guards: the gain, the crossed columns,
   the three states, the latch, the miss, the double tap and its window, the d-pad
   duplicates of the four limbs, the foot tap against the foot hold, the knee that
