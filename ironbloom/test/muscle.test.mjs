@@ -27,9 +27,11 @@ for (const name of ['shoulder', 'elbow', 'wrist', 'hip', 'knee', 'ankle']) {
 
 test('every belly in the library builds, and no two bellies share a shape', () => {
   const layer = build_muscle_layer(frame_of({ id: 'jupiter' }));
-  assert.equal(layer.parts.length, 247, 'the library and the layer disagree on belly count');
+  const want = MUSCLE_LIBRARY.reduce((n, x) => n + (x.side ? 2 : 1) * (x.heads || 1), 0);
+  assert.equal(layer.parts.length, want, 'the library and the layer disagree on belly count');
   const geos = new Set(layer.parts.map((p) => p.mesh.geometry));
-  assert.equal(geos.size, 125, 'the bellies collapsed back into one shared sausage');
+  const wantGeos = MUSCLE_LIBRARY.reduce((n, x) => n + (x.heads || 1), 0);
+  assert.equal(geos.size, wantGeos, 'the bellies collapsed back into one shared sausage');
   for (const p of layer.parts) {
     assert.ok(p.mesh.geometry.getAttribute('color'), `${p.m.id}: no vertex colour — tendon and belly cannot read apart`);
   }

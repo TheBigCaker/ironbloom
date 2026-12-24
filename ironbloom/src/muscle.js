@@ -6,6 +6,13 @@
 // the anatomy to drift out of step: change a belly here and the tissue that pulls
 // the joint changes with it.
 //
+// The inventory, by construction: 132 entries, 357 drawn bellies with heads and
+// sides — head 38, neck 18, trunk 83, shoulder 16, arm 16, forearm 48, hand 36,
+// hip 26, thigh 22, shin 28, foot 26. The grouped entries carry their heads
+// (the quadriceps is rectus femoris and the three vasti; the hamstrings are
+// biceps femoris, semitendinosus, semimembranosus), so the canon is complete
+// without a name drawn twice.
+//
 // A muscle is not one thing. In order, smallest first:
 //   sarcomere → myofibril → fibre → fascicle → belly
 // The simulation keeps cohorts at the fascicle end of that tree; the counts below
@@ -226,6 +233,70 @@ export const MUSCLE_LIBRARY = [
   { id: 'flexor_brevis', name: 'flexor digitorum brevis', region: 'foot', origin: 'heel', insert: 'midfoot', side: true, girth: 0.014, mass: 0.020, force: 0.08, groups: 1, t0: 0.08, t1: 0.82 },
   { id: 'quadratus_plantae', name: 'quadratus plantae', region: 'foot', origin: 'heel', insert: 'midfoot', side: true, girth: 0.012, mass: 0.015, force: 0.06, groups: 1, t0: 0.10, t1: 0.78 },
   { id: 'foot_interossei', name: 'foot interossei', region: 'foot', origin: 'midfoot', insert: 'toe', side: true, girth: 0.008, mass: 0.012, force: 0.05, groups: 1, heads: 2, spread: 0.6, t0: 0.35, t1: 0.92 },
+
+  // ---- the rest of the inventory --------------------------------------------
+  // The first pass carried the groups a fighter pulls with; a body carries the
+  // whole canon. These are the named muscles the grouped entries stood in for
+  // (each with its own origin and insertion, so the layer reads as anatomy and
+  // not as a summary), authored to the same table: girth in body units, mass in
+  // kilograms at the reference frame, force the spec the contractile model rates.
+  // ---- head: the face beyond the ring muscles
+  { id: 'corrugator', name: 'corrugator supercilii', region: 'head', origin: 'skull', insert: 'orbit', side: true, z: 0.088, girth: 0.008, mass: 0.004, force: 0.012, groups: 1, t0: 0.15, t1: 0.85 },
+  { id: 'nasalis', name: 'nasalis', region: 'head', origin: 'orbit', insert: 'jaw', side: true, z: 0.085, girth: 0.008, mass: 0.004, force: 0.010, groups: 1, t0: 0.12, t1: 0.88 },
+  { id: 'mentalisis', name: 'mentalis', region: 'head', origin: 'jaw', insert: 'skull', side: true, z: 0.070, girth: 0.008, mass: 0.004, force: 0.010, groups: 1, t0: 0.15, t1: 0.85 },
+  { id: 'risorius', name: 'risorius', region: 'head', origin: 'skull', insert: 'jaw', side: true, z: 0.072, girth: 0.008, mass: 0.004, force: 0.010, groups: 1, t0: 0.10, t1: 0.90 },
+  // ---- neck: the strap and the infrahyoids
+  { id: 'omohyoid', name: 'omohyoid', region: 'neck', origin: 'scapula', insert: 'hyoid', side: true, z: 0.040, girth: 0.010, mass: 0.008, force: 0.03, groups: 1, t0: 0.06, t1: 0.90 },
+  { id: 'sternohyoid', name: 'sternohyoid', region: 'neck', origin: 'sternum', insert: 'hyoid', side: true, z: 0.035, girth: 0.010, mass: 0.008, force: 0.03, groups: 1, t0: 0.06, t1: 0.90 },
+  // ---- spine: the erector spinae is three columns and a deep rotator set
+  { id: 'iliocostalis', name: 'iliocostalis', region: 'trunk', origin: 'sacrum', insert: 'ribs', side: true, z: -0.075, girth: 0.022, mass: 0.090, force: 0.14, groups: 1, t0: 0.05, t1: 0.90 },
+  { id: 'longissimus', name: 'longissimus', region: 'trunk', origin: 'sacrum', insert: 'ribs_upper', side: true, z: -0.070, girth: 0.024, mass: 0.110, force: 0.16, groups: 1, t0: 0.05, t1: 0.90 },
+  { id: 'spinalis', name: 'spinalis', region: 'trunk', origin: 'lumbar', insert: 'ribs_upper', side: true, z: -0.055, girth: 0.016, mass: 0.050, force: 0.10, groups: 1, t0: 0.06, t1: 0.90 },
+  { id: 'splenius_cervicis', name: 'splenius cervicis', region: 'trunk', origin: 'spine', insert: 'neck', side: true, z: -0.058, girth: 0.018, mass: 0.040, force: 0.10, groups: 1, t0: 0.06, t1: 0.88 },
+  { id: 'rotatores', name: 'rotatores', region: 'trunk', origin: 'sacrum', insert: 'lumbar', side: true, z: -0.040, girth: 0.010, mass: 0.020, force: 0.05, groups: 1, heads: 2, spread: 0.4, t0: 0.08, t1: 0.92 },
+  { id: 'interspinales', name: 'interspinales', region: 'trunk', origin: 'lumbar', insert: 'thoracic', side: true, z: -0.032, girth: 0.008, mass: 0.012, force: 0.03, groups: 1, t0: 0.10, t1: 0.90 },
+  // ---- thorax: the deep respiratory and clavicular layer
+  { id: 'subclavius', name: 'subclavius', region: 'trunk', origin: 'ribs_upper', insert: 'clavicle', side: true, z: 0.045, girth: 0.012, mass: 0.015, force: 0.05, groups: 1, t0: 0.10, t1: 0.88 },
+  { id: 'subcostales', name: 'subcostales', region: 'trunk', origin: 'ribs_lower', insert: 'ribs', side: true, z: -0.095, girth: 0.012, mass: 0.012, force: 0.04, groups: 1, t0: 0.10, t1: 0.90 },
+  { id: 'transversus_thoracis', name: 'transversus thoracis', region: 'trunk', origin: 'sternum_low', insert: 'ribs', side: true, z: -0.088, girth: 0.014, mass: 0.014, force: 0.04, groups: 1, t0: 0.10, t1: 0.90 },
+  { id: 'levatores_costarum', name: 'levatores costarum', region: 'trunk', origin: 'spine', insert: 'ribs', side: true, z: -0.082, girth: 0.011, mass: 0.012, force: 0.035, groups: 1, heads: 2, spread: 0.4, t0: 0.10, t1: 0.90 },
+  // ---- abdomen: the small sheet under the rectus
+  { id: 'pyramidalis', name: 'pyramidalis', region: 'trunk', origin: 'pubis', insert: 'sternum_low', side: true, z: 0.118, girth: 0.010, mass: 0.006, force: 0.02, groups: 1, t0: 0.10, t1: 0.90 },
+  // ---- pelvis: the rotator that wraps from the inside
+  { id: 'obturator_externus', name: 'obturator externus', region: 'hip', origin: 'pubis', insert: 'femur_med', side: true, z: 0.040, girth: 0.016, mass: 0.022, force: 0.08, groups: 1, t0: 0.08, t1: 0.84 },
+  // ---- arm: the small extensor at the elbow
+  { id: 'anconeus', name: 'anconeus', region: 'arm', origin: 'humerus', insert: 'olecranon', side: true, girth: 0.012, mass: 0.012, force: 0.06, groups: 1, t0: 0.10, t1: 0.85 },
+  // ---- forearm: the named columns the flexor/extensor groups summarised
+  { id: 'flexor_carpi_radialis', name: 'flexor carpi radialis', region: 'forearm', origin: 'elbow', insert: 'wrist', side: true, girth: 0.016, mass: 0.030, force: 0.18, groups: 1, t0: 0.06, t1: 0.88 },
+  { id: 'flexor_carpi_ulnaris', name: 'flexor carpi ulnaris', region: 'forearm', origin: 'elbow', insert: 'wrist', side: true, girth: 0.016, mass: 0.030, force: 0.18, groups: 1, t0: 0.06, t1: 0.88 },
+  { id: 'palmaris_longus', name: 'palmaris longus', region: 'forearm', origin: 'elbow', insert: 'wrist', side: true, girth: 0.010, mass: 0.014, force: 0.08, groups: 1, t0: 0.06, t1: 0.90 },
+  { id: 'flexor_digitorum_superficialis', name: 'flexor digitorum superficialis', region: 'forearm', origin: 'elbow', insert: 'fingers', side: true, girth: 0.020, mass: 0.045, force: 0.22, groups: 1, t0: 0.06, t1: 0.90 },
+  { id: 'flexor_digitorum_profundus', name: 'flexor digitorum profundus', region: 'forearm', origin: 'elbow', insert: 'fingers', side: true, girth: 0.018, mass: 0.040, force: 0.20, groups: 1, t0: 0.06, t1: 0.90 },
+  { id: 'flexor_pollicis_longus', name: 'flexor pollicis longus', region: 'forearm', origin: 'elbow', insert: 'palm', side: true, girth: 0.012, mass: 0.020, force: 0.12, groups: 1, t0: 0.06, t1: 0.90 },
+  { id: 'extensor_carpi_radialis_longus', name: 'extensor carpi radialis longus', region: 'forearm', origin: 'humerus', insert: 'wrist', side: true, girth: 0.015, mass: 0.028, force: 0.16, groups: 1, t0: 0.06, t1: 0.90 },
+  { id: 'extensor_carpi_radialis_brevis', name: 'extensor carpi radialis brevis', region: 'forearm', origin: 'elbow', insert: 'wrist', side: true, girth: 0.013, mass: 0.022, force: 0.14, groups: 1, t0: 0.06, t1: 0.90 },
+  { id: 'extensor_carpi_ulnaris', name: 'extensor carpi ulnaris', region: 'forearm', origin: 'elbow', insert: 'wrist', side: true, girth: 0.014, mass: 0.024, force: 0.14, groups: 1, t0: 0.06, t1: 0.90 },
+  { id: 'extensor_digitorum_communis', name: 'extensor digitorum', region: 'forearm', origin: 'elbow', insert: 'fingers', side: true, girth: 0.018, mass: 0.036, force: 0.16, groups: 1, heads: 4, spread: 0.7, t0: 0.06, t1: 0.90 },
+  { id: 'extensor_digiti_minimi', name: 'extensor digiti minimi', region: 'forearm', origin: 'elbow', insert: 'fingers', side: true, girth: 0.009, mass: 0.008, force: 0.05, groups: 1, t0: 0.08, t1: 0.90 },
+  { id: 'extensor_pollicis', name: 'extensor pollicis', region: 'forearm', origin: 'elbow', insert: 'palm', side: true, girth: 0.010, mass: 0.014, force: 0.08, groups: 1, heads: 2, spread: 0.5, t0: 0.08, t1: 0.90 },
+  { id: 'abductor_pollicis_longus', name: 'abductor pollicis longus', region: 'forearm', origin: 'elbow', insert: 'palm', side: true, girth: 0.011, mass: 0.016, force: 0.08, groups: 1, t0: 0.06, t1: 0.88 },
+  // ---- hand: the thenar and hypothenar groups, named
+  { id: 'abductor_pollicis_brevis', name: 'abductor pollicis brevis', region: 'hand', origin: 'wrist', insert: 'palm', side: true, girth: 0.010, mass: 0.008, force: 0.05, groups: 1, t0: 0.10, t1: 0.80 },
+  { id: 'flexor_pollicis_brevis', name: 'flexor pollicis brevis', region: 'hand', origin: 'wrist', insert: 'palm', side: true, girth: 0.009, mass: 0.007, force: 0.04, groups: 1, t0: 0.10, t1: 0.80 },
+  { id: 'opponens_pollicis', name: 'opponens pollicis', region: 'hand', origin: 'wrist', insert: 'palm', side: true, girth: 0.009, mass: 0.007, force: 0.04, groups: 1, t0: 0.10, t1: 0.80 },
+  { id: 'adductor_pollicis', name: 'adductor pollicis', region: 'hand', origin: 'palm', insert: 'fingers', side: true, girth: 0.011, mass: 0.010, force: 0.06, groups: 1, t0: 0.10, t1: 0.85 },
+  { id: 'abductor_digiti_minimi', name: 'abductor digiti minimi', region: 'hand', origin: 'wrist', insert: 'palm', side: true, girth: 0.009, mass: 0.007, force: 0.04, groups: 1, t0: 0.10, t1: 0.80 },
+  { id: 'flexor_digiti_minimi', name: 'flexor digiti minimi', region: 'hand', origin: 'wrist', insert: 'palm', side: true, girth: 0.008, mass: 0.005, force: 0.03, groups: 1, t0: 0.10, t1: 0.80 },
+  { id: 'opponens_digiti_minimi', name: 'opponens digiti minimi', region: 'hand', origin: 'wrist', insert: 'palm', side: true, girth: 0.008, mass: 0.005, force: 0.03, groups: 1, t0: 0.10, t1: 0.80 },
+  // ---- leg: the missing tendons of the toe line
+  { id: 'extensor_hallucis_longus', name: 'extensor hallucis longus', region: 'shin', origin: 'tibia', insert: 'toe', side: true, girth: 0.011, mass: 0.020, force: 0.10, groups: 1, t0: 0.06, t1: 0.88 },
+  { id: 'flexor_hallucis_longus', name: 'flexor hallucis longus', region: 'shin', origin: 'tibia_low', insert: 'toe', side: true, girth: 0.014, mass: 0.030, force: 0.14, groups: 1, t0: 0.06, t1: 0.90 },
+  { id: 'peroneus_tertius', name: 'peroneus tertius', region: 'shin', origin: 'fibula', insert: 'midfoot', side: true, girth: 0.009, mass: 0.010, force: 0.06, groups: 1, t0: 0.08, t1: 0.88 },
+  // ---- foot: the last intrinsic layers
+  { id: 'abductor_digiti_minimi_pedis', name: 'abductor digiti minimi (pedis)', region: 'foot', origin: 'heel', insert: 'toe', side: true, girth: 0.012, mass: 0.014, force: 0.06, groups: 1, t0: 0.08, t1: 0.86 },
+  { id: 'flexor_hallucis_brevis', name: 'flexor hallucis brevis', region: 'foot', origin: 'midfoot', insert: 'toe', side: true, girth: 0.011, mass: 0.012, force: 0.06, groups: 1, t0: 0.08, t1: 0.86 },
+  { id: 'adductor_hallucis', name: 'adductor hallucis', region: 'foot', origin: 'midfoot', insert: 'toe', side: true, girth: 0.010, mass: 0.010, force: 0.05, groups: 1, t0: 0.10, t1: 0.88 },
+  { id: 'lumbricalis_pedis', name: 'lumbricals of the foot', region: 'foot', origin: 'midfoot', insert: 'toe', side: true, girth: 0.006, mass: 0.006, force: 0.03, groups: 1, heads: 4, spread: 0.5, t0: 0.20, t1: 0.92 },
 ];
 
 // ---- the fibre hierarchy ---------------------------------------------------
