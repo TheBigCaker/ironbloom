@@ -63,7 +63,22 @@ test('the damage taken is the damage the printed guard leaves', () => {
   assert.equal(guarded.guarding, guarded.stance_guard);
   assert.equal(guarded.guard_from, 'stance');
   const left = open_hit * (1 - guarded.stance_guard);
-  assert.ok(Math.abs(guarded_hit - left) < 1e-3,
+  // hp() reads at a hundredth of a point, so two rounded reads can disagree by
+  // that grain even when the invariant is exact. Measure the invariant unrounded
+  // at full precision, and hold the rounded reads to the readout's own grain.
+  const exact = (f) => {
+    const t = f.tissue.tissues();
+    const sum = t.reduce((n, x) => n + Math.min(1, Math.max(0, x.integrity)), 0);
+    return (sum / t.length) * 100;
+  };
+  const open2 = fresh();
+  const guarded2 = fresh();
+  guarded2.want_guard = SHAPE.Mend.guard;
+  const oExact = (f) => { const b = exact(f); blow(f); return b - exact(f); };
+  const openExact = oExact(open2), guardedExact = oExact(guarded2);
+  assert.ok(Math.abs(guardedExact - openExact * (1 - guarded2.stance_guard)) < 1e-9,
+    `the exact damage left the printed guard: ${guardedExact} against ${openExact * (1 - guarded2.stance_guard)}`);
+  assert.ok(Math.abs(guarded_hit - left) < 0.011,
     `took ${guarded_hit.toFixed(3)} where the printed guard leaves ${left.toFixed(3)}`);
 });
 
