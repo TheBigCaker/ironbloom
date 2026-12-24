@@ -1,7 +1,6 @@
 // Capture the hand-in screenshots from the real game in a headless Chromium, and report any
 // page error that would have made a screenshot a lie.
-import chromium from '@sparticuz/chromium';
-import puppeteer from 'puppeteer-core';
+import { launch } from './browser.mjs';
 import { mkdirSync } from 'node:fs';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -17,9 +16,8 @@ const shots = [
   ['4-title.jpg', 'title'],
 ];
 
-const browser = await puppeteer.launch({
-  args: [...chromium.args, '--no-sandbox', '--disable-setuid-sandbox', '--font-render-hinting=none'],
-  executablePath: await chromium.executablePath(),
+const browser = await launch({
+  args: ['--no-sandbox', '--disable-setuid-sandbox', '--font-render-hinting=none'],
   headless: 'shell',
   defaultViewport: { width: 1280, height: 720, deviceScaleFactor: 1 },
 });

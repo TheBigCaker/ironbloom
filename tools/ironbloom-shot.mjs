@@ -1,14 +1,12 @@
 // Quick visual capture: select, draw, and a fight a moment into the first exchange.
 // node tools/ironbloom-shot.mjs [outdir]
-import chromium from '@sparticuz/chromium';
-import puppeteer from 'puppeteer-core';
+import { launch } from './browser.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const OUT = process.argv[2] || 'ironbloom';
 
-const browser = await puppeteer.launch({
-  args: [...chromium.args, '--no-sandbox', '--enable-unsafe-swiftshader'],
-  executablePath: await chromium.executablePath(),
+const browser = await launch({
+  args: ['--no-sandbox', '--enable-unsafe-swiftshader'],
   headless: 'shell',
   defaultViewport: { width: 1280, height: 720 },
 });

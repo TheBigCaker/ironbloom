@@ -2,16 +2,14 @@
 // the draw must cost its time and lock the hands, the 3D chassis must be in the
 // scene, and a full AI match must resolve and hand control back to the draw.
 // State-driven waits; headless runs at ~10 fps so wall-clock sleeps are not a clock.
-import chromium from '@sparticuz/chromium';
-import puppeteer from 'puppeteer-core';
+import { launch } from './browser.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const BASE = process.env.BASE || 'http://127.0.0.1:3000';
 const SHOTS = process.argv[2] || '../ironbloom';
 
-const browser = await puppeteer.launch({
-  args: [...chromium.args, '--no-sandbox', '--disable-setuid-sandbox', '--font-render-hinting=none'],
-  executablePath: await chromium.executablePath(),
+const browser = await launch({
+  args: ['--no-sandbox', '--disable-setuid-sandbox', '--font-render-hinting=none'],
   headless: 'shell',
   defaultViewport: { width: 1280, height: 720, deviceScaleFactor: 1 },
 });

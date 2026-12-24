@@ -1,13 +1,11 @@
 // Play the game headlessly: run the real step() loop with pseudo-random inputs for the
 // equivalent of several matches, and check that rounds and a whole duel actually finish.
-import chromium from '@sparticuz/chromium';
-import puppeteer from 'puppeteer-core';
+import { launch } from './browser.mjs';
 
 const BASE = process.env.BASE || 'http://127.0.0.1:8080';
 
-const browser = await puppeteer.launch({
-  args: [...chromium.args, '--no-sandbox', '--disable-setuid-sandbox'],
-  executablePath: await chromium.executablePath(),
+const browser = await launch({
+  args: ['--no-sandbox', '--disable-setuid-sandbox'],
   headless: 'shell',
   defaultViewport: { width: 1280, height: 720 },
 });

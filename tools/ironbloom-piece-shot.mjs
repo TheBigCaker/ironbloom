@@ -1,7 +1,6 @@
 // Close-up of a single armour piece, framed from the live rig.
 // node tools/ironbloom-piece-shot.mjs [titan] [piece] [out.png]
-import chromium from '@sparticuz/chromium';
-import puppeteer from 'puppeteer-core';
+import { launch } from './browser.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const TITAN = process.argv[2] || 'jupiter';
@@ -9,9 +8,8 @@ const PIECE = process.argv[3] || 'shoulder';
 const OUT = process.argv[4] || `ironbloom/_piece-${TITAN}-${PIECE}.png`;
 const PARTNER = TITAN === 'susanoo' ? 'jupiter' : 'susanoo';
 
-const browser = await puppeteer.launch({
-  args: [...chromium.args, '--no-sandbox', '--enable-unsafe-swiftshader'],
-  executablePath: await chromium.executablePath(),
+const browser = await launch({
+  args: ['--no-sandbox', '--enable-unsafe-swiftshader'],
   headless: 'shell',
   defaultViewport: { width: 1280, height: 720, deviceScaleFactor: 2 },
 });

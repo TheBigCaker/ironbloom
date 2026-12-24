@@ -1,17 +1,15 @@
 // What each hand is holding, measured. Steps a match with the AI on both sides
 // and records the drawn steel at every phase, for all four titans.
 // node tools/ironbloom-weapons.mjs
-import chromium from '@sparticuz/chromium';
-import puppeteer from 'puppeteer-core';
+import { launch } from './browser.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const TITANS = ['susanoo', 'jupiter', 'persephone', 'apollo'];
 const PARTNER = { susanoo: 'jupiter', jupiter: 'apollo', persephone: 'apollo', apollo: 'susanoo' };
 const FRAMES = 420;
 
-const browser = await puppeteer.launch({
-  args: [...chromium.args, '--no-sandbox', '--enable-unsafe-swiftshader'],
-  executablePath: await chromium.executablePath(),
+const browser = await launch({
+  args: ['--no-sandbox', '--enable-unsafe-swiftshader'],
   headless: 'shell',
   defaultViewport: { width: 1280, height: 720 },
 });

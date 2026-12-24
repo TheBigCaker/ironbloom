@@ -2,15 +2,14 @@
 // readout on an empty-handed Jupiter, and the deliberate one-hand grip.
 // node tools/ironbloom-hud.mjs [outdir]
 import fs from 'node:fs';
-import chromium from '@sparticuz/chromium';
-import puppeteer from 'puppeteer-core';
+import { launch } from './browser.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const OUT = process.argv[2] || 'ironbloom';
 
-const browser = await puppeteer.launch({
-  args: [...chromium.args, '--no-sandbox', '--enable-unsafe-swiftshader'],
-  executablePath: await chromium.executablePath(), headless: 'shell',
+const browser = await launch({
+  args: ['--no-sandbox', '--enable-unsafe-swiftshader'],
+  headless: 'shell',
   defaultViewport: { width: 1440, height: 900 },
 });
 const page = await browser.newPage();

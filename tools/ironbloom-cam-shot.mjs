@@ -1,16 +1,14 @@
 // Capture a real cam from a live match: let both brains fight, freeze the world on
 // the frame a bind resolves, and report where the two blades are on screen.
-import chromium from '@sparticuz/chromium';
-import puppeteer from 'puppeteer-core';
+import { launch } from './browser.mjs';
 
 const BASE = process.env.BASE || 'http://127.0.0.1:3000';
 const OUT = process.argv[2] || 'ironbloom/scene-cam.png';
 const A = Number(process.env.A ?? 0);
 const B = Number(process.env.B ?? 1);
 
-const browser = await puppeteer.launch({
-  args: [...chromium.args, '--no-sandbox', '--disable-setuid-sandbox', '--font-render-hinting=none'],
-  executablePath: await chromium.executablePath(),
+const browser = await launch({
+  args: ['--no-sandbox', '--disable-setuid-sandbox', '--font-render-hinting=none'],
   headless: 'shell',
   defaultViewport: { width: 1280, height: 720, deviceScaleFactor: 1 },
 });

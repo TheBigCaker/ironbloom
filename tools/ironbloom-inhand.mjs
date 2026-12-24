@@ -3,8 +3,7 @@
 // kusanagi/wakizashi pair that proves the off hand is really armed.
 // node tools/ironbloom-inhand.mjs [outdir]
 import fs from 'node:fs';
-import chromium from '@sparticuz/chromium';
-import puppeteer from 'puppeteer-core';
+import { launch } from './browser.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const OUT = process.argv[2] || 'ironbloom';
@@ -16,9 +15,9 @@ const SHOTS = [
   { id: 'persephone', foe: 'apollo', weapon: 'bloom', hand: 1, file: '_hand-bloom.png' },
 ];
 
-const browser = await puppeteer.launch({
-  args: [...chromium.args, '--no-sandbox', '--enable-unsafe-swiftshader'],
-  executablePath: await chromium.executablePath(), headless: 'shell',
+const browser = await launch({
+  args: ['--no-sandbox', '--enable-unsafe-swiftshader'],
+  headless: 'shell',
   defaultViewport: { width: 1280, height: 720 },
 });
 const page = await browser.newPage();

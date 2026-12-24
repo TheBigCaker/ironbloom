@@ -1,7 +1,6 @@
 // Capture a match with Persephone's wall and Apollo's hover both on screen.
 // node tools/ironbloom-wall-shot.mjs [pick]
-import chromium from '@sparticuz/chromium';
-import puppeteer from 'puppeteer-core';
+import { launch } from './browser.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const PICK = Number(process.argv[2] ?? 2);
@@ -9,9 +8,8 @@ const A = process.argv[4] || 'persephone';
 const B = process.argv[5] || 'apollo';
 const OUT = process.argv[3] || 'ironbloom';
 
-const browser = await puppeteer.launch({
-  args: [...chromium.args, '--no-sandbox', '--enable-unsafe-swiftshader'],
-  executablePath: await chromium.executablePath(),
+const browser = await launch({
+  args: ['--no-sandbox', '--enable-unsafe-swiftshader'],
   headless: 'shell',
   defaultViewport: { width: 1280, height: 720 },
 });
