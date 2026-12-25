@@ -473,6 +473,21 @@ const FASCIA_SHEETS = [
   { id: 'plantar', from: 'heel', to: 'toe', z: null, w: 0.075, side: [0, 1] },
 ];
 
+// the outer envelope a compartment's own bellies make, in scene units — the
+// number the fascia sleeve wraps at, the skin hugs, and nothing else may
+// invent twice
+export function compartment_radius(region, f) {
+  let outer = 0;
+  for (const x of MUSCLE_LIBRARY.filter((y) => y.region === region)) {
+    const m = muscle_spec(x, f);
+    const heads = m.heads || 1;
+    const rBelly = (m.girth || 0.03) * 0.82 * VIS / Math.pow(heads, 0.3);
+    const fan = heads > 1 ? (m.spread || 0.6) * (m.girth || 0.03) * 0.82 * VIS * 0.45 : 0;
+    outer = Math.max(outer, rBelly + fan * 0.9);
+  }
+  return outer;
+}
+
 function build_fascia_sheaths(f) {
   const sheaths = [];
   const mat = new THREE.MeshStandardMaterial({
@@ -484,14 +499,7 @@ function build_fascia_sheaths(f) {
     for (const side of [0, 1]) {
       // the envelope of the bellies it wraps: the widest belly radius plus its
       // share of the fan, with a sheath's own thin wall over that
-      let outer = 0;
-      for (const x of lib) {
-        const m = muscle_spec(x, f);
-        const heads = m.heads || 1;
-        const rBelly = (m.girth || 0.03) * 0.82 * VIS / Math.pow(heads, 0.3);
-        const fan = heads > 1 ? (m.spread || 0.6) * (m.girth || 0.03) * 0.82 * VIS * 0.45 : 0;
-        outer = Math.max(outer, rBelly + fan * 0.9);
-      }
+      const outer = compartment_radius(c.region, f);
       if (outer <= 0) continue;
       // close-fitting: the sheath is the skin of the compartment, not a sleeve
       // around it — it fills the gaps between the bellies and nothing more
