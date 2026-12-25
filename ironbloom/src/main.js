@@ -405,6 +405,14 @@ window.__ironbloom = {
   },
   chem_on() { return CHEM_ON; },
   fight() { begin_fight(); },
+  // the holds, for overlays and probes: who has a hand on whom, and where
+  grapple_state() {
+    if (!match) return null;
+    const one = (f) => f.grapple && f.grapple.phase === 'grip'
+      ? { on: f.grapple.held?.cls?.id || f.grapple.held?.name || '?', at: f.grapple.anchor, gain: +(f.grapple.gain || 0).toFixed(2) }
+      : (f.grappled_by ? { held_by: f.grappled_by.cls?.id || '?' } : null);
+    return { a: one(match.a), b: one(match.b) };
+  },
   // direct pairing for visual checks: duel('persephone', 'apollo')
   duel(a, b) {
     const ix = (x) => (typeof x === 'string' ? CLASSES.findIndex((c) => c.id === x) : x);

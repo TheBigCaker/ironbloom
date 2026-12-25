@@ -1635,6 +1635,21 @@ export class Fighter {
     const cut = CUTS[h.cut] || CUTS.mid;
     const reach = (h.nova ? w.nova.reach : w.reach) * cut.reach * (h.reach_scale ?? 1);
     const d = h.arm_dir || h.dir || V(this.facing, 0);
+    // THE GRAPPLE HAND IS NOT HOLDING STEEL, IT IS REACHING FOR A BODY. While the
+    // reach travels, the tip runs from the guard out to the point it is closing
+    // on; once the hold is on, the tip IS that point — which is why a hand on a
+    // hip reads as a hand on a hip. The match re-reads the point every frame, so
+    // a dragged body drags the hand on it.
+    const gi = this.hands.indexOf(h);
+    const g = this.grapple;
+    if (g && gi === g.hand && h.phase === 'idle' && g.point && g.point.name) {
+      const guard = norm(V(this.facing * 0.7, 0.34));
+      const r = Math.min(reach * 0.46, 0.62);
+      const from = V(sh.x + guard.x * r, sh.y + guard.y * r);
+      const to = V(g.point.x, g.point.y);
+      const u = g.phase === 'grip' ? 1 : clamp(g.t / Math.max(g.total, 0.001), 0, 1);
+      return V(from.x + (to.x - from.x) * u, from.y + (to.y - from.y) * u);
+    }
     if (h.phase === 'idle') {
       const guard = norm(V(this.facing * 0.7, 0.34));
       const r = Math.min(reach * 0.46, 0.62);

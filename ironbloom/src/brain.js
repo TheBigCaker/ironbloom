@@ -199,7 +199,12 @@ export class Brain {
         a.x = this.walk(self, dist > 1.6 ? toward : 0); break;
       case 'grapple':
         // the hold is the movement: lean into the body, not the ground
-        a.x = toward; break;
+        a.x = toward;
+        // THE HAND IS SENT. The mode walked the bodies together; the reach is
+        // the press — one frame while the hand has nothing in it. A grip already
+        // on a body keeps without a key; the press that started it is over.
+        if (!self.grapple && !self.grappled_by && dist <= GRAPPLE.reach * 1.15) a.grab = true;
+        break;
       case 'strike':
       case 'strike_far': {
         // Footwork, not a charge: every cut in this game needs a balanced body,

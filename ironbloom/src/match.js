@@ -5,7 +5,7 @@
 import { RULES, WORLD, WEAPONS, CLASSES, CAM, UNARMED, STORM, BRAMBLE, ANODOS, GRAPPLE, BODY } from './config.js';
 import { Fighter, resolve, seg_dist } from './body.js';
 import { Brain } from './brain.js';
-import { ANCHORS, grab_point } from './anchor.js';
+import { ANCHORS, grab_point, world_point } from './anchor.js';
 
 export class Match {
   constructor(clsA, clsB, stage, { level = 1, player_side = 0, rounds = RULES.rounds_to_win, time = RULES.round_time } = {}) {
@@ -390,6 +390,17 @@ export class Match {
       const g = f.grapple;
       if (!g || g.phase !== 'reach') continue;
       g.t += dt;
+      // THE POINT THE HAND IS CLOSING ON, every frame of the reach: the same
+      // resolve the hand lands on, so what the render draws is what the hold
+      // will take
+      {
+        const other = f === this.a ? this.b : this.a;
+        const target = grab_point(f, other, g.hand, f.reach_dir);
+        if (target.name) {
+          const p = world_point(other, target.name);
+          g.point = { name: target.name, x: p.x, y: p.y };
+        } else g.point = null;
+      }
       if (g.t < g.total) continue;
       const other = f === this.a ? this.b : this.a;
       // THE HAND CLOSES ON A POINT, NOT ON "A BODY". The same table the weapons hang
@@ -416,6 +427,13 @@ export class Match {
     const ga = a.grapple && a.grapple.phase === 'grip';
     const gb = b.grapple && b.grapple.phase === 'grip';
     if (!ga && !gb) { this.grapple_t = 0; return; }
+    // THE HAND STAYS WHERE THE HOLD IS: the grip's point is the other body's
+    // anchor, re-read every frame so the render tracks a body being dragged
+    for (const [f, other] of [[a, b], [b, a]]) {
+      if (f.grapple && f.grapple.phase === 'grip' && f.grapple.anchor) {
+        f.grapple.point = { name: f.grapple.anchor, ...world_point(other, f.grapple.anchor) };
+      }
+    }
     // a hold that is no longer inside the arm is not a hold
     if (Math.abs(b.x - a.x) > GRAPPLE.reach + 0.45) {
       this.release_grapple(a); this.release_grapple(b); this.grapple_t = 0;
