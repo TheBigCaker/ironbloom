@@ -11,7 +11,7 @@ import { load_kit, mount, pose_kit, arm_joints, weapon_solve, HEAD_LIFT } from '
 import { wing_pose, wing_chain } from './wings.js';
 import { build_skeleton } from './skeleton.js';
 import { build_muscle_layer, pose_muscle_layer, muscle_census, muscle_table } from './muscle.js';
-import { build_organ_layer, pose_organ_layer, build_vein_layer, pose_vein_layer, build_endocrine_layer, pose_endocrine_layer, build_nerve_layer, pose_nerve_layer } from './viscera.js';
+import { build_organ_layer, pose_organ_layer, build_vein_layer, pose_vein_layer, build_endocrine_layer, pose_endocrine_layer, build_nerve_layer, pose_nerve_layer, build_shared_layer, pose_shared_layer } from './viscera.js';
 import { organ_report } from './organs.js';
 
 const VIS = 2.35;          // body units → metres of chassis
@@ -368,16 +368,19 @@ export class World3D {
     rig.veins = build_vein_layer({ VIS });
     rig.endocrine = build_endocrine_layer();
     rig.nerves = build_nerve_layer({ VIS });
+    rig.shared = build_shared_layer(cls, { VIS });
     if (tissue && tissue.classes) {
       for (const p of rig.organs.parts) tissue.classes.organ.bind(p.mesh);
       for (const v of rig.veins.parts) tissue.classes.vein.bind(v.mesh);
       for (const p of rig.endocrine.parts) tissue.classes.endocrine.bind(p.mesh);
       for (const n of rig.nerves.parts) tissue.classes.nerve.bind(n.mesh);
+      for (const s of rig.shared.parts) tissue.classes.shared.bind(s.mesh);
     }
     rig.skel.group.add(rig.organs.group);
     rig.skel.group.add(rig.veins.group);
     rig.skel.group.add(rig.endocrine.group);
     rig.skel.group.add(rig.nerves.group);
+    rig.skel.group.add(rig.shared.group);
     // steel stays solid: a holographic sword would be a lie about where the edge is
     for (const m of [...rig.blade, ...rig.shaft, ...rig.bow, ...rig.fan_ribs.flat()]) {
       const i = body.indexOf(m);
@@ -752,6 +755,7 @@ export class World3D {
     pose_vein_layer(rig.veins, J, { root_x: this.root_x, VIS, depth: DEPTH });
     pose_endocrine_layer(rig.endocrine, J, { root_x: this.root_x, VIS, facing: f.facing });
     pose_nerve_layer(rig.nerves, J, { root_x: this.root_x, VIS, depth: DEPTH });
+    pose_shared_layer(rig.shared, J, { root_x: this.root_x, VIS, depth: DEPTH });
   }
 
   pose_mech(f, rig) {
@@ -1018,11 +1022,13 @@ export class World3D {
       // the fascia rung is not its own group — the sleeves ride the muscle
       // layer in — but it is the top at dial 6, and what is under it knows
       ['fascia', 6, 0],
+      ['shared', 7, 0],
     ];
     for (const [key, rung, glass] of RUNGS) {
       const layer = rig[key];
       if (!layer) continue;
       layer.group.visible = skel && dial >= rung;
+      if (!layer.mat) continue;   // the shared rung carries its own materials
       const next = RUNGS.filter(([, r]) => r > rung).map(([, r]) => r)[0];
       const onTop = next === undefined || dial < next;
       layer.mat.transparent = !onTop;
@@ -1040,6 +1046,9 @@ export class World3D {
         m.depthWrite = !glass;
       }
     }
+    // the shared rung carries its own materials — cords solid, pads and the
+    // skin translucent by design — so the dial only asks it on and off
+    if (rig.shared) rig.shared.group.visible = skel && dial >= 7;
   }
 
   hide_to_skeleton(rig) {

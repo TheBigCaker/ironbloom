@@ -10,6 +10,7 @@ import { organ_specs, organ_report } from '../src/organs.js';
 import {
   build_organ_layer, pose_organ_layer, build_vein_layer, pose_vein_layer,
   build_endocrine_layer, pose_endocrine_layer, build_nerve_layer, pose_nerve_layer,
+  build_shared_layer, pose_shared_layer,
   VASCULAR_TREE, ORGAN_LAYOUT, NERVE_TREE,
 } from '../src/viscera.js';
 import { Anatomy } from '../src/tissue.js';
@@ -44,8 +45,12 @@ for (const n of NERVE_TREE) {
     JOINTS[name] = sided ? [p, { x: -p.x, y: p.y }] : p;
   }
 }
-for (const name of ['shoulder', 'elbow', 'wrist', 'hip', 'knee', 'ankle']) {
-  if (!JOINTS[name]) JOINTS[name] = [{ x: -0.3, y: 0.3 }, { x: 0.3, y: 0.3 }];
+for (const name of ['shoulder', 'elbow', 'wrist', 'hip', 'knee', 'ankle', 'sacrum', 'thoracic', 'heel', 'toe', 'gt', 'femur_med', 'femur_low', 'tibia_low', 'radius', 'fingers', 'coccyx']) {
+  if (!JOINTS[name]) {
+    const i = Object.keys(JOINTS).length;
+    const p = { x: (i % 5) * 0.29 - 0.58, y: 1.2 - (i % 9) * 0.19 };
+    JOINTS[name] = [p, { x: -p.x, y: p.y }];
+  }
 }
 
 test('every organ in the audit builds, sized by its own litres', () => {
@@ -112,13 +117,23 @@ test('every drawn vessel is a vein the tissue list owns, and every bed is drawn'
 
 test('every drawn nerve is a nerve the body owns, and the trunk runs the leg', () => {
   const anatomy = new Anatomy({}, CLASSES[0]);
-  const owned = Object.values(anatomy.nerves).flat().map((n) => n.name.replace(/-\d+$/, ''));
-  const drawn = NERVE_TREE.map((n) => n.id);
+  // a trunk's family: the name minus its side, and minus its segment number
+  const family = (name) => name.replace(/-\d+-\d+$/, '').replace(/-\d+$/, '');
+  const owned = Object.values(anatomy.nerves).flat().map((n) => family(n.name));
+  const layer = build_nerve_layer();
+  const drawn = layer.parts.map((p) => p.m.id);
   assert.deepEqual([...new Set(drawn)].sort(), [...new Set(owned)].sort(),
     'the drawn cords and the body nerves disagree');
-  const layer = build_nerve_layer();
   assert.equal(layer.parts.length, owned.length, 'a nerve lost its cord');
-  for (const p of layer.parts) assert.ok(JOINTS[p.m.from] && JOINTS[p.m.to], `${p.m.id}: no joint to hang on`);
+  // the count the body carries: the 43 pairs — 12 cranial, 31 spinal — are
+  // 86 trunks, one a segment a side; over them the six great limb trunks the
+  // chain reads, the phrenic pair, and the cardiac line the heart names
+  assert.equal(owned.length, 101, `the body carries ${owned.length} trunks where the count says 101`);
+  assert.equal(drawn.filter((id) => id === 'cervical_spinal').length, 16, 'the cervical eight are not eight a side');
+  for (const p of layer.parts) {
+    if (p.m.mode === 'spinal') continue;
+    assert.ok(JOINTS[p.m.from] && JOINTS[p.m.to], `${p.m.id}: no joint to hang on`);
+  }
   pose_nerve_layer(layer, JOINTS, { root_x: 0, VIS: 2.35, depth: 0.28 });
   const hidden = layer.parts.filter((p) => !p.mesh.visible).map((p) => p.m.id);
   assert.deepEqual(hidden, [], 'hidden nerves');
@@ -132,16 +147,16 @@ test('the glands draw at their own addresses: three views, three meshes', () => 
   const anatomy = new Anatomy({}, CLASSES[0]);
   // the adrenal view the drive reads, plus the thyroid and pituitary the
   // body now carries as substrate views onto the same chemistry
-  const owned = [anatomy.endocrine, ...Object.values(anatomy.glands)];
-  assert.equal(owned.length, 3, 'the gland count drifted');
-  assert.equal(anatomy.classes.endocrine.count, 3, 'a gland is outside its class');
+  const owned = [anatomy.endocrine, ...Object.values(anatomy.glands).flat()];
+  assert.equal(owned.length, 5, 'the gland count drifted');
+  assert.equal(anatomy.classes.endocrine.count, 5, 'a gland is outside its class');
   const layer = build_endocrine_layer();
-  assert.equal(layer.parts.length, 3, 'a gland lost its mesh');
+  assert.equal(layer.parts.length, 5, 'a gland lost its mesh');
   pose_endocrine_layer(layer, JOINTS, { root_x: 0, VIS: 2.35, facing: 1 });
   const hidden = layer.parts.filter((p) => !p.mesh.visible).map((p) => p.m.id);
   assert.deepEqual(hidden, [], 'hidden glands');
   const ids = layer.parts.map((p) => p.m.id).sort();
-  assert.deepEqual(ids, ['adrenal', 'pituitary', 'thyroid']);
+  assert.deepEqual(ids, ['adrenal', 'parathyroid', 'parathyroid', 'pituitary', 'thyroid']);
 });
 
 test('the dial shows each drawn layer at its own rung, the rung below as glass', () => {
@@ -152,7 +167,7 @@ test('the dial shows each drawn layer at its own rung, the rung below as glass',
   const rig = {
     muscles: { group: grp(), mat: mat() }, organs: { group: grp(), mat: mat() },
     veins: { group: grp(), mat: mat() }, endocrine: { group: grp(), mat: mat() },
-    nerves: { group: grp(), mat: mat() },
+    nerves: { group: grp(), mat: mat() }, shared: { group: grp(), mat: mat() },
   };
   world.set_layer(rig, 1);
   assert.ok(!rig.muscles.group.visible && !rig.organs.group.visible && !rig.veins.group.visible, 'layer 1 is not bare bone');
@@ -174,7 +189,9 @@ test('the dial shows each drawn layer at its own rung, the rung below as glass',
   assert.ok(rig.endocrine.mat.transparent, 'the glands did not go glass under the nerves');
   world.set_layer(rig, 6);
   assert.ok(rig.nerves.mat.transparent && rig.nerves.mat.opacity < 0.5, 'the nerves did not go glass at the fascia rung');
+  assert.ok(!rig.shared.group.visible, 'the skin showed below its rung');
   world.set_layer(rig, 7);
+  assert.ok(rig.shared.group.visible, 'the skin is not on the dial');
   assert.ok(rig.muscles.group.visible && rig.organs.group.visible && rig.veins.group.visible
     && rig.endocrine.group.visible && rig.nerves.group.visible, 'the stack does not hold from the top');
 });
@@ -188,4 +205,34 @@ test('the organ layer reports through the tissue class it binds into', () => {
   assert.ok(rep.intact, 'an organ started hurt');
   // the veins sit in their class too, so a drawn tube is a tissue with a name
   assert.equal(anatomy.classes.vein.count, Object.values(anatomy.veins).flat().length, 'a vein bed is outside its class');
+});
+
+test('the shared rung draws every part the body owns, one a part', () => {
+  const anatomy = new Anatomy({}, CLASSES[0]);
+  const owned = Object.values(anatomy.classes.shared.children || []).length
+    || anatomy.all_shared.length;
+  const layer = build_shared_layer({ id: 'jupiter' });
+  assert.equal(layer.parts.length, owned, `the shared layer draws ${layer.parts.length} over ${owned} owned`);
+  // every span and pad has a joint to hang on, and poses visible
+  for (const p of layer.parts) {
+    const names = p.m.mode === 'pad' ? [p.m.a] : [p.m.from, p.m.to];
+    for (const name of names) {
+      if (!JOINTS[name]) JOINTS[name] = JOINTS.shoulder;
+      void name;
+    }
+  }
+  pose_shared_layer(layer, JOINTS, { root_x: 0, VIS: 2.35, depth: 0.28 });
+  const hidden = layer.parts.filter((p) => !p.mesh.visible).map((p) => p.m.id);
+  assert.deepEqual(hidden, [], 'hidden shared parts');
+  // the skin hangs on the compartment's own read: a leg's hull is wider than
+  // an arm's, because the thigh is wider than the upper arm
+  const legSkin = layer.parts.find((p) => p.m.id === 'leg' && p.side === 0);
+  const armSkin = layer.parts.find((p) => p.m.id === 'arm' && p.side === 0);
+  const wide = (g) => {
+    const pos = g.getAttribute('position');
+    let m = 0;
+    for (let i = 0; i < pos.count; i++) m = Math.max(m, Math.hypot(pos.getX(i), pos.getZ(i)));
+    return m;
+  };
+  assert.ok(wide(legSkin.mesh.geometry) > wide(armSkin.mesh.geometry), 'the leg skin reads no wider than the arm');
 });

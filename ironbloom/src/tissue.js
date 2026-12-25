@@ -247,6 +247,18 @@ export class Fascia extends Tissue {
 // A signal has a distance to travel. That latency is the whole reason the knee
 // releases before the ankle: the command is issued at the spine and arrives at
 // the hip first, the knee next, the ankle last.
+//
+// The spine's own output, in the counts the body is built to: 8 cervical,
+// 12 thoracic, 5 lumbar, 5 sacral, 1 coccygeal — 31 pairs. The renderer reads
+// the same table, so a segment on screen is a nerve in the body.
+export const SPINAL_FAMILIES = [
+  ['cervical', 8],
+  ['thoracic', 12],
+  ['lumbar', 5],
+  ['sacral', 5],
+  ['coccygeal', 1],
+];
+
 export class Nerve extends Tissue {
   constructor(name, { length = 1.0, velocity = 55, targets = [] } = {}) {
     super(name, { kind: 'nerve', volume: 0.12 });
@@ -520,11 +532,28 @@ export class Anatomy {
       brachial: [0, 1].map((i) => new Nerve(`brachial-${i}`, { length: 0.5, velocity: 55 })),
       radial: [0, 1].map((i) => new Nerve(`radial-${i}`, { length: 0.86, velocity: 55 })),
       median: [0, 1].map((i) => new Nerve(`median-${i}`, { length: 0.94, velocity: 55 })),
-      vagus: new Nerve('vagus', { length: 0.90, velocity: 8 }),
+      vagus: [0, 1].map((i) => new Nerve(`vagus-${i}`, { length: 0.90, velocity: 8 })),
       optic: [0, 1].map((i) => new Nerve(`optic-${i}`, { length: 0.06, velocity: 30 })),
       trigeminal: [0, 1].map((i) => new Nerve(`trigeminal-${i}`, { length: 0.10, velocity: 28 })),
+      olfactory: [0, 1].map((i) => new Nerve(`olfactory-${i}`, { length: 0.04, velocity: 22 })),
+      oculomotor: [0, 1].map((i) => new Nerve(`oculomotor-${i}`, { length: 0.05, velocity: 40 })),
+      trochlear: [0, 1].map((i) => new Nerve(`trochlear-${i}`, { length: 0.05, velocity: 40 })),
+      abducens: [0, 1].map((i) => new Nerve(`abducens-${i}`, { length: 0.05, velocity: 40 })),
+      facial: [0, 1].map((i) => new Nerve(`facial-${i}`, { length: 0.09, velocity: 38 })),
+      vestibulocochlear: [0, 1].map((i) => new Nerve(`vestibulocochlear-${i}`, { length: 0.04, velocity: 30 })),
+      glossopharyngeal: [0, 1].map((i) => new Nerve(`glossopharyngeal-${i}`, { length: 0.08, velocity: 32 })),
+      accessory: [0, 1].map((i) => new Nerve(`accessory-${i}`, { length: 0.14, velocity: 42 })),
+      hypoglossal: [0, 1].map((i) => new Nerve(`hypoglossal-${i}`, { length: 0.08, velocity: 38 })),
       cardiac: new Nerve('cardiac', { length: 0.25, velocity: 4 }),
       phrenic: [0, 1].map((i) => new Nerve(`phrenic-${i}`, { length: 0.30, velocity: 40 })),
+      // the 31 spinal pairs, one nerve a segment a side — 8 cervical, 12
+      // thoracic, 5 lumbar, 5 sacral, 1 coccygeal: the count the body is
+      // built to, exported so the draw reads the same table
+      ...(SPINAL_FAMILIES.flatMap(([family, count]) => Array.from({ length: count }, (_, i) =>
+        [0, 1].map((side) => new Nerve(`${family}_spinal-${i + 1}-${side}`, {
+          length: hipLen + i * 0.02, velocity: 50,
+        }))
+      )).flat(2)),
     };
 
     // ---- fascia: the sheets that make the column move as one ---------------
@@ -564,6 +593,7 @@ export class Anatomy {
     this.glands = {
       thyroid: new Endocrine('thyroid', this.chem),
       pituitary: new Endocrine('pituitary', this.chem),
+      parathyroid: [0, 1].map((i) => new Endocrine(`parathyroid-${i}`, this.chem)),
     };
 
     // ---- shared children: every one of these has two or more parents
@@ -617,7 +647,7 @@ export class Anatomy {
     for (const n of flat(this.nerves)) this.classes.nerve.adopt(n);
     for (const f of flat(this.fascia)) this.classes.fascia.adopt(f);
     this.classes.endocrine.adopt(this.endocrine);
-    for (const g of Object.values(this.glands)) this.classes.endocrine.adopt(g);
+    for (const g of Object.values(this.glands).flat()) this.classes.endocrine.adopt(g);
     for (const t of this.all_shared) (this.classes[t.kind] || this.classes.shared).adopt(t);
   }
 
@@ -917,9 +947,20 @@ export class Anatomy {
   }
 
   hp() {
+    // the body's integrity is the integrity of its substance, not a head-count
+    // of its parts: every tissue is weighed by the volume it claims, so
+    // reading the body in finer detail — a nerve a segment, a gland, a vein
+    // bed — does not make it read tougher. A flat mean did exactly that:
+    // every part added at integrity 1 diluted every wound, and the damage the
+    // same blow did shrank as the inventory grew.
     const t = this.tissues();
-    const sum = t.reduce((n, x) => n + clamp(x.integrity, 0, 1), 0);
-    return +((sum / t.length) * 100).toFixed(2);
+    let sum = 0, vol = 0;
+    for (const x of t) {
+      const v = x.volume > 0 ? x.volume : 0;
+      sum += clamp(x.integrity, 0, 1) * v;
+      vol += v;
+    }
+    return +((sum / Math.max(vol, 1e-9)) * 100).toFixed(2);
   }
 
   region_tissues(region) {
