@@ -1074,6 +1074,7 @@ export class World3D {
         table: muscle_table(f.cls),
         organs: f.tissue ? organ_report(f.tissue.organs) : null,
         veins: r.veins ? { drawn: r.veins.parts.length, beds: f.tissue ? Object.values(f.tissue.veins).flat().length : 0 } : null,
+        physics: f.tissue ? f.tissue.physics_report() : null,
         tissue: rep ? { muscles: rep.muscles, fascicles: rep.fascicles, fibres: rep.fibres, myofibrils: rep.myofibrils, sarcomeres: rep.sarcomeres } : null,
         classes: f.tissue ? f.tissue.classes.all.map((c) => ({ id: c.id, children: c.count, drawn: c.parts.length })) : null,
         layer: f.tissue ? f.tissue.layer('muscle') : null,

@@ -105,6 +105,29 @@ export class Tissue {
   update(dt, supply = 1) { this.unload(dt); this.perfuse(dt, supply); }
 }
 
+// ---- the physical make of a tissue ----------------------------------------
+// Every tissue carries its own physical attributes: mass out of its own
+// volume at its kind's density, stiffness and damping as a contact partner,
+// and the load its kind tolerates before the contact hurts. The numbers are
+// the tissue kinds' own, applied once the body is built (a class may keep its
+// own more specific constant: the tendon's yield, the bone's load_limit, the
+// muscle's 1.06 — those stand).
+export const TISSUE_PHYSICS = {
+  bone:      { density: 1.90, stiffness: 12,  damping: 0.8,  tolerance: 2.0 },
+  muscle:    { density: 1.06, stiffness: 5,   damping: 1.2,  tolerance: 1.5 },
+  tendon:    { density: 1.10, stiffness: 10,  damping: 0.6,  tolerance: 1.0 },
+  cartilage: { density: 1.10, stiffness: 8,   damping: 0.9,  tolerance: 0.9 },
+  capsule:   { density: 1.04, stiffness: 4,   damping: 1.0,  tolerance: 1.0 },
+  ligament:  { density: 1.10, stiffness: 6,   damping: 0.7,  tolerance: 1.0 },
+  skin:      { density: 0.90, stiffness: 1.5, damping: 0.5,  tolerance: 1.0 },
+  fascia:    { density: 0.93, stiffness: 3,   damping: 0.8,  tolerance: 1.0 },
+  vein:      { density: 1.06, stiffness: 2,   damping: 1.1,  tolerance: 1.1 },
+  nerve:     { density: 1.04, stiffness: 0.8, damping: 1.4,  tolerance: 1.0 },
+  endocrine: { density: 1.05, stiffness: 1,   damping: 1.0,  tolerance: 1.0 },
+  organ:     { density: 1.06, stiffness: 2.5, damping: 1.1,  tolerance: 1.2 },
+  tissue:    { density: 1.00, stiffness: 2,   damping: 1.0,  tolerance: 1.0 },
+};
+
 // ---- bone ----------------------------------------------------------------
 // Length and a joint. A bone does not move itself; it transmits what muscle and
 // gravity put through it, and it has a stop.
@@ -124,7 +147,7 @@ export class Bone extends Tissue {
   moment(force) { return force * Math.abs(Math.sin(this.angle + 0.35)) * this.length; }
 
   bear(force, dt) {
-    this.strain(force * 0.1);
+    this.strain(force * 0.1 * dt); // a rate, like every tissue's load
     if (force > this.load_limit) this.integrity = Math.max(0, this.integrity - dt * 2);
     return this.integrity;
   }
@@ -394,8 +417,22 @@ export class SharedTissue extends Tissue {
     let pull = 0;
     for (const p of this.parents) pull += (p.tissue.load || 0) * p.weight;
     this.tension = pull / Math.max(1, this.parents.length);
-    this.strain(this.tension * 0.6);
-    super.update(dt, supply);
+    // the tissue's own load trails what it transmits, a first-order lag: it
+    // settles at 0.40 of the tension it carries. The old strain line
+    // (tension * 0.6) as a rate could never hold a load — 0.6 * tension is
+    // at most 0.9/s against the 1.5/s linear unload — and as a fixed
+    // per-call step it pins the load at the 1.5 clamp in a frame. The lag's
+    // share has to stay under 0.41: the bout regime drives every prime
+    // mover to the 1.5 clamp, so any larger share overworks every tendon
+    // past the 0.62 yield in every bout and flips the fight balance.
+    // the lag is slow on purpose: strain put into the tissue from outside
+    // (a hit, a guard's forced load) has to persist and cost, not vanish in
+    // a frame — a tendon walks off a stretch over seconds, not instantly
+    this.load = clamp(this.load + (this.tension * 0.40 - this.load) * dt * 0.1, 0, 1.5);
+    // the lag owns the load: what a tendon carries is what it transmits, not
+    // something it rests off, so the linear unload in Tissue.update is left
+    // out here — perfusion still runs on the same clock
+    this.perfuse(dt, supply);
     return this.tension;
   }
 }
@@ -423,7 +460,7 @@ export class Cartilage extends SharedTissue {
     super(name, { parents: [boneA, boneB], kind: 'cartilage', volume: 0.05 });
     this.wear = 0;
   }
-  update(dt, supply = 1) { super.update(dt, supply); this.wear = clamp(this.wear + this.load * dt * 0.06, 0, 1); return this.tension; }
+  update(dt, supply = 1) { super.update(dt, supply); this.wear = clamp(this.wear + Math.max(0, this.load - this.tolerance) * dt * 0.06, 0, 1); return this.tension; }
   // worn cartilage drags: the joint loses a share of the force put through it
   get efficiency() { return clamp(1 - this.wear * 0.55, 0.35, 1); }
 }
@@ -575,6 +612,14 @@ export class Anatomy {
       this.fascia.iliotibial[i].tie(this.bones.tibia[i], 0.5);
       this.fascia.plantar[i].tie(this.muscles.soleus[i], 0.6);
       this.fascia.brachial[i].tie(this.muscles.biceps[i], 0.7);
+      // the two sheets the body carried but never wired: the forearm's
+      // antebrachial over its flexors and extensors, the shin's crural over
+      // the calf it wraps
+      this.fascia.antebrachial[i].tie(this.muscles.forearm_flexor[i], 0.6);
+      this.fascia.antebrachial[i].tie(this.muscles.forearm_extensor[i], 0.5);
+      this.fascia.crural[i].tie(this.muscles.gastrocnemius[i], 0.5);
+      this.fascia.crural[i].tie(this.muscles.soleus[i], 0.5);
+      this.fascia.crural[i].tie(this.muscles.tibialis[i], 0.4);
     }
 
     // ---- the 48-chem: the body's chemistry, on its own fixed clock ----------
@@ -649,6 +694,133 @@ export class Anatomy {
     this.classes.endocrine.adopt(this.endocrine);
     for (const g of Object.values(this.glands).flat()) this.classes.endocrine.adopt(g);
     for (const t of this.all_shared) (this.classes[t.kind] || this.classes.shared).adopt(t);
+    this.apply_physics();
+    this.build_contacts();
+  }
+
+  // ---- the contact physics -------------------------------------------------
+  // Every tissue carries its own physical make and touches what it physically
+  // touches: the tendon its muscle and bone, the cartilage the two bones it
+  // cushions, the capsule the bones and the nerve that reads the angle, the
+  // skin the sheet, the nerve and the vessel it lies over, the organ the
+  // nerve and artery its spec names, the gland what it sits on. At the tissue
+  // tick the load differential flows along each contact — a stiff pair
+  // exchanges fast, an unequal-mass pair slow — and load past a kind's
+  // tolerance turns into pain the chemistry can feel and wear the tissue
+  // keeps.
+  apply_physics() {
+    // the organs and the glands are their own classes outside tissues() —
+    // they carry the same physical make and the same contact surface
+    this.all_tissues = [
+      ...this.tissues(), ...this.organs, ...Object.values(this.glands).flat(),
+    ];
+    for (const t of this.all_tissues) {
+      const ph = TISSUE_PHYSICS[t.kind] || TISSUE_PHYSICS.tissue;
+      t.density = ph.density;
+      t.mass = t.volume * ph.density;
+      t.stiffness = ph.stiffness;
+      t.damping = ph.damping;
+      t.tolerance = ph.tolerance;
+      t.contacts = t.contacts || [];
+      // the organ is its own class with its own fields: it carries load, but
+      // the contact exchange needs the same strain surface every tissue has.
+      // Its load already relaxes toward its metabolic demand in perfuse().
+      if (typeof t.strain !== 'function') {
+        t.strain = (amount) => { t.load = clamp(t.load + amount, 0, 1.5); };
+      }
+    }
+  }
+
+  build_contacts() {
+    this.contact_pairs = [];
+    const seen = new Set();
+    const touch = (a, b) => {
+      if (!a || !b || a === b) return;
+      const key = a.name < b.name ? `${a.name}|${b.name}` : `${b.name}|${a.name}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      (a.contacts = a.contacts || []).push(b);
+      (b.contacts = b.contacts || []).push(a);
+      this.contact_pairs.push([a, b]);
+    };
+    // the shared tissues are NOT exchange pairs with their own parents: the
+    // tendon already reads its muscle and bone through the tension path in
+    // SharedTissue.update, the capsule its bones and nerve, the skin its
+    // sheet and bed — the same contact counted twice would pump the shared
+    // tissue to its parents' load and hold every tendon past yield. Their
+    // series contacts live in the tension path; the exchange below carries
+    // the contacts no other channel covers.
+    // an organ touches the nerve its spec names, when the body owns that
+    // nerve, and the artery organ when the spec says aorta
+    for (const o of this.organs) {
+      const n = this.nerves[o.nerve];
+      if (n) for (const t of (Array.isArray(n) ? n : [n])) touch(o, t);
+      if (o.vessel === 'aorta') {
+        const art = this.organs.find((x) => x.id === 'artery');
+        if (art && art !== o) touch(o, art);
+      }
+    }
+    // a gland touches what it sits on, and pours into the great return
+    const organ_by = (id) => this.organs.find((x) => x.id === id);
+    const NEIGHBOURS = {
+      pituitary: ['pineal', 'sensorium'],
+      thyroid: ['maw', 'esophagus', 'stomach_1'],
+      parathyroid: ['maw', 'esophagus'],
+      adrenal: ['kidneys'],
+    };
+    for (const g of Object.values(this.glands).flat()) {
+      const id = g.name.replace(/-\d+$/, '');
+      for (const nb of (NEIGHBOURS[id] || [])) {
+        const o = organ_by(nb);
+        if (o) touch(g, o);
+      }
+      if (this.veins.vena_cava) touch(g, this.veins.vena_cava);
+    }
+  }
+
+  couple(dt) {
+    for (const [a, b] of this.contact_pairs) {
+      const x = a.load - b.load;
+      if (Math.abs(x) < 1e-4) continue;
+      // contact stiffness is the pair's own harmonic mean; a heavier pair
+      // exchanges slower, because the exchange reads both masses
+      const k = (a.stiffness * b.stiffness) / (a.stiffness + b.stiffness);
+      const inertia = (2 * Math.min(a.mass, b.mass)) / ((a.mass + b.mass) || 1);
+      const f = Math.min(k * Math.abs(x) * dt * inertia, Math.abs(x) * 0.12);
+      // a contact transmits only what the receiving tissue can carry: a body
+      // at its own limit does not absorb its neighbour's load, it sheds —
+      // without this the exchange pumps a saturated drive into every thin
+      // tissue and the whole body grinds
+      if (x > 0) {
+        const f2 = Math.min(f, Math.max(0, b.tolerance - b.load));
+        if (f2 > 0) { a.strain(-f2); b.strain(f2); }
+      } else {
+        const f2 = Math.min(f, Math.max(0, a.tolerance - a.load));
+        if (f2 > 0) { b.strain(-f2); a.strain(f2); }
+      }
+    }
+    // load past what the kind tolerates: pain the chemistry reads, wear the
+    // tissue keeps
+    for (const t of this.all_tissues) {
+      const over = t.load - t.tolerance;
+      if (over > 0) {
+        t.pain = Math.min(1, t.pain + over * dt * 2.2);
+        t.integrity = Math.max(0, t.integrity - over * dt * 0.01);
+      }
+    }
+  }
+
+  physics_report() {
+    const t = this.all_tissues;
+    const strained = t.filter((x) => x.load > 0.05).length;
+    const mean_load = t.reduce((n, x) => n + x.load, 0) / t.length;
+    const mean_contacts = t.reduce((n, x) => n + (x.contacts ? x.contacts.length : 0), 0) / t.length;
+    return {
+      contacts: this.contact_pairs.length,
+      strained,
+      mean_load: +mean_load.toFixed(3),
+      mean_contacts: +mean_contacts.toFixed(2),
+    };
   }
 
   // what is in a layer, and which parts of the body make it up
@@ -676,6 +848,9 @@ export class Anatomy {
     // Fixed-step, so effort spent at 30 fps and at 144 fps costs the same blood.
     this.chem_acc += dt;
     if (this.chem_acc >= this.chem_dt) {
+      // the contacts exchange before the chemistry reads: this tick's load
+      // and this tick's pain are the ones the kernel should feel
+      this.couple(this.chem_dt);
       const inputs = this.chem_inputs(a, tension);
       while (this.chem_acc >= this.chem_dt) {
         this.chem.step(this.chem_dt, inputs);
@@ -690,7 +865,8 @@ export class Anatomy {
     // more of every pull through its fascia and feeds less blood to the muscle that
     // is pulling. Both numbers are 1.0 at baseline, so this is a drift, not a tax.
     for (const f of [this.fascia.thoracolumbar, ...this.fascia.iliotibial,
-      ...this.fascia.brachial, ...this.fascia.plantar]) {
+      ...this.fascia.brachial, ...this.fascia.plantar,
+      ...this.fascia.antebrachial, ...this.fascia.crural]) {
       f.compliance = clamp(f.base_compliance * hyd.compliance, 0.02, 0.95);
       // the resting tonus is the same reading: a taut sheet does not absorb, it
       // transmits, and the joint answers instead of the column.
@@ -759,6 +935,14 @@ export class Anatomy {
 
       const pull = (glute.force() + quad.force() + gas.force() + sol.force()) / 4;
       for (const t of [vein, glute, quad, ham, gas, sol, tib]) t.update(dt, supply);
+      // the contact layer runs with the leg: the tendon takes the pull, the
+      // cartilage the joint's load, the capsule and ligament the angle's
+      // excursion, the skin drinks from the same bed
+      for (const s of [this.tendons[`glute-${i}`], this.tendons[`quad-${i}`],
+        this.tendons[`gastroc-${i}`], this.cartilage[`knee-${i}`], this.cartilage[`hip-${i}`],
+        this.capsules[`knee-${i}`], this.ligaments[`knee-${i}`], this.skin[`leg-${i}`]]) s.update(dt, supply);
+      this.fascia.plantar[i].transmit(dt, sol.force() * 0.3);
+      this.fascia.crural[i].transmit(dt, (gas.force() + sol.force() + tib.force()) * 0.2);
       this.bones.femur[i].articulate(hip_drive * 0.4 + (knee_open ? 0.3 : 0));
       this.bones.tibia[i].articulate(ankle_open ? 0.55 : 0.2);
       if (pull > 0) this.bones.femur[i].bear(pull * 0.6, dt);
@@ -797,6 +981,9 @@ export class Anatomy {
       this.fascia.brachial[i].transmit(dt, biceps.force() * 0.25);
       const supply = this.veins.brachial[i].deliver(dt, hand ? 0.7 : 0.2);
       for (const t of [biceps, triceps, flex, ext, delt, this.veins.brachial[i]]) t.update(dt, supply);
+      for (const s of [this.tendons[`biceps-${i}`], this.tendons[`flexor-${i}`],
+        this.capsules[`elbow-${i}`], this.skin[`arm-${i}`]]) s.update(dt, supply);
+      this.fascia.antebrachial[i].transmit(dt, (flex.force() + ext.force()) * 0.22);
     }
 
     this.endocrine.update(dt);
