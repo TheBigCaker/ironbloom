@@ -197,7 +197,11 @@ test('a full match uses every state, and Realign and Mend convert', () => {
         // what the body is doing with the time it spends realigning
         if (br && br.loop && br.loop.step === 'Realign' && f) {
           realign.frames++;
-          const hands = f.hands.some((h) => h.phase !== 'idle');
+          // a hand mid-cut, mid-draw — or mid-hold: the grapple's hand is as
+          // committed as a striking one, and the holds are live now. Only the
+          // gripping body counts: the held body's hands are still its own.
+          const hands = f.hands.some((h) => h.phase !== 'idle')
+            || !!(f.grapple && f.grapple.phase);
           const moved = Math.abs(f.x - prev[i]) > 1e-4;
           const air = f.feet.some((ft) => !ft.planted);
           if (hands) realign.hands++;

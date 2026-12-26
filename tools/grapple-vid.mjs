@@ -20,7 +20,7 @@ const page = await browser.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
-await page.goto('http://127.0.0.1:3000/?armor', { waitUntil: 'load' });
+await page.goto('http://127.0.0.1:3000/', { waitUntil: 'load' });
 await page.waitForFunction("window.__ironbloom && document.querySelector('canvas')", { timeout: 15000 });
 await page.evaluate(() => window.__ironbloom.lowfx());
 await page.evaluate((a, b) => { window.__ironbloom.duel(a, b); window.__ironbloom.autoplay(3); }, A, B);

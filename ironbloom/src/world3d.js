@@ -1052,8 +1052,18 @@ export class World3D {
   }
 
   hide_to_skeleton(rig) {
+    // THE STEEL STAYS ON THE LIVE FRAME. The working view strips the armour,
+    // not the weapons: what each hand holds, what hangs on the body, the bow
+    // and the fan — pose_endoframe already set every one of their visible
+    // flags from the same state the rules read, so the hide leaves them as
+    // the frame left them. The armour itself comes off.
+    const steel = new Set([
+      ...rig.blade, ...rig.shaft, ...rig.bow,
+      ...(rig.fan_ribs || []).flat(), ...(rig.sheaths || []),
+    ]);
     for (const c of rig.group.children) {
       if (c === rig.skel?.group || c.isLight) c.visible = true;
+      else if (steel.has(c)) continue;
       else c.visible = false;
     }
     this.set_layer(rig, this.layer || 1);
