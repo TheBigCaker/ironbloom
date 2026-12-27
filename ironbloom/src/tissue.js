@@ -668,8 +668,8 @@ export class Anatomy {
     ];
     this.arm_stamps = [{}, {}];
     // live joint state: these angles are what the steel actually hangs off
-    this.arm = [0, 1].map(() => ({ shoulder: 0, elbow: 0, wrist: 0, dir: { x: 1, y: 0 }, reach: 1, aligned: 1, eff: 1 }));
-    this.leg = [0, 1].map(() => ({ hip: 0, knee: 0.15, ankle: 0.08, eff: 1 }));
+    this.arm = [0, 1].map(() => ({ shoulder: 0, elbow: 0, wrist: 0, w_shoulder: 0, w_elbow: 0, w_wrist: 0, dir: { x: 1, y: 0 }, reach: 1, aligned: 1, eff: 1 }));
+    this.leg = [0, 1].map(() => ({ hip: 0, knee: 0.15, ankle: 0.08, w_hip: 0, w_knee: 0, w_ankle: 0, eff: 1 }));
 
     // per-side state of the release chain
     this.release = [
@@ -1074,13 +1074,23 @@ export class Anatomy {
     const elbow_t = tgt + bend;
     const wrist_t = elbow_t - bend;
 
-    const sh_rate = 16 * (0.4 + 0.6 * delt.activation) * eff;
-    const el_rate = 11 * (0.3 + 0.7 * tri.activation) * eff;
-    const wr_rate = 8 * (0.3 + 0.7 * flex.activation) * eff;
+    // the rates are the old servo's speeds raised onto the pendulum's clock: a
+    // bounded-rate walk covered a small step in step/rate seconds, where the
+    // pendulum needs half a natural period whatever the step — 16/11/8 could not
+    // answer the aim inside the arm's own probe windows. 34/24/30 arrive where
+    // the servo did, with the momentum and the overshoot the servo lacked.
+    const sh_rate = 34 * (0.4 + 0.6 * delt.activation) * eff;
+    const el_rate = 24 * (0.3 + 0.7 * tri.activation) * eff;
+    const wr_rate = 30 * (0.3 + 0.7 * flex.activation) * eff;
 
-    st.shoulder = approach(st.shoulder, tgt, sh_rate * dt);
-    st.elbow = approach(st.elbow, tgt + bend, el_rate * dt);
-    st.wrist = approach(st.wrist, wrist_t, wr_rate * dt);
+    // each joint swings on its own mass: the spring drives it toward the aim,
+    // gravity weighs the segment it carries (world-angle chain: -G*cos), and the
+    // settle is under-damped on purpose - the arm arrives through the aim, not
+    // at it. The gravity scale follows the segment: the whole arm on the
+    // shoulder, the forearm on the elbow, the handful on the wrist.
+    [st.shoulder, st.w_shoulder] = swing(st.shoulder, st.w_shoulder, tgt, sh_rate, -8 * Math.cos(st.shoulder), dt);
+    [st.elbow, st.w_elbow] = swing(st.elbow, st.w_elbow, tgt + bend, el_rate, -4 * Math.cos(st.elbow), dt);
+    [st.wrist, st.w_wrist] = swing(st.wrist, st.w_wrist, wrist_t, wr_rate, -1.5 * Math.cos(st.wrist), dt);
     st.eff = eff;
 
     // the steel points where the wrist points, and reaches as far as the arm is
@@ -1100,9 +1110,17 @@ export class Anatomy {
     const hip_t = clamp(drive, -1, 1) * (this.body.hip_swing || 0.42);
     const knee_t = want_lift ? 0.9 : 0.15;
     const ankle_t = want_lift ? 0.55 : 0.08;
-    st.hip = approach(st.hip, hip_t, 20 * eff * dt);
-    st.knee = approach(st.knee, knee_t, 14 * eff * dt);
-    st.ankle = approach(st.ankle, ankle_t, 10 * eff * dt);
+    // the leg swings from the hip the way the arm swings from the shoulder, on
+    // the chain read from the hang (-G*sin): the stride is the hip's arc, so the
+    // step now carries the leg's momentum through it and settles through its own
+    // limit. Gravity scale follows the segment: the whole leg on the hip, the
+    // shank on the knee, the foot on the ankle.
+    [st.hip, st.w_hip] = swing(st.hip, st.w_hip, hip_t, 20 * eff, -3 * Math.sin(st.hip), dt);
+    [st.knee, st.w_knee] = swing(st.knee, st.w_knee, knee_t, 14 * eff, -2.5 * Math.sin(st.knee), dt);
+    // the ankle swings at twice the old servo rate: the stride's push reads the
+    // ankle against its 0.55 plantarflex target every beat, and a half-period of
+    // 10 rad/s lagged half the step behind it
+    [st.ankle, st.w_ankle] = swing(st.ankle, st.w_ankle, ankle_t, 28 * eff, -1 * Math.sin(st.ankle), dt);
     st.eff = +eff.toFixed(2);
     return st;
   }
@@ -1264,11 +1282,26 @@ export class Anatomy {
   }
 }
 
-// move an angle toward a target at a bounded rate
-function approach(v, target, step) {
-  const d = target - v;
-  if (Math.abs(d) <= step) return target;
-  return v + Math.sign(d) * step;
+// A JOINT IS A PENDULUM, NOT A POSITION SERVO. The old approach() walked an
+// angle at a bounded rate and stopped dead on it - no momentum, no overshoot,
+// no weight: a marionette, filmed. A limb is a mass on the muscle's spring:
+// it carries its angular velocity through the arc, settles through the target
+// under-damped (zeta = 0.45), and sags on its own weight when the muscle is
+// slack. The rate is the old servo's angular speed and the spring constant is
+// its square, so the pendulum arrives on the clock the servo kept. `g` is the
+// gravity torque on the joint (-G*cos for a chain read off the world, -G*sin
+// for a chain read off the hang).
+function swing(v, w, target, rate, g, dt) {
+  const k = rate * rate;
+  // the stiffest joint here is 34 rad/s on a 1/120 s step: half a period per
+  // substep keeps the settle honest instead of numerically hot
+  const sub = Math.max(1, Math.ceil((rate * dt) / 0.25));
+  const h = dt / sub;
+  for (let i = 0; i < sub; i++) {
+    w += (k * (target - v) - 0.9 * rate * w + g) * h;
+    v += w * h;
+  }
+  return [v, w];
 }
 
 function iliopsoas_recruit(m, amount, dt) {

@@ -24,9 +24,11 @@ const lerp = (a, b, t) => a + (b - a) * t;
 // the pad's verbs say "hold", and the rate the body answers with belongs beside
 // them. A hinge is a constraint, not a snap, so the body is dragged onto it at a
 // finite rate and the refusal is visible instead of a teleport.
-const approach = (a, b, r) => {
-  const d = b - a;
-  return Math.abs(d) <= r ? b : a + Math.sign(d) * r;
+const swing = (v, w, target, rate, g, dt) => {
+  const k = rate * rate;
+  w += (k * (target - v) - 0.9 * rate * w + g) * dt;
+  v += w * dt;
+  return [v, w];
 };
 
 // per-body pad state, created on first use so a brain-built Fighter pays nothing
@@ -177,7 +179,7 @@ P.heel_loaded = function (i) {
 function pad_arm_state(f, orig, i, target, held, dt) {
   const st = f.tissue.arm[i];
   const tgt = Math.atan2(target.y, target.x);
-  const before = { shoulder: st.shoulder, elbow: st.elbow, wrist: st.wrist };
+  const before = { shoulder: st.shoulder, elbow: st.elbow, wrist: st.wrist, w_elbow: st.w_elbow, w_wrist: st.w_wrist };
   const out = orig.call(f.tissue, i, target, held, dt);
 
   const cam = f.pad_cam[i] || 1;
@@ -188,11 +190,12 @@ function pad_arm_state(f, orig, i, target, held, dt) {
   const eff = out.eff ?? 1;
   const tri = f.tissue.muscles.triceps[i].activation;
   const flex = f.tissue.muscles.forearm_flexor[i].activation;
-  const el_rate = 11 * (0.3 + 0.7 * tri) * eff;
-  const wr_rate = 8 * (0.3 + 0.7 * flex) * eff;
+  const el_rate = 24 * (0.3 + 0.7 * tri) * eff;
+  const wr_rate = 30 * (0.3 + 0.7 * flex) * eff;
 
-  out.elbow = approach(before.elbow, tgt + bend, el_rate * dt);
-  out.wrist = approach(before.wrist, tgt, wr_rate * dt);
+  // the pad's own law for the elbow and the wrist, swinging like the body's
+  [st.elbow, st.w_elbow] = swing(st.elbow, before.w_elbow, tgt + bend, el_rate, -4 * Math.cos(before.elbow), dt);
+  [st.wrist, st.w_wrist] = swing(st.wrist, before.w_wrist, tgt, wr_rate, -1.5 * Math.cos(before.wrist), dt);
   const align = 1 - clamp(Math.abs(out.wrist - tgt) / 1.2, 0, 1);
   out.aligned = +align.toFixed(3);
   // THE HINGE ON THE ARM: the shoulder keeps its distance from the hand and the arm

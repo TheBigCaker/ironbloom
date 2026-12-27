@@ -1692,7 +1692,7 @@ export class Fighter {
     // tip's distance out the line; the lateral residue is what the windup servo
     // has not yet cleaned up, damped but never snapped.
     const sw = h.swing;
-    const dir = h.dir && (h.dir.x || h.dir.y) ? norm(h.dir) : V(this.facing, 0);
+    const dir = norm(h.arm_dir || (h.dir && (h.dir.x || h.dir.y) ? h.dir : V(this.facing, 0)));
     const reach = cal.reach;
     const hstep = WORLD.dt / s;
 
