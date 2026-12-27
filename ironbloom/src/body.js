@@ -151,6 +151,14 @@ export class Fighter {
     this.grapple = null;      // { hand, phase, t, total, armed, push, gain, held }
     this.grappled_by = null;  // the body whose hand is on this one
     this.grapple_broken = false;
+    // THE AFFECT THE 48 READS. Threat and reward are the kernel's own input
+    // names (tap_somynence_48_sim.py's step takes them verbatim); the body
+    // carries them as decaying states the fight raises. Threat spikes on
+    // damage taken — the alarm burst is the kernel's own fast systems
+    // (adrenaline, cortisol: the PHI_INV2 class) answering it. Reward lands
+    // with the body's own clean hits.
+    this.threat = 0;
+    this.reward = 0;
     // THE SPINE IS A CHAIN. Cervical, thoracic, lumbar — each region its own
     // flexion, each limited by the tissue it carries. The roll curls and
     // unrolls it segment by segment; a slam arcs it; a hard stagger folds it
@@ -2002,6 +2010,10 @@ export class Fighter {
     if (from && from !== this && from.anodos === 4) this.stagger = Math.max(this.stagger, ANODOS.stagger);
     this.flash = 1;
     this.still = 0;
+    // THE ALARM. Damage taken is threat: the kernel's fast systems answer on
+    // their own clock (adrenaline, cortisol — the PHI_INV2 class), and the
+    // body's force ceiling rises with them while the burst lasts.
+    this.threat = clamp(this.threat + p / 30, 0, 1.5);
     // A HAND ON A BODY LETS GO WHEN THE BODY IS HIT. A grapple is not a lock: any
     // line that lands on either body breaks the hold, which is what makes the
     // clinch a place to be punished and not a place to hide.
@@ -2167,6 +2179,9 @@ export function resolve(a, b) {
         : tip.y > 1.0 ? { part: 'chest', side }
         : { part: 'legs', side };
       b.take_hit({ power, dir: a.facing, stun, cut: cut_id, region, from: a });
+      // THE REWARD. A clean hit of one's own is the kernel's reward input —
+      // the dopamine loop (C7) reads it on its own slow clock.
+      a.reward = clamp(a.reward + power / 45, 0, 1.2);
       // A hand struck open: the steel goes to the ground, and whoever has a free
       // hand and a free hook can pick it up. THE BASH is the fast version — a ram
       // that was not turned aside takes the weapon off the body it hit.

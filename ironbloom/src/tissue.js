@@ -16,7 +16,7 @@
 import { MUSCLE_LIBRARY, fibre_census, muscle_spec, sarcomere_force, SARCOMERE_REST } from './muscle.js';
 import { Organ, organ_specs } from './organs.js';
 import { frame_of } from './skeleton.js';
-import { Chem } from './chem.js';
+import { Chem, CHEM_INDEX } from './chem.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -378,6 +378,23 @@ export class Endocrine extends Tissue {
   // adrenaline raises the ceiling on force; endorphins buy back some pain
   get tone() { return 1 + 0.2 * this.hormones.adrenaline; }
   get pain_gate() { return 1 - 0.3 * this.hormones.endorphin; }
+
+  // THE SUBSTRATE AXES. Each reads the 48 at its own address, setpoint-
+  // normalized like the source's own derived variables. The spans are the
+  // working range above baseline the kernel's couplings actually produce.
+  thyroid_tone() {
+    if (!this.chem) return 1;
+    const t3 = this.chem.C[CHEM_INDEX.T3], t4 = this.chem.C[CHEM_INDEX.T4];
+    return clamp(1 + ((t3 - 1) + (t4 - 1)) / 1.6, 0, 1.6);
+  }
+  pituitary_tone() {
+    if (!this.chem) return 1;
+    return clamp(1 + (this.chem.C[CHEM_INDEX.GrowthHormone] - 1) / 1.5, 0, 1.5);
+  }
+  parathyroid_tone() {
+    if (!this.chem) return 1;
+    return clamp(this.chem.C[CHEM_INDEX.Calcium] / 2.4, 0, 1.4);
+  }
 }
 
 // a species as 0..1 above its own baseline: 1.0 in the kernel reads as 0 here, so
@@ -884,6 +901,7 @@ export class Anatomy {
         this.chem_steps++;
       }
     }
+    this.step_affect(dt);
     const hyd = this.hyd = this.chem.hydro();
 
     // HYDROSTATIA. The fluid column is what the sheets are holding up and what the
@@ -1039,7 +1057,18 @@ export class Anatomy {
       eff += this.tendon_eff(i) * 0.5 + this.joint_eff(i) * 0.5;
     }
     eff /= 2;
-    this.force = clamp((blood / n) * eff * this.endocrine.tone, 0.2, 1.25);
+    // THE 48 SETS THE CEILING. The thyroid axis (T3, T4) and the serum
+    // calcium are the kernel's own species at their own setpoints; their
+    // tones move the force ceiling with the fight's own chemistry, and a
+    // long match drags them through cortisol and activity exactly as the
+    // source's coupling terms say (dc[45] -= 0.05*cortisol,
+    // dc[41] -= 0.05*cortisol). At baseline the multipliers are 1.0: a fresh
+    // body fights with exactly the force it had before this was wired.
+    const thy = this.glands.thyroid ? this.glands.thyroid.thyroid_tone() : 1;
+    const cal = this.glands.parathyroid ? this.glands.parathyroid[0].parathyroid_tone() : 1;
+    const pit = this.glands.pituitary ? this.glands.pituitary.pituitary_tone() : 1;
+    this.force = clamp((blood / n) * eff * this.endocrine.tone
+      * (0.80 + 0.20 * thy) * (0.85 + 0.15 * cal) * (0.90 + 0.10 * pit), 0.2, 1.25);
     // the organs are fed on the same clock, and a heart that cannot perfuse is a
     // body that cannot drive: the Cistern caps what the muscles are allowed
     for (const o of this.organs) o.perfuse(dt, 0.35 + tension * 0.4);
@@ -1064,6 +1093,13 @@ export class Anatomy {
   // Phase 2 stays inside the body: effort, pain, injury, breath. Threat, reward
   // and novelty belong to the bot's affect and are wired in a later phase — this
   // deliberately feeds the chemistry nothing it could not feel from inside.
+  // THE AFFECT DECAYS. Threat burns off faster than reward fades: the alarm
+  // is for now, the satisfaction lingers.
+  step_affect(dt) {
+    this.body.threat = Math.max(0, (this.body.threat || 0) - dt * 0.55);
+    this.body.reward = Math.max(0, (this.body.reward || 0) - dt * 0.4);
+  }
+
   chem_inputs(a, tension) {
     let pain = 0;
     for (const x of this.tissues()) if (x.pain > pain) pain = x.pain;
@@ -1074,8 +1110,8 @@ export class Anatomy {
       PainLoad: clamp(pain * 0.8 + injury * 0.6, 0, 1.2),
       InflammatoryLoad: clamp(injury * 1.2, 0, 1),
       BreathDrive: clamp(0.4 + effort * 0.9, 0.05, 1.3),
-      Threat: 0,
-      Reward: 0,
+      Threat: clamp(this.body.threat || 0, 0, 1.5),
+      Reward: clamp(this.body.reward || 0, 0, 1.2),
       Novelty: 0,
     };
   }

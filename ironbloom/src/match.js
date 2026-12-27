@@ -445,6 +445,9 @@ export class Match {
         // the stun the hand carried INTO the grip is not the hit that broke it:
         // only a blow that ARRIVES while the hold stands shakes it loose
         g.stun0 = f.stun;
+        // THE ALARM OF BEING TAKEN. The grip itself is threat: the kernel's
+        // fast systems answer a body being held as they answer a blow.
+        other.threat = Math.min(1.5, other.threat + 0.35);
         this.stats.grapples++;
         this.events.push({ type: 'grapple', a: f.cls.id, b: other.cls.id, at: point.name });
       } else {
