@@ -410,7 +410,7 @@ export class Match {
   grapple_step(dt) {
     for (const f of this.fighters) {
       if (f.grapple_broken) { this.release_grapple(f); f.grapple_broken = false; }
-      if (f.grapple && (f.ko || f.stun > 0)) this.release_grapple(f);
+      if (f.grapple && (f.ko || (f.grapple.phase === 'grip' ? f.stun > (f.grapple.stun0 || 0) + 0.05 : f.stun > 0))) this.release_grapple(f);
     }
     // a reach that arrives finds a body, or finds air
     for (const f of this.fighters) {
@@ -422,7 +422,7 @@ export class Match {
       // will take
       {
         const other = f === this.a ? this.b : this.a;
-        const target = grab_point(f, other, g.hand, f.reach_dir, GRAPPLE.reach);
+        const target = named_or_nearest(f, other, g.hand);
         if (target.name) {
           const p = world_point(other, target.name);
           g.point = { name: target.name, x: p.x, y: p.y };
@@ -433,7 +433,7 @@ export class Match {
       // THE HAND CLOSES ON A POINT, NOT ON "A BODY". The same table the weapons hang
       // from: the hip, the back, the shoulder — whichever point the reaching hand is
       // actually near. The hold's leverage is that point, and grapple_score reads it.
-      const point = grab_point(f, other, g.hand, f.reach_dir, GRAPPLE.reach);
+      const point = named_or_nearest(f, other, g.hand);
       // the arm's reach plus the WIDTH of the point: a hip is a broad place to take
       // hold of, a shoulder is a narrow one, and that width is what the hand has to
       // find. This is the only place `grab` means anything, and it means this.
@@ -441,6 +441,9 @@ export class Match {
       if (!other.ko && point.name && point.dist <= GRAPPLE.reach + width) {
         g.phase = 'grip'; g.t = 0; g.held = other; other.grappled_by = f;
         g.anchor = point.name;
+        // the stun the hand carried INTO the grip is not the hit that broke it:
+        // only a blow that ARRIVES while the hold stands shakes it loose
+        g.stun0 = f.stun;
         this.stats.grapples++;
         this.events.push({ type: 'grapple', a: f.cls.id, b: other.cls.id, at: point.name });
       } else {
@@ -876,6 +879,20 @@ function storm_shock(winner, loser) {
   loser.take_hit({ power: STORM.shock, dir, stun: 0.02, cut: 'shock', from: winner });
   return STORM.shock;
 }
+
+  // THE NAMED POINT. A brain that names its point takes it when the point is
+  // takeable from where the hand hangs — inside the arm plus the point's own
+  // width — and falls to the direction pick when it is not. Wing points name
+  // only on a body that wears wings.
+  function named_or_nearest(f, other, hand) {
+    const want = f.want_anchor;
+    if (want && ANCHORS[want] && (!ANCHORS[want].wing || other.wings)) {
+      const p = world_point(other, want);
+      const dist = Math.hypot(p.x - (f.x + (f.facing < 0 ? -1 : 1) * 0.18), p.y - ((f.lift || 0) + (f.hip_h ?? 0.94) - (f.crouch || 0) + 0.20));
+      if (dist <= GRAPPLE.reach + ANCHORS[want].grab) return { name: want, dist };
+    }
+    return grab_point(f, other, hand, f.reach_dir, GRAPPLE.reach);
+  }
 
 export function cam_resolve(a, b, shots = []) {
   // Two bodies in different lanes, or one already rolling under the line, are not

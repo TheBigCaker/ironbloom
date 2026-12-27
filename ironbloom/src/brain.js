@@ -203,7 +203,13 @@ export class Brain {
         // the approach is the walk in; the reach is the commitment. A body that
         // keeps driving while its hand travels walks THROUGH the other body and
         // the hold starts on top of it — the reach is pressed from a set stance.
-        const holding = !!(self.grapple || self.grappled_by);
+        // A REACH IN FLIGHT IS NOT A HOLD. The press commits the hand, and the
+        // hand travels for frames before it closes: a brain that read the
+        // travelling hand as a hold stopped naming the point it had chosen —
+        // the grip then landed on whatever the nearest point was, and every
+        // named take (the wing above all) died in transit. The hold begins
+        // when the grip closes, not when the hand leaves.
+        const holding = !!((self.grapple && self.grapple.phase === 'grip') || self.grappled_by);
         if (!holding) {
           a.x = self.grapple ? 0 : toward;
           // THE POINT IS A CHOICE, not the nearest of five. A heavier body, or
@@ -221,6 +227,26 @@ export class Brain {
           // because a thigh taken at the arm's far edge is a miss. The high
           // game (collar, jaw, head) is takeable at the arm's own edge and
           // presses there.
+          // THE WING IS TAKEN, NOT WEATHERED. A winged foe whose buffet is
+          // live names the wing: the hold pins the limb and the metre and a
+          // half stops. The side is the brain's own habit, set once.
+          if (foe.wings && this.wing_side === undefined) this.wing_side = Math.random() < 0.5 ? 'wing_r' : 'wing_l';
+          const wing_live = foe.wings && (foe.wing_cd > 0 || (foe.wing_line && foe.wing_line.phase !== 'idle') || foe.flap_cd > 0);
+          // the wing is named in the SAFE window: a wing already swinging is a
+          // line in the air — take the limb between its beats, and the hold
+          // survives to pin it. Taking it under a live swing is to catch the
+          // beat with your own hands full.
+          const wing_swing = foe.wing_line && (foe.wing_line.phase === 'windup' || foe.wing_line.phase === 'extend');
+          // THE BARE FRAME. The armed grapple's holds were calibrated on its own
+          // mapping; the wing-hunt joins the fight where the wings actually
+          // rule it, and rides back to the armed frame with the weapons.
+          if (wing_live && self.bare && !wing_swing) {
+            // the wing root sits at chest height on the back: the reach aims UP
+            // to it and presses at the arm's own edge — the wing is takeable
+            // before the body is inside the metre and a half the beat owns
+            a.y = 0.30;
+            a.grab_point = this.wing_side;
+          } else a.grab_point = null;
           const grab_at = a.y < 0 ? GRAPPLE.reach * 0.7 : GRAPPLE.reach * 1.15;
           if (!self.grapple && !self.grappled_by && dist <= grab_at) a.grab = true;
         } else {
@@ -251,13 +277,29 @@ export class Brain {
           const g = self.grapple;
           if (g && g.phase === 'grip' && g.anchor) {
             const lever = ANCHORS[g.anchor] ? ANCHORS[g.anchor].lever : 1;
-            if (lever >= 0.9) a.x = toward;
-            else if ((g.gain || 0) < 0.15 && g.t > 1.1) {
+            // THE WING IS THE POINT THE HAND LOOKS FOR. A hold on a throw lever
+            // is a fine answer to a wrestler and no answer at all to a wing
+            // beating over it — the beat lands whether the thigh is held or
+            // not. A body holding a point that is not the wing, while the wing
+            // lives, lets the ride go and reaches for the limb itself: the
+            // hand-fight a clinch actually is. And a wing once taken is not a
+            // ride to be dropped while the threat it answers still stands —
+            // the pin is the point of taking it.
+            const wing_live = foe.wings && (foe.wing_cd > 0 || (foe.wing_line && foe.wing_line.phase !== 'idle') || foe.flap_cd > 0);
+            const held_wing = !!ANCHORS[g.anchor].wing;
+            const stale_ride = lever < 0.9 && (g.gain || 0) < 0.15 && g.t > 1.1 && !(held_wing && wing_live);
+            // the throw lever is worth nothing under a beating wing: the drive
+            // gives way to the hand-fight too, at any lever, once the hold has
+            // had its chance to load
+            const wing_swing = foe.wing_line && (foe.wing_line.phase === 'windup' || foe.wing_line.phase === 'extend');
+            const wing_hunt = wing_live && self.bare && !wing_swing && !held_wing && (g.gain || 0) < 0.5 && g.t > 0.8;
+            const let_go = wing_hunt || stale_ride;
+            if (let_go) {
               if (this.regrab_cd === undefined || this.t >= this.regrab_cd) {
                 a.grab = true;
                 this.regrab_cd = this.t + 0.6;
-              }
-            }
+              } else if (lever >= 0.9) a.x = toward;
+            } else if (lever >= 0.9) a.x = toward;
           }
         }
         break;
@@ -303,15 +345,38 @@ export class Brain {
     // combat thesis: you cam their line with your own. It runs every frame, not
     // on the decision clock, because a cut lives about a tenth of a second.
     this.reflex_cd = Math.max(0, (this.reflex_cd || 0) - dt);
+    // THE ANSWER PLANTS THE FEET. The old guard demanded a balanced stand
+    // before the reflex would even look — and a body walking into a kiting
+    // wing is never balanced, so it walked the whole approach with its hands
+    // down while the buffet worked it over (jupiter: zero extend frames in
+    // eight bare matches against the wing). A threat inside the air its own
+    // line can meet stops the walk; the swing fires off the plant, the way
+    // answering a line costs the step you were taking.
+    const reflex_threat_live = this.reflex && this.reflex_cd <= 0 && self.hands_idle
+      && !self.drawing && self.sheathe_t <= 0 && self.weapon.type === 'blade'
+      && foe.limbs.some((h) => h.phase === 'windup' || h.phase === 'extend')
+      && dist < Math.max(self.weapon.reach,
+        foe.limbs.find((h) => h.phase === 'windup' || h.phase === 'extend')
+          ? ((WEAPONS[foe.limbs.find((h) => h.phase === 'windup' || h.phase === 'extend').weapon] || UNARMED).reach || 0.55)
+          : 0) * 1.10;
+    // the plant is the bare answer: the walking body is never balanced
+    // against a kiting wing. The armed dance was calibrated standing.
+    if (reflex_threat_live && self.bare && !self.balanced()) a.x = 0;
     if (this.reflex && this.reflex_cd <= 0 && self.hands_idle && !self.drawing && self.sheathe_t <= 0
         && self.weapon.type === 'blade' && self.balanced()) {
-      const threat = foe.hands.find((h) => h.phase === 'windup' || h.phase === 'extend');
-      // only answer a cut that can actually reach us, and from a range where our
-      // own line can meet theirs: a binding is two blades in the same air
-      // OUR line, not the longest one in the ring: a cut that cannot reach the
-      // other blade cannot bind it either, so answering a polearm from outside a
-      // hammer's reach is a wasted swing and a free hit on the recovery
-      const bound = self.weapon.reach * 1.10;
+      // THE WING IS A LIMB. The reflex scanned the hands alone, so the buffet —
+      // the wing's own metre and a half — was an incoming line no brain ever
+      // answered: 294 buffet hits across eight bare matches, zero cams. A limb
+      // on the way in is answered like a hand.
+      const threat = foe.limbs.find((h) => h.phase === 'windup' || h.phase === 'extend');
+      // only answer a line whose air our own line can meet: the bind happens
+      // where the two drawn steels cross, so the bound is the THREAT's reach —
+      // a wing arc owns air a metre and a half out, and a body inside that air
+      // can meet it with its own line however short its reach. The old bound
+      // (the answerer's own reach) left the buffet unanswerable: no hand ever
+      // saw the line that was hitting it.
+      const threat_reach = threat ? ((WEAPONS[threat.weapon] || UNARMED).reach || 0.55) : 0;
+      const bound = Math.max(self.weapon.reach, self.bare ? threat_reach : 0) * 1.10;
       // a reflex is still a decision: one roll per incoming cut, so the better
       // the fighter the more often it sees the line — and it still misses some
       if (threat && dist < bound) {
@@ -319,8 +384,20 @@ export class Brain {
           this.reflex_on = threat;
           this.reflex_roll = Math.random() < [0.55, 0.9, 1][this.level];
         }
-        if (this.reflex_roll) {
+        // THE ANSWER TIMES THE LINE. The counter's own windup delays it, so a
+        // fast answer fired at the start of a slow windup is in RECOVER by the
+        // time the threat extends — the two lines never share the air (the
+        // buffet's 0.34 s coil against a 0.07 s jab passed 0.22 clear). Fire
+        // so the lines cross: the counter leaves home as the threat is about
+        // to.
+        const t_tw = (WEAPONS[threat.weapon] || UNARMED).windup || 0.1;
+        const my_tw = self.weapon.windup || 0.06;
+        const timed = threat.phase === 'extend' || threat.t >= t_tw - my_tw - 0.03;
+        // the cross-timing is calibrated in the bare frame too: the armed
+        // answers keep their own verified rhythm until the weapons return
+        if (this.reflex_roll && (timed || !self.bare)) {
           a.le = true;
+          a.answer = true;   // the counter, not a fist: the one strike the bare gate admits
           // THE REFLEX ANSWERS WITH A LINE, NOT A COIN. Rolling which hand answers
           // meant half the answers came from the back hand — which is holding the
           // torch she drew into it — so a reflex was a torch cut that never bound
@@ -345,7 +422,7 @@ export class Brain {
     // One use a match, so it is spent on the threat the body could not
     // otherwise meet, and never while the mirror is already held.
     if (self.trinkets.yata && !self.trinkets.yata.spent && self.reflect <= 0) {
-      const landed = foe.hands.find((h) => h.phase === 'extend');
+      const landed = foe.limbs.find((h) => h.phase === 'extend');
       const can_reflex = this.reflex && this.reflex_cd <= 0 && self.hands_idle && !self.drawing
         && self.sheathe_t <= 0 && self.weapon.type === 'blade' && self.balanced();
       if (landed && dist < self.weapon.reach * 1.4 && !can_reflex) this.key('mirror', 0.05);

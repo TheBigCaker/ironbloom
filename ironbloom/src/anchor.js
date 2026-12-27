@@ -186,6 +186,19 @@ export const ANCHORS = {
     label: 'FOOT L', f: 0.10, r: -0.10, u: -0.92, grab: 0.10, body: true,
     lever: 0.52,
   },
+  // ---- the wings: a limb is takeable like any limb -------------------------
+  // The wing points exist only on a chassis that wears wings (grab_point asks
+  // the body), and a wing taken at its root is a wing that cannot beat — the
+  // hold pins the limb the way a wrist hold pins an arm.
+  wing_r: {
+    label: 'WING R', f: -0.14, r: 0.20, u: 0.50, grab: 0.20, body: true, wing: true,
+    // the wing's root: a big lever once taken — the limb stops working
+    lever: 0.85,
+  },
+  wing_l: {
+    label: 'WING L', f: -0.14, r: -0.20, u: 0.50, grab: 0.20, body: true, wing: true,
+    lever: 0.85,
+  },
   // ---- the back: the rack side, behind the body ----------------------------
   back: {
     label: 'BACK', f: -0.20, r: 0.10, u: 0.26, grab: 0.32, body: true,
@@ -320,7 +333,9 @@ export function grab_point(me, other, hand = 0, dir = null, max = Infinity) {
   // inside the arm's reach plus their own width, and the hand takes the
   // best of those. Nothing takeable in the pointed direction — the hand
   // lands on the nearest thing that is there, the way a real reach does.
+  // the wing points exist only on a body that wears wings
   let takeable = names;
+  if (!other.wings) takeable = takeable.filter((nm) => !ANCHORS[nm].wing);
   if (max < Infinity) {
     const in_reach = names.filter((nm) => {
       const p = world_point(other, nm);

@@ -803,8 +803,16 @@ export class Fighter {
   // THE WINGBEAT. One downstroke, and the body goes up with it. It costs the
   // wings a beat, so the air has to be taken in rhythm — and a buffet folds them,
   // which is why a wing strike and a climb are not the same movement.
+  // A HELD WING IS A PINNED LIMB. A hand taken at the wing's root owns the
+  // limb: no beat, no buffet, until the hold lets go — the same law a wrist
+  // hold puts on an arm.
+  wing_held() {
+    const g = this.grappled_by && this.grappled_by.grapple;
+    return !!(g && g.phase === 'grip' && g.anchor && ANCHORS[g.anchor] && ANCHORS[g.anchor].wing);
+  }
+
   flap() {
-    if (!this.wings || this.ko || this.stun > 0) return false;
+    if (!this.wings || this.ko || this.stun > 0 || this.wing_held()) return false;
     if (this.flap_cd > 0) return false;
     if (this.wing_line && this.wing_line.phase !== 'idle') return false;
     if (this.lift >= WING.peak) { this.lift_vy = 0; this.lift_hold = WING.hold; }
@@ -821,6 +829,7 @@ export class Fighter {
   wing_beat() {
     const h = this.wing_line;
     if (!h || h.phase !== 'idle' || this.ko || this.stun > 0 || this.drawing) return false;
+    if (this.wing_held()) return false;   // a wing in someone's hand beats nothing
     if (this.wing_cd > 0) return false;
     h.phase = 'windup'; h.t = 0; h.cut = 'mid'; h.nova = false;
     h.throw = false; h.hasHit = false; h.power = 1; h.slow = 1;
@@ -932,6 +941,10 @@ export class Fighter {
     // sampled now and read at the press: which way the body happens to be walking
     // after the reach has left does not move the hand
     this.reach_dir = { f: clamp(a.x || 0, -1, 1), r: clamp(a.yaw || 0, -1, 1), u: clamp(a.y || 0, -1, 1) };
+    // THE TABLE AS CHOICES: a brain can NAME the point its reach takes — the
+    // wing-hold, the waist, whatever the situation wants — and the match
+    // honors it when the point is takeable from where the hand is.
+    this.want_anchor = typeof a.grab_point === 'string' && ANCHORS[a.grab_point] ? a.grab_point : null;
     // THE GRAPPLE IS PRESSED LIKE A DRAW. One press reaches for the body; a second
     // lets go. Once the hands are on each other the direction control is not a walk,
     // it is weight: push in to load the hold, lean back to resist.
@@ -1351,7 +1364,13 @@ export class Fighter {
     // throws: the empty grip's boxing line is real and stays for every other
     // mode, but here the fists out-damage the throw three to one and break
     // every hold they land on, so the mode reads them out on purpose.
-    if (this.bare) return false;
+    // THE ANSWER IS NOT THE FIST. The bare gate reads the empty grip's
+    // boxing out of the bare fight (the fists out-damaged the throws three
+    // to one), but the combat thesis does not turn off with the belt: there
+    // is no block, defence is a cam, and a bare body facing a limb that
+    // strikes — the wing — must be able to answer the line that is hitting
+    // it. The reflex's counter presses the answer; nothing else gets past
+    // this gate, so bare is still holds and throws with no free boxing.
     if (this.drawing || this.sheathe_t > 0) return;
     // which slot this hand is actually cutting with: its own drawn weapon, or the
     // main line it is feeding. A body with nothing left leaves the hand itself as
