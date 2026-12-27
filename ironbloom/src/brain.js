@@ -3,6 +3,7 @@
 // Everything it does goes through the same command object a keyboard produces.
 
 import { WORLD, WEAPONS, UNARMED, CUTS, WING, BRAMBLE, GRAPPLE } from './config.js';
+import { ANCHORS } from './anchor.js';
 
 const REACT = [0.42, 0.24, 0.15];
 
@@ -227,6 +228,24 @@ export class Brain {
           if (this.shove_off === undefined) this.shove_off = Math.random() * 0.8;
           const phase = (this.t + this.shove_off) % 0.8;
           a.x = phase < 0.35 ? toward : 0;
+          // WHAT THE HAND TOOK DECIDES WHAT THE HOLD IS FOR. The table behind
+          // the reach is the choice; the lever of the point taken is the plan:
+          // a waist, a hip or a thigh (lever 0.9 and up) is a throw loading —
+          // drive it, no settle, the pressure fills. A wrist, a forearm or a
+          // collar steers and rides — and a ride that builds nothing goes:
+          // drop it and reach again for the point the situation wants, with
+          // a beat between so the hand does not churn.
+          const g = self.grapple;
+          if (g && g.phase === 'grip' && g.anchor) {
+            const lever = ANCHORS[g.anchor] ? ANCHORS[g.anchor].lever : 1;
+            if (lever >= 0.9) a.x = toward;
+            else if ((g.gain || 0) < 0.15 && g.t > 1.1) {
+              if (this.regrab_cd === undefined || this.t >= this.regrab_cd) {
+                a.grab = true;
+                this.regrab_cd = this.t + 0.6;
+              }
+            }
+          }
         }
         break;
       }

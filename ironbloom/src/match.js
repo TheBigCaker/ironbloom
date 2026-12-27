@@ -459,6 +459,7 @@ export class Match {
     for (const [f, other] of [[a, b], [b, a]]) {
       if (f.grapple && f.grapple.phase === 'grip' && f.grapple.anchor) {
         f.grapple.point = { name: f.grapple.anchor, ...world_point(other, f.grapple.anchor) };
+        f.grapple.t += dt;   // the hold's own age: the brain reads it to know a stale ride
       }
     }
     // a hold that is no longer inside the arm is not a hold
