@@ -15,6 +15,7 @@ const blank = () => ({
   lh_down: false, rh_down: false,
   sx: 0, roll: false, dodge: false,
   crown: false, grab: false,
+  mirror: false, beads: false,
 });
 
 export class Brain {
@@ -320,6 +321,30 @@ export class Brain {
       } else {
         this.reflex_on = null;
       }
+    }
+
+    // THE GEAR THE HANDS CANNOT REPLACE. Two pieces sat at 0.0 uses a match
+    // because the brain's command object had no press for them at all —
+    // player-only gear in an AI-measured game.
+    // THE MIRROR IS THE ANSWER THE HANDS CANNOT GIVE. The reflex answers an
+    // incoming cut with a cut of your own; the Yata answers the cut the
+    // hands are busy, drawing, or off balance for — a blade already
+    // extending inside reach, not a windup it could still be answered in.
+    // One use a match, so it is spent on the threat the body could not
+    // otherwise meet, and never while the mirror is already held.
+    if (self.trinkets.yata && !self.trinkets.yata.spent && self.reflect <= 0) {
+      const landed = foe.hands.find((h) => h.phase === 'extend');
+      const can_reflex = this.reflex && this.reflex_cd <= 0 && self.hands_idle && !self.drawing
+        && self.sheathe_t <= 0 && self.weapon.type === 'blade' && self.balanced();
+      if (landed && dist < self.weapon.reach * 1.4 && !can_reflex) this.key('mirror', 0.05);
+    }
+    // THE NECKLACE CATCHES A BODY CROSSING INTO THE STORM. One use a match:
+    // the field roots everyone standing in it, so it is thrown at the gap
+    // the foe is already closing — close enough that the root buys the
+    // exchange, far enough that he is walking into it, not standing in it.
+    if (self.trinkets.magatama && !self.trinkets.magatama.spent
+        && dist > 1.0 && dist < 2.4 && !self.ko && self.balanced()) {
+      this.key('beads', 0.05);
     }
 
     // AN ARROW IS ANSWERED WITH A LINE, NOT A SHIELD. Every weapon in the game can
