@@ -60,12 +60,13 @@ export class Match {
         // flies on the bare frame with everything else the body does, and the
         // Pythian lift with it. The belt still comes off; the back does not.
         for (const h of f.hands) h.weapon = null;   // the hand reads UNARMED
-        // the seed is the one trinket that fights on its own: its vines lash
-        // and its wall heals her while two bare bodies are trying to grapple.
-        // A bare fight is bodies and holds, so the pomegranate stays home —
-        // the mirror, the beads, the laurel, Delphi and the crown never hit
-        // and keep.
-        delete f.trinkets.pomegranate;
+        // THE AURAS STAY. A real grappling-only match would still have the
+        // auras: only the steel comes off the body, not what the body IS.
+        // Persephone's pomegranate fights on its own clock — the seed's vines
+        // lash and her wall stands and heals — and that is aura behavior,
+        // part of the fighter, not a belt slot. The trinkets that only touch
+        // steel (the mirror's bind, the beads, the crown's break) stay home
+        // because there is no steel for them to meet.
       }
     }
     this.shots = [];

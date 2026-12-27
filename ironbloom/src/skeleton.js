@@ -353,22 +353,50 @@ export function build_skeleton(cls = {}, renderer = null, tissue = null) {
     const r = 0.030 + 0.028 * u + 0.006 * Math.sin(u * Math.PI);
     VERT.push({ y, zc, r, region: i < P.cervical ? 'c' : i < P.cervical + P.thoracic ? 't' : 'l' });
   }
+  // THE SPINE IS A CHAIN, NOT A WELDED COLUMN. Three pivoted regions —
+  // lumbar at the sacrum, thoracic at L1, cervical at T1 — each carrying its
+  // own vertebrae and everything that sits on it (the ribcage rides the
+  // thoracic pivot), each flexed per segment by the roll, the slam arc and
+  // the sprawl, each limited by the tissue it carries. The world3d pose
+  // drives the three rotations; nothing here is baked into a shape.
+  const l_base = VERT[VERT.length - 1].y - 0.030;
+  const t_base = VERT[P.cervical + P.thoracic].y;
+  const c_base = VERT[P.cervical].y;
+  const spine_l = new THREE.Group(); spine_l.name = 'spine_lumbar';
+  const spine_t = new THREE.Group(); spine_t.name = 'spine_thoracic';
+  const spine_c = new THREE.Group(); spine_c.name = 'spine_cervical';
+  spine_l.position.set(0, l_base, 0);
+  spine_t.position.set(0, t_base - l_base, 0);
+  spine_c.position.set(0, c_base - t_base, 0);
+  spine_l.add(spine_t); spine_t.add(spine_c);
+  trunk.add(spine_l);
+  const REGION_G = { c: [spine_c, c_base], t: [spine_t, t_base], l: [spine_l, l_base] };
   for (const v of VERT) {
-    const body = B(trunk, loft([
+    const [vg, base] = REGION_G[v.region];
+    const body = B(vg, loft([
       [0, v.r, v.r * 0.78, 0, 0, 3.4],
       [0.5, v.r * 0.94, v.r * 0.74, 0, 0, 3.4],
       [1, v.r * 0.97, v.r * 0.76, 0, 0, 3.4],
     ], 10), mats.carbide);
     body.scale.set(1, 0.030, 1);
-    body.position.set(0, v.y, v.zc);
-    block(trunk, 0.070, 0.040, 0.040, mats.dark, 0, v.y, v.zc - 0.045);
-    const sp = block(trunk, 0.022, 0.024, 0.085, mats.carbide, 0, v.y - 0.014, v.zc - 0.082);
+    const vy = v.y - base;
+    body.position.set(0, vy, v.zc);
+    block(vg, 0.070, 0.040, 0.040, mats.dark, 0, vy, v.zc - 0.045);
+    const sp = block(vg, 0.022, 0.024, 0.085, mats.carbide, 0, vy - 0.014, v.zc - 0.082);
     sp.rotation.x = 0.34;
-    for (const s of [-1, 1]) block(trunk, 0.050, 0.016, 0.020, mats.steel, s * 0.062, v.y + 0.004, v.zc - 0.028);
+    for (const s of [-1, 1]) block(vg, 0.050, 0.016, 0.020, mats.steel, s * 0.062, vy + 0.004, v.zc - 0.028);
   }
   {
-    const curve = new THREE.CatmullRomCurve3(VERT.map((v) => new THREE.Vector3(0, v.y + 0.016, v.zc - 0.006)));
-    add(trunk, new THREE.TubeGeometry(curve, 40, 0.016, 7, false), mats.glow);
+    // the cord runs in three spans, one per region, so it curls with the
+    // chain instead of cutting across it
+    const span = (list, base, g) => {
+      if (!list.length) return;
+      const curve = new THREE.CatmullRomCurve3(list.map((v) => new THREE.Vector3(0, v.y - base + 0.016, v.zc - 0.006)));
+      add(g, new THREE.TubeGeometry(curve, Math.max(6, list.length * 2), 0.016, 7, false), mats.glow);
+    };
+    span(VERT.filter((v) => v.region === 'l'), l_base, spine_l);
+    span(VERT.filter((v) => v.region === 't'), t_base, spine_t);
+    span(VERT.filter((v) => v.region === 'c'), c_base, spine_c);
   }
 
   // 12 (or 13) pairs: seven true, three false, the last two floating
@@ -378,7 +406,7 @@ export function build_skeleton(cls = {}, renderer = null, tissue = null) {
     // a fixed per-rib hash: the cage must not change between builds
     const j = ((Math.sin((i + 1) * 12.9898) * 43758.5453) % 1 + 1) % 1;
     const span = SEXF.rib_span;
-    const y = 0.302 - i * (span / RIB_N) - j * 0.005;
+    const y = 0.302 - i * (span / RIB_N) - j * 0.005 - t_base;
     const up = i < 2 ? 0.84 : 1;                       // the first ribs are small
     const w = (0.145 + 0.20 * Math.sin(Math.PI * f)) * ST.chest * up * (0.95 + 0.09 * j);
     const d = (0.062 + 0.062 * Math.sin(Math.PI * f)) * ST.depth * (0.93 + 0.11 * j);
@@ -400,26 +428,26 @@ export function build_skeleton(cls = {}, renderer = null, tissue = null) {
         close, side, turn, angle, front, tip,
       ].map((q) => new THREE.Vector3(...q)));
       // a rib is a flat blade widest at the side, thinning to the cartilage end
-      B(trunk, ribbon(curve, (u) => (0.021 - 0.016 * u) * (0.90 + 0.16 * j), (u) => 0.0060 - 0.0030 * u, 18), mats.steel);
+      B(spine_t, ribbon(curve, (u) => (0.021 - 0.016 * u) * (0.90 + 0.16 * j), (u) => 0.0060 - 0.0030 * u, 18), mats.steel);
       if (!floating) {
         // costal cartilage, longer on the false ribs where it rises to the sternum
         const rise = i >= 7 ? 0.045 : 0;
-        const stub = add(trunk, new THREE.CylinderGeometry(0.009, 0.011, 0.075, 7), mats.rubber);
+        const stub = add(spine_t, new THREE.CylinderGeometry(0.009, 0.011, 0.075, 7), mats.rubber);
         stub.position.set(s * tipx * 0.9, y - drop + rise * 0.5, (d - 0.016 + 0.104) / 2);
         stub.rotation.set(Math.PI / 2, 0, s * (0.55 - rise));
       } else {
-        ball(trunk, 0.013, mats.chrome, ...tip);
+        ball(spine_t, 0.013, mats.chrome, ...tip);
       }
     }
   }
   // sternum, manubrium to xiphoid
-  const stern = B(trunk, loft([
+  const stern = B(spine_t, loft([
     [0, 0.086, 0.017, 0, 0, 3.0], [0.18, 0.076, 0.016, 0, 0, 3.0],
     [0.62, 0.058, 0.014, 0, 0, 3.2], [0.90, 0.038, 0.012, 0, 0, 3.2], [1, 0.018, 0.009, 0, 0, 3.0],
   ], 10), mats.steel);
   stern.scale.set(1, SEXF.sternum, 1);
-  stern.position.set(0, 0.120, 0.096);
-  block(trunk, 0.020, 0.24, 0.022, mats.carbide, 0, 0.105, 0.112);
+  stern.position.set(0, 0.120 - t_base, 0.096);
+  block(spine_t, 0.020, 0.24, 0.022, mats.carbide, 0, 0.105 - t_base, 0.112);
 
   // clavicles and scapulae
   for (const s of [-1, 1]) {
@@ -780,7 +808,8 @@ export function build_skeleton(cls = {}, renderer = null, tissue = null) {
   }) : null;
 
   return {
-    group, parts: { torso, trunk, pelvis, head, neck, arms, legs, wings }, mats,
+    group, parts: { torso, trunk, pelvis, head, neck, arms, legs, wings,
+      spine_l, spine_t, spine_c }, mats,
     tris: Math.round(tris), bones,
     frame: { id: FRAME.id, sex: FRAME.sex, build: FRAME.build, label: FRAME.label },
     hip,

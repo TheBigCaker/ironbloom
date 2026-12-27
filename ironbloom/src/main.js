@@ -332,6 +332,10 @@ window.__ironbloom = {
         rounds: match.round,
         meshes: world.rigs.size,
         bare: match.bare,
+        spine: {
+          a: match.a.spine && { c: +match.a.spine.c.toFixed(3), t: +match.a.spine.t.toFixed(3), l: +match.a.spine.l.toFixed(3) },
+          b: match.b.spine && { c: +match.b.spine.c.toFixed(3), t: +match.b.spine.t.toFixed(3), l: +match.b.spine.l.toFixed(3) },
+        },
         player: {
           weapon: match.a.weapon_id,
           slots: match.a.slots.map((s) => s.id),

@@ -625,6 +625,15 @@ export class World3D {
     const K = (0.335 + (f.body.torso * VIS) / 1.5) / 0.755;
     S.trunk.scale.y = K;
     S.trunk.position.y = (1 - K) * 0.335;
+    // THE COLUMN CURLS SEGMENT BY SEGMENT. Three pivoted regions — lumbar,
+    // thoracic, cervical — each flexed inside its own limit by the pose's
+    // spine state: the roll tucks and unrolls it, the slam arc carries it,
+    // the sprawl folds it. The ribcage rides the thoracic pivot, the neck's
+    // vertebrae the cervical one, and the head rides the pose's own curl.
+    const sp = p.curl || f.spine || { c: 0, t: 0, l: 0 };
+    S.spine_l.rotation.x = sp.l;
+    S.spine_t.rotation.x = sp.t;
+    S.spine_c.rotation.x = sp.c;
     S.pelvis.position.copy(W(p.hips, 0));
     S.pelvis.rotation.z = lean(p.hips, p.chest) * 0.5;
     S.head.position.copy(W({ x: p.head.x, y: p.head.y + HEAD_LIFT }, 0));

@@ -151,6 +151,11 @@ export class Fighter {
     this.grapple = null;      // { hand, phase, t, total, armed, push, gain, held }
     this.grappled_by = null;  // the body whose hand is on this one
     this.grapple_broken = false;
+    // THE SPINE IS A CHAIN. Cervical, thoracic, lumbar — each region its own
+    // flexion, each limited by the tissue it carries. The roll curls and
+    // unrolls it segment by segment; a slam arcs it; a hard stagger folds it
+    // into the sprawl. The physics never bends the column; the pose does.
+    this.spine = { c: 0, t: 0, l: 0, target: 0 };
     this.reach_dir = { f: 0, r: 0 };   // where the direction control is pointing the hand
     // ANODOS: SHE IS THE SEASON. The six seeds are six bands of her own bar, so the
     // tier is not a counter at all — it is where she is standing on her health. The
@@ -2010,6 +2015,29 @@ export class Fighter {
   measure() {
     const chest = this.chest;
     const head = this.head;
+    // THE SPINE'S CLOCK. The curl is a bell over the roll's own progress —
+    // tuck in the tumble, unroll as it lands — and a stagger's fold otherwise,
+    // eased so the column never snaps between shapes. Each region takes its
+    // flexion inside its own limit, scaled by the tissue that carries it: a
+    // bruised spine bends less.
+    {
+      const rollP = this.roll ? clamp(this.roll.t / this.roll.total, 0, 1) : 0;
+      const target = this.roll ? Math.sin(Math.PI * rollP)
+        : this.stagger > 0.12 ? Math.min(1, this.stagger * 1.4) : 0;
+      const sp = this.tissue.bones.spine;
+      // five spine tissue bones: two lumbar, two thoracic, one cervical
+      const well = (a, n) => {
+        let s = 0;
+        for (let k = a; k < a + n; k++) s += sp[k] ? clamp(sp[k].integrity, 0, 1) : 1;
+        return s / n;
+      };
+      const LIMIT = { l: 0.26, t: 0.12, c: 0.34 };
+      const ease = (cur, tgt) => cur + (tgt - cur) * Math.min(1, WORLD.dt * 10);
+      this.spine.target = target;
+      this.spine.l = ease(this.spine.l, target * LIMIT.l * well(0, 2));
+      this.spine.t = ease(this.spine.t, target * LIMIT.t * well(2, 2));
+      this.spine.c = ease(this.spine.c, target * LIMIT.c * well(4, 1));
+    }
     // hover lifts the whole body: hips and feet rise together
     const hips = V(this.x, this.hip_h - this.crouch + this.lift);
     const shoulder = V(chest.x, chest.y - 0.04);
@@ -2029,7 +2057,7 @@ export class Fighter {
       const cosg = Math.min(1, Math.max(-1, (L1 * L1 + L2 * L2 - d * d) / (2 * L1 * L2)));
       const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d);
       let h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
-      const floor = 2 * (L1 * L2) / (L1 + L2) * Math.sin(0.25 * this.tissue.leg[i].knee);
+      const floor = 2 * (L1 * L2) / (L1 + L2) * Math.sin(0.25 * this.tissue.leg[i].knee + (this.spine ? this.spine.l * 0.9 : 0));
       h = Math.max(h, floor);
       return V(hip.x + (dx / d) * a + this.facing * h, hip.y + (dy / d) * a - 0.02);
     };
@@ -2061,8 +2089,15 @@ export class Fighter {
       ? Math.sin(Math.PI * clamp(this.roll.t / (this.roll.total * 0.55), 0, 1)) * this.roll.arc
       : 0;
     const hipsY = hips.y + arc;
+    // THE CURL MOVES WHAT SITS ON THE COLUMN. The head rides the cervical and
+    // thoracic flexion forward and down along the neck's own length.
+    const curl = this.spine.c + this.spine.t;
+    const headC = curl > 0.001
+      ? V(head.x + this.facing * Math.sin(curl) * 0.24, head.y - (1 - Math.cos(curl)) * 0.24)
+      : head;
     return {
-      hips: V(hips.x, hipsY), chest, head, shoulder,
+      hips: V(hips.x, hipsY), chest, head: headC, shoulder,
+      curl: this.spine,
       legs: this.feet.map((f) => ({ f, knee: knee_of(f, f.side < 0 ? 0 : 1), foot: V(f.x, f.y + this.lift + arc) })),
       arms: this.hands.map((h, i) => ({ h, side: i ? 1 : -1, ...arm_of(h, i ? 1 : -1) })),
     };
