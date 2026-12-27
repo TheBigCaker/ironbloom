@@ -1780,10 +1780,25 @@ export class Fighter {
       }
     }
 
-    // the phases end on the body's clock — David's durations are the schedule —
-    // and the next phase's forces are calibrated from wherever the mass is
+    // THE TIMETABLE IS THE CLOCK, NOT THE CHOREOGRAPHY. David's durations are
+    // the schedule each phase may not overrun, and the motion completes the
+    // phase when the mass actually arrives: the coil reached and quiet ends
+    // the windup, the hand home ends the recovery — the old code ran every
+    // phase on its timer alone and snapped the hand to idle wherever the
+    // mass happened to be. The calibrated forces already cover each phase in
+    // about the schedule's time, so the settle lands just inside it; a phase
+    // that started from an arm already in motion honestly finishes early,
+    // and the floors keep a phase from ending before half its schedule on a
+    // pathological start.
     const r = sw.x * dir.x + sw.y * dir.y;
-    if (h.phase === 'windup' && h.t >= cal.tw) {
+    const vr_end = sw.vx * dir.x + sw.vy * dir.y;
+    const gdir = norm(V(this.facing, 0.34));
+    const gr = Math.min(reach * 0.46, 0.62);
+    const home = Math.abs(sw.x - gdir.x * gr) < 0.02 * reach
+      && Math.abs(sw.y - gdir.y * gr) < 0.02 * reach
+      && Math.hypot(sw.vx, sw.vy) < 0.25;
+    if (h.phase === 'windup' && (h.t >= cal.tw
+      || (h.t > cal.tw * 0.5 && Math.abs(r - 0.18 * reach) < 0.005 * reach && Math.abs(vr_end) < 0.08))) {
       // the drive covers whatever pull is left from the real coil position, so a
       // servo tail that has not fully settled does not shorten the strike
       const r0 = sw.x * dir.x + sw.y * dir.y;
@@ -1793,7 +1808,8 @@ export class Fighter {
       h.phase = 'extend'; h.pt = 0;
     } else if (h.phase === 'extend') {
       if (r >= reach || h.t >= cal.tw + cal.te) { h.phase = 'recover'; h.pt = 0; }
-    } else if (h.phase === 'recover' && h.t >= cal.tw + cal.te + cal.tr) {
+    } else if (h.phase === 'recover' && (h.t >= cal.tw + cal.te + cal.tr
+      || (h.t > cal.tw + cal.te + cal.tr * 0.5 && home))) {
       idle_enter(h.nova, h.throw);
     }
   }
