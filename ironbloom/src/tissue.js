@@ -666,6 +666,27 @@ export class Anatomy {
       ...Object.values(this.capsules), ...Object.values(this.ligaments),
       ...Object.values(this.skin),
     ];
+    // ---- THE WINGS ARE TISSUE. A wing is a limb of its own (the skeleton
+    // builds its bones, the anchor table offers its root), so the organ stack
+    // owes it the same interior: its own bones in the bone class, its own
+    // joint capsules, its own quill tissue fed off the arm's vascular bed.
+    // The perfusion clock is the body's; the load is the beat's.
+    this.wings = cls && cls.wings ? [0, 1].map((i) => {
+      const humerus = new Bone('wing-humerus-' + i, { length: 0.22, limit: 1.2, load_limit: 3 });
+      const radius = new Bone('wing-radius-' + i, { length: 0.20, limit: 1.0, load_limit: 2.5 });
+      const manus = new Bone('wing-manus-' + i, { length: 0.09, limit: 0.8, load_limit: 1.5 });
+      // a quill is keratin: the same class a skin is (fed off the bed it
+      // hangs from), at a shaft's own volume — the fan is nine shafts
+      const quills = Array.from({ length: 9 }, (_, k) => {
+        const q = new Skin('quill-' + i + '-' + k, this.fascia.brachial[i], this.nerves.radial[i], this.veins.brachial[i]);
+        q.volume = 0.02;
+        return q;
+      });
+      const joints = [0, 1, 2].map((k) => new JointCapsule(
+        'wing-capsule-' + i + '-' + k,
+        k === 0 ? humerus : radius, k === 0 ? radius : manus, this.nerves.median[i]));
+      return { humerus, radius, manus, quills, joints };
+    }) : null;
     this.arm_stamps = [{}, {}];
     // live joint state: these angles are what the steel actually hangs off
     this.arm = [0, 1].map(() => ({ shoulder: 0, elbow: 0, wrist: 0, w_shoulder: 0, w_elbow: 0, w_wrist: 0, dir: { x: 1, y: 0 }, reach: 1, aligned: 1, eff: 1 }));
@@ -694,6 +715,11 @@ export class Anatomy {
     this.classes.endocrine.adopt(this.endocrine);
     for (const g of Object.values(this.glands).flat()) this.classes.endocrine.adopt(g);
     for (const t of this.all_shared) (this.classes[t.kind] || this.classes.shared).adopt(t);
+    for (const w of this.wings || []) {
+      for (const b of [w.humerus, w.radius, w.manus]) this.classes.bone.adopt(b);
+      for (const q of w.quills) (this.classes[q.kind] || this.classes.shared).adopt(q);
+      for (const c of w.joints) (this.classes[c.kind] || this.classes.shared).adopt(c);
+    }
     this.apply_physics();
     this.build_contacts();
   }
@@ -986,6 +1012,19 @@ export class Anatomy {
       this.fascia.antebrachial[i].transmit(dt, (flex.force() + ext.force()) * 0.22);
     }
 
+    // THE WING IS FED. The wing rides the arm's vascular bed — the same
+    // subclavian trunk feeds its own chain — so the perfusion clock is the
+    // body's and the demand is the beat's: a wing that works drinks, a wing
+    // that rests does not, and the humerus bears the stroke the way the
+    // femur bears the stride.
+    for (let wi = 0; wi < (this.wings || []).length; wi++) {
+      const w = this.wings[wi];
+      const beating = !!(fighter.wing_line && fighter.wing_line.phase !== 'idle');
+      const w_supply = this.veins.brachial[wi].deliver(dt, beating ? 0.5 : 0.15);
+      for (const t of [w.humerus, w.radius, w.manus, ...w.quills, ...w.joints]) t.update(dt, w_supply);
+      w.humerus.bear(beating ? 1.2 : 0.2, dt);
+    }
+
     this.endocrine.update(dt);
 
     // force available to the body this frame: what the stance leg can actually pull
@@ -1147,8 +1186,33 @@ export class Anatomy {
       ...Object.values(this.veins).flat(),
       ...Object.values(this.fascia).flat(),
       ...this.all_shared,
+      ...this.wing_tissues(),
       this.endocrine,
     ];
+  }
+
+  // the wing's tissue list, for the inventory and the tick alike
+  wing_tissues() {
+    return (this.wings || []).flatMap((w) => [w.humerus, w.radius, w.manus, ...w.quills, ...w.joints]);
+  }
+
+  // how whole the wing is: the guard scales by it, and a torn wing covers
+  // the body proportionally less
+  get wing_state() {
+    const list = this.wing_tissues();
+    return list.length ? list.reduce((n2, t) => n2 + t.integrity, 0) / list.length : 1;
+  }
+
+  // WHAT THE WING PAYS. The share of a blow the wing kept off the body is
+  // paid in feather and bone: integrity, pain, and the adrenaline pulse the
+  // chemistry reads. The same scale a body blow charges its tissues with.
+  wing_damage(power) {
+    if (!this.wings) return;
+    for (const t of this.wing_tissues()) {
+      t.integrity = clamp(t.integrity - power * 0.030, 0, 1);
+      t.pain = 1;
+    }
+    this.endocrine.pulse('adrenaline', clamp(power / 45, 0.05, 0.8));
   }
 
   hp() {

@@ -496,6 +496,35 @@ stays a policy layer over it.
 
 ---
 
+## 10.1 The bare working mode
+
+The working frame since 403ad40 is **bare**: the fight and the kit both carry no
+steel unless the URL asks for it. It is how the grapple and the body's own
+answers are being developed while the weapons wait for David's call to return.
+
+- **The frame.** `begin_fight` builds duels with `bare = true` by default; the
+  `?weapons` URL flag opts back into steel (belt, draws, the armed grapple and
+  its calibrated holds, the ranged answers). Everything the steel gates still
+  runs underneath: the armed sim checks and the armed roundrobin keep gating
+  the code while the working view stays bare.
+- **The strikes.** Bare hands do not cut on their own. The bare gate in
+  `begin_cut` admits exactly one strike: the reflex counter (`a.answer`) —
+  the body that reads an incoming line may answer it. The answer machinery is
+  bare-aware: it scans the foe's LIMBS (the wing included — a buffet is an
+  incoming line like any hand), answers inside the threat's own reach in the
+  bare frame, times the counter so the two lines cross, and plants the feet
+  before it fires (a walking body is never balanced against a kiting wing).
+- **The wings live in bare.** The buffet is a feature of the design ("the
+  wings are limbs of their own"), so `setup_round` keeps the wing line on
+  the bare frame. The answer to it is the hand: the grapple table's wing
+  points are takeable on a body that wears wings, and the wing-hunt names the
+  wing between her swings.
+- **The grapple is the main event.** Bare, every empty hand wants the hold
+  inside the arm's reach, and the anchor table (see DESIGN, the grapple
+  section) is what the hands take.
+
+---
+
 ## 11. Not in this document
 
 - **No authored combos, no combo cancels, no input buffer.** Timing modifies

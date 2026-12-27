@@ -1953,7 +1953,11 @@ export class Fighter {
     // the hands free there is nothing for it to cover, and the wing is the thing
     // that lifts him instead.
     const wing_up = !!this.wing_line && this.wing_line.phase === 'idle' && !hands_idle;
-    this.wing_guard = wing_up ? (this.lift > 0.2 ? WING.guard_air : WING.guard) : 0;
+    // A WING THAT HAS TAKEN ITS BEATS COVERS LESS. WING.guard is the
+    // full-health guard (David's number, untouched); the wing's own tissue
+    // integrity scales what is left of it.
+    const wing_well = this.tissue.wings ? this.tissue.wing_state : 1;
+    this.wing_guard = wing_up ? (this.lift > 0.2 ? WING.guard_air : WING.guard) * wing_well : 0;
     // THE STANCE THAT WAS ONLY EVER A STRIDE. shape.guard in loop.js damped the
     // loop's advance and stopped at the edge of the file, so a body whose state means
     // repair gave ground with its hands at its sides and took every cut full:
@@ -1970,6 +1974,13 @@ export class Fighter {
     // the ?chem readout names the winner next to the cover it reports.
     this.guard_from = g <= 0 ? 'none' : g === board_guard ? 'board' : g === this.wing_guard ? 'wing' : 'stance';
     if (g) p *= 1 - g;
+    // THE COVERED SHARE IS PAID WHERE IT LANDED. A board's share dies on
+    // steel and pays nothing; a wing's share dies in feather and bone — the
+    // wing's tissue takes what it kept off the body, integrity, pain and the
+    // adrenaline pulse with it. The body no longer pays for the wing.
+    if (this.guard_from === 'wing' && this.tissue.wings) {
+      this.tissue.wing_damage(p * (g / (1 - g)));
+    }
     // damage goes into the tissues that were hit, not into a single bar
     this.hp = this.tissue.damage(p, region || { part: 'chest', side: dir > 0 ? 0 : 1 });
     // A BODY CAN BE ROCKED, NOT FROZEN. Stun used to scale with power and stack

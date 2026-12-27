@@ -37,15 +37,19 @@ easily in (or the arm it is strapped to), so a board in the belt guards nothing.
 Neither titan has a fixed off-hand any more: `off_slot` is whatever the back hand
 actually drew.
 
-## Weapon model (agreed, not yet implemented)
+## Weapon model (implemented)
 
 - **Jupiter** — four weapons, no ranged: hammer, longsword, gladius, aegis.
-  Either hand can draw any of them, but the back hand is limited to the gladius
-  and the board (`off_pick`), and its natural reach is the board (`off_first`).
-  The prime set is board in the front hand and gladius in the back — the control
-  weapon leading, the fast blade in the power hand. The board is a *mobile*
-  guard: 45% in a hand that is not committed, 25% strapped to the arm while both
-  hands are on a haft, nothing at all from the belt.
+  Either hand can draw any of them, and the draw policy is built, not a slot
+  constant: the front hand draws first (an off hand armed before the main hand
+  fought one-handed behind a board), the back hand takes a haft only when the
+  front steel is one, and the board is the back hand's last choice, not its
+  first — an edge while any edge is unspent, the board only when the body has
+  nothing else on it (`off_pick`/`off_first` are retired dead config; the
+  policy lives in the brain's draw mode). The board is a *mobile* guard: 45% in
+  a hand that is not committed, 25% strapped to the arm while both hands are on
+  a haft, nothing at all from the belt. The sim's board-share bound keeps the
+  board from becoming the whole fight.
 - **Two-handed weapons** (`two_hand`) want the back hand and take it when it is
   free. Used one-handed they cut at their own `one_hand` factor (hammer 0.62,
   longsword 0.72, kusanagi 0.86 — a two-sword blade is not a two-hand form
@@ -240,16 +244,21 @@ only on a `thrust`; a cut from the same blade is just a cut.
 Still open from this pass: the regalia have no meshes and no aura visuals, and the
 samurai armour is a silhouette job.
 
-## Jupiter's aura and trinkets (agreed, not implemented)
+## Jupiter's aura and trinkets (implemented)
 
-- **Spark** — with no weapon in hand, Jupiter's punches throw a short arc of
-  lightning in front of him (Zeus's bolt, small). `Fighter.aura` already returns
-  `spark` for an empty-handed Jupiter, and the HUD prints it; the arc itself is
-  not in `resolve` yet. Steel grounds the charge: any weapon in the front hand
-  turns it off. Throwing a weapon — and any weapon can be thrown by him — is his
-  other range.
-- **Eagle** — a trinket, one use: the eagle takes one weapon that is on the
-  ground or spent and returns it. Free recovery, once a fight.
+- **Spark** — built. An empty hand throws the charge: the fist's line is the
+  arc (WEAPONS.spark — the charge in an empty hand, 0.96 m and 9 power against
+  the fist's 0.55 and 3, on the punch's own timetable), it lands as any cut
+  does where its line reaches, and `Fighter.aura` returns `spark` for the
+  bare hand with the HUD printing it. Steel grounds the charge: any weapon in
+  the front hand turns the aura off, and a hand holding steel throws no arc.
+  Throwing a weapon — and any weapon can be thrown by him — is his other range.
+  Measured in bare: the arc is one of the few things that reaches Apollo at her
+  kite, and it lands two or three times a match.
+- **Eagle** — built. A trinket, one use: the eagle takes one weapon that is on
+  the ground or spent and returns it — his own steel back to its hook, anything
+  else hanging on the body as spolia, which is why throwing first is what pays
+  for a theft.
 - **Second trinket** — open.
 
 ## Weight, the pair, and the two hands (implemented)
@@ -332,6 +341,50 @@ the hold is not a coin, it is a score.
   hand; Susanoo and Jupiter can also take hold with steel in the fist, at
   `GRAPPLE.armed` (0.72) of the grip, because a hand full of a weapon cannot
   close as hard. Persephone and Apollo only ever grab with an empty hand.
+- **The table.** Every grappleable point on a body is grappleable: the anchor
+  table is the whole body — head (skull, jaw, neck), torso (chest, belly, waist,
+  hips), arms (shoulder, upper arm, elbow, forearm, wrist, hand, both sides),
+  legs (thigh, knee, calf, ankle, foot, both sides), back (spine, shoulder
+  blades, waist back) — forty points plus the wing pair for the chassis that
+  wears them. Each point carries its own grab width (a hip is a broad take, a
+  wrist is a handle) and its own lever, and the lever is the class of the hold:
+  a waist, a hip or a thigh (0.90-1.00) is a throw loading — drive it and the
+  pressure fills; a wrist, a forearm, a collar (0.60-0.85) steers and rides — a
+  ride that builds nothing is dropped and the hand reaches again; a head is
+  control-not-leverage (skull 0.70, jaw 0.65). The wing root (0.85) is a limb
+  stop: see the pin below. The throw and the roll-out read the lever of what is
+  actually held: power ×(0.35+0.65·lever), stun ×(0.60+0.40·lever).
+- **The reach aims.** The direction control is the aim, in body-local mapping
+  on the bare and armed frame alike: forward-down for the belt and the hip
+  where the throw lives, up for the collar, the traps and the jaw where the
+  steering is. The point a hand takes is scored against the table, takeable
+  only inside the arm's reach plus the point's own width — a direction that
+  scores an unreachable point does not whiff the hold, the hand lands on the
+  nearest thing that is there. The low game closes deeper before pressing; a
+  thigh taken at the arm's far edge was a miss.
+- **The brain names its point.** The table is offered as choices, not only as
+  a direction: a command can NAME the point its reach takes (the wing, the
+  waist, whatever the situation wants), and the hold honors the name when the
+  point is takeable from where the hand hangs, falling to the direction pick
+  when it is not. The wing-hunt is the case that makes the channel earn its
+  keep, below.
+- **The wing is taken, not weathered.** Apollo's buffet is an incoming limb a
+  metre and a half out, and the answer to it is the hand: a grip whose anchor
+  is a wing point pins the limb (no flap, no buffet while pinned — a wing in
+  someone's hand beats nothing), and the brain names the wing when the buffet
+  is live, between her swings, reaching up to the root at chest height on the
+  back. A hold that is not the wing lets go for it while the threat lives; a
+  wing hold is not dropped while the threat it answers stands. A stun the hand
+  carried INTO the grip does not release it; only a blow that arrives while
+  the hold stands does — the any-line-breaks-the-hold law above is untouched.
+- **The wings have tissue.** The wing's bones, joint capsules and quills are
+  their own tissue objects in the bone and shared classes, on the body's
+  perfusion clock, fed off the arm's vascular bed with the beat's own demand.
+  The share of a blow the wing keeps off the body is paid in feather and bone:
+  WING.guard is the full-health guard, and the wing's own integrity scales
+  what is left of it, so a wing that has taken its beats covers less.
+- **The spark grounds into an arc.** (Jupiter, not the grapple — recorded here
+  because it is the empty hand's other answer.) See the aura section above.
 - **Score.** `mass^(1/2)`, footing (`balanced()`), the direction control read as
   weight (`push`: leaning into the hold loads it, leaning away gives it up), and the
   stagger the body is carrying. A heavy chassis is leverage; a body off its feet
