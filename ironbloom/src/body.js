@@ -5,7 +5,7 @@
 // Drawing costs the seconds a real arm needs. A bow needs a held hand, a pilum
 // leaves the hand for good, and neither is free.
 
-import { BODY, WEAPONS, CUTS, WORLD, UNARMED, CAM, TRAITS, STORM, HANDS, THROW, MAX_WORN, CC, PYTHIAN, WING, RAM, BRAMBLE, ANODOS, GRAPPLE, ROLL, roll_line, seed_tier_of } from './config.js';
+import { BODY, WEAPONS, CUTS, WORLD, UNARMED, CAM, TRAITS, STORM, HANDS, THROW, MAX_WORN, CC, PYTHIAN, WING, RAM, BRAMBLE, ANODOS, GRAPPLE, GROUND, ROLL, roll_line, seed_tier_of } from './config.js';
 import { ANCHORS, anchor_of, reach_time, point_in_direction, body_anchors } from './anchor.js';
 import { Anatomy } from './tissue.js';
 
@@ -151,7 +151,16 @@ export class Fighter {
     this.grapple = null;      // { hand, phase, t, total, armed, push, gain, held }
     this.grappled_by = null;  // the body whose hand is on this one
     this.grapple_broken = false;
-  // THE AFFECT THE 48 READS. Threat and reward are the kernel's own input
+    // THE FLOOR. A thrown body lands on it and owns it for a window: down is
+    // the clock until the body is simply a body again. While it lasts the
+    // stride is hands and knees, the strikes are barred, and a hand on the
+    // body is a pin, not a clinch.
+    this.down = 0;
+    // THE BRIDGE. The pinned body's own answer: the lumbar chain lifts the
+    // hips under the hold, and the pose already curls for it. The brain sets
+    // it; the spine driver reads it; the pin's score feels it.
+    this.bridge = 0;
+    // THE AFFECT THE 48 READS. Threat and reward are the kernel's own input
     // names (tap_somynence_48_sim.py's step takes them verbatim); the body
     // carries them as decaying states the fight raises. Threat spikes on
     // damage taken — the alarm burst is the kernel's own fast systems
@@ -449,6 +458,8 @@ export class Fighter {
     // A RUINED LUMBAR WALKS SHORT. The stride's drive comes off the base of
     // the column; the same well that limits the flexion scales the stride.
     m *= 0.70 + 0.30 * this.spine_well('lumbar');
+    // HANDS AND KNEES. A downed body's stride is the crawl.
+    if (this.down > this.clock) m *= GROUND.crawl;
     if (this.anodos === 1) m += ANODOS.speed;
     if (this.anodos_foe === 5) m -= ANODOS.slow;
     return Math.max(0.4, m);
@@ -973,6 +984,9 @@ export class Fighter {
     // wing-hold, the waist, whatever the situation wants — and the match
     // honors it when the point is takeable from where the hand is.
     this.want_anchor = typeof a.grab_point === 'string' && ANCHORS[a.grab_point] ? a.grab_point : null;
+    // THE BRIDGE IS A COMMAND. The pinned body's brain sets it; the spine
+    // driver curls for it; the pin's score reads it.
+    this.bridge = clamp(a.bridge || 0, 0, 1);
     // THE GRAPPLE IS PRESSED LIKE A DRAW. One press reaches for the body; a second
     // lets go. Once the hands are on each other the direction control is not a walk,
     // it is weight: push in to load the hold, lean back to resist.
@@ -1399,6 +1413,9 @@ export class Fighter {
     // strikes — the wing — must be able to answer the line that is hitting
     // it. The reflex's counter presses the answer; nothing else gets past
     // this gate, so bare is still holds and throws with no free boxing.
+    // A BODY ON THE FLOOR STRIKES AT NOTHING: the swing needs the stance the
+    // floor does not give.
+    if (this.down > this.clock) return false;
     if (this.drawing || this.sheathe_t > 0) return;
     // which slot this hand is actually cutting with: its own drawn weapon, or the
     // main line it is feeding. A body with nothing left leaves the hand itself as
@@ -2054,7 +2071,10 @@ export class Fighter {
     {
       const rollP = this.roll ? clamp(this.roll.t / this.roll.total, 0, 1) : 0;
       const target = this.roll ? Math.sin(Math.PI * rollP)
-        : this.stagger > 0.12 ? Math.min(1, this.stagger * 1.4) : 0;
+        : Math.max(
+            this.stagger > 0.12 ? Math.min(1, this.stagger * 1.4) : 0,
+            (this.bridge || 0) * 0.9,
+            this.down > this.clock ? 0.55 : 0);
       const sp = this.tissue.bones.spine;
       // five spine tissue bones: two lumbar, two thoracic, one cervical
       const well = (a, n) => {

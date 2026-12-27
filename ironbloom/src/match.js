@@ -2,7 +2,7 @@
 // It owns the rounds, the clock, thrown things in the air, and the record of what
 // happened. It knows nothing about pixels.
 
-import { RULES, WORLD, WEAPONS, CLASSES, CAM, UNARMED, STORM, BRAMBLE, ANODOS, GRAPPLE, BODY } from './config.js';
+import { RULES, WORLD, WEAPONS, CLASSES, CAM, UNARMED, STORM, BRAMBLE, ANODOS, GRAPPLE, GROUND, BODY } from './config.js';
 import { Fighter, resolve, seg_dist } from './body.js';
 import { Brain } from './brain.js';
 import { ANCHORS, anchor_of, grab_point, world_point } from './anchor.js';
@@ -469,6 +469,27 @@ export class Match {
         f.grapple.t += dt;   // the hold's own age: the brain reads it to know a stale ride
       }
     }
+    // THE PIN GRINDS. A hold on a downed body is top control: the pinned
+    // body's tissues carry the mass on them — the anchor's region strains
+    // and slowly pays integrity, the pain the chemistry reads, and the
+    // pressure loads the pinner's own throw faster (the mass is already
+    // down). Nothing here is refereed: the pin lasts as long as the hand.
+    for (const f of [a, b]) {
+      const other = f === a ? b : a;
+      if (f.grapple && f.grapple.phase === 'grip' && other.down > other.clock) {
+        const at = f.grapple.anchor;
+        const part = (at === 'skull' || at === 'jaw' || at === 'neck') ? 'head'
+          : (at === 'thigh_r' || at === 'thigh_l' || at === 'thigh_in' || at === 'hip_r' || at === 'hip_l'
+            || at === 'waist_r' || at === 'waist_l' || at === 'knee_r' || at === 'knee_l' || at === 'shin_r'
+            || at === 'shin_l' || at === 'ankle_r' || at === 'ankle_l' || at === 'foot_r' || at === 'foot_l'
+            || at === 'lumb' || at === 'glute_r' || at === 'glute_l') ? 'legs' : 'chest';
+        for (const t of other.tissue.region_tissues({ part, side: 0 })) t.strain(0.6 * dt * 8);
+        for (const t of other.tissue.region_tissues({ part, side: 0 })) {
+          t.integrity = Math.max(0, t.integrity - GROUND.grind * dt);
+          t.pain = 1;
+        }
+      }
+    }
     // a hold that is no longer inside the arm is not a hold
     if (Math.abs(b.x - a.x) > GRAPPLE.reach + 0.45) {
       this.release_grapple(a); this.release_grapple(b); this.grapple_t = 0;
@@ -483,6 +504,25 @@ export class Match {
     const lag = d >= 0 ? b : a;
     // the pressure is the DIFFERENCE between two bodies, not either one alone: two
     // equal grapplers load nothing, and the better grapple wins by the margin
+    // THE BRIDGE BREAKS THE PIN. A downed body that bridges puts its own
+    // mass under the hand: its score reads the bridge, and when the bridged
+    // score beats the hand on it the anchor's geometry fails — the body
+    // rolls out from under the hold and is simply up.
+    for (const f of [a, b]) {
+      const other = f === a ? b : a;
+      const held = f.grapple && f.grapple.phase === 'grip' && other.grappled_by === f;
+      if (held && other.down > other.clock && (other.bridge || 0) >= GROUND.escape_win) {
+        const bridged = other.grapple_score() * GRAPPLE.held * (1 + other.bridge * GROUND.bridge_score);
+        if (bridged > f.grapple_score()) {
+          this.events.push({ type: 'escape', a: other.cls.id, b: f.cls.id, at: f.grapple.anchor });
+          other.down = 0;
+          this.release_grapple(f);
+          other.roll_out(Math.sign(other.x - f.x) || 1, 0.2);
+          this.grapple_t = 0;
+          break;
+        }
+      }
+    }
     const load = Math.abs(d) / GRAPPLE.power;
     // THE GRIP IS TISSUE, NOT A CLOCK. A hand that holds strains under the
     // hold: the isometric base of just keeping a fist closed on a moving
@@ -570,6 +610,10 @@ export class Match {
       from: lead, cc: 'grapple',
     });
     lag.stagger = Math.max(lag.stagger, GRAPPLE.throw.stagger);
+    // THE SLAM LANDS THE BODY ON THE FLOOR. The roll keeps its feet only so
+    // far: a thrown body owns the floor for the down window, and the fight
+    // continues there — a hand on a downed body is a pin, not a clinch.
+    lag.down = lag.clock + GROUND.down_time;
     // ROLLING AFTER BEING THROWN. The slam is followed by a roll the way a fall is,
     // on the same maths as a throw at oneself: the stunned body keeps its feet and
     // travels instead of lying in the stun.

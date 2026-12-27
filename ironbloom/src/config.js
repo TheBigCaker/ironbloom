@@ -276,6 +276,18 @@ export const GRAPPLE = {
   throw: { power: 18, stun: 0.60, stagger: 0.50 },   // the slam when pressure fills
 };
 
+// THE FLOOR. A thrown body lands on it and fights from it, and a body on top
+// of a downed one is not standing over nothing: the pin is a hold like any
+// other, the escape is the spine's own bridge, and nothing here is
+// refereed — control lasts exactly as long as the anchor holds.
+export const GROUND = {
+  down_time: 1.8,    // s a slammed body owns the floor before it is simply body
+  crawl: 0.35,       // a downed body's stride is its hands and knees
+  bridge_score: 1.4, // what bridging adds to a pinned body's own score
+  grind: 0.020,      // integrity/s the pinned body's anchor region pays under top mass
+  escape_win: 0.4,   // the bridge depth at which a bridged score can beat the hand
+};
+
 // THE WINGS. Not a shield and not a jet: a wingbeat is work, and the aura is what
 // keeps the work aloft. A downstroke carries him up; at the top of the stroke the
 // Pythian light holds him there long enough to bend a bow and loose (a draw is

@@ -210,6 +210,17 @@ export class Brain {
         // named take (the wing above all) died in transit. The hold begins
         // when the grip closes, not when the hand leaves.
         const holding = !!((self.grapple && self.grapple.phase === 'grip') || self.grappled_by);
+        // THE FLOOR. A pinned body does not lie there: it bridges — the
+        // lumbar chain lifts the hips under the hand, the spine's own answer
+        // — and pushes under the hold. The escape is physics: when the
+        // bridged score beats the hand, the anchor fails and the body rolls
+        // out from under it. No referee, no timer.
+        if (self.down > self.clock && self.grappled_by) {
+          a.bridge = 1;
+          a.x = toward;
+          break;
+        }
+        a.bridge = 0;
         if (!holding) {
           a.x = self.grapple ? 0 : toward;
           // THE POINT IS A CHOICE, not the nearest of five. A heavier body, or
@@ -981,7 +992,9 @@ export class Brain {
     if (!self.grapple_hand(0)) return false;
     if (dist > GRAPPLE.reach * 1.15) return false;
     if (self.hand_slot < 0) return true;
-    const punish = foe.drawing || foe.sheathe_t > 0 || foe.stun > 0.1 || foe.stagger > 0.15;
+    // A BODY ON THE FLOOR IS THE INVITATION: the mount is the punish.
+    const punish = foe.drawing || foe.sheathe_t > 0 || foe.stun > 0.1 || foe.stagger > 0.15
+      || foe.down > foe.clock;
     const outranged = (foe.weapon ? foe.weapon.reach : 0) > (self.weapon.reach || 0) * 1.3;
     return !!self.cls.grapple_armed && (punish || outranged);
   }
