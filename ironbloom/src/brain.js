@@ -229,7 +229,11 @@ export class Brain {
           // reaches UP — the collar, the traps and the jaw, where the steering
           // is and the throw lever is not. The full table sits behind the
           // direction; this is which part of the body the hand is sent to.
-          const heavy = self.body.mass >= foe.body.mass;
+          // THE CHOICE READS THE OPPONENT. Mass decides as it always did,
+          // and so does the state of the body in front of you: a foe whose
+          // lumbar is ruined is a throw waiting to be taken low, whatever
+          // the scale says.
+          const heavy = self.body.mass >= foe.body.mass || foe.spine_well('lumbar') < 0.6;
           const loaded = self.grapple && (self.grapple.gain || 0) > 0.35;
           a.y = heavy || loaded ? -0.45 : 0.45;
           // THE HAND IS SENT — FROM WHERE THE POINT IS TAKEABLE. The belt and
@@ -269,7 +273,14 @@ export class Brain {
           // decision — the pressure arrives in bursts, out of phase between the
           // two bodies, the way a clinch is actually fought.
           if (this.shove_off === undefined) this.shove_off = Math.random() * 0.8;
-          const phase = (this.t + this.shove_off) % 0.8;
+          // THE TEMPERATURE IS CHEMISTRY. The 48's own drive cluster (d_drv:
+          // dopamine, acetylcholine, orexin and the catecholamines against
+          // prolactin and adenosine) is how driven the body is; a driven
+          // body shoves on a shorter beat, a heavy one grinds slower. The
+          // source's own cluster, read as authored.
+          const d_drv = (self.tissue.chem.metrics && self.tissue.chem.metrics.d_drv) || 0.5;
+          const tempo = 0.8 / (0.7 + 0.6 * d_drv);
+          const phase = (this.t + this.shove_off) % tempo;
           a.x = phase < 0.35 ? toward : 0;
           // WHAT THE HAND TOOK DECIDES WHAT THE HOLD IS FOR. The table behind
           // the reach is the choice; the lever of the point taken is the plan:
@@ -573,7 +584,11 @@ export class Brain {
     this.wall_cd = Math.max(0, this.wall_cd - dt);
     const seed = self.trinkets.pomegranate;
     if (idle && seed && !seed.spent && !self.wall_lost && self.wall_x == null
-        && this.wall_cd <= 0 && dist > 1.5) {
+        // THE WALL GOES UP IN THE CLINCH'S FACE. She walls the clinch: the
+        // old policy planted only at the middle distance, so a body that
+        // closed fast never met her wall at all. One seed, the same cost,
+        // planted where the fight actually is.
+        && this.wall_cd <= 0 && dist > 0.9) {
       this.key('lk', 0.06); this.key('lf', 0.06);
       this.wall_cd = 2.5;
     }
@@ -990,7 +1005,11 @@ export class Brain {
   grapple_want(self, foe, dist) {
     if (self.grapple || self.ko || self.stun > 0) return false;
     if (!self.grapple_hand(0)) return false;
-    if (dist > GRAPPLE.reach * 1.15) return false;
+    // THE PLAN READS THE SCORE. A body behind on the round commits to the
+    // clinch earlier — the matchup is the plan, and trailing points is the
+    // reason to force the hold instead of waiting for the punish.
+    const behind = self.hp < foe.hp * 0.8;
+    if (dist > GRAPPLE.reach * (behind ? 1.35 : 1.15)) return false;
     if (self.hand_slot < 0) return true;
     // A BODY ON THE FLOOR IS THE INVITATION: the mount is the punish.
     const punish = foe.drawing || foe.sheathe_t > 0 || foe.stun > 0.1 || foe.stagger > 0.15
