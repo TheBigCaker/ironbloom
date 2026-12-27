@@ -1273,9 +1273,13 @@ export class Anatomy {
     const side = region && region.side === 1 ? 1 : 0;
     switch (region && region.part) {
       case 'head':
-        return [B.skull, ...B.spine, this.endocrine];
+        // the neck's own segment: a head blow shakes the cervical spine
+        return [B.skull, B.spine[4], this.endocrine];
       case 'legs':
-        return [B.femur[side], B.tibia[side], B.foot[side], M.glute[side], M.quadriceps[side],
+        // the lumbar carries the hip drive: a low blow shakes the base of the
+        // column the stride hangs from
+        return [B.femur[side], B.tibia[side], B.foot[side], B.spine[0], B.spine[1],
+          M.glute[side], M.quadriceps[side],
           M.hamstring[side], M.gastrocnemius[side], M.soleus[side], N.sciatic[side], N.tibial[side],
           V.femoral[side], F.iliotibial[side], F.plantar[side],
           this.tendons[`quad-${side}`], this.tendons[`gastroc-${side}`],

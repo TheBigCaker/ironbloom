@@ -151,7 +151,7 @@ export class Fighter {
     this.grapple = null;      // { hand, phase, t, total, armed, push, gain, held }
     this.grappled_by = null;  // the body whose hand is on this one
     this.grapple_broken = false;
-    // THE AFFECT THE 48 READS. Threat and reward are the kernel's own input
+  // THE AFFECT THE 48 READS. Threat and reward are the kernel's own input
     // names (tap_somynence_48_sim.py's step takes them verbatim); the body
     // carries them as decaying states the fight raises. Threat spikes on
     // damage taken — the alarm burst is the kernel's own fast systems
@@ -406,6 +406,18 @@ export class Fighter {
   get stance_guard() { return this.hands_idle && !this.drawing ? (this.want_guard || 0) * 0.30 : 0; }
   // Every limb that can own a line of air: the two hands, plus the wings if the
   // body has them. A wing is not a hand and is never drawn, but it is a line.
+  // HOW WHOLE A REGION OF THE COLUMN IS. The spine's five tissue bones map to
+  // the chain's three regions (two lumbar, two thoracic, one cervical); the
+  // mean integrity is the region's well, and the sim reads it wherever the
+  // column's state would matter: the stride, the working reach, the brace.
+  spine_well(region) {
+    const sp = this.tissue.bones.spine;
+    const idx = { lumbar: [0, 1], thoracic: [2, 3], cervical: [4] }[region] || [0, 1, 2, 3, 4];
+    let s = 0;
+    for (const k of idx) s += sp[k] ? clamp(sp[k].integrity, 0, 1) : 1;
+    return s / idx.length;
+  }
+
   get limbs() { return this.wing_line ? this.hands.concat(this.wing_line) : this.hands; }
 
   // The cloud he carries is one thing with two states. A sword out turns it to
@@ -434,6 +446,9 @@ export class Fighter {
   // a shorter one for whoever is standing across from her.
   get move_mul() {
     let m = 1;
+    // A RUINED LUMBAR WALKS SHORT. The stride's drive comes off the base of
+    // the column; the same well that limits the flexion scales the stride.
+    m *= 0.70 + 0.30 * this.spine_well('lumbar');
     if (this.anodos === 1) m += ANODOS.speed;
     if (this.anodos_foe === 5) m -= ANODOS.slow;
     return Math.max(0.4, m);
@@ -1685,7 +1700,11 @@ export class Fighter {
   tip_reach(h) {
     const w = WEAPONS[h.weapon] || UNARMED;
     const cut = CUTS[h.cut] || CUTS.mid;
-    return (h.nova ? w.nova.reach : w.reach) * cut.reach * (h.reach_scale ?? 1);
+    // A ROUNDED THORACIC REACHES SHORT. The arm's working reach hangs off the
+    // chest the spine holds up; the well that curls the render shortens the
+    // line the steel actually owns.
+    return (h.nova ? w.nova.reach : w.reach) * cut.reach * (h.reach_scale ?? 1)
+      * (0.85 + 0.15 * this.spine_well('thoracic'));
   }
 
   advance_cut(h) {
