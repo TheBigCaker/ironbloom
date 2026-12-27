@@ -215,10 +215,14 @@ export class Brain {
           const heavy = self.body.mass >= foe.body.mass;
           const loaded = self.grapple && (self.grapple.gain || 0) > 0.35;
           a.y = heavy || loaded ? -0.45 : 0.45;
-          // THE HAND IS SENT. The mode walked the bodies together; the reach is
-          // the press — one frame while the hand has nothing in it. A grip already
-          // on a body keeps without a key; the press that started it is over.
-          if (!self.grapple && !self.grappled_by && dist <= GRAPPLE.reach * 1.15) a.grab = true;
+          // THE HAND IS SENT — FROM WHERE THE POINT IS TAKEABLE. The belt and
+          // the thigh are a hand's reach below the hang: a body pressing the
+          // low game closes to three quarters of the arm before it commits,
+          // because a thigh taken at the arm's far edge is a miss. The high
+          // game (collar, jaw, head) is takeable at the arm's own edge and
+          // presses there.
+          const grab_at = a.y < 0 ? GRAPPLE.reach * 0.7 : GRAPPLE.reach * 1.15;
+          if (!self.grapple && !self.grappled_by && dist <= grab_at) a.grab = true;
         } else {
           // THE HOLD IS SHOVE, SETTLE, REPOSITION. A body that leans in at full
           // walk for the whole hold reads as a grind on the screen and scores
@@ -236,6 +240,14 @@ export class Brain {
           // collar steers and rides — and a ride that builds nothing goes:
           // drop it and reach again for the point the situation wants, with
           // a beat between so the hand does not churn.
+          // THE RE-REACH AIMS TOO. Most holds are taken in the churn of the
+          // clinch — a hold broken, a ride dropped, a counter-grip — and a
+          // re-reach with no vertical fell to the nearest point (the wrist)
+          // whatever the body wanted. The same choice governs: the heavy or
+          // loading body reaches down for the throw levers, the light one up
+          // for the control grips.
+          const heavy2 = self.body.mass >= foe.body.mass;
+          a.y = heavy2 || (self.grapple && (self.grapple.gain || 0) > 0.35) ? -0.45 : 0.45;
           const g = self.grapple;
           if (g && g.phase === 'grip' && g.anchor) {
             const lever = ANCHORS[g.anchor] ? ANCHORS[g.anchor].lever : 1;

@@ -422,7 +422,7 @@ export class Match {
       // will take
       {
         const other = f === this.a ? this.b : this.a;
-        const target = grab_point(f, other, g.hand, f.reach_dir);
+        const target = grab_point(f, other, g.hand, f.reach_dir, GRAPPLE.reach);
         if (target.name) {
           const p = world_point(other, target.name);
           g.point = { name: target.name, x: p.x, y: p.y };
@@ -433,7 +433,7 @@ export class Match {
       // THE HAND CLOSES ON A POINT, NOT ON "A BODY". The same table the weapons hang
       // from: the hip, the back, the shoulder — whichever point the reaching hand is
       // actually near. The hold's leverage is that point, and grapple_score reads it.
-      const point = grab_point(f, other, g.hand, f.reach_dir);
+      const point = grab_point(f, other, g.hand, f.reach_dir, GRAPPLE.reach);
       // the arm's reach plus the WIDTH of the point: a hip is a broad place to take
       // hold of, a shoulder is a narrow one, and that width is what the hand has to
       // find. This is the only place `grab` means anything, and it means this.

@@ -26,13 +26,15 @@ export const ANCHORS = {
   // ---- the head and the neck: control, not leverage -----------------------
   skull: {
     label: 'HEAD', f: 0.02, r: 0, u: 0.66, grab: 0.14, body: true,
-    // a hand on the head steers the whole spine; it throws nothing by itself
-    lever: 0.95,
+    // a hand on the head steers the whole spine and throws nothing by
+    // itself — control, not leverage (the first pass had it at 0.95 and the
+    // head took 43% of all holds; 0.70 is what control is worth)
+    lever: 0.70,
   },
   jaw: {
     label: 'JAW', f: 0.10, r: 0, u: 0.60, grab: 0.12, body: true,
     // the chin: the snap-down handle
-    lever: 0.88,
+    lever: 0.65,
   },
   neck: {
     label: 'COLLAR', f: 0.06, r: 0, u: 0.54, grab: 0.16, body: true,
@@ -283,7 +285,7 @@ export function point_in_direction(hand, names, dir) {
 // The point on `other` that this hand lands on: the one nearest the hand, and (when
 // the hand is pointed) the one in the direction it is pointed. The hand is the one
 // that reached — the point is a point of the hold, not a property of the body.
-export function grab_point(me, other, hand = 0, dir = null) {
+export function grab_point(me, other, hand = 0, dir = null, max = Infinity) {
   // THE HOLD LANDS ON THE BODY, NOT ON THE BELT: the candidates are the body's
   // own grapple points, the full table, on the bare frame and the armed one
   // alike. A weapon on the belt is a thing to draw, not a thing to hold.
@@ -312,8 +314,22 @@ export function grab_point(me, other, hand = 0, dir = null) {
   // control now carries too — press down for the belt and the hip, up for the
   // collar and the jaw.
   const local = dir ? { f: (dir.f || 0) * f, r: dir.r || 0, u: dir.u || 0 } : null;
+  // THE POINT HAS TO BE TAKEABLE. A direction aim that scores the ankle
+  // from standing (out of the arm's reach) used to whiff the whole hold on
+  // a point no hand could close on: the direction is scored over the points
+  // inside the arm's reach plus their own width, and the hand takes the
+  // best of those. Nothing takeable in the pointed direction — the hand
+  // lands on the nearest thing that is there, the way a real reach does.
+  let takeable = names;
+  if (max < Infinity) {
+    const in_reach = names.filter((nm) => {
+      const p = world_point(other, nm);
+      return Math.hypot(p.x - hx, p.y - hy) <= max + ANCHORS[nm].grab;
+    });
+    if (in_reach.length) takeable = in_reach;
+  }
   const name = local && (Math.abs(local.f || 0) + Math.abs(local.r || 0) + Math.abs(local.u || 0)) > 0.25
-    ? point_in_direction(hand, names, local)
+    ? point_in_direction(hand, takeable, local)
     : null;
   if (name) {
     const p = world_point(other, name);
