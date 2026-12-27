@@ -6,7 +6,7 @@
 // leaves the hand for good, and neither is free.
 
 import { BODY, WEAPONS, CUTS, WORLD, UNARMED, CAM, TRAITS, STORM, HANDS, THROW, MAX_WORN, CC, PYTHIAN, WING, RAM, BRAMBLE, ANODOS, GRAPPLE, ROLL, roll_line, seed_tier_of } from './config.js';
-import { ANCHORS, anchor_of, reach_time, point_in_direction } from './anchor.js';
+import { ANCHORS, anchor_of, reach_time, point_in_direction, body_anchors } from './anchor.js';
 import { Anatomy } from './tissue.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -335,12 +335,11 @@ export class Fighter {
       const name = this.anchor_of(k);
       if (!out.includes(name)) out.push(name);
     });
-    // A BARE BODY IS STILL A BODY. The anchors came off the rack — the points
-    // where something hangs — and a body with an empty belt offered no points
-    // at all, so every grapple reach against it closed on air. The hip, the
-    // back and the shoulder are the body's own places; nothing covering them
-    // means all of them are takeable.
-    if (!out.length) return ['hip_r', 'hip_l', 'back', 'back_l', 'shoulder'];
+    // THE BODY IS THE RACK AND THE RACK IS THE BODY. The belt's points come
+    // first (they are where this chassis wears its steel), and the body's own
+    // grapple points — head to foot, both sides, the full table — are on
+    // offer on the bare frame and the armed one alike.
+    for (const name of body_anchors()) if (!out.includes(name)) out.push(name);
     return out;
   }
   // THE POINT THE HAND GOES TO. Not a list: the direction control points the hand,
@@ -932,7 +931,7 @@ export class Fighter {
     // the hand reaches: forward to the hip, back behind you, centred to the nearest.
     // sampled now and read at the press: which way the body happens to be walking
     // after the reach has left does not move the hand
-    this.reach_dir = { f: clamp(a.x || 0, -1, 1), r: clamp(a.yaw || 0, -1, 1) };
+    this.reach_dir = { f: clamp(a.x || 0, -1, 1), r: clamp(a.yaw || 0, -1, 1), u: clamp(a.y || 0, -1, 1) };
     // THE GRAPPLE IS PRESSED LIKE A DRAW. One press reaches for the body; a second
     // lets go. Once the hands are on each other the direction control is not a walk,
     // it is weight: push in to load the hold, lean back to resist.

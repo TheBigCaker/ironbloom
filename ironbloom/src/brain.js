@@ -204,6 +204,15 @@ export class Brain {
         const holding = !!(self.grapple || self.grappled_by);
         if (!holding) {
           a.x = self.grapple ? 0 : toward;
+          // THE POINT IS A CHOICE, not the nearest of five. A heavier body, or
+          // a hold already loading, reaches DOWN — the belt line and the hip,
+          // where the throw lives. A lighter body, or one holding for time,
+          // reaches UP — the collar, the traps and the jaw, where the steering
+          // is and the throw lever is not. The full table sits behind the
+          // direction; this is which part of the body the hand is sent to.
+          const heavy = self.body.mass >= foe.body.mass;
+          const loaded = self.grapple && (self.grapple.gain || 0) > 0.35;
+          a.y = heavy || loaded ? -0.45 : 0.45;
           // THE HAND IS SENT. The mode walked the bodies together; the reach is
           // the press — one frame while the hand has nothing in it. A grip already
           // on a body keeps without a key; the press that started it is over.

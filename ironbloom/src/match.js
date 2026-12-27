@@ -5,7 +5,7 @@
 import { RULES, WORLD, WEAPONS, CLASSES, CAM, UNARMED, STORM, BRAMBLE, ANODOS, GRAPPLE, BODY } from './config.js';
 import { Fighter, resolve, seg_dist } from './body.js';
 import { Brain } from './brain.js';
-import { ANCHORS, grab_point, world_point } from './anchor.js';
+import { ANCHORS, anchor_of, grab_point, world_point } from './anchor.js';
 
 export class Match {
   constructor(clsA, clsB, stage, { level = 1, player_side = 0, rounds = RULES.rounds_to_win, time = RULES.round_time, bare = false } = {}) {
@@ -513,12 +513,17 @@ export class Match {
   // THE SLAM. A hold that filled is a body taken off its feet: the heavier the body
   // throwing, the more of its own mass arrives with the ground.
   throw_grapple(lead, lag) {
-    // the throw sends the body AWAY from the body throwing it
+    // the throw sends the body AWAY from the body throwing it — and it reads
+    // the lever of what is actually held: a waist or a hip unloads the whole
+    // slam, a shoulder adds its posture handle, a wrist or a collar steers
+    // the body down more than it launches it. The old throw was one power
+    // whatever the hand held.
     const dir = Math.sign(lag.x - lead.x) || -lead.facing;
     const mass = Math.max(0.8, Math.min(1.4, lead.body.mass / BODY.mass));
-    const power = GRAPPLE.throw.power * mass;
+    const lever = lead.grapple && lead.grapple.anchor ? anchor_of(lead.grapple.anchor).lever : 1;
+    const power = GRAPPLE.throw.power * mass * (0.35 + 0.65 * lever);
     lag.take_hit({
-      power, dir, stun: GRAPPLE.throw.stun, cut: 'grapple',
+      power, dir, stun: GRAPPLE.throw.stun * (0.60 + 0.40 * lever), cut: 'grapple',
       from: lead, cc: 'grapple',
     });
     lag.stagger = Math.max(lag.stagger, GRAPPLE.throw.stagger);

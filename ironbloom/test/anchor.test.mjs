@@ -92,6 +92,9 @@ test('a grapple closes on the point nearest the hand, and only inside the point 
   const [a, b] = match.fighters;
   b.facing = -1;
   a.reach_dir = { f: 0, r: 0 };
+  // the brain aims the reach every frame now (it picks its point), so pin
+  // this scenario to the neutral no-direction path the test is about
+  match.brains.forEach((br) => { br.decide = () => {}; });
   a.x = 0;
   // the nearest point of b to the hand, derived from the table
   const nearest = (gap) => {
