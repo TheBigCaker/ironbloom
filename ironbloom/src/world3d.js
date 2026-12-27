@@ -8,7 +8,7 @@
 import * as THREE from '../vendor/three.module.js';
 import { WEAPONS, UNARMED } from './config.js';
 import { load_kit, mount, pose_kit, arm_joints, weapon_solve, HEAD_LIFT } from './armor.js';
-import { wing_pose, wing_chain } from './wings.js';
+import { wing_pose, wing_chain, wing_dir } from './wings.js';
 import { build_skeleton } from './skeleton.js';
 import { build_muscle_layer, pose_muscle_layer, muscle_census, muscle_table } from './muscle.js';
 import { build_organ_layer, pose_organ_layer, build_vein_layer, pose_vein_layer, build_endocrine_layer, pose_endocrine_layer, build_nerve_layer, pose_nerve_layer, build_shared_layer, pose_shared_layer } from './viscera.js';
@@ -688,6 +688,31 @@ export class World3D {
       A.elbow.position.copy(W(elbow, z));
       A.wrist.position.copy(W(wrist, z));
       armJ.push({ sh, elbow, wrist });
+    }
+
+    // THE WINGS POSE LIKE EVERY OTHER LIMB. The same chain the plain feathers
+    // read drives the wing's own bones: two bones and a manus, the quills
+    // fanning off the hand and the elbow — the frame the feathers hang on,
+    // drawn just behind the vane, and alone on the bare working frame.
+    if (S.wings) {
+      for (let i = 0; i < 2; i++) {
+        const pose = wing_pose(f, i === 0 ? -0.035 : 0);
+        const chain = wing_chain(f, pose, i === 0 ? -1 : 1);
+        const Wg = S.wings[i];
+        const z = (i === 0 ? far : near) - 0.075;
+        this.bone_to(Wg.upper, chain.shoulder, chain.elbow, z);
+        this.bone_to(Wg.fore, chain.elbow, chain.wrist, z);
+        const md = wing_dir(f.facing, chain.angle + 0.14);
+        this.bone_to(Wg.hand, chain.wrist, {
+          x: chain.wrist.x + md.x * chain.span * 0.16,
+          y: chain.wrist.y + md.y * chain.span * 0.16,
+        }, z);
+        Wg.shoulder.position.copy(W(chain.shoulder, z));
+        Wg.elbow.position.copy(W(chain.elbow, z));
+        Wg.wrist.position.copy(W(chain.wrist, z));
+        chain.prim.forEach((q, k) => this.bone_to(Wg.quills[k], q.a, q.b, z));
+        chain.sec.forEach((q, k) => this.bone_to(Wg.sec[k], q.a, q.b, z));
+      }
     }
 
     // The muscle layer asks for joints, so hand it the same solve the bones just

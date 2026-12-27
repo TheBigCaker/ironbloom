@@ -741,8 +741,46 @@ export function build_skeleton(cls = {}, renderer = null, tissue = null) {
     return { thigh, shin, foot: f, knee, ankle };
   });
 
+  // THE WINGS ARE LIMBS. A wing is a two-bone arm — humerus and radius — with a
+  // manus the primaries hang from and a fan of quills off the hand and the
+  // elbow, the way a bird's wing is built. It is built for the one chassis that
+  // wears them, bound into the bone tissue like every other member, and it
+  // lives inside skel.group: the working frame strips the armour, not the
+  // wings, so Apollo carries his wing bones on the bare body.
+  const wings = cls.wings ? [0, 1].map(() => {
+    const upper = long_bone({ kind: 'humerus', r: 0.042, rams: 1 });
+    upper.name = 'wing_upper';
+    const fore = long_bone({ kind: 'radius', r: 0.033, rams: 1 });
+    fore.name = 'wing_fore';
+    const hand = B(group, new THREE.CylinderGeometry(0.006, 0.011, 1, 6), mats.steel);
+    hand.name = 'manus';
+    const shoulder = new THREE.Group();
+    shoulder.name = 'wing_shoulder';
+    ball(shoulder, 0.052, mats.chrome, 0, 0, 0);
+    const elbow = new THREE.Group();
+    elbow.name = 'wing_elbow';
+    ball(elbow, 0.040, mats.chrome, 0, 0, 0);
+    const wrist = new THREE.Group();
+    wrist.name = 'wing_wrist';
+    ball(wrist, 0.032, mats.chrome, 0, 0, 0);
+    // the quills taper like real feather shafts: thick at the root, thin at the
+    // tip, the primaries stouter the closer they sit to the leading edge
+    const quills = Array.from({ length: 6 }, (_, k) => {
+      const q = B(group, new THREE.CylinderGeometry(0.0035, 0.013 - 0.0011 * k, 1, 6), mats.steel);
+      q.name = 'primary';
+      return q;
+    });
+    const sec = Array.from({ length: 3 }, () => {
+      const q = B(group, new THREE.CylinderGeometry(0.003, 0.010, 1, 6), mats.steel);
+      q.name = 'secondary';
+      return q;
+    });
+    group.add(upper, fore, hand, shoulder, elbow, wrist, ...quills, ...sec);
+    return { upper, fore, hand, shoulder, elbow, wrist, quills, sec };
+  }) : null;
+
   return {
-    group, parts: { torso, trunk, pelvis, head, neck, arms, legs }, mats,
+    group, parts: { torso, trunk, pelvis, head, neck, arms, legs, wings }, mats,
     tris: Math.round(tris), bones,
     frame: { id: FRAME.id, sex: FRAME.sex, build: FRAME.build, label: FRAME.label },
     hip,
