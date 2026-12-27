@@ -36,6 +36,21 @@ export function arm_joints(chest, arm, side, wrist_at = WRIST_AT) {
   const dx = arm.tip.x - sh.x, dy = arm.tip.y - sh.y;
   const L = Math.hypot(dx, dy) || 0.001;
   const d = { x: dx / L, y: dy / L };
+  // THE REAL ELBOW RIDES THE LINE THE BODY SOLVED. measure() decomposes the
+  // tissue chain's own pendulum elbow along/perp of the shoulder->tip line;
+  // when the arm carries it, the hinge on screen is the hinge in the rules.
+  // The geometric guess below stays for arms built without a chain (tests).
+  if (arm.fold) {
+    const elbow = {
+      x: sh.x + d.x * arm.fold.along - d.y * arm.fold.perp,
+      y: sh.y + d.y * arm.fold.along + d.x * arm.fold.perp,
+    };
+    const wrist = {
+      x: elbow.x + (arm.tip.x - elbow.x) * wrist_at,
+      y: elbow.y + (arm.tip.y - elbow.y) * wrist_at,
+    };
+    return { sh, elbow, wrist };
+  }
   // Neither end of the arm may collapse: the elbow cannot run off the arm, and a
   // tip that lands close to the body must not fold the arm into the chest.
   const reach = Math.min(Math.max(L, 0.38), UPPER / 0.55);

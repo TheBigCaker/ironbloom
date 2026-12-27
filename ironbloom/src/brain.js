@@ -197,14 +197,30 @@ export class Brain {
       case 'reload':
         // the same rule: the weapon is changed on the way in, never on the way out
         a.x = this.walk(self, dist > 1.6 ? toward : 0); break;
-      case 'grapple':
-        // the hold is the movement: lean into the body, not the ground
-        a.x = toward;
-        // THE HAND IS SENT. The mode walked the bodies together; the reach is
-        // the press — one frame while the hand has nothing in it. A grip already
-        // on a body keeps without a key; the press that started it is over.
-        if (!self.grapple && !self.grappled_by && dist <= GRAPPLE.reach * 1.15) a.grab = true;
+      case 'grapple': {
+        // the approach is the walk in; the reach is the commitment. A body that
+        // keeps driving while its hand travels walks THROUGH the other body and
+        // the hold starts on top of it — the reach is pressed from a set stance.
+        const holding = !!(self.grapple || self.grappled_by);
+        if (!holding) {
+          a.x = self.grapple ? 0 : toward;
+          // THE HAND IS SENT. The mode walked the bodies together; the reach is
+          // the press — one frame while the hand has nothing in it. A grip already
+          // on a body keeps without a key; the press that started it is over.
+          if (!self.grapple && !self.grappled_by && dist <= GRAPPLE.reach * 1.15) a.grab = true;
+        } else {
+          // THE HOLD IS SHOVE, SETTLE, REPOSITION. A body that leans in at full
+          // walk for the whole hold reads as a grind on the screen and scores
+          // like a shove machine. A shove spends the legs (~0.35 s), the settle
+          // takes the stance back (~0.45 s), and the next shove is a fresh
+          // decision — the pressure arrives in bursts, out of phase between the
+          // two bodies, the way a clinch is actually fought.
+          if (this.shove_off === undefined) this.shove_off = Math.random() * 0.8;
+          const phase = (this.t + this.shove_off) % 0.8;
+          a.x = phase < 0.35 ? toward : 0;
+        }
         break;
+      }
       case 'strike':
       case 'strike_far': {
         // Footwork, not a charge: every cut in this game needs a balanced body,

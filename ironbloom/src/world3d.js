@@ -657,7 +657,10 @@ export class World3D {
 
       // The chassis arm reaches along the weapon tip; a skeleton cannot, because a
       // femur-length forearm is not an arm. The frame keeps human proportions and
-      // only uses the tip for direction.
+      // only uses the tip for direction — and the ELBOW is the body's own hinge
+      // now: measure() decomposes the tissue chain's pendulum elbow along/perp of
+      // the shoulder->tip line, and the skeleton hangs its forearm on the same
+      // fold the rig and the armour do, instead of a 0.035 decal on a straight rod.
       const arm = p.arms[i];
       const A = S.arms[i];
       const side = i === 0 ? -1 : 1;
@@ -666,20 +669,10 @@ export class World3D {
       const L2 = Math.hypot(dx, dy) || 1;
       dx /= L2;
       dy /= L2;
-      // The tip is the end of a weapon, not the hand: a 3 m sword would swing the
-      // whole arm out like a signpost. Blend toward a hanging arm as it goes out
-      // of reach, so the frame keeps human proportions and only leans at the cut.
-      const aim = Math.min(1, L2 / 1.45);
-      const hx = side * 0.30, hy = -0.96;
-      const hl = Math.hypot(hx, hy) || 1;
-      dx = dx * aim + (hx / hl) * (1 - aim);
-      dy = dy * aim + (hy / hl) * (1 - aim);
-      const dl = Math.hypot(dx, dy) || 1;
-      dx /= dl;
-      dy /= dl;
-      const UPPER = 0.40, FORE = 0.36;
-      const elbow = { x: sh.x + dx * UPPER - dy * 0.035 * side, y: sh.y + dy * UPPER + dx * 0.035 * side };
-      const wrist = { x: elbow.x + dx * FORE, y: elbow.y + dy * FORE };
+      const along = arm.fold ? arm.fold.along : 0.5 * Math.min(L2, 0.62);
+      const perp = arm.fold ? arm.fold.perp : 0.035 * side;
+      const elbow = { x: sh.x + dx * along - dy * perp, y: sh.y + dy * along + dx * perp };
+      const wrist = { x: elbow.x + (arm.tip.x - elbow.x) * 0.72, y: elbow.y + (arm.tip.y - elbow.y) * 0.72 };
       this.bone_to(A.upper, sh, elbow, z);
       this.bone_to(A.fore, elbow, wrist, z);
       // the hand is a bone like the rest: 0..1 with fingertips past the end

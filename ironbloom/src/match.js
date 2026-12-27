@@ -482,7 +482,12 @@ export class Match {
     // itself with the foot that is still under it.
     if (load > 0.05 && lag.grappled_by) {
       const dir = Math.sign(lead.x - lag.x) || 1;
-      const step = Math.min(GRAPPLE.slip * dt * Math.min(1, load), Math.abs(lead.x - lag.x) * 0.25);
+      // THE CLINCH STANDS OFF. The drag used to close without a floor: two
+      // bodies walked onto one line, pelvises leading, and the hold read as a
+      // grind. The loser is walked in to the stand-off — chest to chest, the
+      // hold's own reach still on the anchor — and no further.
+      const room = Math.max(0, Math.abs(lead.x - lag.x) - GRAPPLE.stand_off);
+      const step = Math.min(GRAPPLE.slip * dt * Math.min(1, load), room * 0.25);
       lag.x += dir * step;
       for (const f of lag.feet) f.x += dir * step;
       lag.weight = Math.max(-1, Math.min(1, lag.weight + dir * 0.8 * dt));
@@ -520,7 +525,7 @@ export class Match {
     // ROLLING AFTER BEING THROWN. The slam is followed by a roll the way a fall is,
     // on the same maths as a throw at oneself: the stunned body keeps its feet and
     // travels instead of lying in the stun.
-    if (!lag.ko) lag.roll_out(dir);
+    if (!lag.ko) lag.roll_out(dir, 0.34);
     // the thrower keeps the initiative the way a won bind does
     lead.reversal = CAM.reversal_window;
     this.stats.grapple_throws++;

@@ -266,6 +266,9 @@ export const GRAPPLE = {
   brace: 0.55,        // off its own feet, a body pushes at this share
   shift: 0.35,        // the direction control: lean into the hold, or away from it
   slip: 0.35,         // m/s the losing stance is walked toward the winner
+  stand_off: 0.55,    // m the clinch stands off at: chest to chest, pelvises apart —
+                      // the drag walks the loser in to here and no further, because
+                      // two bodies on one line read as a grind, not a clinch
   gain: 0.9,          // pressure per second at a score advantage of 1.0
   even: 0.40,         // a score difference under this is a deadlock
   break_after: 2.4,   // s an even hold lasts before both bodies let go

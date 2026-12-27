@@ -893,12 +893,12 @@ export class Fighter {
   // A THROWN BODY ROLLS OUT OF IT. The movement that sent it lands it in a roll the
   // way a fall does: not a lock to lie in, a floor to travel on. The same roll line
   // as the body's own, with the direction the throw gave it.
-  roll_out(dir) {
+  roll_out(dir, arc = 0) {
     // a body already on the floor is on the floor: two throws cannot stack two rolls,
     // and the second would overwrite the first's clock and travel mid-tumble
     if (this.ko || this.roll) return false;
     const line = roll_line(this);
-    this.roll = { t: 0, total: ROLL.time, dir: dir || this.facing, dist: line.dist };
+    this.roll = { t: 0, total: ROLL.time, dir: dir || this.facing, dist: line.dist, arc };
     this.roll_travel = 0;
     this.roll_cd = this.clock + ROLL.time + ROLL.cd;
     this.stun = 0;
@@ -1011,6 +1011,12 @@ export class Fighter {
       this.weight = clamp(this.weight + shift * 1.4, -1, 1);
     }
     this.crouch = lerp(this.crouch, a.y < -0.3 ? 0.16 : 0, 0.18);
+    // A CLINCH IS FOUGHT ON BENT KNEES. A body in a hold drops its hips into
+    // its stance — the base shortens, the knees fold, the posture reads as
+    // two bodies fighting for leverage instead of two posts leaning together.
+    if ((this.grapple && this.grapple.phase === 'grip') || this.grappled_by) {
+      this.crouch = Math.max(this.crouch, 0.08);
+    }
     this.lean = lerp(this.lean, clamp(go, -1, 1) * 0.22 + (a.y > 0.3 ? 0.05 : 0) - this.crouch * 0.3, 0.16);
 
     // signature moves: the stance keys together are the input, the edge of the
@@ -1943,26 +1949,57 @@ export class Fighter {
     // hover lifts the whole body: hips and feet rise together
     const hips = V(this.x, this.hip_h - this.crouch + this.lift);
     const shoulder = V(chest.x, chest.y - 0.04);
-    const knee_of = (f) => {
+    const knee_of = (f, i) => {
       const hip = V(hips.x + f.side * 0.07, hips.y);
-      const foot = V(f.x, f.y);
-      const mid = V((hip.x + foot.x) / 2, (hip.y + foot.y) / 2);
-      const bulge = 0.10 + this.knees[f.side < 0 ? 0 : 1] * 0.12;
-      return V(mid.x + this.facing * bulge * 0.55, mid.y - 0.02);
+      // the ankle joint sits above the sole: the shin runs to the ankle, not
+      // to the ground
+      const foot = V(f.x, f.y + 0.055);
+      const L1 = this.body.thigh, L2 = this.body.shin + 0.055;
+      const dx = foot.x - hip.x, dy = foot.y - hip.y;
+      const d = Math.hypot(dx, dy) || 0.001;
+      // THE KNEE IS A HINGE, NOT A BULGE. The fold the geometry allows (the
+      // foot is the pendulum-driven end of the chain: it lifts, the knee
+      // folds), and the tissue's own knee state can fold it further — the
+      // shin covers the residue the way a knee does under load. The old paint
+      // (a 0.10-0.22 mid-point bulge) drew a straight rod with a decal on it.
+      const cosg = Math.min(1, Math.max(-1, (L1 * L1 + L2 * L2 - d * d) / (2 * L1 * L2)));
+      const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d);
+      let h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+      const floor = 2 * (L1 * L2) / (L1 + L2) * Math.sin(0.25 * this.tissue.leg[i].knee);
+      h = Math.max(h, floor);
+      return V(hip.x + (dx / d) * a + this.facing * h, hip.y + (dy / d) * a - 0.02);
     };
     const arm_of = (h, side) => {
       const sh = V(shoulder.x + side * 0.03, shoulder.y);
       const tip = this.tip_now(h);
-      const w = WEAPONS[h.weapon] || UNARMED;
-      const reach = (h.nova && w.nova ? w.nova.reach : w.reach) + 0.25;
-      const u = clamp(len(V(tip.x - sh.x, tip.y - sh.y)) / reach, 0, 1);
-      const elbow_bend = 0.10 + (1 - u) * 0.16 + (h.elbow || 0) * 0.14;
-      const mid = V((sh.x + tip.x) / 2, (sh.y + tip.y) / 2);
-      return { sh, tip, elbow: V(mid.x - this.facing * elbow_bend, mid.y - elbow_bend * 0.7) };
+      // THE ELBOW IS A HINGE. The fold is the tissue chain's own pendulum
+      // elbow — the angle the joint actually sits at — plus the cut's held
+      // elbow, decomposed along/perp of the shoulder->tip line so the rig,
+      // the skeleton and the armour all hang on the same hinge. The old paint
+      // (0.10-0.40 of lateral offset by tip distance) was a straight rod with
+      // a decal on it: the elbow never read as a joint at all.
+      const st = this.tissue.arm[side < 0 ? 0 : 1];
+      const bend = Math.abs(st.elbow - st.shoulder) + (h.elbow || 0) * 0.30;
+      const dx = tip.x - sh.x, dy = tip.y - sh.y;
+      const L = Math.hypot(dx, dy) || 0.001;
+      const reach = Math.min(Math.max(L, 0.38), 0.62);
+      const along = reach * 0.55;
+      const perp = Math.sin(Math.min(1.25, bend)) * 0.42 * side;
+      const elbow = V(sh.x + (dx / L) * along - (dy / L) * perp,
+                      sh.y + (dy / L) * along + (dx / L) * perp);
+      return { sh, tip, elbow, fold: { along, perp } };
     };
+    // A THROWN BODY ARCS INTO THE ROLL: the lift-and-arc of a clean throw,
+    // read off the roll's own clock — hips and feet rise together, the
+    // tumble carries, the roll-out lands. Render-only: the physics roll is
+    // the same travel it always was.
+    const arc = this.roll && this.roll.arc
+      ? Math.sin(Math.PI * clamp(this.roll.t / (this.roll.total * 0.55), 0, 1)) * this.roll.arc
+      : 0;
+    const hipsY = hips.y + arc;
     return {
-      hips, chest, head, shoulder,
-      legs: this.feet.map((f) => ({ f, knee: knee_of(f), foot: V(f.x, f.y + this.lift) })),
+      hips: V(hips.x, hipsY), chest, head, shoulder,
+      legs: this.feet.map((f) => ({ f, knee: knee_of(f, f.side < 0 ? 0 : 1), foot: V(f.x, f.y + this.lift + arc) })),
       arms: this.hands.map((h, i) => ({ h, side: i ? 1 : -1, ...arm_of(h, i ? 1 : -1) })),
     };
   }
