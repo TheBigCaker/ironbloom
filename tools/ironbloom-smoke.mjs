@@ -106,13 +106,15 @@ const drawProbe = await page.evaluate(async () => {
   const start = performance.now();
   const pre = window.__ironbloom.state();
   // a keypress during hitstun is correctly ignored, so keep pressing until the
-  // body is free rather than betting the whole probe on one Tab
-  window.__ironbloom.press('Tab');
+  // body is free rather than betting the whole probe on one press. The draw is a
+  // hand reach (the cycle key went out with the anchor redesign), so this presses
+  // the right hand onto its point.
+  window.__ironbloom.press('KeyE');
   let seen = null, cutWhileDrawing = false, done = null, lastPress = performance.now();
   while (performance.now() - start < 14000) {
     const st = window.__ironbloom.state().match;
     if (!seen && st.state === 'fight' && performance.now() - lastPress > 500) {
-      window.__ironbloom.press('Tab');
+      window.__ironbloom.press('KeyE');
       lastPress = performance.now();
     }
     if (!seen && st.player.drawing) {
@@ -129,7 +131,7 @@ const drawProbe = await page.evaluate(async () => {
   };
 });
 out.draw = drawProbe;
-if (!drawProbe.expected) fail('Tab did not begin a draw');
+if (!drawProbe.expected) fail('the draw never began');
 if (drawProbe.cutWhileDrawing) fail('a cut fired during a draw');
 if (drawProbe.real === null) fail('the draw never completed');
 else if (drawProbe.real < drawProbe.expected * 0.85) fail(`draw finished in ${drawProbe.real}s against a ${drawProbe.expected}s cost`);
