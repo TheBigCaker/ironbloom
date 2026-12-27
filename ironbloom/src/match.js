@@ -899,6 +899,7 @@ export function cam_resolve(a, b, shots = []) {
       h.phase = 'recover';
       h.t = 0;
       h.hasHit = true;
+      h.bound = (defender.clock + CAM.reversal_window) || null;
       defender.cammed = 1;
       // THE WEAPON TAKES THE ARROW, NOT THE OTHER WAY AROUND. This used to hand the
       // cam to the shooter — a cut that met a shaft was turned and the bowman kept the
@@ -959,6 +960,12 @@ export function cam_resolve(a, b, shots = []) {
       winner.last_ability = 'cam';
       cam_stats.binds++;
       const shock = storm_shock(winner, loser);
+      // THE CONTACT STOPS BOTH STEELS. The loser is turned (its recovery
+      // pulls home from the contact); the winner keeps the initiative, and
+      // its cut is held on the contact point through the reversal window —
+      // the bind is a contact, not a pass-through.
+      win_h.bound = (a.clock + CAM.reversal_window) || null;
+      lose_h.bound = (b.clock + CAM.reversal_window) || null;
       return { winner, loser, at: { x: (ta.x + tb.x) / 2, y: (ta.y + tb.y) / 2 }, sa, sb, cut: win_h.cut, turned: lose_h.cut, shock };
     }
   }

@@ -1666,7 +1666,7 @@ export class Fighter {
 
     const idle_enter = (was_nova, was_throw) => {
       h.phase = 'idle'; h.t = 0; h.cut = null; h.nova = false; h.throw = false; h.hasHit = false;
-      h.swing = null; h.swing_cal = null;
+      h.swing = null; h.swing_cal = null; h.bound = null; h.bound_r = null;
       if (was_nova) {
         this.stun = Math.max(this.stun, 0.55);
         this.stagger = Math.max(this.stagger, 0.5);
@@ -1758,6 +1758,25 @@ export class Fighter {
         sw.x += dir.x * over; sw.y += dir.y * over;
         const vr2 = sw.vx * dir.x + sw.vy * dir.y;
         sw.vx -= dir.x * vr2; sw.vy -= dir.y * vr2;
+      }
+      // THE BIND IS A CONTACT. A blade that met steel is held on the point
+      // where the steel met — the same law the joint limit applies at the
+      // arm's own end — for as long as the bind is live (the reversal
+      // window): the cut cannot drive through the steel that stopped it,
+      // and the momentum turns into the bind instead of through it. The
+      // contact radius is read the first frame the bound hand is driven;
+      // the radial speed past it dies on the spot.
+      if (h.bound && h.swing) {
+        if (this.clock > h.bound) { h.bound = null; h.bound_r = null; }
+        else {
+          if (h.bound_r == null) h.bound_r = rr;
+          if (rr > h.bound_r) {
+            const over = rr - h.bound_r;
+            sw.x -= dir.x * over; sw.y -= dir.y * over;
+            const vr3 = sw.vx * dir.x + sw.vy * dir.y;
+            if (vr3 > 0) { sw.vx -= dir.x * vr3; sw.vy -= dir.y * vr3; }
+          }
+        }
       }
     }
 
