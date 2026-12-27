@@ -248,7 +248,8 @@ export class Brain {
             a.grab_point = this.wing_side;
           } else a.grab_point = null;
           const grab_at = a.y < 0 ? GRAPPLE.reach * 0.7 : GRAPPLE.reach * 1.15;
-          if (!self.grapple && !self.grappled_by && dist <= grab_at) a.grab = true;
+          if (!self.grapple && !self.grappled_by && dist <= grab_at
+              && self.clock >= (self.grip_cd || 0)) a.grab = true;
         } else {
           // THE HOLD IS SHOVE, SETTLE, REPOSITION. A body that leans in at full
           // walk for the whole hold reads as a grind on the screen and scores

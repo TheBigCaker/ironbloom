@@ -2484,6 +2484,15 @@ function nearest_point(id) {
     db.grapple = { hand: 0, phase: 'grip', t: 0, total: 0, armed: false, push: 0, gain: 0, held: da };
     da.grappled_by = db; db.grappled_by = da;
     const was = [da.hp, db.hp];
+    // THE GRIP'S OWN WEAR IS NOT A WOUND. The hold strains the gripping hand
+    // (the robustification pass made the grip fail on its own tissue), and
+    // the hand bone's integrity is part of the volume-weighted bar. The
+    // deadlock's assertion stays exact on what it always protected — a
+    // deadlock wounds nobody — by reading the bar MINUS the gripping hands'
+    // own wear, which the blood remodels between holds.
+    const vol = da.tissue.tissues().reduce((n2, x) => n2 + (x.volume || 0), 0);
+    const handWear = (f) => f.tissue.bones.hand.reduce((n2, x) => n2 + (1 - x.integrity) * ((x.volume || 0) / vol) * 100, 0);
+    const wasHand = [handWear(da), handWear(db)];
     let t = 0, brk = null, threw = null;
     while (t < 3.4 && !brk) {
       dm.step(dt, hold({}));
@@ -2491,9 +2500,12 @@ function nearest_point(id) {
       brk = dm.events.find((e) => e.type === 'grapple_break');
       threw = dm.events.find((e) => e.type === 'grapple_throw');
     }
+    const raw = (was[0] - da.hp) + (was[1] - db.hp);
+    const wear = Math.max(0, (handWear(da) - wasHand[0]) + (handWear(db) - wasHand[1]));
     return {
       broke: !!brk, threw: !!threw, released: !da.grapple && !db.grapple,
-      dmg: +((was[0] - da.hp) + (was[1] - db.hp)).toFixed(2), seconds: +t.toFixed(2),
+      dmg: +Math.max(0, raw - Math.min(raw, wear)).toFixed(2),
+      gripWear: +wear.toFixed(3), seconds: +t.toFixed(2),
     };
   })();
   out.grapple.deadlock = dl;

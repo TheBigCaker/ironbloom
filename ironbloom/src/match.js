@@ -484,6 +484,41 @@ export class Match {
     // the pressure is the DIFFERENCE between two bodies, not either one alone: two
     // equal grapplers load nothing, and the better grapple wins by the margin
     const load = Math.abs(d) / GRAPPLE.power;
+    // THE GRIP IS TISSUE, NOT A CLOCK. A hand that holds strains under the
+    // hold: the isometric base of just keeping a fist closed on a moving
+    // body, plus the resistance the held body puts into it (the share of the
+    // score difference the held side is winning back). The strain wears the
+    // grip's own bone, and a grip past its yield opens — control is lost
+    // because the anchor failed, not because a timer ran out. This amends
+    // the standing deadlock law (David's 2.4 s break_after): the clock stays
+    // only as the safety cap for a deadlock the physics cannot resolve, and
+    // the hold that DOMINATES strains least — the base isometric is what a
+    // winning grip costs.
+    for (const f of [a, b]) {
+      // the grip heals between holds: blood remodels what a hold wore
+      if (!(f.grapple && f.grapple.phase === 'grip')) {
+        const hand_bone = f.tissue.bones.hand[0];
+        hand_bone.integrity = Math.min(1, hand_bone.integrity + dt * 0.30);
+      }
+      if (f.grapple && f.grapple.phase === 'grip') {
+        const other = f === a ? b : a;
+        const hand_bone = f.tissue.bones.hand[grip_hand_of(f)];
+        const resistance = Math.max(0, (f === a ? -d : d)) / GRAPPLE.power;
+        // the isometric base barely wears the grip; the RESISTANCE wears it —
+        // a held body that fights the hold is what opens a hand
+        hand_bone.integrity = Math.max(0, hand_bone.integrity - dt * (0.025 + resistance * 0.22));
+        if (hand_bone.integrity < 0.40) {
+          this.events.push({ type: 'grip_fail', a: f.cls.id, b: other.cls.id, at: f.grapple.anchor });
+          // a grip that opens costs the hand that opened: the fingers will
+          // not close again for a beat, and the body is off its stance
+          f.grip_cd = f.clock + 0.9;
+          f.stagger = Math.max(f.stagger, 0.30);
+          this.release_grapple(f);
+          this.grapple_t = 0;
+          break;
+        }
+      }
+    }
     if (lead.grapple) lead.grapple.gain = (lead.grapple.gain || 0) + load * GRAPPLE.gain * dt;
     // THE STANCE GOES WHERE THE WEIGHT GOES. The losing body is walked, not warped:
     // its feet are dragged with it, because a body pulled off its base has to catch
@@ -897,6 +932,12 @@ function storm_shock(winner, loser) {
     }
     return grab_point(f, other, hand, f.reach_dir, GRAPPLE.reach);
   }
+
+// WHICH HAND HOLDS. The grapple records its own hand; the grip's tissue is
+// that hand's bones.
+function grip_hand_of(f) {
+  return f.grapple && f.grapple.hand === 1 ? 1 : 0;
+}
 
 export function cam_resolve(a, b, shots = []) {
   // Two bodies in different lanes, or one already rolling under the line, are not

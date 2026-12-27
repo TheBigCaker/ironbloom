@@ -382,18 +382,27 @@ export class Endocrine extends Tissue {
   // THE SUBSTRATE AXES. Each reads the 48 at its own address, setpoint-
   // normalized like the source's own derived variables. The spans are the
   // working range above baseline the kernel's couplings actually produce.
+  // THE DEADBAND. The kernel's electrolytes settle just under their
+  // setpoints inside a short horizon (the delta terms decay against inputs
+  // at maintenance): a body in its first minute of fighting is not sick.
+  // Each axis reads its deviation with a deadband, so the tone is exactly 1
+  // while the species is near baseline and bites only when the fight's own
+  // couplings (cortisol, heat, long activity) genuinely drag it.
   thyroid_tone() {
     if (!this.chem) return 1;
     const t3 = this.chem.C[CHEM_INDEX.T3], t4 = this.chem.C[CHEM_INDEX.T4];
-    return clamp(1 + ((t3 - 1) + (t4 - 1)) / 1.6, 0, 1.6);
+    const dev = ((t3 - 1) + (t4 - 1)) / 1.6;
+    return 1 + (dev > 0 ? Math.min(dev, 0.6) : Math.min(0, dev + 0.12));
   }
   pituitary_tone() {
     if (!this.chem) return 1;
-    return clamp(1 + (this.chem.C[CHEM_INDEX.GrowthHormone] - 1) / 1.5, 0, 1.5);
+    const dev = (this.chem.C[CHEM_INDEX.GrowthHormone] - 1) / 1.5;
+    return 1 + (dev > 0 ? Math.min(dev, 0.5) : Math.min(0, dev + 0.10));
   }
   parathyroid_tone() {
     if (!this.chem) return 1;
-    return clamp(this.chem.C[CHEM_INDEX.Calcium] / 2.4, 0, 1.4);
+    const dev = this.chem.C[CHEM_INDEX.Calcium] / 2.4 - 1;
+    return 1 + (dev > 0 ? Math.min(dev, 0.4) : Math.min(0, dev + 0.10));
   }
 }
 
