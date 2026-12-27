@@ -55,10 +55,10 @@ export class Match {
         f.off_want = null;
         f.no_grip = false;
         f.bare = true;                              // the body itself is the weapon rack
-        // the wings came off with the belt (they are loadout entries) — the
-        // buffet is the wing as a weapon, a metre and a half of strike, so the
-        // limb goes with them and the Pythian lift with it
-        f.wing_line = null;
+        // THE WINGS ARE LIMBS, NOT LOADOUT. David's word: the wings are limbs of
+        // their own, so the buffet — the wing's own metre and a half of strike —
+        // flies on the bare frame with everything else the body does, and the
+        // Pythian lift with it. The belt still comes off; the back does not.
         for (const h of f.hands) h.weapon = null;   // the hand reads UNARMED
         // the seed is the one trinket that fights on its own: its vines lash
         // and its wall heals her while two bare bodies are trying to grapple.
