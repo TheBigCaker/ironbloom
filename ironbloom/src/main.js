@@ -19,6 +19,9 @@ const ctx = ui_canvas.getContext('2d');
 const input = new Input();
 // the chemistry readout is a dev view: it is off unless the page is opened with ?chem
 const CHEM_ON = new URLSearchParams(location.search).has('chem');
+// ?weapons is the one way back to the steel: the working frame is the bare
+// grapple until David calls the weapons in (2026-12-27).
+const WEAPONS_ON = new URLSearchParams(location.search).has('weapons');
 
 let world = null;
 let view = { w: 960, h: 540, dpr: 1 };
@@ -83,8 +86,12 @@ function resize() {
 
 function begin_fight() {
   const foe = tour.opponent;
+  // THE WORKING FRAME IS BARE: no steel on the body, no weapons in the fight —
+  // bodies, holds and throws until the weapons are called back. ?weapons in the
+  // URL is the one way a probe or a still asks the steel onto the frame.
   match = new Match(CLASSES[tour.player], CLASSES[foe], tour.stage, {
     level: tour.level_for_round(), player_side: 0,
+    bare: !WEAPONS_ON,
   });
   loop_brains();
   world.set_stage(tour.stage);
@@ -324,6 +331,7 @@ window.__ironbloom = {
         shots: match.stats.shots,
         rounds: match.round,
         meshes: world.rigs.size,
+        bare: match.bare,
         player: {
           weapon: match.a.weapon_id,
           slots: match.a.slots.map((s) => s.id),
@@ -331,6 +339,7 @@ window.__ironbloom = {
           hand_slot: match.a.hand_slot,
           drawing: match.a.drawing ? { ...match.a.drawing } : null,
           phases: match.a.hands.map((h) => h.phase),
+          hold: match.a.hold.map((h) => ({ slot: h.slot, state: h.state })),
           joules: match.a.slots.map((s) => Math.round(s.joules)),
           reversal: +match.a.reversal.toFixed(2),
           lane: +match.a.lane.toFixed(2),
@@ -414,7 +423,7 @@ window.__ironbloom = {
     return { a: one(match.a), b: one(match.b) };
   },
   // direct pairing for visual checks: duel('persephone', 'apollo')
-  duel(a, b, bare = false) {
+  duel(a, b, bare = !WEAPONS_ON) {
     const ix = (x) => (typeof x === 'string' ? CLASSES.findIndex((c) => c.id === x) : x);
     const ia = ix(a), ib = ix(b);
     if (ia < 0 || ib < 0) return false;

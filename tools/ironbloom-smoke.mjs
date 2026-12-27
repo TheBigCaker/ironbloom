@@ -93,10 +93,17 @@ const f0 = await state();
 out.ring = { scene: f0.scene, meshes: f0.match.meshes, draws: f0.draws };
 if (f0.scene !== 'fight') fail(`Enter did not start the fight (${f0.scene})`);
 if (f0.match.meshes !== 2) fail(`${f0.match.meshes} mechs in the scene, expected 2`);
+if (f0.match.bare !== true) fail('the working frame is not the bare grapple');
 if (!(f0.draws > 10)) fail(`the WebGL renderer issued ${f0.draws} draw calls`);
 await page.screenshot({ path: `${SHOTS}/scene-fight.png`, type: 'png' });
 
 // ---- 4. the draw costs its full time and locks the hands
+// the working frame is the bare grapple now; the draw is steel, so this asks
+// the steel back for the weapon probes and returns the working frame after
+await call('duel', 'susanoo', 'jupiter', false);
+await call('idle_enemy', true);
+await call('lowfx');
+await sleep(500);
 const m0 = await state();
 out.belt = { slots: m0.match.player.slots, hand: m0.match.player.hand_slot, joules: m0.match.player.joules };
 if (m0.match.player.slots.length < 3) fail('susanoo carries fewer than three blades');
@@ -122,7 +129,10 @@ const drawProbe = await page.evaluate(async () => {
       window.__ironbloom.press('KeyE');
     }
     if (seen && st.player.drawing && st.player.phases.some((p) => p !== 'idle')) cutWhileDrawing = true;
-    if (seen && !st.player.drawing && st.player.hand_slot >= 0) { done = performance.now() - start; break; }
+    // the key draws with the hand it presses (KeyE is the right hand), so the
+    // done hand is the hand that drew, not always the main hand
+    const hd = seen && st.player.hold && st.player.hold[seen.hand];
+    if (hd && !st.player.drawing && hd.state === 'held' && hd.slot >= 0) { done = performance.now() - start; break; }
     await wait(16);
   }
   return {
