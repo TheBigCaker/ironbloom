@@ -116,8 +116,19 @@ export function grab_point(me, other, hand = 0, dir = null) {
   const f = me.facing < 0 ? -1 : 1;
   const hy = (me.lift || 0) + (me.hip_h ?? me.body?.hip_h ?? 0.94) + HAND[hand === 1 ? 1 : 0].u;
   const hx = me.x + HAND[hand === 1 ? 1 : 0].f * f;
-  const name = dir && (Math.abs(dir.f || 0) + Math.abs(dir.r || 0)) > 0.25
-    ? point_in_direction(hand, names, dir)
+  // THE DIRECTION IS THE BARE BODY'S OWN. `reach_dir` arrives in world axes —
+  // it is the walk axis — and the point table it is scored against is
+  // body-local, so a facing-−1 body pressing TOWARD its foe was being read as
+  // pressing toward its own back: in a bare pair the far seat always took the
+  // back (lever 0.82) while the near seat took the hip (1.00), and the seat
+  // decided every hold. For a bare body — whose rack is its own hide — walking
+  // toward the foe is pointing forward, whatever way the body faces. The armed
+  // grapple keeps its existing mapping on purpose: its holds were calibrated
+  // around it, and re-aiming them is a balance decision that belongs with the
+  // weapons coming back, not hidden inside this mode. The yaw keeps its sense.
+  const local = dir && me.bare ? { f: (dir.f || 0) * f, r: dir.r || 0 } : dir;
+  const name = local && (Math.abs(local.f || 0) + Math.abs(local.r || 0)) > 0.25
+    ? point_in_direction(hand, names, local)
     : null;
   if (name) {
     const p = world_point(other, name);

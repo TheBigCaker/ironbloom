@@ -414,11 +414,11 @@ window.__ironbloom = {
     return { a: one(match.a), b: one(match.b) };
   },
   // direct pairing for visual checks: duel('persephone', 'apollo')
-  duel(a, b) {
+  duel(a, b, bare = false) {
     const ix = (x) => (typeof x === 'string' ? CLASSES.findIndex((c) => c.id === x) : x);
     const ia = ix(a), ib = ix(b);
     if (ia < 0 || ib < 0) return false;
-    match = new Match(CLASSES[ia], CLASSES[ib], tour?.stage, { level: 3, player_side: 0 });
+    match = new Match(CLASSES[ia], CLASSES[ib], tour?.stage, { level: 3, player_side: 0, bare });
     loop_brains();
     if (tour?.stage) world.set_stage(tour.stage);
     scene = 'fight'; acc = 0; input.drain();

@@ -335,6 +335,12 @@ export class Fighter {
       const name = this.anchor_of(k);
       if (!out.includes(name)) out.push(name);
     });
+    // A BARE BODY IS STILL A BODY. The anchors came off the rack — the points
+    // where something hangs — and a body with an empty belt offered no points
+    // at all, so every grapple reach against it closed on air. The hip, the
+    // back and the shoulder are the body's own places; nothing covering them
+    // means all of them are takeable.
+    if (!out.length) return ['hip_r', 'hip_l', 'back', 'back_l', 'shoulder'];
     return out;
   }
   // THE POINT THE HAND GOES TO. Not a list: the direction control points the hand,
@@ -1335,6 +1341,11 @@ export class Fighter {
   }
 
   begin_cut(h, a, i) {
+    // A BARE BODY DOES NOT STRIKE. The bare fight (Match bare) is holds and
+    // throws: the empty grip's boxing line is real and stays for every other
+    // mode, but here the fists out-damage the throw three to one and break
+    // every hold they land on, so the mode reads them out on purpose.
+    if (this.bare) return false;
     if (this.drawing || this.sheathe_t > 0) return;
     // which slot this hand is actually cutting with: its own drawn weapon, or the
     // main line it is feeding. A body with nothing left leaves the hand itself as

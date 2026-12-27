@@ -777,7 +777,12 @@ export class Brain {
       return;
     }
 
-    if (self.drawing || self.hand_slot < 0) { this.mode = 'draw'; }
+    // AN EMPTY BELT IS NOT A DRAW PLAN. `hand_slot < 0` used to mean "go draw" —
+    // right for a body with a sheath still on it, wrong for a bare one: with no
+    // slots there is nothing to draw and the body stood at the draw's walk
+    // range trading fist blows a hand's length outside grapple reach. A body
+    // with no belt falls through to the reach it actually has.
+    if (self.drawing || (self.hand_slot < 0 && self.slots.length > 0)) { this.mode = 'draw'; }
     // A bow inside its own range is not a bow: the archer has to put it away and
     // fight. This used to fall into 'draw', which with the bow already drawn meant
     // the hand pressed nothing and the fighter stood in the clinch doing nothing.

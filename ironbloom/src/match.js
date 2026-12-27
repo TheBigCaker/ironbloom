@@ -8,7 +8,7 @@ import { Brain } from './brain.js';
 import { ANCHORS, grab_point, world_point } from './anchor.js';
 
 export class Match {
-  constructor(clsA, clsB, stage, { level = 1, player_side = 0, rounds = RULES.rounds_to_win, time = RULES.round_time } = {}) {
+  constructor(clsA, clsB, stage, { level = 1, player_side = 0, rounds = RULES.rounds_to_win, time = RULES.round_time, bare = false } = {}) {
     this.clsA = clsA;
     this.clsB = clsB;
     this.stage = stage;
@@ -16,6 +16,11 @@ export class Match {
     this.player_side = player_side;   // −1 for a headless AI-vs-AI match
     this.rounds_to_win = rounds;
     this.round_time = time;
+    // BARE: no weapons in the fight at all — the belts are stripped, the wings
+    // come off with them (they are loadout entries), and what is left is two
+    // bodies, their own reach, and the grapple. Trinkets are not weapons and
+    // stay: the seed, the mirror, the beads are the class's own kit.
+    this.bare = bare;
 
     this.brains = [new Brain(level), new Brain(level)];
     if (player_side === 0) this.brains[0] = null;
@@ -41,6 +46,28 @@ export class Match {
     // distance they have not been given yet
     this.a = new Fighter({ cls: this.clsA, x: -1.55, facing: 1, driven: true });
     this.b = new Fighter({ cls: this.clsB, x: 1.55, facing: -1, driven: true });
+    if (this.bare) {
+      for (const f of [this.a, this.b]) {
+        f.slots = [];
+        f.shield_slot = -1;          // no board: the slot index names nothing
+        f.hold = [{ slot: -1, state: 'free' }, { slot: -1, state: 'free' }];
+        f.want_slot = -1;
+        f.off_want = null;
+        f.no_grip = false;
+        f.bare = true;                              // the body itself is the weapon rack
+        // the wings came off with the belt (they are loadout entries) — the
+        // buffet is the wing as a weapon, a metre and a half of strike, so the
+        // limb goes with them and the Pythian lift with it
+        f.wing_line = null;
+        for (const h of f.hands) h.weapon = null;   // the hand reads UNARMED
+        // the seed is the one trinket that fights on its own: its vines lash
+        // and its wall heals her while two bare bodies are trying to grapple.
+        // A bare fight is bodies and holds, so the pomegranate stays home —
+        // the mirror, the beads, the laurel, Delphi and the crown never hit
+        // and keep.
+        delete f.trinkets.pomegranate;
+      }
+    }
     this.shots = [];
     this.walls = [];
     this.timer = this.round_time;
