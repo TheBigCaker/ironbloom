@@ -826,7 +826,7 @@ export class Fighter {
     h.phase = 'windup'; h.t = 0; h.cut = 'mid'; h.nova = false;
     h.throw = false; h.hasHit = false; h.power = 1; h.slow = 1;
     h.dir = norm(V(this.facing, -0.05));
-    h.prev_tip = this.tip_now(h);
+    this.launch_cut(h);
     this.lift_hold = 0;
     this.lift_vy = -WING.fold;
     this.wing_cd = WING.buffet.windup + WING.buffet.extend + WING.buffet.recover + WING.buffet.tail;
@@ -978,7 +978,8 @@ export class Fighter {
       const g = this.strafe_move;
       g.t += WORLD.dt;
       const u = clamp(g.t / g.total, 0, 1);
-      const want = g.dir * g.dist * (u * u * (3 - 2 * u));
+      // a step is a push off the floor and a slide to rest, not an eased tween
+      const want = g.dir * g.dist * (2 * u - u * u);
       this.lane = clamp(this.lane + (want - g.travel), -1, 1);
       g.travel = want;
       this.crouch = Math.max(this.crouch, 0.05);
@@ -1295,7 +1296,7 @@ export class Fighter {
     h.power = 1; h.slow = 1; h.aim = { x: 1, y: 0 };
     h.dir = norm(V(this.facing * 1.0, 0.10));
     h.weapon = this.slot.id; h.slot = this.hand_slot;
-    h.prev_tip = this.tip_now(h);
+    this.launch_cut(h);
     this.nova_flash = 1;
     this.last_ability = 'nova';
     return true;
@@ -1316,7 +1317,7 @@ export class Fighter {
     h.phase = 'windup'; h.t = 0; h.cut = 'thrust'; h.throw = true; h.nova = false; h.hasHit = false;
     h.power = 1; h.slow = 1; h.weapon = this.weapon_id; h.slot = this.hand_slot;
     h.dir = norm(V(this.facing, -0.15));
-    h.prev_tip = this.tip_now(h);
+    this.launch_cut(h);
   }
 
   release_throw(h) {
@@ -1449,7 +1450,7 @@ export class Fighter {
       h.dir = V(Math.cos(ang), Math.sin(ang));
       h.spin = +spin.toFixed(2);
     }
-    h.prev_tip = this.tip_now(h);
+    this.launch_cut(h);
 
     this.vx += (cut.power > 1.15 ? 1.15 : 0.62) * this.facing * (hungry ? 0.5 : 1);
     if (!loaded) this.stagger = Math.max(this.stagger, 0.16);
@@ -1510,12 +1511,13 @@ export class Fighter {
     this.blocked_flash = Math.max(0, this.blocked_flash - WORLD.dt * 2.4);
 
     // The roll runs itself: the body is already under the cut, not steering. The
-    // travel is eased across the whole window so the body cannot be steered mid-roll.
+    // travel is a launch and a slide — thrown from rest, friction brings it to
+    // rest on the same window — so the body cannot be steered mid-roll.
     if (this.roll) {
       const r = this.roll;
       r.t += WORLD.dt;
       const u = clamp(r.t / r.total, 0, 1);
-      const want = r.dir * r.dist * (u * u * (3 - 2 * u));
+      const want = r.dir * r.dist * (2 * u - u * u);
       this.x += want - (this.roll_travel || 0);
       this.roll_travel = want;
       this.crouch = 0.28 - 0.12 * u;
@@ -1534,7 +1536,8 @@ export class Fighter {
       const g = this.drag;
       g.t += WORLD.dt;
       const u = clamp(g.t / g.total, 0, 1);
-      const want = g.dir * g.dist * (u * u * (3 - 2 * u));
+      // the yank: the pull throws the body's mass, friction owns the stop
+      const want = g.dir * g.dist * (2 * u - u * u);
       const step = want - (g.travel || 0);
       this.x += step;
       // the feet come with him: this is a slide, not a step, so the stance does
@@ -1606,6 +1609,48 @@ export class Fighter {
 
   planted_count() { return this.feet.filter((f) => f.planted).length; }
 
+  hand_sh() {
+    const c = this.chest;
+    return V(c.x + this.facing * 0.12, c.y - 0.05);
+  }
+
+  // THE SWING IS MASS, NOT A CLOCK (docs/CONTROLS.md §10: "the cut is scheduled,
+  // not emergent — that is the next real piece of work"). From the launch the tip
+  // is a mass on the arm: the windup is a muscle pull that loads it onto the coil
+  // and arrives at rest, the strike is a constant drive that covers the coil-to-
+  // full pull and arrives moving, the recovery is the pull home to the guard.
+  // Every phase boundary is the motion completing, not a timer expiring — and
+  // every force constant here is CALIBRATED, not replaced: windup_time(h, w) and
+  // the weapon's extend/recover are David's, and at a nominal body the physical
+  // swing covers each phase in exactly his duration. h.slow (hungry, stagger, the
+  // grip tax, the off hand) runs the whole integration in slowed time, which is
+  // his own modulation channel and nothing new.
+  launch_cut(h) {
+    const sh = this.hand_sh();
+    const w = WEAPONS[h.weapon] || UNARMED;
+    const t = h.nova && w.nova ? w.nova : w;
+    const cal = h.swing_cal = {
+      tw: windup_time(h, w),
+      te: Math.max(t.extend, 0.001),
+      tr: Math.max(t.recover, 0.001),
+      // the swing's radial state lives in unscaled command-reach units; the
+      // articulated chain's live reach_scale is the transmission to the world
+      reach: this.tip_reach(h) / (h.reach_scale ?? 1),
+    };
+    // the swing starts where the hand actually hangs — the guard the render was
+    // drawing the frame before — so a cut begins with an arm in motion, not a snap
+    const guard = norm(V(this.facing * 0.7, 0.34));
+    const r0 = Math.min(cal.reach * (h.reach_scale ?? 1) * 0.46, 0.62) / (h.reach_scale ?? 1);
+    h.swing = { x: guard.x * r0, y: guard.y * r0, vx: 0, vy: 0 };
+    h.prev_tip = V(sh.x + h.swing.x, sh.y + h.swing.y);
+  }
+
+  tip_reach(h) {
+    const w = WEAPONS[h.weapon] || UNARMED;
+    const cut = CUTS[h.cut] || CUTS.mid;
+    return (h.nova ? w.nova.reach : w.reach) * cut.reach * (h.reach_scale ?? 1);
+  }
+
   advance_cut(h) {
     if (h.phase === 'idle') return;
     h.prev_tip = this.tip_now(h);
@@ -1614,14 +1659,9 @@ export class Fighter {
     const s = h.slow || 1;
     h.t += WORLD.dt / s;
 
-    if (h.phase === 'windup' && h.t >= windup_time(h, w)) {
-      if (h.throw) this.release_throw(h);
-      h.phase = 'extend'; h.t = 0;
-    } else if (h.phase === 'extend' && h.t >= t.extend) { h.phase = 'recover'; h.t = 0; }
-    else if (h.phase === 'recover' && h.t >= t.recover) {
-      const was_nova = h.nova;
-      const was_throw = h.throw;
+    const idle_enter = (was_nova, was_throw) => {
       h.phase = 'idle'; h.t = 0; h.cut = null; h.nova = false; h.throw = false; h.hasHit = false;
+      h.swing = null; h.swing_cal = null;
       if (was_nova) {
         this.stun = Math.max(this.stun, 0.55);
         this.stagger = Math.max(this.stagger, 0.5);
@@ -1633,6 +1673,104 @@ export class Fighter {
         for (const hd of this.hold) if (hd.slot === k) { hd.slot = -1; hd.state = 'free'; }
         if (k >= 0) this.slots[k].on = 'spent';
       }
+    };
+
+    // A hand a test or a trinket moved by hand has no swing on it: the scheduled
+    // law still runs for it, exactly as it always did.
+    const cal = h.swing_cal;
+    if (!cal) {
+      if (h.phase === 'windup' && h.t >= windup_time(h, w)) {
+        if (h.throw) this.release_throw(h);
+        h.phase = 'extend'; h.t = 0;
+      } else if (h.phase === 'extend' && h.t >= t.extend) { h.phase = 'recover'; h.t = 0; }
+      else if (h.phase === 'recover' && h.t >= t.recover) idle_enter(h.nova, h.throw);
+      return;
+    }
+
+    // ---- the physical swing ------------------------------------------------
+    // Work in the shoulder's frame, along the cut's line. The radial state is the
+    // tip's distance out the line; the lateral residue is what the windup servo
+    // has not yet cleaned up, damped but never snapped.
+    const sw = h.swing;
+    const dir = h.dir && (h.dir.x || h.dir.y) ? norm(h.dir) : V(this.facing, 0);
+    const reach = cal.reach;
+    const hstep = WORLD.dt / s;
+
+    // force constants, calibrated to David's durations at a nominal body
+    const om_w = 4.5 / cal.tw;                 // the coil pull settles on windup_time
+    const om_r = 4.5 / cal.tr;                 // the pull home settles on recover
+    h.pt = (h.pt || 0) + hstep;                // time inside the current phase
+
+    const sub = Math.max(1, Math.ceil(Math.max(om_w, om_r) * hstep / 0.25));
+    const dt = hstep / sub;
+    for (let k = 0; k < sub; k++) {
+      const r = sw.x * dir.x + sw.y * dir.y;
+      const lat = sw.x * -dir.y + sw.y * dir.x;
+      const vr = sw.vx * dir.x + sw.vy * dir.y;
+      const vl = sw.vx * -dir.y + sw.vy * dir.x;
+      let ax, ay;
+      if (h.phase === 'windup') {
+        // pull back onto the cock and LOAD it: the hand comes to rest a hand's
+        // depth out from the shoulder — where the old schedule's extension began
+        // — and the strike leaves from there
+        const ar = om_w * om_w * (0.18 * reach - r) - 2 * om_w * vr;
+        const al = -om_w * om_w * lat - 2 * om_w * vl;
+        ax = ar * dir.x + al * -dir.y;
+        ay = ar * dir.y + al * dir.x;
+      } else if (h.phase === 'extend') {
+        // the drive: the muscles ramp to cruise over the first quarter of the
+        // extension and hold it — the blade crosses at nearly the speed the old
+        // schedule implied and arrives at the joint's limit still moving
+        const ramp = cal.ramp || 0.25 * cal.te;
+        const vc = cal.vc ?? (1.35 * reach) / (cal.te * 0.875);
+        const ar = vr < vc ? Math.min(vc / ramp, (vc - vr) / dt) : 0;
+        const al = -20 * vl;
+        ax = ar * dir.x + al * -dir.y;
+        ay = ar * dir.y + al * dir.x;
+      } else {
+        // the recovery pulls the hand home to the guard, momentum and all — a
+        // plain two-dimensional pull, because the guard is not on the cut's line
+        const guard = norm(V(this.facing * 0.7, 0.34));
+        const gr = Math.min(reach * 0.46, 0.62);
+        ax = om_r * om_r * (guard.x * gr - sw.x) - 2 * om_r * sw.vx;
+        ay = om_r * om_r * (guard.y * gr - sw.y) - 2 * om_r * sw.vy;
+      }
+      sw.vx += ax * dt; sw.vy += ay * dt;
+      sw.x += sw.vx * dt; sw.y += sw.vy * dt;
+      // THE JOINT HAS A LIMIT. The arm does not swing through its own extension:
+      // when the line runs out the elbow locks, the radial motion stops dead, and
+      // whatever was still carrying the tip turns into the recovery.
+      const rr = sw.x * dir.x + sw.y * dir.y;
+      if (h.phase === 'extend' && rr >= reach) {
+        const over = rr - reach;
+        sw.x -= dir.x * over; sw.y -= dir.y * over;
+        const vr2 = sw.vx * dir.x + sw.vy * dir.y;
+        sw.vx -= dir.x * vr2; sw.vy -= dir.y * vr2;
+        break;
+      }
+      if (h.phase === 'windup' && rr < 0.18 * reach) {
+        const over = 0.18 * reach - rr;
+        sw.x += dir.x * over; sw.y += dir.y * over;
+        const vr2 = sw.vx * dir.x + sw.vy * dir.y;
+        sw.vx -= dir.x * vr2; sw.vy -= dir.y * vr2;
+      }
+    }
+
+    // the phases end on the body's clock — David's durations are the schedule —
+    // and the next phase's forces are calibrated from wherever the mass is
+    const r = sw.x * dir.x + sw.y * dir.y;
+    if (h.phase === 'windup' && h.t >= cal.tw) {
+      // the drive covers whatever pull is left from the real coil position, so a
+      // servo tail that has not fully settled does not shorten the strike
+      const r0 = sw.x * dir.x + sw.y * dir.y;
+      cal.ramp = 0.25 * cal.te;
+      cal.vc = Math.max(0.05, (reach - r0) / (cal.te * 0.875));
+      if (h.throw) this.release_throw(h);
+      h.phase = 'extend'; h.pt = 0;
+    } else if (h.phase === 'extend') {
+      if (r >= reach || h.t >= cal.tw + cal.te) { h.phase = 'recover'; h.pt = 0; }
+    } else if (h.phase === 'recover' && h.t >= cal.tw + cal.te + cal.tr) {
+      idle_enter(h.nova, h.throw);
     }
   }
 
@@ -1666,6 +1804,9 @@ export class Fighter {
       const r = Math.min(reach * 0.46, 0.62);
       return V(sh.x + guard.x * r, sh.y + guard.y * r);
     }
+    // the swing is physical: the tip is the mass launch_cut set in motion, read
+    // straight off the integrated state
+    if (h.swing) { const sc = h.reach_scale ?? 1; return V(sh.x + h.swing.x * sc, sh.y + h.swing.y * sc); }
     // the shoulder has turned but the elbow and wrist have not released yet: the
     // steel is still in the guard while the command travels down the arm
     if (h.chain && h.phase === 'windup' && this.clock < h.chain.wrist) {
