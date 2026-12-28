@@ -399,7 +399,7 @@ export class FloorContact {
     // stop where mu*g is 8.4). The cone's force is mu*loadN; the position
     // that costs exactly that force through this correction is
     // force * h^2 * invm (old->new: the bound's cost factor wX -> invm).
-    const loadN = Math.max(this.loadLP || 0, this.mu * gAcc * (this.massRatio || 1) / (s.invm || 1));
+    const loadN = Math.max(this.loadLP || 0, gAcc * (this.massRatio || 1));
     const bound = this.mu * loadN * s.invm * h * h;
     const budget = bound - Math.abs(this.fricSpent || 0);
     if (budget <= 0) return;
