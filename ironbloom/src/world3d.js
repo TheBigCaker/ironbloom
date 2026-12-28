@@ -16,6 +16,7 @@ import { organ_report } from './organs.js';
 
 const VIS = 2.35;          // body units → metres of chassis
 const DEPTH = 0.28;        // near/far limb separation
+const Z_ENV = 0.35;        // widest drawn depth offset (wing plane + plate), the roll lift envelope
 const YAW = 0.42;          // radians of 3/4 turn toward the camera
 
 function norm2(x, y, fallback = 1) {
@@ -789,9 +790,31 @@ export class World3D {
     const p = f.parts;
     if (!p) return;
     this.root_x = f.x;
-    // a roll is a tumble over the feet, not a slide: the chassis turns end over end
+    // a roll is a tumble over the feet, not a slide: the chassis turns end over end.
+    // THE PIVOT IS THE BODY'S OWN MIDDLE, NOT THE FLOOR. Spinning the group about
+    // its floor-level origin (sync never raises position.y) swept the whole
+    // chassis through the ring floor on the half turn — head measured 3.6–5.3
+    // world units under at mid-roll. The pivot now rides the pose (mid-height
+    // between hips and chest, which the roll's arc already lifts) and the
+    // group's position is compensated so that pivot point stays put:
+    //   pos = pivot − R·pivot  ⇒  y += pivot·(1−cosθ), z −= pivot·sinθ.
+    // Z_ENV lifts the group by the drawn chassis' widest depth offset (the wing
+    // plane): a limb hung at z=+0.35 couples −z·sinθ into world y the moment the
+    // tumble starts, and the lift — zero at the contact moments (sinθ = 0 at the
+    // take and the land), maximal at the airborne apex — holds every drawn
+    // segment at or above the floor through the whole turn.
+    // (Pivot: ground-level group origin → pose mid-torso with position
+    // compensation + depth-envelope lift; documented old → new.)
     const spin = f.roll ? Math.min(1, f.roll.t / f.roll.total) : 0;
-    rig.group.rotation.x = spin * Math.PI * 2 * ((f.roll && f.roll.dir) || 1);
+    const th = spin * Math.PI * 2 * ((f.roll && f.roll.dir) || 1);
+    rig.group.rotation.x = th;
+    if (f.roll) {
+      const pivot = (p.hips.y + p.chest.y) * 0.5 * VIS;
+      rig.group.position.y = pivot * (1 - Math.cos(th)) + Z_ENV * Math.abs(Math.sin(th));
+      rig.group.position.z -= pivot * Math.sin(th);
+    } else {
+      rig.group.position.y = 0;
+    }
     const facing = f.facing;
     const near = DEPTH;
     const far = -DEPTH;

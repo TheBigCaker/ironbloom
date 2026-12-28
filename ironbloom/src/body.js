@@ -2146,11 +2146,25 @@ export class Fighter {
     const headC = curl > 0.001
       ? V(head.x + this.facing * Math.sin(curl) * 0.24, head.y - (1 - Math.cos(curl)) * 0.24)
       : head;
+    // THE FLOOR IS A CONSTRAINT, NOT A SUGGESTION. Every point this pose returns
+    // is clamped to the ring floor: the tumble, the bridge, the pin and a slam's
+    // arc all swing derived points at the floor line, and the render hangs every
+    // segment off these points. Clamped here at the source — the pose the
+    // projection derives from — so every view inherits the floor instead of
+    // re-deriving it. FLOOR_Y is the CONTACT PLANE, not a hover height: a
+    // planted sole rests on y=0 (measured — the only point that ever reaches the
+    // line), contact is legal, penetration is not.
+    // (Floor constraint: none → FLOOR_Y = 0.0 clamp on every pose point.)
+    const FLOOR_Y = 0;
+    const ground = (q) => V(q.x, Math.max(q.y, FLOOR_Y));
     return {
-      hips: V(hips.x, hipsY), chest, head: headC, shoulder,
+      hips: ground(V(hips.x, hipsY)), chest: ground(chest), head: ground(headC), shoulder: ground(shoulder),
       curl: this.spine,
-      legs: this.feet.map((f) => ({ f, knee: knee_of(f, f.side < 0 ? 0 : 1), foot: V(f.x, f.y + this.lift + arc) })),
-      arms: this.hands.map((h, i) => ({ h, side: i ? 1 : -1, ...arm_of(h, i ? 1 : -1) })),
+      legs: this.feet.map((f) => ({ f, knee: ground(knee_of(f, f.side < 0 ? 0 : 1)), foot: ground(V(f.x, f.y + this.lift + arc)) })),
+      arms: this.hands.map((h, i) => {
+        const arm = arm_of(h, i ? 1 : -1);
+        return { h, side: i ? 1 : -1, sh: ground(arm.sh), elbow: ground(arm.elbow), tip: ground(arm.tip), fold: arm.fold };
+      }),
     };
   }
 }

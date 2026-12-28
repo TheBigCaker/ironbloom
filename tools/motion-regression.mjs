@@ -2,7 +2,9 @@
 //
 // Runs seeded matches headless and hashes the JOINT ANGLES per frame: the
 // tissue chain's own pendulum states (arm shoulder/elbow/wrist, leg hip/knee/
-// ankle) plus the spine's three flexions. Any change that moves a body —
+// ankle) plus the spine's three flexions — and probes every sampled pose for
+// FLOOR CONTACT: no pose point may sit below the ring floor. Any change that
+// moves a body —
 // pose, tissue, chemistry, brain, render math that reads the same state —
 // moves the hash, and a visual regression fails mechanically before David's
 // eye has to catch it.
@@ -47,6 +49,22 @@ function fold(chain, line) {
 
 const r3 = (v) => Math.round((Number.isFinite(v) ? v : 0) * 1000) / 1000;
 
+// THE FLOOR PROBE. Every point the pose returns is sampled for floor contact:
+// no derived point may sit below the ring floor (y < -0.005 m). This is the
+// mechanical guard for the floor-glitch class — a tumble pivot, a bridge curl
+// or a pin pose that sweeps geometry under the floor fails the harness before
+// David's eye has to catch it. Read off f.parts (the measure() result the sim
+// already solved), never a second measure() call: the spine's ease advances
+// per call and a second call would move the joint-angle hash.
+function floor_min(f) {
+  const p = f.parts;
+  if (!p) return null;
+  const pts = [p.hips, p.chest, p.head, p.shoulder];
+  for (const l of p.legs) pts.push(l.knee, l.foot);
+  for (const a of p.arms) pts.push(a.sh, a.elbow, a.tip);
+  return Math.min(...pts.map((q) => q.y));
+}
+
 function joint_line(f) {
   const a0 = f.tissue.arm[0], a1 = f.tissue.arm[1];
   const l0 = f.tissue.leg[0], l1 = f.tissue.leg[1];
@@ -75,12 +93,24 @@ export async function run_harness(update = false) {
     m.brains = m.brains.map((b) => new Brain(3));
     for (const b of m.brains) b.reset();
     let t = 0, frames = 0, chain = 0x12345678;
+    let floor_lo = Infinity, floor_bad = 0;
     while (m.state !== 'done' && t < config.RULES.round_time * 3 && frames < 20000) {
       m.step(config.WORLD.dt);
       t += config.WORLD.dt; frames++;
-      if (frames % 12 === 0) chain = fold(chain, joint_line(m.a) + '|' + joint_line(m.b));
+      if (frames % 12 === 0) {
+        chain = fold(chain, joint_line(m.a) + '|' + joint_line(m.b));
+        for (const f of [m.a, m.b]) {
+          const y = floor_min(f);
+          if (y === null) continue;
+          floor_lo = Math.min(floor_lo, y);
+          if (y < -0.005) floor_bad++;
+        }
+      }
     }
-    results[run.name] = { frames, hash: chain.toString(16).padStart(8, '0') };
+    results[run.name] = {
+      frames, hash: chain.toString(16).padStart(8, '0'),
+      floor_min: r3(floor_lo === Infinity ? 0 : floor_lo), floor_bad,
+    };
   }
 
   const golden = JSON.parse(fs.readFileSync(GOLDEN, 'utf8'));
@@ -89,6 +119,7 @@ export async function run_harness(update = false) {
     const want = golden.runs[name];
     if (!want) diffs.push(`${name}: no golden entry`);
     else if (want.hash !== r.hash) diffs.push(`${name}: hash ${r.hash} != golden ${want.hash}`);
+    if (r.floor_bad > 0) diffs.push(`${name}: FLOOR BREACH — ${r.floor_bad} sampled frames put a pose point below the floor (min y ${r.floor_min})`);
   }
   if (update) {
     fs.writeFileSync(GOLDEN, JSON.stringify({ blessed: new Date().toISOString(), runs: results }, null, 2) + '\n');
