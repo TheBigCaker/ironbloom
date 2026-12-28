@@ -422,7 +422,18 @@ export class Physique {
             // height above the sole, so the descent settles the SOLE onto
             // the plane (old->new: the descent's ankle target y=0 ->
             // y=ankleH).
-            const dxs = As.x - Hs.x, dys = this.ankleH - Hs.y;
+            // THE DESCENT SERVES THE CAPTURE'S PLAN, NOT THE FOOT'S DRIFT.
+            // The fold solve read the foot's own live x (As.x) - whatever
+            // the ballistic swing left - so the servo was loyal to the
+            // overshoot: measured, the sole landed 0.21-0.39 m past the
+            // capture's ask, each stride stood its fresh support further
+            // ahead of the COM than the stance's travel could cover, and
+            // the deficit toppled the walk backward by stride three. The
+            // capture stores its planned footfall (this.landXs[i]); the
+            // descent folds the leg to bring the sole down AT the plan
+            // (old->new: the descent's fold solve dxs = As.x - Hs.x ->
+            // (this.landXs[i] ?? As.x) - Hs.x, the capture's planned x).
+            const dxs = ((this.landXs && this.landXs[i] != null) ? this.landXs[i] : As.x) - Hs.x, dys = this.ankleH - Hs.y;
             const Lts = this.legs[i].thigh.len, Lss = this.legs[i].shank.len;
             const cphis = clamp((dxs * dxs + dys * dys - Lts * Lts - Lss * Lss) / (2 * Lts * Lss), -1, 1);
             // THE UNREACHABLE DESCENT HOLDS THE LEG AT STRAIGHT, NOT AT
@@ -967,6 +978,15 @@ export class Physique {
           const omega = Math.sqrt(9.81 / 0.9);
           const vDes = walk * PHYS_GAINS.stance.vdes * (amp / (b.hip_swing || 0.42));
           const xi = com.x + clamp((comV || 0) / omega + vDes * dtLand * 0.5, -0.15, 0.15);
+          // THE CAPTURE'S PLAN FREEZES AT THE SWING'S OWN START. xi was
+          // recomputed from the live COM every swing frame, so a descent
+          // serving the plan would chase a moving target at full knee
+          // stiffness - a plan is a plan: the footfall is solved once,
+          // when this leg's swing opens, and the descent delivers THAT
+          // footfall (old->new: landX a single shared live re-read ->
+          // landXs[i], per leg, frozen at sS < 0.02).
+          this.landXs = this.landXs || [null, null];
+          if (sS < 0.02 || this.landXs[i] == null) this.landXs[i] = xi;
           this.landX = xi;
 
           const want = clamp((xi - this.root.x) / (legLen * (walk || 1)), -0.41, 0.41);
@@ -1011,6 +1031,27 @@ export class Physique {
             - (Hy - this.ankleH) * (Hy - this.ankleH))) / legLen;
           this.placeAmp = clamp(Math.asin(clamp(want, -spanX * 0.95, spanX * 0.95)),
             0.05, b.hip_swing || 0.42) * ramp;
+          // THE DESCENT'S THIGH IS THE FOOTFALL IK'S OTHER HALF. The knee
+          // solve alone sets the leg's REACH; the foot's DIRECTION rides
+          // the thigh's angle, and the sweep's plan was never coordinated
+          // with the fold - measured, the sole landed at the plan's
+          // distance in whatever direction the ballistic thigh pointed.
+          // The descent solves BOTH links for the planned footfall: the
+          // thigh's world angle from the standard two-link solve (phi the
+          // hip-to-footfall direction, beta the thigh's share of the
+          // vertex angle), read back through the hip's own rel convention
+          // (old->new: the descent's thigh target the sweep's ampEff ->
+          // the footfall IK's thigh angle).
+          if (sS > 0.5 && this.landXs && this.landXs[i] != null) {
+            const Hq = this.root.point(this.hip[i].pLocal.x, this.hip[i].pLocal.y);
+            const dxq = this.landXs[i] - Hq.x, dyq = this.ankleH - Hq.y;
+            const Lq = this.legs[i].thigh.len, Mq = this.legs[i].shank.len;
+            const dq = Math.min(Math.hypot(dxq, dyq), (Lq + Mq) * 0.995);
+            const phi = Math.atan2(dyq, dxq);
+            const beta = Math.acos(clamp((Lq * Lq + dq * dq - Mq * Mq) / (2 * Lq * dq), -1, 1));
+            const thighW = phi + facing * beta;
+            this.hipT[i] = facing * (thighW - (this.root.a - Math.PI));
+          }
         } else {
           // THE PASSAGE (translation): the COM's progress along the sole
           // against the plan, and its pace against the plan — the COP
