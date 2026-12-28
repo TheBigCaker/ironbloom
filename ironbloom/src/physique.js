@@ -781,6 +781,7 @@ export class Physique {
             && Math.abs(this.legs[i].foot.vy) < 0.3;
           if (!okPose && this.holdTime < 0.6) continue;
           f.feet[i].planted = true;
+          f.feet[i].plantedAt = f.clock;
           f.feet[i].y = 0;
           f.weight = lerp(f.weight, f.feet[i].side * 0.55, 0.4);
           // THE PLAN RE-CAPTURES AT EVERY LANDING: the passage starts from
@@ -827,8 +828,21 @@ export class Physique {
         // THE STRIDE THROTTLES ITSELF TO ITS OWN FRICTION: a corner whose
         // correction ran to the cone's edge slipped, and the stride's
         // amplitude yields until the ground anchors it again (the closing
-        // foot's slip is by design and does not throttle).
+        // foot's slip is by design and does not throttle; a foot's first
+        // 0.1 s after its own plant is the landing's load transient and
+        // does not throttle either - measured, the transient's friction
+        // spike ratcheted the throttle to its 0.4 floor every stride and
+        // pinned the gait at 40% amplitude, which is what capped the
+        // stride's length and held the COM's travel near zero). Detection
+        // stays on the contact's own slipped flag: a tangential-velocity
+        // test (legs[j].foot.vx * facing < -0.05) was tried and reverted -
+        // the walk fell EARLIER, because the stride's real boundary
+        // slides are exactly what such a test sees, and softening the
+        // guard removed the protection the flag was giving. The slides
+        // themselves are the next piece (the boundary moment step vs the
+        // COP's lever), not the throttle's job to hide.
         const slipping = (j) => this.gaitMode[j] !== 'closing'
+          && f.clock - (f.feet[j].plantedAt ?? -1) > 0.1
           && (this.soles[j][0].slipped || this.soles[j][1].slipped);
         const slipped = slipping(0) || slipping(1);
         this.coneThrottle = this.coneThrottle ?? 1;
