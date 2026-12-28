@@ -239,6 +239,25 @@ export class Physique {
     // the soles: heel and toe of each foot, active only while the foot is
     // planted (the stance bookkeeping toggles them)
     const bodyMass = this.dyn.segments.reduce((m, s) => m + s.m, 0);
+    this.bodyMass = bodyMass;
+    // THE SOLE'S LOAD, READ HONESTLY. The dig impulses under-read a
+    // chained limb's true load 3-13x (the press arrives late through the
+    // joint chain and the constraint passes redistribute it) — measured,
+    // a STANDING body's four sole corners read 60 N under a 1060 N body
+    // while standing stably: the physics carries the weight, the
+    // bookkeeping doesn't see it. Every controller that sizes an
+    // authority by "the sole's measured load" therefore reads
+    // max(the settled dig read, the body's weight's share the sole owes
+    // by the support's arithmetic): a full share in single support, 0.55
+    // in double (the bookkeeping's own load-shift constant). The read is
+    // the physics' own prior with the dig's refinement on top.
+    this.soleLoad = (i) => {
+      const other = this.f.feet[1 - i].planted;
+      const share = other ? 0.55 : 1;
+      return Math.max(
+        (this.soles[i][0].loadLP || 0) + (this.soles[i][1].loadLP || 0),
+        9.81 * bodyMass * share);
+    };
     this.soles = [0, 1].map((i) => [
       this.dyn.contactFloor({ seg: this.legs[i].foot, lx: -b.foot_len / 2 + 0.03, ly: -ankleH, mu: WORLD.floor_friction, massRatio: bodyMass / this.legs[i].foot.m }),
       this.dyn.contactFloor({ seg: this.legs[i].foot, lx: b.foot_len / 2 - 0.02, ly: -ankleH, mu: WORLD.floor_friction, massRatio: bodyMass / this.legs[i].foot.m }),
@@ -324,28 +343,11 @@ export class Physique {
       // trunk's pitch is held in the world by the lumbar; the planted hip
       // also spends a slice of its torque damping the pelvis's pitch rate
       // (the hip strategy's damper).
-      // THE STANCE HIP'S HOLD IS THE WORLD'S VERTICAL, NOT THE TRUNK'S.
-      // The old target held the thigh at the pelvis's own frame's down
-      // (rel -pi): the pelvis's pitch therefore tilted the whole leg's
-      // column with it, the column leaned forward as the trunk pitched
-      // back, and the ankle's own bone range (0.7 rad of dorsiflexion) ran
-      // out at a lean of ~0.3 — from there the sole's toe lifted, the COP
-      // fell to the heel, and the stride toppled backward at its first
-      // single support (measured: the trunk's lean 0.06 -> 1.24 rad through
-      // one swing, the toe's corner climbing to 0.15, the controller
-      // saturated at its cone cap the whole way). The leg's column is the
-      // balance's post: it stands in the WORLD, and the pelvis's pitch is
-      // damped by this same servo's reaction (the pelvis pitching rotates
-      // the joint's relative angle against a world-held thigh) and lives in
-      // the spine, never in the ankle's range. The sweep rides on top in
-      // the world frame, which is the frame the capture point already
-      // plans in (old->new: the gait's hip target -pi + facing*(hipT+hipCor),
-      // trunk-relative -> -pi/2 - root.a + facing*(hipT+hipCor),
-      // world-vertical + sweep; the standing hold keeps its own form).
       pd(this.hip[i], () => KP.hip * PHYS_GAINS.hipK * legEff() * legEff() * swing(),
         () => MUSCLE_TORQUE.hip * bothDown(),
         () => -Math.PI + facing * (this.hipT[i] + (this.hipCor ? this.hipCor[i] : 0)),
         () => relW(this.hip[i]));
+
       // THE HEIGHT-HOLD: THE STANCE KNEE IS A TWO-LINK IK SERVO ON THE SOLE'S
       // OWN PLACE. Everything else in the leg is relative — the hip holds the
       // trunk's posture, the ankle holds the foot's line — so the one joint
@@ -432,9 +434,9 @@ export class Physique {
         }, () => relW(this.knee[i]),
         () => {
           if (!(f.feet[i].planted && this.gaitOn)) return 0;
-          const hSub = WORLD.dt / this.dyn.substeps;
-          const N = ((this.soles[i][0].jImp || 0) + (this.soles[i][1].jImp || 0)) / hSub;
-          if (!(N > 0)) return 0;
+          // the honest load read (the dig read under-counts a chained
+          // limb; see soleLoad)
+          const N = this.soleLoad(i);
           const Kx = this.legs[i].thigh.point(this.legs[i].thigh.len / 2, 0);
           const Sx = (this.soles[i][0].point().x + this.soles[i][1].point().x) / 2;
           const lever = Math.max(0, (Kx.x - Sx) * facing);
@@ -891,8 +893,7 @@ export class Physique {
           const pitchFwd = -(this.root.a - Math.PI / 2) * facing;
           const pitchRate = -this.root.w * facing;
           const pitchErr = 0.12 * (2 * (passOver ? sP : 1) - 1) - pitchFwd;
-          const hSub = WORLD.dt / this.dyn.substeps;
-          const Nsole = ((this.soles[i][0].jImp || 0) + (this.soles[i][1].jImp || 0)) / hSub;
+          const Nsole = this.soleLoad(i);
           const pitchCap = clamp(WORLD.floor_friction * Nsole * 0.9 / KP.hip, 0.02, 0.16);
           this.hipCor[i] = clamp((-PHYS_GAINS.stance.kp * pitchErr - PHYS_GAINS.stance.kw * pitchRate
             - PHYS_GAINS.stance.kc * prog - PHYS_GAINS.stance.kvh * vErr) / KP.hip, -pitchCap, pitchCap);
