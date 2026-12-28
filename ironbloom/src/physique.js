@@ -853,11 +853,16 @@ export class Physique {
           this.hipCor[i] = 0;
           this.swS = this.swS || [0, 0];
           this.swS[i] = sS;
-          // THE MEASURED FLOOR: the landings that failed landed 0.45 m
-          // short and moving backward — the capture's small-amplitude
-          // steps at near-zero pace cannot carry the foot past the body.
-          // A walking swing reaches at least a quarter-stride ahead
-          // (old->new: the floor 0.05 -> 0.25 of the hip's range).
+          // THE FLOOR BACK AT THE PLAN'S OWN SCALE. The 0.25 floor was
+          // the old failing capture's crutch: with the honest load reads
+          // the capture's own projection is trustworthy, and measured the
+          // floor OVERSHOT every footfall - the foot landed ~0.4 ahead of
+          // a COM whose plan asked ~0.06, the fresh support stood ahead of
+          // the body, and the body fell BACKWARD into the gap each stride
+          // (the walk's inverted travel, measured: the COM drifted ~-0.1
+          // m/s while the feet walked forward). The floor returns to 0.05
+          // - just enough that a stalled capture still lifts a step
+          // (old->new: the capture's amplitude floor 0.25 -> 0.05).
           // THE FOOTFALL MUST BE REACHABLE AT THE LANDING'S HEIGHT. The
           // capture point plans where the COM will be; the leg can only
           // deliver what its two links span from the hip's live height down
@@ -872,7 +877,7 @@ export class Physique {
           const spanX = Math.sqrt(Math.max(0, legLen * legLen
             - (Hy - this.ankleH) * (Hy - this.ankleH))) / legLen;
           this.placeAmp = clamp(Math.asin(clamp(want, -spanX * 0.95, spanX * 0.95)),
-            0.25, b.hip_swing || 0.42) * ramp;
+            0.05, b.hip_swing || 0.42) * ramp;
         } else {
           // THE PASSAGE (translation): the COM's progress along the sole
           // against the plan, and its pace against the plan — the COP
