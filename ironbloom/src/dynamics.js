@@ -321,10 +321,26 @@ export class FloorContact {
       s.a += corr * rx * s.invI;
       this.jn += corr;
       this.jImp += corr / (w * h);
-      // the load's memory for the resting hold: the last real dig's force,
-      // decaying slowly
-      this.loadLP = Math.max(this.loadLP * (1 - h / 0.08), this.jImp / h);
     }
+  }
+
+  // THE LOAD'S MEMORY, SETTLED ONCE PER SUBSTEP. The digs re-fire every
+  // iteration (each constraint pass re-penetrates the corner the others
+  // moved), so the accumulated jImp reads the load ~iterations times over
+  // — measured on a resting 20 kg box, 841 N where the true corner load is
+  // 98. Divided by the iteration count it lands on the truth, and that
+  // truth is what the resting hold and the friction cone size themselves
+  // by: a load read 8x high over-grips every sole it touches.
+  settle(h, iterations) {
+    // a low-pass, not a max: the digs' per-iteration churn spikes the
+    // read for single substeps, and a max would hold each spike for the
+    // whole decay and feed it back through the hold's and the cone's
+    // budgets (measured: a resting box's read spiked to 4482 N and the
+    // hold yanked the box back down into the next dig — a self-sustaining
+    // slam loop). The smoothing window is a few substeps: fast enough to
+    // track a real load change, slow enough to ignore a bounce.
+    const inst = this.jImp / (h * iterations);
+    this.loadLP = this.loadLP + (inst - this.loadLP) * Math.min(1, h / 0.004);
   }
 
   // THE FRICTION PASS, once per substep after the constraint iterations. The
@@ -365,10 +381,26 @@ export class FloorContact {
     // weight riding the leg), and the substep's own normal correction is
     // exactly that load made visible â€” the joint chain drives the foot into
     // the floor each iteration and the normal walks it back, so the
-    // accumulated normal impulse IS the ground reaction. Old: bound =
-    // mu*gAcc*h*h (7 N of grip under a 1060 N load); new: bound =
-    // mu*jImp*wX*h (the load's own cone).
-    const bound = this.mu * gAcc * h * h * (this.massRatio || 1);
+    // the accumulated normal impulse IS the ground reaction. The bound is
+    // sized by the sole's MEASURED load â€” the resting hold's own memory
+    // (the last real dig's force, held continuously through a stance) when
+    // it has one, the analytic massRatio's share of the body's weight when
+    // it does not. The dig-only era's bound read the load only in the dig
+    // frames and starved exactly when the stance needed its cone most â€”
+    // measured, the stance sole's cone went to zero the frame the other
+    // foot lifted and the slide that followed was the lean's own drag
+    // walking the foot out from under a body that could not anchor it
+    // (old->new: bound = mu*g*h^2*massRatio -> mu*max(loadLP, the same
+    // analytic share)*h^2*wX).
+    // the grip's own correction is a center translation (s.x += corr), so
+    // its cost per metre is the segment's invm, not the point's generalized
+    // mass — sizing the bound by wX made every gripping sole over-grip by
+    // the rotation's share (measured on a sliding 20 kg box: a 17 m/s^2
+    // stop where mu*g is 8.4). The cone's force is mu*loadN; the position
+    // that costs exactly that force through this correction is
+    // force * h^2 * invm (old->new: the bound's cost factor wX -> invm).
+    const loadN = Math.max(this.loadLP || 0, this.mu * gAcc * (this.massRatio || 1) / (s.invm || 1));
+    const bound = this.mu * loadN * s.invm * h * h;
     const budget = bound - Math.abs(this.fricSpent || 0);
     if (budget <= 0) return;
     const slip = p.x - (this.subPX ?? p.x);
@@ -596,6 +628,7 @@ export class Dynamics {
 
       for (const c of this.bodyContacts) { c.pSum += c.pressure; c.pressure = 0; }
       for (const g of this.grips) { g.pSum = (g.pSum || 0) + g.pressure; g.pressure = 0; }
+      for (const c of this.floorContacts) c.settle(h, this.iterations);
     }
     // the contact pressure this frame spends, for the tissue that touches:
     // the correction per unit time, averaged over the substeps

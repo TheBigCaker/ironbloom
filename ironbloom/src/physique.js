@@ -375,7 +375,14 @@ export class Physique {
       // 1/16 strength cannot decelerate a falling foot, and the sole
       // slammed at ~2700 N measured (old->new: the swing's knee gain
       // constant 0.06 -> 0.5 through the descent)
-      pd(this.knee[i], () => KP.knee * legEff() * legEff() * swing(),
+      // THE DESCENT IS A PRECISION TASK: the swing knee's gains come back
+      // to half strength for the descent's second half � a swing servo at
+      // 1/16 strength cannot extend the leg against the swing's own
+      // dynamics to deliver the footfall (measured: the foot fell 0.56 m
+      // behind the plan with the 1/16 servo) (old->new: the swing's knee
+      // gain constant 0.06 -> 0.5 through the descent).
+      pd(this.knee[i], () => KP.knee * legEff() * legEff()
+        * (f.feet[i].planted ? swing() : ((this.swS && this.swS[i] > 0.5) ? 0.5 : swing())),
         () => MUSCLE_TORQUE.knee * bothDown() * (f.feet[i].planted && this.gaitOn ? 0.25 : 1),
         () => {
           // THE DESCENT IS SERVO'D TO THE FLOOR: the swing's first half
@@ -699,7 +706,15 @@ export class Physique {
         }
       }
       let hold = false;
-      const liftHold = !liftReady && closingDone;
+      // THE HOLD OWNS THE CLOSING'S WAIT, NOT THE SWING'S RUN: once the
+      // lifted leg's own swing window is open (phL >= 0.65) the lift has
+      // fired and the dwell's purpose is served � measured, the hold kept
+      // freezing the phase at the swing's own start (sSw stuck at 0.11 for
+      // the hold's whole 0.6 s ceiling), the swing lost a third of its
+      // cycle, and the descent never got the time to deliver the footfall
+      // (old->new: liftHold = !liftReady && closingDone ->
+      // ... && phL < 0.65).
+      const liftHold = !liftReady && closingDone && phL < 0.65;
       const plantHold = landPending && !landReady;
       if ((liftHold || plantHold) && this.holdTime < 0.6) {
         hold = true;
@@ -841,7 +856,21 @@ export class Physique {
           // steps at near-zero pace cannot carry the foot past the body.
           // A walking swing reaches at least a quarter-stride ahead
           // (old->new: the floor 0.05 -> 0.25 of the hip's range).
-          this.placeAmp = clamp(Math.asin(want), 0.25, b.hip_swing || 0.42) * ramp;
+          // THE FOOTFALL MUST BE REACHABLE AT THE LANDING'S HEIGHT. The
+          // capture point plans where the COM will be; the leg can only
+          // deliver what its two links span from the hip's live height down
+          // to the sole's plane � measured, the plan asked 0.35 m of reach
+          // where the standing leg spans 0.26-0.37, the descent's IK
+          // surrendered on the over-reach, and the foot arrived 0.56 m
+          // BEHIND the plan (the backward walk's own signature). The ask is
+          // now clamped to the leg's live span with a 5% margin
+          // (old->new: the capture's amplitude clamp asin(want) <= 0.41 ->
+          // asin(want) <= the live reach's angle * 0.95).
+          const Hy = this.root.point(this.hip[i].pLocal.x, this.hip[i].pLocal.y).y;
+          const spanX = Math.sqrt(Math.max(0, legLen * legLen
+            - (Hy - this.ankleH) * (Hy - this.ankleH))) / legLen;
+          this.placeAmp = clamp(Math.asin(clamp(want, -spanX * 0.95, spanX * 0.95)),
+            0.25, b.hip_swing || 0.42) * ramp;
         } else {
           // THE PASSAGE (translation): the COM's progress along the sole
           // against the plan, and its pace against the plan — the COP
