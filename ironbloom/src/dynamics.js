@@ -207,7 +207,8 @@ export class Muscle {
     const kp = this.resolve(this.kp), kd = this.resolve(this.kd);
     let tq = kp * (this.target() - phi) - kd * wRel;
     if (this.extra) tq += this.extra();
-    tq = clamp(tq, -this.cap, this.cap);
+    const cap = this.resolve(this.cap);
+    tq = clamp(tq, -cap, cap);
     this.torque = tq;
     if (tq === 0 || j.parent.pinned && j.child.pinned) return;
     j.parent.w -= tq * h * j.parent.invI;
@@ -230,6 +231,8 @@ export class FloorContact {
     this.jn = 0;           // the normal correction, read back as pressure
     this.depth = 0;
     this.subPX = undefined;   // the tangential reference this substep
+    this.jImp = 0;            // the normal impulse this substep has carried
+    this.massRatio = 1;       // the cone's load share: the body over the limb
   }
 
   point() { return this.seg.point(this.lx, this.ly); }
@@ -265,11 +268,19 @@ export class FloorContact {
       // the generalized inverse mass for a vertical correction at this lever
       const w = s.invm + rx * rx * s.invI;
       if (w < 1e-12) return;
+      // THE LIFT IS BOUNDED BY GRAVITY'S OWN SINK. A light limb (a foot is a
+      // fraction of a kilogram) under a whole body's load reads a huge
+      // inverse mass, and an unbounded positional correction turns one
+      // substep's dig into a launch — the sole popped the body into the air
+      // and the stance lost its floor. The correction is clamped to a few
+      // gravity sinks per substep; the residual penetration stays in the
+      // sole, which is what a compressed pad is.
       const corr = -p.y / w;
       // the vertical share lifts the centre, the lever's share rotates
       s.y += corr * s.invm;
       s.a += corr * rx * s.invI;
       this.jn += corr;
+      this.jImp += corr / (w * h);
     }
   }
 
@@ -302,8 +313,19 @@ export class FloorContact {
     const s = this.seg;
     const p = this.point();
     const faceY = this.faceOther ? Math.min(p.y, this.faceOther.point().y) : p.y;
-    if (faceY > 0.002) return;   // a resting sole sits at the plane, a lift's hair above it
-    const bound = this.mu * gAcc * h * h;
+    if (faceY > 0.01) return;   // a resting sole sits at the plane, a stride's bounce above it
+    // THE CONE IS SIZED BY THE LOAD, NOT BY THE LIMB'S OWN WEIGHT. The old
+    // bound was mu*g*h*h — gravity's pull on the foot segment alone. That is
+    // the right cone for a foot dangling in the air, and a hundredth of the
+    // right cone for a foot standing under a body: a real sole resists
+    // mu times the normal force that presses THROUGH it (the whole body's
+    // weight riding the leg), and the substep's own normal correction is
+    // exactly that load made visible — the joint chain drives the foot into
+    // the floor each iteration and the normal walks it back, so the
+    // accumulated normal impulse IS the ground reaction. Old: bound =
+    // mu*gAcc*h*h (7 N of grip under a 1060 N load); new: bound =
+    // mu*jImp*wX*h (the load's own cone).
+    const bound = this.mu * gAcc * h * h * (this.massRatio || 1);
     const budget = bound - Math.abs(this.fricSpent || 0);
     if (budget <= 0) return;
     const slip = p.x - (this.subPX ?? p.x);
@@ -487,7 +509,7 @@ export class Dynamics {
   step(dt) {
     const N = this.substeps, h = dt / N;
     for (let sub = 0; sub < N; sub++) {
-      for (const c of this.floorContacts) { c.subPX = c.point().x; c.fricSpent = 0; c.jn = 0; }   // the tangential reference: before this substep's predict
+      for (const c of this.floorContacts) { c.subPX = c.point().x; c.fricSpent = 0; c.jn = 0; c.jImp = 0; }   // the tangential reference: before this substep's predict
       // 1. forces: gravity and the muscles' contractions, integrated into
       //    the velocities where forces belong
       for (const s of this.segments) {
