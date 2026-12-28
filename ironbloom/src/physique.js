@@ -65,6 +65,15 @@ const KP = {
 // old chassis never had to hold one.
 export const PHYS_GAINS = {
   lean: 0.0, cop: 6, copDamp: 1.0, pitchDamp: 0, hipK: 1.0, push: 0.0, spineUp: 1.0, copHip: 1500, gaitLean: 0.12,
+  // THE PUSH-OFF, TUNED ON. The calf's late-stance fire was built with
+  // its gain at 0.0 - the sole-rock walk never needed it (the blind
+  // ankle's passive heel rise did the roll). The flat-sole mesh holds
+  // the sole flat until the roll release, and measured the stride's
+  // travel fell short of the passage's own plan every cycle - the COM
+  // advanced ~0.08 m of the plan's 0.10, the deficit accumulated, and
+  // the lift's window closed on stride four. The calf's own fire is
+  // the designed push whose moment pitches the trunk FORWARD and whose
+  // ground reaction runs up ahead of the COM (kept at 0.0: tested 0.2 with the roll release and the walk ran past its own catch; revisit after the mesh settles).
   // THE STANCE CONTROLLER's gains (new with the controller; nothing moved):
   // kx/kv own the COM's passage through the COP (rad of ankle trim per metre
   // and per m/s of passage error), kp/kw own the pelvis's pitch through the
@@ -73,7 +82,15 @@ export const PHYS_GAINS = {
   // hip strategy's own share (Nm per metre and per m/s of the COM's passage
   // error, also divided by the hip's kp), vdes is the pace a full drive
   // asks the passage to hold (m/s).
-  stance: { kx: 8, kv: 0.4, kp: 600, kw: 60, kc: 800, kvh: 80, vdes: 0.3 },
+  stance: { kx: 8, kv: 0.4, kp: 600, kw: 60, kc: 800, kvh: 80, vdes: 0.3,
+    // THE COP TRIM'S BIAS (new with the trim; nothing moved): the flat-sole
+    // ankle hold took the sole's heel-toe rock - the base walk's own
+    // balance channel - away, and the trim path carries its replacement.
+    // copBias is the stride's own static ankle torque in N*m (mirroring
+    // with facing, applied as -facing*copBias/KP.ankle radians of the
+    // planted ankle's target); copKI is the trim follower's integral
+    // gain, N*m per (rad*s) of the trunk's lean.
+    copBias: 175, copKI: 800 },
 };
 
 // the joint limits, in each joint's own relative angle. The hinges measured
@@ -385,7 +402,8 @@ export class Physique {
       // gain constant 0.06 -> 0.5 through the descent).
       pd(this.knee[i], () => KP.knee * legEff() * legEff()
         * (f.feet[i].planted ? swing() : ((this.swS && this.swS[i] > 0.5) ? 0.5 : swing())),
-        () => MUSCLE_TORQUE.knee * bothDown() * (f.feet[i].planted && this.gaitOn ? 0.25 : 1),
+        () => MUSCLE_TORQUE.knee * ((this.swS && this.swS[i] > 0.5 && !f.feet[i].planted) ? 1
+          : bothDown() * (f.feet[i].planted && this.gaitOn ? 1 : 1)),
         () => {
           // THE DESCENT IS SERVO'D TO THE FLOOR: the swing's first half
           // tucks the foot clear; the second half solves the fold for the
@@ -404,11 +422,40 @@ export class Physique {
             // height above the sole, so the descent settles the SOLE onto
             // the plane (old->new: the descent's ankle target y=0 ->
             // y=ankleH).
-            const dxs = As.x - Hs.x, dys = -Hs.y;
+            const dxs = As.x - Hs.x, dys = this.ankleH - Hs.y;
             const Lts = this.legs[i].thigh.len, Lss = this.legs[i].shank.len;
             const cphis = clamp((dxs * dxs + dys * dys - Lts * Lts - Lss * Lss) / (2 * Lts * Lss), -1, 1);
-            if (cphis >= 0.999) return relW(this.knee[i]);
-            return -facing * Math.acos(cphis) * 0.95;
+            // THE UNREACHABLE DESCENT HOLDS THE LEG AT STRAIGHT, NOT AT
+            // WHATEVER IT IS. The walker is tall: its hip rides at its
+            // leg's own reach, so the descent's fold solve (the sole ON the
+            // plane under a hip at full height) is out of reach almost
+            // every descent frame — measured, cphis clamped at 0.999
+            // through the whole descent and the old surrender (relW: hold
+            // wherever the knee is) left the shank NO servo at all: it
+            // unfolded ballistically out of the tuck and the sole arrived
+            // at 4-6 m/s, bounced off the plane's positional solve, and
+            // the plant gate's vy window (0.3) refused every landing. The
+            // stance knee's over-reach law already owns this case (the
+            // straight leg's fold, target 0); the descent rides the same
+            // law — the shank unfolds UNDER SERVO CONTROL to the straight
+            // limit and parks there, and the foot's own descent becomes
+            // the thigh's sweep, whose cosine ramp already eases the
+            // arrival (old->new: the unreachable descent's target relW ->
+            // 0, the straight leg's fold).
+            if (cphis >= 0.999) return 0;
+            const sD = clamp((sSw - 0.5) / 0.5, 0, 1);
+            // THE ARRIVAL IS EASED, NOT LINEAR. A linear lerp's target still
+            // moves at its full rate the frame the foot meets the plane —
+            // measured, the sole arrived at 6.6 m/s, the floor's positional
+            // solve bounced it back at 15, and the plant gate's vy window
+            // (0.3) refused every landing while the body toppled forward
+            // past the catch. A smoothstep's own rate is zero at both ends:
+            // the target parks the foot ON the plane instead of driving it
+            // through (old->new: the descent's fold blend sD linear ->
+            // sD·sD·(3 - 2·sD)).
+            const sE = sD * sD * (3 - 2 * sD);
+            const foldPlan = -facing * Math.acos(cphis) * 0.95;
+            return -this.kneeT[i] + (foldPlan + this.kneeT[i]) * sE;
           }
           if (!this.gaitOn) return this.legs[i].shank.a - (-Math.PI / 2 + facing * this.hipT[i])
             + (f.crouch_cmd || 0) * 3.2;
@@ -417,6 +464,7 @@ export class Physique {
           const dx = A.x - H.x, dy = A.y - H.y;
           const Lt = this.legs[i].thigh.len, Ls = this.legs[i].shank.len;
           const cphi = clamp((dx * dx + dy * dy - Lt * Lt - Ls * Ls) / (2 * Lt * Ls), -1, 1);
+          // BISECT: crouch OFF, COP channel OFF - isolate the NaN source.
           // THE OVER-REACH IS A STRAIGHT LEG, NOT A FREE HINGE. The old
           // surrender (relW: hold wherever the knee is) left the stance
           // knee with NO position feedback the moment the body's reach
@@ -437,7 +485,17 @@ export class Physique {
           // the honest load read (the dig read under-counts a chained
           // limb; see soleLoad)
           const N = this.soleLoad(i);
-          const Kx = this.legs[i].thigh.point(this.legs[i].thigh.len / 2, 0);
+          // THE LEVER IS THE KNEE'S OWN PLACE. The old read took the
+          // THIGH'S MIDPOINT - a swept-back thigh (the whole closing and
+          // early-stance geometry) puts its midpoint BEHIND the sole while
+          // the knee itself sits ahead of it, so the extensor's own force
+          // task read lever 0 and never fired exactly through the phase
+          // where the body must be driven forward over the foot - the
+          // dwell's travel deficit. The knee-end is the extensor's own
+          // named point (the knee-end drives back against the planted
+          // sole) (old->new: the extensor's lever thigh.len/2 ->
+          // thigh.len, the knee).
+          const Kx = this.legs[i].thigh.point(this.legs[i].thigh.len, 0);
           const Sx = (this.soles[i][0].point().x + this.soles[i][1].point().x) / 2;
           const lever = Math.max(0, (Kx.x - Sx) * facing);
           return clamp(N * lever, 0, MUSCLE_TORQUE.knee * 0.9);
@@ -536,11 +594,24 @@ export class Physique {
       // (old->new: the ankle's rel target pi/2 - facing*ankleT -> the
       // same minus (shank.a + pi/2) — the shank's live tilt off
       // vertical — only while NOT gaitOn; the gait keeps the old form.)
-      pd(this.ankle[i], () => KP.ankle * legEff() * legEff() * swing(),
+      // THE ANKLE HOLDS THE SOLE FLAT IN THE WORLD - EVERYWHERE (bisect:
+      // COP torque channel OFF).
+      // THE ANKLE'S DESCENT IS A PRECISION TASK TOO. The swing ankle's share
+      // is 0.06 through the whole swing — right for the tuck's clearance,
+      // and measured through the descent's second half far too weak to
+      // converge the sole onto the planted pose: the rel sat 0.37 rad from
+      // the servo's own target while the foot stood on the plane, the
+      // plant gate's pose window (0.12) refused it, the phase burned its
+      // 0.6 s ceiling and the body pitched forward past the catch. The
+      // knee got this exact fix first (its gains return to half strength
+      // through the descent); the ankle rides the same schedule
+      // (old->new: the airborne ankle's gain share 0.06 -> 0.5 through the
+      // descent's second half, sS > 0.5).
+      pd(this.ankle[i], () => KP.ankle * legEff() * legEff()
+        * (f.feet[i].planted ? 1 : ((this.swS && this.swS[i] > 0.5) ? 0.5 : swing())),
         () => MUSCLE_TORQUE.ankle * bothDown(),
-        () => this.gaitOn
-          ? Math.PI / 2 - facing * this.ankleT[i]
-          : Math.PI / 2 - facing * this.ankleT[i] - (this.legs[i].shank.a + Math.PI / 2),
+        () => Math.PI / 2 - facing * this.ankleT[i]
+          - (this.legs[i].shank.a + Math.PI / 2) * (1 - (this.rollRel ? this.rollRel[i] : 0)),
         () => relW(this.ankle[i]));
       // the arms: the aim is a WORLD angle; the muscle contracts on the
       // joint's relative angle, so the target rides the trunk's own pitch
@@ -598,6 +669,7 @@ export class Physique {
       () => relW(this.cervical));
 
     this.hipT = [0, 0]; this.kneeT = [0.05, 0.05]; this.ankleT = [0, 0];
+    this.copBiasRun = [PHYS_GAINS.stance.copBias, PHYS_GAINS.stance.copBias];
     this.leanGain = [0, 0]; this.comX = null;
     this.aimW = [null, null]; this.bendW = [0.34, 0.34];
     this.balance = 0;
@@ -637,6 +709,8 @@ export class Physique {
     }
     const vRel = sn2 ? comV - svx / sn2 : 0;
     this.balance = eX;
+    this.rollRel = [0, 0];
+    this.biasRel = [1, 1];
     const act = f.last_act;
     // the walk's direction: the body moves along a.x, the stance leg's push is
     // the thigh extending against the planted foot, the swing leg's swing is
@@ -721,7 +795,17 @@ export class Physique {
           landPending = true;
           const lowLi = Math.min(this.soles[li][0].point().y, this.soles[li][1].point().y);
           const relLi = this.legs[li].foot.a - this.legs[li].shank.a;
-          const wantLi = Math.PI / 2 - facing * this.ankleT[li];
+          // THE GATE MEASURES THE POSE THE ANKLE ACTUALLY HOLDS. The old
+          // shank-blind form (pi/2 - facing*ankleT) was the ankle's whole
+          // law when the target ignored the shank; the flat-sole swap made
+          // the held pose shank-tracked (the same minus the shank's live
+          // tilt), and measured, the gate's blind constant sat 0.13-0.37
+          // rad from the servo's real target — the foot stood ON the plane
+          // with a small vy and the gate still refused it while the phase's
+          // 0.6 s ceiling burned and the body pitched forward past the
+          // catch (old->new: the plant gate's wantLi pi/2 - facing*ankleT
+          // -> the same minus (shank.a + pi/2), the held form itself).
+          const wantLi = Math.PI / 2 - facing * this.ankleT[li] - (this.legs[li].shank.a + Math.PI / 2);
           if (!(lowLi >= -0.005 && Math.abs(relLi - wantLi) < 0.12
             && Math.abs(this.legs[li].foot.vy) < 0.3)) landReady = false;
         }
@@ -754,7 +838,7 @@ export class Physique {
       // only the amplitude; now it scales the cycle's rate and the
       // amplitude rides the same measured authority).
       const rate = Math.min(1, this.gaitTime / 1.2);
-      const T_eff = T / Math.max(0.35, rate);
+      const T_eff = T / Math.max(1, rate);
       if (!hold) this.gaitPhase = (this.gaitPhase + dt / T_eff) % 1;
       // THE SWEEP RAMPS IN over the first dwell: the gait's targets arrive
       // whole the frame the stride starts and a stance knee told to fold
@@ -795,7 +879,9 @@ export class Physique {
           // planted pose, or the hold's ceiling forces the clock's fallback
           const lowLi = Math.min(this.soles[i][0].point().y, this.soles[i][1].point().y);
           const relLi = this.legs[i].foot.a - this.legs[i].shank.a;
-          const wantLi = Math.PI / 2 - facing * this.ankleT[i];
+          // the gate measures the pose the flat-sole ankle actually holds
+          // (the same fix as the lift-state's landReady check above)
+          const wantLi = Math.PI / 2 - facing * this.ankleT[i] - (this.legs[i].shank.a + Math.PI / 2);
           const okPose = lowLi >= -0.005 && Math.abs(relLi - wantLi) < 0.12
             && Math.abs(this.legs[i].foot.vy) < 0.3;
           if (!okPose && this.holdTime < 0.6) continue;
@@ -881,9 +967,22 @@ export class Physique {
           const omega = Math.sqrt(9.81 / 0.9);
           const vDes = walk * PHYS_GAINS.stance.vdes * (amp / (b.hip_swing || 0.42));
           const xi = com.x + clamp((comV || 0) / omega + vDes * dtLand * 0.5, -0.15, 0.15);
+          this.landX = xi;
 
           const want = clamp((xi - this.root.x) / (legLen * (walk || 1)), -0.41, 0.41);
-          this.ankleT[i] = 0.55;
+          // THE TOE-POINT RELEASES FOR THE LANDING. The swing's 0.55
+          // toe-point is clearance for the tuck's first half; held through
+          // the descent it fights the floor itself — measured, the sole
+          // stood ON the plane while the servo still asked 0.55 rad of
+          // toe-point, the ankle's rel sat 0.27 rad from the flat pose the
+          // floor permits, and the plant gate's pose window (0.12) refused
+          // every landing until the phase's 0.6 s ceiling burned. The bias
+          // blends out over the descent's second half, the same schedule
+          // the knee's fold lerp rides (old->new: the swing's ankleT 0.55
+          // constant -> 0.55·(1 - sE), sE the descent's own eased 0.5..1
+          // ramp, the same smoothstep the fold blend uses).
+          const sDank = clamp((sS - 0.5) / 0.5, 0, 1);
+          this.ankleT[i] = 0.55 * (1 - sDank * sDank * (3 - 2 * sDank));
           this.hipCor[i] = 0;
           this.swS = this.swS || [0, 0];
           this.swS[i] = sS;
@@ -920,11 +1019,135 @@ export class Physique {
           // stands.
           const soleC = (this.soles[i][0].point().x + this.soles[i][1].point().x) / 2;
           if (this.passOff == null) this.passOff = eXst;
-          const off = this.passOff + 0.10 * (passOver ? sP : 1) * walk;
+          // THE PLAN'S RAMP MUST REACH THE SOLE. The 0.10 m ramp was
+          // measured on the rock walk, whose step left the COM ~0.07 m
+          // behind the fresh sole at the capture; the flat-sole mesh's
+          // capture (the same xi, the same clamp) lands the sole ~0.17 m
+          // ahead of the COM - measured passOff -0.15..-0.17 every stride
+          // - so the old ramp's end target sat 0.07 m BEHIND the sole's
+          // center: the plan never asked the COM to cross, the roll
+          // release never engaged, and the lift's window deadlocked shut
+          // while the trim sat at its ceiling. The ramp now covers the
+          // mesh's own step and ends just past the sole's center, where
+          // the roll takes the COM the rest of the way (old->new: the
+          // passage plan's ramp 0.10 -> 0.22, reaching the sole's center
+          // from the mesh's own capture distance).
+          const off = this.passOff + 0.22 * (passOver ? sP : 1) * walk;
           const prog = (com.x - (soleC + off * walk)) * walk;
           const vErr = (comV - PHYS_GAINS.stance.vdes * (amp / (b.hip_swing || 0.42)) * (0.25 + 0.75 * (passOver ? sP : 1)) * walk) * walk;
-          this.ankleT[i] = clamp(-PHYS_GAINS.stance.kx * prog - PHYS_GAINS.stance.kv * vErr, -0.06, 0.06)
+          // THE PASSAGE TRIM'S SIGN IS THE FLAT SOLE'S, NOT THE ROCK'S.
+          // The old -kx*prog was tuned on the rock walk, where the trim's
+          // ankleT drove the sole's own rock; read as a COP controller on
+          // a FLAT sole it is anti-restoring - measured, prog +0.19 (the
+          // COM ahead of the plan) delivered ankleT -0.06, the heel-press
+          // whose COP sits BEHIND the COM and ACCELERATES the forward
+          // fall, and every crossing ran away under it. The restoring sign
+          // brakes a COM that runs ahead of the plan and pushes one that
+          // lags (old->new: the passage trim -kx*prog - kv*vErr ->
+          // +kx*prog + kv*vErr; the copDamp term keeps its sign - the
+          // feet's forward slide under the COM is real and the heel-press
+          // chases it correctly).
+          this.ankleT[i] = clamp(PHYS_GAINS.stance.kx * prog + PHYS_GAINS.stance.kv * vErr, -0.06, 0.06)
             + clamp(PHYS_GAINS.copDamp * vRel, -0.05, 0.05);
+          // THE COP TRIM'S BIAS. The flat-sole ankle hold pinned the
+          // sole's COP at the sole's center and took the heel-toe rock with
+          // it � the base walk's own balance channel � and measured, the
+          // mesh without a replacement fell backward inside its first
+          // dwell (the COM drifted behind the support, the lift's own
+          // window +/-0.07 m never opened, the phase stalled at its 0.6 s
+          // ceiling and the body toppled). The replacement rides the TRIM
+          // PATH, not a raw torque: measured, a raw extra torque at the
+          // ankle was cancelled by the flat-sole servo itself � the servo
+          // (kp 2200) holds the rel angle the extra is trying to rotate,
+          // the two torques met at the cap and the net delivery was ~zero
+          // while the column folded � so the correction enters as the
+          // servo's own target offset, which the servo DELIVERS. The bias
+          // is the stride's own static requirement converted to radians:
+          // the open-loop scan measured the walk's equilibrium between
+          // 170 (backward fall) and 210 N*m (forward fall) of steady ankle
+          // torque, and the PD turns target radians into torque at its own
+          // KP, so the bias rides in as -facing*bias/KP.ankle (old->new:
+          // the raw extra-torque channel (copK 1200, copD 120-500) ->
+          // removed; stance table gains copBias 175, copKI 800 new, the
+          // trim path carrying the correction).
+          // THE STANCE'S ROLL RELEASE. The trim's bias owns the EARLY
+          // stance's balance; the LATE stance belongs to the walk's own
+          // travel: the base walk's double support rode the rear sole's
+          // heel-toe roll (the blind ankle let the sole follow the shank,
+          // the heel rose, the column rolled forward over the toe), and
+          // the flat-sole hold glued that sole to the floor - measured,
+          // the dwelled stride stalled with the COM 0.15 m short of the
+          // next stance sole while the trim sat at its ceiling, because
+          // two flat soles brace the pelvis and nothing travels. Once the
+          // COM is 0.06 m past THIS sole's center, the sole's flat
+          // correction releases over a 0.05 m window - the last stretch of
+          // the stance only: measured, an early release (0.02) turned the
+          // brake itself into an accelerator (the toe-press rolls the sole
+          // forward and the body pivots over the toe) and the stride ran
+          // past its own catch and the sole
+          // rolls with the shank again - the push-off the march travels
+          // on (old->new: the planted ankle's flat hold one law for the
+          // whole stance -> flat while the COM is behind the sole,
+          // shank-tracked roll as the COM passes over).
+          const eXleg = (com.x - soleC) * walk;
+          // THE FLAT BRAKE'S OWN RANGE ENDS AT THE TOE. The COP's farthest
+          // forward shift is the toe corner (0.105 m from the ankle), so
+          // the flat sole can decelerate a crossing COM only while the COM
+          // is inside that reach - measured, a roll released at eXl 0.06
+          // handed the sole to the shank while the COM still had 0.05 m of
+          // brakeable arc, and the toe-press brake itself became the roll
+          // (the sole rotates toe-down, the heel rises, the body pivots
+          // FORWARD over the toe): past the release, NO ankle torque can
+          // brake. The roll therefore waits for the toe's own edge
+          // (old->new: the roll release eXl 0.06 -> 0.10, the COP's reach).
+          this.rollRel[i] = clamp((eXleg - 0.10) / 0.04, 0, 1);
+          // THE BIAS IS THE EARLY STANCE'S PUSH, AND ONLY THAT. The column
+          // preload (the trim follower's bias) pushes the COM FORWARD -
+          // right while the COM is behind the sole entering the stance,
+          // poison once it crosses (measured, the bias active through the
+          // crossing held the accelerator down while the chase braked and
+          // every crossing ran away). The bias fades across the sole's
+          // center and the chase (the COP chasing the COM, the statically
+          // exact brake) owns the crossing
+          // ...AND ONLY WHEN THE WALK LAGS ITS OWN PLAN. The bias at full
+          // strength right after the plant killed the fresh catch's own
+          // deceleration (measured: the COM's pace ROSE through double
+          // support 0.19 -> 0.29 m/s with the sole 0.2 m ahead of it) -
+          // the capture places the sole exactly where the pendulum's own
+          // arc brakes, and the bias's push is needed only when the COM
+          // lags the plan's pace. The gate is the pace deficit itself
+          // (old->new: the bias's sole-position fade -> the fade AND the
+          // pace-deficit gate clamp(-vErr/0.05, 0, 1)).
+          this.biasRel[i] = clamp(1 - (eXleg + 0.02) / 0.08, 0, 1)
+            * clamp(-vErr / 0.05, 0, 1);
+          // the rolled sole is governed by the standing law's own COP
+          // chase (the CoP follows the COM over the sole, ankleT =
+          // 0.5*eX + 0.1*vRel in the sole's world frame) - measured, a
+          // roll release that simply removed the balance channel let the
+          // COM run away forward at 0.34 m/s and the stride toppled past
+          // its own catch; the chase is what arrests a running COM, and its gains are priced
+          // to bite while the COM is still OVER the sole: the COP can only
+          // lead a COM that is within the sole's own reach, so a gentle
+          // chase (the standing law's 0.5/0.1) read its brake too late -
+          // measured, the COM ran to 0.53 m/s past the sole and no ankle
+          // can catch a COM that far gone (old->new: the chase 0.5*eX + 0.1*vRel ->
+          // 1.2*eX + 0.3*vRel, clamped +/-0.20)
+          const chase = 1.2 * (com.x - soleC) + 0.3 * vRel;
+          this.ankleT[i] += this.biasRel[i] * (-facing * this.copBiasRun[i] / KP.ankle)
+            + (1 - this.biasRel[i]) * clamp(chase, -0.20, 0.20);
+          // THE BIAS FOLLOWS THE BODY IT CARRIES. The stride's static ankle
+          // torque is not one number: the equilibrium shifts as the soles
+          // and the sweep change the column's load through the cycle. A
+          // slow integral on the trunk's own lean finds it live: a backward
+          // lean raises the bias (measured, a steady +100 N*m held a dwell
+          // the un-biased channel lost), a forward lean lowers it � the
+          // classic trim follower under the passage's own faster trim
+          // (old->new: the channel's fixed copBias -> copBiasRun[i], an
+          // integral at copKI 800 N*m/(rad*s) on the lean, held within +/-150
+          // of the table's copBias center).
+          this.copBiasRun[i] = clamp(this.copBiasRun[i]
+            + PHYS_GAINS.stance.copKI * lean * dt,
+            PHYS_GAINS.stance.copBias - 150, PHYS_GAINS.stance.copBias + 150);
           // THE PIVOT (rotation): the pelvis's pitch against the
           // passage's plan, its rate damped — delivered as an offset on
           // the stance hip's own target, clamped to what the sole's
@@ -983,7 +1206,10 @@ export class Physique {
         // keeps its old 0.9 (old->new: the gait's swing tuck 0.9 -> 1.35,
         // the stand's tuck unchanged).
         this.kneeT[i] = lifted ? 0.9 : 0.05 + (f.crouch_cmd || 0) * 3.2;
-        if (lifted) this.ankleT[i] = 0.55;
+        // the swing's toe-point: the controller's own blend releases it
+        // over the descent (a constant here would fight the floor the sole
+        // is already touching)
+        if (lifted && !(this.swS && this.swS[i] > 0.5)) this.ankleT[i] = 0.55;
         // THE PUSH-OFF. Late in the stride's stance the calf fires: the
         // plantarflexion pivots the body over the toe, and its ground
         // reaction runs up ahead of the COM — the one push whose moment

@@ -1121,7 +1121,16 @@ export class Fighter {
       }
       if (!f.planted) {
         f.lift = clamp(f.lift + WORLD.dt / b.lift_time, 0, 1);
-        if (!want) {
+        // THE GAIT OWNS THE SCHEDULE: while the stride's controller is live
+        // the leg-drive fallback must not re-plant an uncommanded lifted
+        // foot — measured, the fallback re-planted the swing foot every
+        // frame BEFORE physique.step and the gait's swing branch tore it
+        // back at every frame's end, so the landing branch's gate
+        // (landing && !planted) was false every frame and the plant gate
+        // (the okPose check, the capture re-anchor, the plantedAt stamp)
+        // measured ZERO executions over whole runs (counters, one-shot
+        // log). The gait's own landing branch plants the foot.
+        if (!want && !(this.physique && this.physique.gaitOn)) {
           f.planted = true; f.y = 0;
           this.weight = lerp(this.weight, f.side * 0.55, 0.4);
         }
