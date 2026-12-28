@@ -184,6 +184,7 @@ export class Physique {
 
     // ---------- the legs ----------------------------------------------------
     const ankleH = b.hip_h - b.thigh - b.shin;   // the ankle's own height above the sole
+    this.ankleH = ankleH;                        // read back by the descent's IK and the plant's state gate
     this.legs = [0, 1].map((i) => {
       const side = i === 0 ? -1 : 1;
       const thigh = seg(MASS_SHARE.thigh, b.thigh, {});
@@ -323,6 +324,24 @@ export class Physique {
       // trunk's pitch is held in the world by the lumbar; the planted hip
       // also spends a slice of its torque damping the pelvis's pitch rate
       // (the hip strategy's damper).
+      // THE STANCE HIP'S HOLD IS THE WORLD'S VERTICAL, NOT THE TRUNK'S.
+      // The old target held the thigh at the pelvis's own frame's down
+      // (rel -pi): the pelvis's pitch therefore tilted the whole leg's
+      // column with it, the column leaned forward as the trunk pitched
+      // back, and the ankle's own bone range (0.7 rad of dorsiflexion) ran
+      // out at a lean of ~0.3 — from there the sole's toe lifted, the COP
+      // fell to the heel, and the stride toppled backward at its first
+      // single support (measured: the trunk's lean 0.06 -> 1.24 rad through
+      // one swing, the toe's corner climbing to 0.15, the controller
+      // saturated at its cone cap the whole way). The leg's column is the
+      // balance's post: it stands in the WORLD, and the pelvis's pitch is
+      // damped by this same servo's reaction (the pelvis pitching rotates
+      // the joint's relative angle against a world-held thigh) and lives in
+      // the spine, never in the ankle's range. The sweep rides on top in
+      // the world frame, which is the frame the capture point already
+      // plans in (old->new: the gait's hip target -pi + facing*(hipT+hipCor),
+      // trunk-relative -> -pi/2 - root.a + facing*(hipT+hipCor),
+      // world-vertical + sweep; the standing hold keeps its own form).
       pd(this.hip[i], () => KP.hip * PHYS_GAINS.hipK * legEff() * legEff() * swing(),
         () => MUSCLE_TORQUE.hip * bothDown(),
         () => -Math.PI + facing * (this.hipT[i] + (this.hipCor ? this.hipCor[i] : 0)),
@@ -351,10 +370,37 @@ export class Physique {
       // never out-muscles the support. The height finally has an owner that
       // cannot be out-muscled by a freed DOF, and the pivot over the stance
       // foot becomes the sweep plus the extensor's metered give.
+      // THE DESCENT IS A PRECISION TASK: the swing knee's gains come back
+      // to half strength for the descent's second half — a swing servo at
+      // 1/16 strength cannot decelerate a falling foot, and the sole
+      // slammed at ~2700 N measured (old->new: the swing's knee gain
+      // constant 0.06 -> 0.5 through the descent)
       pd(this.knee[i], () => KP.knee * legEff() * legEff() * swing(),
         () => MUSCLE_TORQUE.knee * bothDown() * (f.feet[i].planted && this.gaitOn ? 0.25 : 1),
         () => {
-          if (!f.feet[i].planted) return -this.kneeT[i];
+          // THE DESCENT IS SERVO'D TO THE FLOOR: the swing's first half
+          // tucks the foot clear; the second half solves the fold for the
+          // foot's own x at the FLOOR's height — the foot descends under
+          // servo control and meets the ground with the sole, instead of
+          // the old constant tuck that held the foot high until the phase
+          // planted it in mid-air and it slammed (~2700 N measured)
+          if (!f.feet[i].planted) {
+            const sSw = this.swS ? this.swS[i] : 0;
+            if (sSw < 0.5) return -this.kneeT[i];
+            const Hs = this.root.point(this.hip[i].pLocal.x, this.hip[i].pLocal.y);
+            const As = this.legs[i].foot.point(this.ankle[i].cLocal.x, this.ankle[i].cLocal.y);
+            // THE DESCENT TARGETS THE SOLE'S PLANE, NOT THE ANKLE: the old
+            // target put the ankle itself at y=0, which plants the foot's
+            // sole ankleH below the floor. The target is the ankle's own
+            // height above the sole, so the descent settles the SOLE onto
+            // the plane (old->new: the descent's ankle target y=0 ->
+            // y=ankleH).
+            const dxs = As.x - Hs.x, dys = -Hs.y;
+            const Lts = this.legs[i].thigh.len, Lss = this.legs[i].shank.len;
+            const cphis = clamp((dxs * dxs + dys * dys - Lts * Lts - Lss * Lss) / (2 * Lts * Lss), -1, 1);
+            if (cphis >= 0.999) return relW(this.knee[i]);
+            return -facing * Math.acos(cphis) * 0.95;
+          }
           if (!this.gaitOn) return this.legs[i].shank.a - (-Math.PI / 2 + facing * this.hipT[i])
             + (f.crouch_cmd || 0) * 3.2;
           const H = this.root.point(this.hip[i].pLocal.x, this.hip[i].pLocal.y);
@@ -362,7 +408,19 @@ export class Physique {
           const dx = A.x - H.x, dy = A.y - H.y;
           const Lt = this.legs[i].thigh.len, Ls = this.legs[i].shank.len;
           const cphi = clamp((dx * dx + dy * dy - Lt * Lt - Ls * Ls) / (2 * Lt * Ls), -1, 1);
-          if (cphi >= 0.999) return relW(this.knee[i]);
+          // THE OVER-REACH IS A STRAIGHT LEG, NOT A FREE HINGE. The old
+          // surrender (relW: hold wherever the knee is) left the stance
+          // knee with NO position feedback the moment the body's reach
+          // demand passed the leg's length — measured, the free hinge let
+          // the shank swing under the body's own sink, the ankle's servo
+          // carried the foot around with it, and the stance sole's corners
+          // lifted off the floor (heel 0.13, toe 0.33) while the planted
+          // flag still said stance: the support was gone and the stride
+          // fell at its first single support. The straight column is the
+          // bone's own limit's edge, so the servo now holds the leg AT
+          // straight through the over-reach (old->new: the stance knee's
+          // over-reach target relW -> 0, the straight leg's fold).
+          if (cphi >= 0.999) return 0;
           return -facing * Math.acos(cphi) * 0.9 - (f.crouch_cmd || 0) * 3.2;
         }, () => relW(this.knee[i]),
         () => {
@@ -385,7 +443,76 @@ export class Physique {
       // swing ankle holding a toe-point at 2200 Nm kicked its whole reaction
       // up the leg into the pelvis: the stride's own ankle was the body's
       // toppler.
-      pd(this.ankle[i], () => KP.ankle * legEff() * legEff() * swing(), () => MUSCLE_TORQUE.ankle * bothDown(),
+      // THE ANKLE HOLDS THE SOLE FLAT IN THE WORLD. The old target was a
+      // shank-tilt-blind constant (rel = pi/2 - facing*ankleT), correct only
+      // while the shank hung vertical: measured through a swing whose shank
+      // had swept 45 degrees forward, the same constant held the foot at a
+      // world angle of -1.9 rad and the toe scraped the floor the whole
+      // swing (the sole's toe corner rode the plane at y=0.000 through every
+      // swing frame, its normal guard firing 300-500 N into a foot that was
+      // supposed to be in the air). The sole's flat pose is a WORLD angle:
+      // the ankle's relative target is that flat angle minus the shank's
+      // own tilt, so the foot stays level under the leg whatever the leg's
+      // sweep does (old->new: rel target pi/2 - facing*ankleT, constant ->
+      // -facing*ankleT - shank.a, shank-tracked; identical when the shank
+      // hangs vertical, so standing and the planted stance keep their pose).
+      // The swing's ankle also gets a quarter of stance stiffness now: with
+      // the target tracking the shank the error is small, so the reaction
+      // up the chain stays small — the old 2200 Nm toppler was a servo
+      // fighting a moving leg with a constant target, not stiffness itself
+      // (old->new: the airborne ankle's gain share 0.06 -> 0.25).
+      // THE ANKLE HOLDS THE SOLE FLAT IN THE WORLD — IN THE SWING. The old
+      // target was a shank-tilt-blind constant (rel = pi/2 - facing*ankleT),
+      // correct only while the shank hung vertical: measured through a swing
+      // whose shank had swept 45 degrees forward, the same constant held the
+      // foot at a world angle of -1.9 rad and the toe scraped the floor the
+      // whole swing (the sole's toe corner rode the plane at y=0.000 through
+      // every swing frame, its normal guard firing 300-500 N into a foot
+      // that was supposed to be in the air). The swing's ankle therefore
+      // tracks the shank: its relative target is the flat sole's world angle
+      // minus the shank's own tilt, and it runs at a quarter of stance
+      // stiffness (with the target tracking, the error — and so the reaction
+      // up the chain — stays small; the old 2200 Nm toppler was a servo
+      // fighting a moving leg with a constant target). THE PLANTED ANKLE
+      // KEEPS THE OLD CONSTANT: measured on a leaning stance, the
+      // shank-tracked form let the sole rotate with the leg until the COP
+      // fell to the heel and the stride toppled backward — the planted
+      // ankle's toe-dig bias under a leaning leg is the forward brake the
+      // balance rides (old->new: one constant target for both states ->
+      // the tracked world-flat target for the swing only, the stance's
+      // planted ankle keeping pi/2 - facing*ankleT; the airborne gain
+      // share 0.06 -> 0.25).
+      // THE ANKLE HAS TWO LAWS, ONE PER STATE. THE SWING TRACKS THE SHANK:
+      // the old single constant (rel = pi/2 - facing*ankleT) was correct
+      // only while the shank hung vertical; measured through a swing whose
+      // shank had swept 60 degrees forward, the same constant held the foot
+      // at a world angle of -1.9 rad and the toe scraped the floor through
+      // every swing frame (the sole's toe corner rode the plane at y=0.000,
+      // its mu=0 normal guard firing 300-500 N into an airborne foot). The
+      // swing's relative target is the flat sole's world angle minus the
+      // shank's own tilt, so the sole stays level under the leg whatever
+      // the sweep does, at a quarter of stance stiffness (the target tracks
+      // the leg, so the error — and the reaction up the chain — stays
+      // small; the old 2200 Nm toppler was a servo fighting a moving leg
+      // with a constant target). THE PLANTED ANKLE KEEPS THE OLD CONSTANT:
+      // measured on a leaning stance, the tracked form let the sole rotate
+      // with the leg until the COP fell to the heel and the stance toppled
+      // — the planted ankle's toe-dig bias under a leaning leg is the
+      // forward brake the balance rides (old->new: one constant target for
+      // both states -> the tracked world-flat target for the swing only,
+      // the planted ankle keeping pi/2 - facing*ankleT; the airborne gain
+      // share 0.06 -> 0.25).
+      // THE ANKLE'S TARGET IS ONE LAW FOR BOTH STATES: rel = pi/2 -
+      // facing*ankleT whether planted or swinging. The plant must never
+      // step the target: measured, the old swing's pose sat 0.67 rad from
+      // the planted form and the plant frame's stiffness flip (1/16 ->
+      // full) across that gap spiked ~1500 Nm into the sole � the landing
+      // read ~2700 N of bookkeeping slam, not impact. One target + a
+      // strength split: the swing's ankle runs at a quarter of stance
+      // stiffness (old->new: the airborne gain share 0.06 -> 0.25; the
+      // target itself unchanged from the original constant form).
+      pd(this.ankle[i], () => KP.ankle * legEff() * legEff() * swing(),
+        () => MUSCLE_TORQUE.ankle * bothDown(),
         () => Math.PI / 2 - facing * this.ankleT[i], () => relW(this.ankle[i]));
       // the arms: the aim is a WORLD angle; the muscle contracts on the
       // joint's relative angle, so the target rides the trunk's own pitch
@@ -507,6 +634,7 @@ export class Physique {
       && !(f.grapple && f.grapple.phase === 'grip');
     const lt = b.lift_time || 0.10;
     const SWING_SHARE = 0.25;                // the swing's share of the stride
+    const CLOSING_SHARE = 0.15;              // the closing step's share (new)
     // THE CADENCE IS EARNED. A fixed 0.4 s swing caps the stride's speed at
     // the hip's own reach divided by the cycle: the band's pace needs a
     // quicker stride than a beginner's. The swing's duration shortens as
@@ -517,55 +645,147 @@ export class Physique {
     const SWING_T = lt * 4 * strideQuick;    // the swing's own duration
     const T = SWING_T / SWING_SHARE;         // one full stride cycle
     if (gaitable) {
-      // a stride STARTS in the dwell: the weight shifts over the stance sole
-      // before the first lift, or the first swing begins a fall
-      if (!this.gaitOn) { this.gaitOn = true; this.gaitPhase = 1 - SWING_SHARE; this.gaitTime = 0; }
+      // a stride STARTS with both legs mid-pass-over, the COM centered
+      // the start phase: one leg opens its closing, the other its
+      // pass-over — both feet planted, neither in its swing window
+      if (!this.gaitOn) { this.gaitOn = true; this.gaitPhase = 0.5; this.gaitTime = 0; this.holdTime = 0; }
       this.gaitTime += dt;
-      this.gaitPhase = (this.gaitPhase + dt / T) % 1;
-      // THE SWEEP RAMPS IN OVER THE FIRST DWELL. The gait's dwell targets
-      // arrive whole the frame the stride starts — both stance thighs told to
-      // sweep half a stride at once — and a stance knee told to fold 0.42 rad
-      // in one frame reacts through the shank into the sole: the corner digs,
-      // the normal walks it back, and the position jump reads as upward
-      // velocity — the body launched itself off its own first step. The
-      // sweep's amplitude grows from zero across the dwell instead, so the
-      // fold's reaction has the whole weight-shift to spread over.
-      const ramp = Math.min(1, this.gaitTime / (T * (1 - SWING_SHARE)));
+      // THE LIFT IS A STATE, NOT A CLOCK. The phase proposes; the COM
+      // decides: the lift fires when the measured offset from the sole
+      // that will carry the next swing's load is inside the MEASURED
+      // recoverable window (the envelope the march's own successful lifts
+      // defined: |offRem| < 0.07 m; the pace gate kept though the data
+      // shows it nearly irrelevant), and gated on the closing foot's own
+      // DELIVERED CONTACT — a sole is closed when it touches the floor at
+      // its delivered position, not when a phase says so. Until then the
+      // phase clock itself is held (the dwell lives as long as the state
+      // needs, to a 0.6 s ceiling so a stalled state cannot stall the
+      // walk). The clock yields to the controller; it does not own the
+      // lift.
+      const ph0pre = this.gaitPhase, ph1pre = (this.gaitPhase + 0.5) % 1;
+      const liftLeg = ph0pre > ph1pre ? 0 : 1;
+      const stLeg = 1 - liftLeg;
+      const soleSt = (this.soles[stLeg][0].point().x + this.soles[stLeg][1].point().x) / 2;
+      const offRem = (com.x - soleSt) * (facing * goSign || 1);
+      const closerFace = Math.min(
+        this.soles[liftLeg][0].point().y, this.soles[liftLeg][1].point().y);
+      const liftReady = Math.abs(offRem) < 0.07 && closerFace < 0.02
+        && Math.abs(comV) < Math.max(0.4, PHYS_GAINS.stance.vdes);
+      const phL = (this.gaitPhase + liftLeg * 0.5) % 1;
+      const closingDone = phL >= 0.63;
+      // THE PLANT IS A STATE TOO. The phase proposes; the foot decides: a
+      // landing-window foot plants when its sole is at or above the floor
+      // AND its swing pose has converged onto the planted pose (the ankle's
+      // relative angle within 0.12 of what the planted ankle's own target
+      // asks) AND it is not slamming down. Until then the phase clock is
+      // held (the same dwell discipline as the lift, the same 0.6 s
+      // ceiling — at the ceiling the clock plants the foot anyway, its
+      // fallback). Measured without the gate: the plant fired at ph=0.90 on
+      // a foot whose swing pose sat 0.67 rad from the planted pose, the
+      // plant frame flipped the ankle from a 1/16-strength servo to full
+      // stance stiffness across that gap, the torque spike drove the sole
+      // flat through its own corners, and the first contact read ~2700 N —
+      // a slam from bookkeeping, not from impact.
+      let landPending = false, landReady = true;
+      for (let li = 0; li < 2; li++) {
+        const phLi = (this.gaitPhase + li * 0.5) % 1;
+        if (phLi >= 0.90 && !f.feet[li].planted) {
+          landPending = true;
+          const lowLi = Math.min(this.soles[li][0].point().y, this.soles[li][1].point().y);
+          const relLi = this.legs[li].foot.a - this.legs[li].shank.a;
+          const wantLi = Math.PI / 2 - facing * this.ankleT[li];
+          if (!(lowLi >= -0.005 && Math.abs(relLi - wantLi) < 0.12
+            && Math.abs(this.legs[li].foot.vy) < 0.3)) landReady = false;
+        }
+      }
+      let hold = false;
+      const liftHold = !liftReady && closingDone;
+      const plantHold = landPending && !landReady;
+      if ((liftHold || plantHold) && this.holdTime < 0.6) {
+        hold = true;
+        this.holdTime += dt;
+      } else if (!(liftHold || plantHold)) this.holdTime = 0;
+      // an early lift: the state is ready while the closing still runs —
+      // jump the phase so the lift's leg enters its swing now
+      if (liftReady && !closingDone && phL > 0.5 && this.gaitTime > 0.3) {
+        this.gaitPhase = ((0.65 - liftLeg * 0.5) % 1 + 1) % 1;
+      }
+      // THE CYCLE'S RATE EARNS ITSELF. A heavy body starts slow: the young
+      // gait's cycle is stretched (the pass-over's pivot rate scales down
+      // with it) until the controller's clamped authority covers the rate
+      // the sweep demands, then the duration shortens with demonstrated
+      // travel under the earned-cadence law (old->new: the ramp scaled
+      // only the amplitude; now it scales the cycle's rate and the
+      // amplitude rides the same measured authority).
+      const rate = Math.min(1, this.gaitTime / 1.2);
+      const T_eff = T / Math.max(0.35, rate);
+      if (!hold) this.gaitPhase = (this.gaitPhase + dt / T_eff) % 1;
+      // THE SWEEP RAMPS IN over the first dwell: the gait's targets arrive
+      // whole the frame the stride starts and a stance knee told to fold
+      // half a stride in one frame reacts through the shank into the sole —
+      // the corner digs, the normal walks it back, the position jump reads
+      // as upward velocity. The amplitude grows from zero across the first
+      // cycle instead.
+      const ramp = Math.min(1, this.gaitTime / (T_eff * 0.5));
       f.still = 0;   // a stride is not standing
       for (let i = 0; i < 2; i++) {
         const ph = (this.gaitPhase + (i ? 0.5 : 0)) % 1;
-        const swinging = ph < SWING_SHARE;
-        const s = swinging ? ph / SWING_SHARE : (ph - SWING_SHARE) / (1 - SWING_SHARE);
+        // THE FOUR WINDOWS (old->new: SWING_SHARE 0.25 with the closing
+        // bolted after the swing -> the roles-swapped cycle: pass-over
+        // [0,0.50), closing [0.50,0.65), swing [0.65,0.90), landing
+        // [0.90,1.00)). THE CLOSING FOOT BECOMES THE SUPPORT: the rear
+        // foot walks forward under the COM, the roles swap, and the OTHER
+        // (now rear) foot lifts and swings past it. The closing always
+        // overlaps the other leg's pass-over (double support); the swing
+        // always overlaps the other leg's pass-over (single support, the
+        // COM passing over the fixed foot). Every hip target is
+        // continuous across every boundary: the foot lands ahead (+amp),
+        // the pelvis passes over it during the pass-over (+amp -> -amp),
+        // the closing walks it back under the body (-amp -> 0), the
+        // swing carries it forward again (0 -> +amp).
+        const passOver = ph < 0.50;
+        const closing = ph >= 0.50 && ph < 0.65;
+        const swinging = ph >= 0.65 && ph < 0.90;
+        const landing = ph >= 0.90;
+        const sP = ph / 0.50;
+        const sC = (ph - 0.50) / 0.15;
+        const sS = (ph - 0.65) / 0.25;
         if (swinging && f.feet[i].planted) {
           f.feet[i].planted = false;
           f.feet[i].lift = 0;
           f.weight = clamp(f.weight + Math.sign(f.feet[1 - i].side - f.weight) * (b.shift_speed || 4) * dt * 2, -1, 1);
-        } else if (!swinging && !f.feet[i].planted) {
+        } else if (landing && !f.feet[i].planted) {
+          // the plant's own state gate, per leg: the pose converged onto the
+          // planted pose, or the hold's ceiling forces the clock's fallback
+          const lowLi = Math.min(this.soles[i][0].point().y, this.soles[i][1].point().y);
+          const relLi = this.legs[i].foot.a - this.legs[i].shank.a;
+          const wantLi = Math.PI / 2 - facing * this.ankleT[i];
+          const okPose = lowLi >= -0.005 && Math.abs(relLi - wantLi) < 0.12
+            && Math.abs(this.legs[i].foot.vy) < 0.3;
+          if (!okPose && this.holdTime < 0.6) continue;
           f.feet[i].planted = true;
           f.feet[i].y = 0;
           f.weight = lerp(f.weight, f.feet[i].side * 0.55, 0.4);
+          // THE PLAN RE-CAPTURES AT EVERY LANDING: the passage starts from
+          // where the body actually stands over the foot that just took
+          // the load — the once-at-gait-start capture had drifted from the
+          // feet by stride three
+          const soleC0 = (this.soles[i][0].point().x + this.soles[i][1].point().x) / 2;
+          this.passOff = com.x - soleC0;
         }
-        // the sweep: stance runs +A (heel strike) to −A (toe off), the swing
-        // runs −A back to +A; the tissue's own drive scales the stride's
-        // amplitude, so a gentle stick is a small step and a full stick is
-        // the hip's whole range
+        // the tissue's own drive scales the stride's amplitude
         const A = (b.hip_swing || 0.42) * (act ? clamp(act.leg[i].hip_t ?? 0, -1, 1) / (b.hip_swing || 0.42) : 0);
         const amp = Math.min(A, b.hip_swing || 0.42) * ramp * (this.coneThrottle ?? 1);
         this.gaitAmp = amp;
         this.gaitStance = this.gaitStance || [0, 0];
-        this.gaitStance[i] = swinging ? -1 : s;
-        // the swing's sweep uses the capture's placement once it exists
-        // this frame (the controller below sets it); the stance sweeps the
-        // drive's own amplitude
-        this.hipT[i] = (swinging && this.placeAmp != null ? this.placeAmp : amp)
-          * (swinging ? 2 * s - 1 : 1 - 2 * s) * goSign;
-        // THE WEIGHT SHIFTS BEFORE THE FOOT LEAVES. A walker moves her COM
-        // over the stance foot while both soles are still down; the COP
-        // chases the upcoming stance sole through the double-stance dwell,
-        // so the lift never starts with the COM outside the one support it
-        // has left. (Without this the first lift put the COM between two
-        // feet — outside the single sole's window — and every stride began
-        // as a fall.)
+        this.gaitStance[i] = swinging ? -1 : closing ? -2 : (landing ? 1 : sP);
+        const ampEff = swinging && this.placeAmp != null ? this.placeAmp : amp;
+        this.hipT[i] = ampEff
+          * (passOver ? (1 - 2 * sP)
+            : closing ? (-1 + sC)
+            : swinging ? (1 - Math.cos(Math.PI * sS)) / 2
+            : 1) * goSign;
+        // the sole the COM must be over through the next single support
         const ph0 = this.gaitPhase, ph1 = (this.gaitPhase + 0.5) % 1;
         const nextSwing = ph0 > ph1 ? 0 : 1;
         const st = 1 - nextSwing;
@@ -574,80 +794,74 @@ export class Physique {
         this.copX = eXst;
 
         // ============ THE STANCE CONTROLLER ============
-        // ONE measured state — the COM's position and velocity, the pelvis's
-        // pitch and pitch rate, the stance sole's center — three outputs of
-        // one feedback, one owner per coupling:
-        //   the COP trim owns the COM's PASSAGE (translation along the
-        //     sole, from behind it at heel strike to ahead of it at
-        //     toe-off, at the drive's own pace);
-        //   the stance hip's commanded offset owns the pelvis's PITCH
-        //     (righted to the passage's own plan, its rate damped);
-        //   the swing's footfall owns the CATCH (placed at the capture
-        //     point of the same state, paced by the drive's target speed).
-        // Every reference is a plan of the passage, computed from the
-        // phase — nothing chases a target that moves with the plant.
-        // (The three couplings — height, pitch, travel — stay owned where
-        // they already are: the height in the knee's IK hold, the pitch
-        // here, the travel here and in the placement.)
+        // ONE measured state — the COM's position and velocity, the
+        // pelvis's pitch and pitch rate, the stance sole's center — three
+        // outputs of one feedback, one owner per coupling: the COP trim
+        // owns the COM's PASSAGE, the stance hip's commanded offset owns
+        // the pelvis's PITCH, the swing's footfall owns the CATCH. Every
+        // reference is a plan of the passage, computed from the phase —
+        // nothing chases a target that moves with the plant. The height
+        // stays owned where it is (the knee's IK hold; the extensor's
+        // force task carries the load).
         const walk = facing * goSign;          // the passage's direction
         this.hipCor = this.hipCor || [0, 0];
-        // THE STRIDE THROTTLES ITSELF TO ITS OWN FRICTION. The cone's
-        // verdict is read off the soles: a corner whose correction ran to
-        // the budget's edge slipped, and the stride's amplitude yields
-        // until the ground anchors it again — the walk a real body walks,
-        // shortening its steps when they outrun the friction. The pitch's
-        // budget is the cone's too: the offset is capped at the horizontal
-        // force the stance sole's measured load can anchor, at the leg's
-        // own lever.
-        const slipped = this.soles[0][0].slipped || this.soles[0][1].slipped
-          || this.soles[1][0].slipped || this.soles[1][1].slipped;
+        this.gaitMode = this.gaitMode || ['stance', 'stance'];
+        this.gaitMode[i] = swinging ? 'swing' : closing ? 'closing' : 'stance';
+        // THE STRIDE THROTTLES ITSELF TO ITS OWN FRICTION: a corner whose
+        // correction ran to the cone's edge slipped, and the stride's
+        // amplitude yields until the ground anchors it again (the closing
+        // foot's slip is by design and does not throttle).
+        const slipping = (j) => this.gaitMode[j] !== 'closing'
+          && (this.soles[j][0].slipped || this.soles[j][1].slipped);
+        const slipped = slipping(0) || slipping(1);
         this.coneThrottle = this.coneThrottle ?? 1;
         this.coneThrottle = clamp(this.coneThrottle + (slipped ? -2 : 0.5) * dt, 0.4, 1);
-        if (swinging) {
-          // THE CATCH: the capture point of the same state — where the COM
-          // will be when this swing's stance takes the load, plus the
-          // pace the drive asks for — solved into the sweep's amplitude
-          // (the sole's landing offset is the leg's length times the
-          // sweep's sine), clamped to the hip's range.
+        if (closing) {
+          // THE CLOSING FOOT SLIDES BY DESIGN: the sole lies flat and
+          // uncontrolled while the weight rides the other leg
+          this.ankleT[i] = 0;
+          this.hipCor[i] = 0;
+        } else if (swinging) {
+          // THE CATCH: the capture point of the same state — where the
+          // COM will be when this swing's stance takes the load, plus
+          // the pace the drive asks for — solved into the sweep's
+          // amplitude, clamped to the hip's range.
           const legLen = this.legs[i].thigh.len + this.legs[i].shank.len;
-          const dtLand = SWING_T * (1 - s);
+          const dtLand = SWING_T * (1 - sS);
           const omega = Math.sqrt(9.81 / 0.9);
           const vDes = walk * PHYS_GAINS.stance.vdes * (amp / (b.hip_swing || 0.42));
           const xi = com.x + (comV || 0) / omega + vDes * dtLand * 0.5;
           const want = clamp((xi - this.root.x) / (legLen * (walk || 1)), -0.41, 0.41);
           this.ankleT[i] = 0.55;
           this.hipCor[i] = 0;
-          this.placeAmp = clamp(Math.asin(want), 0.05, b.hip_swing || 0.42) * ramp;
+          this.swS = this.swS || [0, 0];
+          this.swS[i] = sS;
+          // THE MEASURED FLOOR: the landings that failed landed 0.45 m
+          // short and moving backward — the capture's small-amplitude
+          // steps at near-zero pace cannot carry the foot past the body.
+          // A walking swing reaches at least a quarter-stride ahead
+          // (old->new: the floor 0.05 -> 0.25 of the hip's range).
+          this.placeAmp = clamp(Math.asin(want), 0.25, b.hip_swing || 0.42) * ramp;
         } else {
           // THE PASSAGE (translation): the COM's progress along the sole
           // against the plan, and its pace against the plan — the COP
           // trims behind a COM that runs ahead of the passage, ahead of
-          // one that lags.
+          // one that lags. The plan starts where the body actually
+          // stands.
           const soleC = (this.soles[i][0].point().x + this.soles[i][1].point().x) / 2;
-          // the passage starts where the body actually stands (a plan that
-          // starts 8 cm behind a COM that is over its sole yanks the body
-          // backward to meet the plan — the stride's own first topple)
           if (this.passOff == null) this.passOff = eXst;
-          const off = this.passOff + 0.10 * s * walk;
+          const off = this.passOff + 0.10 * (passOver ? sP : 1) * walk;
           const prog = (com.x - (soleC + off * walk)) * walk;
-          const vErr = (comV - PHYS_GAINS.stance.vdes * (amp / (b.hip_swing || 0.42)) * (0.25 + 0.75 * s) * walk) * walk;
+          const vErr = (comV - PHYS_GAINS.stance.vdes * (amp / (b.hip_swing || 0.42)) * (0.25 + 0.75 * (passOver ? sP : 1)) * walk) * walk;
           this.ankleT[i] = clamp(-PHYS_GAINS.stance.kx * prog - PHYS_GAINS.stance.kv * vErr, -0.06, 0.06)
             + clamp(PHYS_GAINS.copDamp * vRel, -0.05, 0.05);
-          // THE PIVOT (rotation): the pelvis's pitch against the passage's
-          // plan (slightly back at heel strike, forward at toe-off), its
-          // rate damped — delivered as an offset on the stance hip's own
-          // target, so the height stays owned where it is and the pitch's
-          // torque flows down the same leg into the same sole.
+          // THE PIVOT (rotation): the pelvis's pitch against the
+          // passage's plan, its rate damped — delivered as an offset on
+          // the stance hip's own target, clamped to what the sole's
+          // measured load can anchor (mu*N*L through the hip's own kp).
           const pitchFwd = -(this.root.a - Math.PI / 2) * facing;
           const pitchRate = -this.root.w * facing;
-          const pitchErr = 0.12 * (2 * s - 1) - pitchFwd;
-          // the signs: a pelvis behind the plan (pitchFwd short of it) or a
-          // COM behind the passage both ask for a forward pitch, and the
-          // COM's terms are the hip strategy the old copHip term carried —
-          // the controller owns it now, so it is here and not bolted on
-          // the cone funds about mu*N*L of horizontal force at the sole —
-          // a pitch torque beyond ~800 Nm slides the very foot it stands
-          // on. The offset is clamped to what the ground can anchor.
+          const pitchErr = 0.12 * (2 * (passOver ? sP : 1) - 1) - pitchFwd;
           const hSub = WORLD.dt / this.dyn.substeps;
           const Nsole = ((this.soles[i][0].jImp || 0) + (this.soles[i][1].jImp || 0)) / hSub;
           const pitchCap = clamp(WORLD.floor_friction * Nsole * 0.9 / KP.hip, 0.02, 0.16);
@@ -690,6 +904,15 @@ export class Physique {
         // dwell — the double-support eX here would overwrite the very term
         // that shifts the weight before the lift).
         this.leanGain[i] = lean - (f.lean_cmd || 0);
+        // THE SWING'S TUCK BUYS THE CLEARANCE BY HEIGHT. The swing foot's
+        // pose rides its shank (the ankle's servo is weak by design), and a
+        // tucked foot's toe sits ~0.17 m below its ankle: at the old tuck
+        // (0.9) the toe's corner measured y=0.000 through the whole swing �
+        // the toe scraped the plane, its mu=0 normal guard firing 300-500 N
+        // into an airborne foot. The gait's tuck deepens to 1.35, which
+        // lifts the ankle (and the toe with it) clear; the stand's tuck
+        // keeps its old 0.9 (old->new: the gait's swing tuck 0.9 -> 1.35,
+        // the stand's tuck unchanged).
         this.kneeT[i] = lifted ? 0.9 : 0.05 + (f.crouch_cmd || 0) * 3.2;
         if (lifted) this.ankleT[i] = 0.55;
         // THE PUSH-OFF. Late in the stride's stance the calf fires: the

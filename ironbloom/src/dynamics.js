@@ -232,6 +232,8 @@ export class FloorContact {
     this.depth = 0;
     this.subPX = undefined;   // the tangential reference this substep
     this.jImp = 0;            // the normal impulse this substep has carried
+    this.loadLP = 0;          // the load's memory, for the resting hold
+    this.held = false;        // the resting hold ran this substep
     this.slipped = false;     // the cone's budget was exhausted this substep
     this.massRatio = 1;       // the cone's load share: the body over the limb
   }
@@ -264,6 +266,43 @@ export class FloorContact {
     // is part of. The lift stays strictly per-corner and unilateral: only
     // a corner below the plane is walked back to it.
     const faceY = this.faceOther ? Math.min(p.y, this.faceOther.point().y) : p.y;
+    // THE RESTING HOLD: THE SUPPORT CONSTRAINT A STANCE NEEDS. A planted
+    // sole must press the floor CONTINUOUSLY while the body rides it — but
+    // this contact was dig-only: a corner at or a hair above the plane
+    // carried nothing (no dig, no correction, no load read), and the
+    // correction's own overshoot left the sole hovering a millimetre up
+    // with zero load. Measured through a walk's first single support: the
+    // stance sole's heel drifted 0.001-0.005 above the plane, its load read
+    // 0 N the frame the other foot lifted, the friction cone and the
+    // controller's cone budget both starved (the pitch authority clamped to
+    // 0.02 rad by the same zero), the body's swing reaction tipped it with
+    // nothing anchoring, and the stride died at its first step. The resting
+    // hold: while a gripping sole sits in the resting band and is SEPARATING
+    // (its point's vertical velocity upward), arrest one substep's worth of
+    // the sole's remembered load — exactly the depth the load itself would
+    // sink in one substep, never more, so the hold stays unilateral in
+    // effect: a genuine pull (the leg going into tension, the foot being
+    // lifted) out-runs the remembered load as the memory decays in tens of
+    // milliseconds, and the flag-driven lifts (mu -> 0) release instantly.
+    // The hold does NOT feed jImp — the load's read stays the dig's own
+    // truth — but by restoring the press it lets the digs resume, so the
+    // load read, the grip budget and the controller's cone all live
+    // continuously through a stance instead of flickering with the digs.
+    // (old->new: the floor contact was dig-only -> dig + the resting hold.)
+    if (this.mu > 0 && this.loadLP > 0 && !this.held
+      && faceY > -0.002 && faceY < 0.008) {
+      const vyP = s.vy + s.w * rx;
+      if (vyP > 0) {
+        const wT = s.invm + rx * rx * s.invI;
+        if (wT > 1e-12) {
+          const budget = this.loadLP * wT * h * h;
+          const corr = clamp(-vyP * h / wT, -budget, 0);
+          s.y += corr * s.invm;
+          s.a += corr * rx * s.invI;
+          this.held = true;
+        }
+      }
+    }
     if (faceY >= 0) { this.jn = 0; this.hasPrev = false; return; }
     if (p.y < 0) {
       // the generalized inverse mass for a vertical correction at this lever
@@ -282,6 +321,9 @@ export class FloorContact {
       s.a += corr * rx * s.invI;
       this.jn += corr;
       this.jImp += corr / (w * h);
+      // the load's memory for the resting hold: the last real dig's force,
+      // decaying slowly
+      this.loadLP = Math.max(this.loadLP * (1 - h / 0.08), this.jImp / h);
     }
   }
 
@@ -514,7 +556,7 @@ export class Dynamics {
   step(dt) {
     const N = this.substeps, h = dt / N;
     for (let sub = 0; sub < N; sub++) {
-      for (const c of this.floorContacts) { c.subPX = c.point().x; c.fricSpent = 0; c.jn = 0; c.jImp = 0; c.slipped = false; }   // the tangential reference: before this substep's predict
+      for (const c of this.floorContacts) { c.subPX = c.point().x; c.fricSpent = 0; c.jn = 0; c.jImp = 0; c.slipped = false; c.held = false; }   // the tangential reference: before this substep's predict
       // 1. forces: gravity and the muscles' contractions, integrated into
       //    the velocities where forces belong
       for (const s of this.segments) {
