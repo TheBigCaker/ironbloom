@@ -8,6 +8,7 @@
 import { BODY, WEAPONS, CUTS, WORLD, UNARMED, CAM, TRAITS, STORM, HANDS, THROW, MAX_WORN, CC, PYTHIAN, WING, RAM, BRAMBLE, ANODOS, GRAPPLE, GROUND, ROLL, roll_line, seed_tier_of } from './config.js';
 import { ANCHORS, anchor_of, reach_time, point_in_direction, body_anchors } from './anchor.js';
 import { Anatomy } from './tissue.js';
+import { Physique } from './physique.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -49,7 +50,7 @@ const windup_time = (h, w) => {
 };
 
 export class Fighter {
-  constructor({ cls, name, x, facing = 1, driven = true }) {
+  constructor({ cls, name, x, facing = 1, driven = true, world = null }) {
     this.cls = cls;
     this.body = { ...BODY, ...(cls.body || {}) };
     this.name = name || cls.name;
@@ -185,6 +186,8 @@ export class Fighter {
     this.move = null;
     this.drawing = null;
     this.draw_done_at = -99;
+    this.crouch_cmd = 0;     // the channels' knee command: a crouch is a knee fold
+    this.lean_cmd = 0;       // the channels' trunk pitch command
     this.sheathe_t = 0;
     this.draw_flash = 0;
     this.iai_flash = 0;
@@ -220,6 +223,13 @@ export class Fighter {
     this.hp = this.tissue.hp();          // the bar IS the body's tissue health
     this.hp_max = this.hp;               // what a harvest can give back up to
     this.last_act = null;
+    // THE BODY IS MATTER. The trunk, the arms and the legs are simulated
+    // masses with joints and limits; the channels above speak to the muscles
+    // and the physics answers. Built after the tissue (the muscles' strength
+    // is the tissue's own perfusion) and before the first frame. A match hands
+    // its own world down: both bodies solve in one Dynamics, and the contacts
+    // between them are real.
+    this.physique = new Physique(this, world);
   }
 
   // ---------- what is in the hands -----------------------------------------
@@ -959,6 +969,7 @@ export class Fighter {
   // ---------- input ---------------------------------------------------------
   command(a) {
     if (this.ko) return;
+    this.last_axes = a;   // the channels this frame: the muscle program reads them
     // A flinch does not send a hand back to the sheath. A stun stops NEW commands;
     // a draw already travelling is committed movement and keeps going. Without
     // this, a body being hit on the way in never finished a draw at all: Jupiter
@@ -1036,7 +1047,7 @@ export class Fighter {
       const want = g.dir * g.dist * (2 * u - u * u);
       this.lane = clamp(this.lane + (want - g.travel), -1, 1);
       g.travel = want;
-      this.crouch = Math.max(this.crouch, 0.05);
+      this.crouch_cmd = Math.max(this.crouch_cmd || 0, 0.05);
       for (const f of this.feet) f.buck = Math.max(f.buck, 0.04);
       if (g.t >= g.total) this.strafe_move = null;
     }
@@ -1064,14 +1075,16 @@ export class Fighter {
       const shift = clamp(wc, -1, 1) * b.shift_speed * mm * WORLD.dt;
       this.weight = clamp(this.weight + shift * 1.4, -1, 1);
     }
-    this.crouch = lerp(this.crouch, a.y < -0.3 ? 0.16 : 0, 0.18);
-    // A CLINCH IS FOUGHT ON BENT KNEES. A body in a hold drops its hips into
-    // its stance — the base shortens, the knees fold, the posture reads as
-    // two bodies fighting for leverage instead of two posts leaning together.
-    if ((this.grapple && this.grapple.phase === 'grip') || this.grappled_by) {
-      this.crouch = Math.max(this.crouch, 0.08);
-    }
-    this.lean = lerp(this.lean, clamp(go, -1, 1) * 0.22 + (a.y > 0.3 ? 0.05 : 0) - this.crouch * 0.3, 0.16);
+    // THE CROUCH AND THE LEAN ARE THE PHYSICS' OWN now: a crouch is the knees
+    // folding under the body (the muscle program reads the channel below), a
+    // lean is the trunk's own pitch over the planted feet. Neither is written
+    // by the channel any more; the read-back carries them.
+    // THE CHANNEL'S OWN VERBS that still exist: the strafe's crouch hint, the
+    // clinch's dropped hips, the dive's fold — each reads as a KNEE command,
+    // which is what a crouch is.
+    this.crouch_cmd = (a.y < -0.3 ? 0.16 : 0)
+      + (((this.grapple && this.grapple.phase === 'grip') || this.grappled_by) ? 0.08 : 0);
+    this.lean_cmd = clamp(go, -1, 1) * 0.22 + (a.y > 0.3 ? 0.05 : 0);
 
     // signature moves: the stance keys together are the input, the edge of the
     // pair arms the next cut
@@ -1089,6 +1102,12 @@ export class Fighter {
     this.elbows[0] = lerp(this.elbows[0], a.le ? 1 : 0, 0.34);
     this.elbows[1] = lerp(this.elbows[1], a.re ? 1 : 0, 0.34);
 
+    // THE STANCE IS THE WALK'S SCHEDULE: a foot lifts when its side is asked and
+    // the mass has been shifted onto the other; it plants wherever the leg is.
+    // The chassis's travel is NOT here — the stance leg's extension pushes the
+    // trunk's own mass, and the friction of the planted sole is what the push
+    // works against. The physics owns the travel; this block owns only the
+    // schedule and the load.
     let moved = false;
     for (let i = 0; i < 2; i++) {
       const f = this.feet[i];
@@ -1105,34 +1124,7 @@ export class Fighter {
         if (!want) {
           f.planted = true; f.y = 0;
           this.weight = lerp(this.weight, f.side * 0.55, 0.4);
-        } else if (f.lift > 0.25) {
-          // THE CORE IDEA: the free limb drags the chassis with it. You do not
-          // steer a body, you move a limb and the mass follows the limb.
-          // The stride is the leg's own geometry — a hip turned to its joint limit
-          // sweeps the foot through leg × sin(hip) in one lift_time — so the speed
-          // falls out of the body instead of being a tuned number. Perfusion only
-          // caps it: a dry leg cannot keep the cadence.
-          const leg = b.thigh + b.shin + b.foot_len * 0.5;   // the foot is a lever too
-          // the stride is the hip's ARTICULATED angle this frame, not a constant:
-          // a stiff tendon or a worn knee shortens the step itself
-          const hip_now = Math.abs(act.leg[i].hip);
-          const stride = (leg * Math.sin(hip_now)) / b.lift_time;
-          // the ankle is the last link: a leg that cannot plantarflex pushes less
-          const push = 0.7 + 0.3 * Math.min(1, act.leg[i].ankle / 0.55);
-          const travel = go * stride * push * Math.min(1, act.force) * footed * mm * WORLD.dt;
-          this.x += travel;
-          f.x += travel * 1.2;
-          f.y = 0.10 + 0.06 * Math.sin(Math.PI * clamp((f.lift - 0.25) / 0.75, 0, 1));
-          // a leg has finite reach: the free foot cannot be left behind forever
-          const split = f.x - this.x;
-          if (Math.abs(split) > 1.1) f.x = this.x + Math.sign(split) * 1.1;
         }
-      }
-      // a planted stance foot is dragged under the mass: without this the gait is a
-      // 2.6 m split and the chassis reads as doing the splits
-      if (f.planted) {
-        const split = f.x - this.x;
-        if (Math.abs(split) > 1.3) f.x = this.x + Math.sign(split) * 1.3;
       }
       if (f.buck > 0) f.buck = Math.max(0, f.buck - WORLD.dt);
     }
@@ -1144,19 +1136,6 @@ export class Fighter {
     if (air.length === 1) {
       const stance = this.feet.find((f) => f.planted);
       if (stance) this.weight = lerp(this.weight, stance.side, 0.30);
-    }
-
-    // Standing still, the chassis settles over the stance. While the stick is held
-    // there is no settle at all: the step is the movement, and recentring on the
-    // mean of the feet would walk the body backwards between steps.
-    // ...and it does not settle while the weight is being MOVED. `a.w` is a deliberate
-    // load onto the stance foot; recentring on the mean of the feet at the same moment
-    // pulls the body off the very load it is taking, and a body teleported onto its own
-    // bramble (the pass-through test) gets walked off it by a settle it never asked for.
-    const planted = this.feet.filter((f) => f.planted);
-    if (planted.length === 2 && this.stun <= 0 && Math.abs(go) < 0.2 && !Number.isFinite(a.w)) {
-      const target = (planted[0].x + planted[1].x) / 2;
-      this.x += clamp(target - this.x, -2.4 * WORLD.dt, 2.4 * WORLD.dt);
     }
 
     // NO CYCLE. There was a key that walked the weapons in order; it was a menu with
@@ -1580,55 +1559,49 @@ export class Fighter {
     this.blocked_flash = Math.max(0, this.blocked_flash - WORLD.dt * 2.4);
 
     // The roll runs itself: the body is already under the cut, not steering. The
-    // travel is a launch and a slide — thrown from rest, friction brings it to
-    // rest on the same window — so the body cannot be steered mid-roll.
+    // launch is a real impulse into the trunk's mass — the trunk carries the
+    // speed, the tumble is the trunk's own rotation, and the floor brings it
+    // to rest — so the body cannot be steered mid-roll.
+    if (this.roll && !this.roll_pushed) {
+      this.roll_pushed = true;
+      const line = roll_line(this);
+      this.physique.launch(line.speed * this.roll.dir, ROLL.spin * this.roll.dir);
+    }
+    if (!this.roll) this.roll_pushed = false;
+    // the roll's own clock: the tumble is physics; the window is David's
     if (this.roll) {
       const r = this.roll;
       r.t += WORLD.dt;
-      const u = clamp(r.t / r.total, 0, 1);
-      const want = r.dir * r.dist * (2 * u - u * u);
-      this.x += want - (this.roll_travel || 0);
-      this.roll_travel = want;
-      this.crouch = 0.28 - 0.12 * u;
-      this.lean = 0;
-      for (const f of this.feet) f.x = lerp(f.x, this.x + (f.side < 0 ? -0.12 : 0.12), 0.35);
       if (r.t >= r.total) {
         this.roll = null;
         this.roll_travel = 0;
         this.stagger = Math.max(this.stagger, 0.10);
       }
     }
-    // A hooked blade does not let go. The body is pulled along the line it was
-    // taken on, and the pull owns the travel while it lasts — the feet are not
-    // asked, the body is simply going where the steel is going.
+    // A hooked blade does not let go. The pull is a real force into the trunk's
+    // mass: the body is dragged by the steel, momentum and all, and the floor's
+    // friction owns the rest.
     if (this.drag) {
       const g = this.drag;
       g.t += WORLD.dt;
       const u = clamp(g.t / g.total, 0, 1);
-      // the yank: the pull throws the body's mass, friction owns the stop
-      const want = g.dir * g.dist * (2 * u - u * u);
-      const step = want - (g.travel || 0);
-      this.x += step;
-      // the feet come with him: this is a slide, not a step, so the stance does
-      // not get left behind and haul the body back the way it came
-      for (const f of this.feet) f.x += step;
-      g.travel = want;
+      const rate = g.dist / g.total * (1 - u * 0.55);
+      this.physique.launch(g.dir * rate * WORLD.dt, 0);
       this.stagger = Math.max(this.stagger, 0.14);
       if (g.t >= g.total) this.drag = null;
     }
     if (this.driven) { if (!this.roll) this.command(a); } else this.dummy();
 
-    // THE RAYSTRIDE. Off the ground he does not stop: the Pythian light carries
-    // him along his sight, and the feet come with him because this is a glide and
-    // not a step. Ground him and it is gone.
-    if (this.lift > 0.2 && this.cls.aura_id === 'pythian') {
-      const step = this.facing * PYTHIAN.drift * WORLD.dt;
-      this.x += step;
-      for (const f of this.feet) f.x += step;
-    }
+    // THE BODY IS MATTER. The channels have spoken; the muscles load the
+    // joints, the solver answers, and the read-back is the state the whole
+    // sim reads (f.x, the lean, the chain's own angles, the feet on the floor).
+    this.physique.step(WORLD.dt);
 
-    this.x += this.vx * WORLD.dt;
-    this.vx *= this.planted_count() ? Math.pow(WORLD.floor_friction, WORLD.dt * 60) : 0.999;
+    // THE RAYSTRIDE. Off the ground he does not stop: the Pythian light carries
+    // him along his sight — a glide, the air the support. Ground him and it is gone.
+    if (this.lift > 0.2 && this.cls.aura_id === 'pythian') {
+      this.physique.launch(this.facing * PYTHIAN.drift * WORLD.dt, 0);
+    }
 
     for (let i = 0; i < this.slots.length; i++) {
       const s = this.slots[i];
@@ -1656,24 +1629,12 @@ export class Fighter {
     }
 
     for (const h of this.limbs) this.advance_cut(h);
-
-    // the steel hangs off the wrist: each hand's direction and reach come out of
-    // the articulated chain (shoulder → elbow → wrist) every frame
-    for (let i = 0; i < 2; i++) {
-      const h = this.hands[i];
-      const guard = norm(V(this.facing * 0.7, 0.34));
-      const aim = h.phase === 'idle' ? guard : (h.dir || guard);
-      const st = this.tissue.arm_state(i, aim, this.elbows[i] > 0.5, WORLD.dt);
-      h.arm_dir = st.dir;
-      h.reach_scale = st.reach;
-    }
     this.parts = this.measure();
   }
 
   dummy() {
-    this.lean = lerp(this.lean, Math.sin(this.idle_t * 1.1) * 0.02, 0.05);
-    this.weight = Math.sin(this.idle_t * 0.9) * 0.15;
-    this.crouch = lerp(this.crouch, 0.03, 0.05);
+    // a dummy body's state is the physique's own — no lean, no crouch, no weight
+    // are written here any more: the matter answers, the channels are silent.
   }
 
   planted_count() { return this.feet.filter((f) => f.planted).length; }
@@ -1883,21 +1844,26 @@ export class Fighter {
   }
 
   tip_now(h) {
-    const chest = this.chest;
     const w = WEAPONS[h.weapon] || UNARMED;
-    // every line starts at the body that throws it. The bramble has its own vines and
-    // they are not a hand: a wall that could throw her whip made her range and her
-    // wall the same object, and she could never hold a second weapon while it worked.
-    const sh = V(chest.x + this.facing * 0.12, chest.y - 0.05);
+    // THE TIP IS MEASURED FROM THE SHOULDER THE PHYSICS HOLDS UP. The old line
+    // hung the reach off a kinematic chest point (+0.12 along the facing,
+    // −0.05 down); the shoulder is now the physique's own anchor (root local
+    // +0.25, ±0.03 across), so David's reach numbers still run from where the
+    // arm actually hangs and the arm's own chain extension is physics, not
+    // the tip's limit.
+    const gi = this.hands.indexOf(h);
+    const sh = this.physique ? this.physique.armAnchor(gi) : V(this.chest.x + this.facing * 0.12, this.chest.y - 0.05);
+    // the steel's line: a live cut keeps the line it was launched on; an idle
+    // hand points where the physics chain points
+    const st = this.tissue.arm[gi < 0 ? 0 : gi];
     const cut = CUTS[h.cut] || CUTS.mid;
     const reach = (h.nova ? w.nova.reach : w.reach) * cut.reach * (h.reach_scale ?? 1);
-    const d = h.arm_dir || h.dir || V(this.facing, 0);
+    const d = h.arm_dir || (h.phase !== 'idle' ? h.dir : (st && st.dir) || V(this.facing, 0));
     // THE GRAPPLE HAND IS NOT HOLDING STEEL, IT IS REACHING FOR A BODY. While the
     // reach travels, the tip runs from the guard out to the point it is closing
     // on; once the hold is on, the tip IS that point — which is why a hand on a
     // hip reads as a hand on a hip. The match re-reads the point every frame, so
     // a dragged body drags the hand on it.
-    const gi = this.hands.indexOf(h);
     const g = this.grapple;
     if (g && gi === g.hand && h.phase === 'idle' && g.point && g.point.name) {
       const guard = norm(V(this.facing * 0.7, 0.34));
@@ -2061,8 +2027,6 @@ export class Fighter {
   }
 
   measure() {
-    const chest = this.chest;
-    const head = this.head;
     // THE SPINE'S CLOCK. The curl is a bell over the roll's own progress —
     // tuck in the tumble, unroll as it lands — and a stagger's fold otherwise,
     // eased so the column never snaps between shapes. Each region takes its
@@ -2089,83 +2053,10 @@ export class Fighter {
       this.spine.t = ease(this.spine.t, target * LIMIT.t * well(2, 2));
       this.spine.c = ease(this.spine.c, target * LIMIT.c * well(4, 1));
     }
-    // hover lifts the whole body: hips and feet rise together
-    const hips = V(this.x, this.hip_h - this.crouch + this.lift);
-    const shoulder = V(chest.x, chest.y - 0.04);
-    const knee_of = (f, i) => {
-      const hip = V(hips.x + f.side * 0.07, hips.y);
-      // the ankle joint sits above the sole: the shin runs to the ankle, not
-      // to the ground
-      const foot = V(f.x, f.y + 0.055);
-      const L1 = this.body.thigh, L2 = this.body.shin + 0.055;
-      const dx = foot.x - hip.x, dy = foot.y - hip.y;
-      const d = Math.hypot(dx, dy) || 0.001;
-      // THE KNEE IS A HINGE, NOT A BULGE. The fold the geometry allows (the
-      // foot is the pendulum-driven end of the chain: it lifts, the knee
-      // folds), and the tissue's own knee state can fold it further — the
-      // shin covers the residue the way a knee does under load. The old paint
-      // (a 0.10-0.22 mid-point bulge) drew a straight rod with a decal on it.
-      const cosg = Math.min(1, Math.max(-1, (L1 * L1 + L2 * L2 - d * d) / (2 * L1 * L2)));
-      const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d);
-      let h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
-      const floor = 2 * (L1 * L2) / (L1 + L2) * Math.sin(0.25 * this.tissue.leg[i].knee + (this.spine ? this.spine.l * 0.9 : 0));
-      h = Math.max(h, floor);
-      return V(hip.x + (dx / d) * a + this.facing * h, hip.y + (dy / d) * a - 0.02);
-    };
-    const arm_of = (h, side) => {
-      const sh = V(shoulder.x + side * 0.03, shoulder.y);
-      const tip = this.tip_now(h);
-      // THE ELBOW IS A HINGE. The fold is the tissue chain's own pendulum
-      // elbow — the angle the joint actually sits at — plus the cut's held
-      // elbow, decomposed along/perp of the shoulder->tip line so the rig,
-      // the skeleton and the armour all hang on the same hinge. The old paint
-      // (0.10-0.40 of lateral offset by tip distance) was a straight rod with
-      // a decal on it: the elbow never read as a joint at all.
-      const st = this.tissue.arm[side < 0 ? 0 : 1];
-      const bend = Math.abs(st.elbow - st.shoulder) + (h.elbow || 0) * 0.30;
-      const dx = tip.x - sh.x, dy = tip.y - sh.y;
-      const L = Math.hypot(dx, dy) || 0.001;
-      const reach = Math.min(Math.max(L, 0.38), 0.62);
-      const along = reach * 0.55;
-      const perp = Math.sin(Math.min(1.25, bend)) * 0.42 * side;
-      const elbow = V(sh.x + (dx / L) * along - (dy / L) * perp,
-                      sh.y + (dy / L) * along + (dx / L) * perp);
-      return { sh, tip, elbow, fold: { along, perp } };
-    };
-    // A THROWN BODY ARCS INTO THE ROLL: the lift-and-arc of a clean throw,
-    // read off the roll's own clock — hips and feet rise together, the
-    // tumble carries, the roll-out lands. Render-only: the physics roll is
-    // the same travel it always was.
-    const arc = this.roll && this.roll.arc
-      ? Math.sin(Math.PI * clamp(this.roll.t / (this.roll.total * 0.55), 0, 1)) * this.roll.arc
-      : 0;
-    const hipsY = hips.y + arc;
-    // THE CURL MOVES WHAT SITS ON THE COLUMN. The head rides the cervical and
-    // thoracic flexion forward and down along the neck's own length.
-    const curl = this.spine.c + this.spine.t;
-    const headC = curl > 0.001
-      ? V(head.x + this.facing * Math.sin(curl) * 0.24, head.y - (1 - Math.cos(curl)) * 0.24)
-      : head;
-    // THE FLOOR IS A CONSTRAINT, NOT A SUGGESTION. Every point this pose returns
-    // is clamped to the ring floor: the tumble, the bridge, the pin and a slam's
-    // arc all swing derived points at the floor line, and the render hangs every
-    // segment off these points. Clamped here at the source — the pose the
-    // projection derives from — so every view inherits the floor instead of
-    // re-deriving it. FLOOR_Y is the CONTACT PLANE, not a hover height: a
-    // planted sole rests on y=0 (measured — the only point that ever reaches the
-    // line), contact is legal, penetration is not.
-    // (Floor constraint: none → FLOOR_Y = 0.0 clamp on every pose point.)
-    const FLOOR_Y = 0;
-    const ground = (q) => V(q.x, Math.max(q.y, FLOOR_Y));
-    return {
-      hips: ground(V(hips.x, hipsY)), chest: ground(chest), head: ground(headC), shoulder: ground(shoulder),
-      curl: this.spine,
-      legs: this.feet.map((f) => ({ f, knee: ground(knee_of(f, f.side < 0 ? 0 : 1)), foot: ground(V(f.x, f.y + this.lift + arc)) })),
-      arms: this.hands.map((h, i) => {
-        const arm = arm_of(h, i ? 1 : -1);
-        return { h, side: i ? 1 : -1, sh: ground(arm.sh), elbow: ground(arm.elbow), tip: ground(arm.tip), fold: arm.fold };
-      }),
-    };
+    // THE POSE IS THE MATTER'S OWN. The hips, the chest, the head, the knees,
+    // the feet and the arms are the physique's segments read out into the
+    // world — the renderer hangs on what the physics is actually holding.
+    return this.physique.measure();
   }
 }
 

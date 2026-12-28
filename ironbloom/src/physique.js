@@ -1,0 +1,686 @@
+// physique.js — THE FIGHTER'S BODY, BUILT AS MATTER.
+//
+// THE TRUNK IS ONE BODY. Pelvis, lumbar column, thorax and skull ride as a
+// single composite — the physics never bends the column (the pose does, as
+// it always has); what the physics owns is the trunk's MASS: 0.568 of the
+// body by the anatomy's own shares, its centre of mass 0.19 above the hip
+// line, its inertia the trunk's real second moment about that line. Every
+// limb hangs from it as matter hangs from matter:
+//
+//   root (the trunk composite)
+//   ├─ thigh ── shank ── foot        (×2, the legs)
+//   └─ upper arm ── forearm ── hand  (×2, the arms)
+//
+// Each segment's mass is its anthropometric share of the body's mass
+// (dynamics.js's MASS_SHARE). The joints are hinges with the bones' own
+// limits. The driven channels — pad, keyboard, brains — speak to the
+// muscles; the muscles load the joints; the physics answers with the angles
+// the masses take. Gravity is WORLD.gravity on every segment; the old
+// servo chains' hardcoded per-joint gravity scales (-8·cos, -3·sin …) are
+// gone, replaced by the real m·g·r moments (documented old → new).
+//
+// THE HIP'S HOLD IS THE STANDING BODY'S SECRET. The hip muscles' targets
+// are written in the world's own frame — hold the thigh vertical, whatever
+// the trunk's pitch — so the trunk that pitches is brought back by the
+// thighs' reaction against the planted feet. That co-contraction is the
+// real mechanism a standing body stands by, and it is why a body whose
+// legs are gone cannot stand.
+
+import { Dynamics, Segment, MASS_SHARE } from './dynamics.js';
+import { WORLD, WEAPONS, UNARMED, CUTS } from './config.js';
+import { ANCHORS } from './anchor.js';
+
+const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const V = (x, y) => ({ x, y });
+
+// the muscle's torque cap, in the solver's own units: a healthy muscle
+// delivers far more than the PD ever asks — the cap is what a ruined limb
+// meets (the weakness is the gain's fall, the cap is the wall behind it).
+const MUSCLE_TORQUE = {
+  shoulder: 300, elbow: 160, wrist: 60,
+  hip: 900, knee: 900, ankle: 520,
+  spine: 700, neck: 150,   // the erector spinae hold the chest over the pelvis
+};
+
+// the muscle's own stiffness, torque per radian of its joint's error — the
+// statics each joint must actually carry, priced in the body's own units
+// (the hip holds the trunk against gravity's topple; the ankle carries the
+// body's moment over its own small lever; the wrist carries a hand). New
+// constants, documented: the old kinematic chassis never carried load, so
+// it had no number for this.
+const KP = {
+  hip: 5000, knee: 3600, ankle: 2200,
+  shoulder: 350, elbow: 150, wrist: 15,
+  spine: 5000, neck: 800,  // the trunk's pitch is held at the lumbar hinge
+};
+
+// the balance strategies' own gains. The hip's strategy rides the trunk's
+// lean into the hip's target (radians of thigh correction per radian of
+// lean — 1.0 keeps the thigh vertical in the world, so the correction's
+// pair torque rights the trunk through the planted chain); the ankle's
+// strategy rides the COM's line over the support (radians of
+// plantarflexion per metre of COM lead — the CoP chases the COM). New
+// constants, documented: the standing body is an inverted pendulum and the
+// old chassis never had to hold one.
+export const PHYS_GAINS = { lean: 0.0, cop: 0.5, copDamp: 0.1, pitchDamp: 0.0, hipK: 1.0, push: 0.0 };
+
+// the joint limits, in each joint's own relative angle. The hinges measured
+// from the standing rest; the knee and the ankle are handed hinges whose
+// limits mirror with the facing (a knee bends heel-back, whichever way the
+// body faces). The femur's 0.9 and the tibia's 1.1 are the bones' own
+// limits; BODY.hip_swing stays the drive's range inside the hip's.
+// THE TRUNK'S FRAME, in the old trunk rod's coordinates (local +x runs up
+// from the hip line's −0.19 to the skull's +0.665). The three trunk rods and
+// every anchor conversion derive from this one table.
+const TRUNK = { hip: -0.19, abdLo: -0.45, abdHi: 0.06, thxLo: 0.06, thxHi: 0.40, headTop: 0.665, shoulder: 0.25 };
+
+const LIM = {
+  shoulderSpread: 2.6,
+  elbow: [0, 2.4],
+  wrist: [-1.3, 1.3],
+  hipSwing: 0.9,
+  kneeFlex: 1.1,
+  ankleSwing: 0.7,
+};
+
+export class Physique {
+  constructor(fighter, world = null) {
+    this.f = fighter;
+    const b = fighter.body;
+    const M = b.mass;
+    const facing = fighter.facing;
+    this.facing = facing;
+    // A MATCH SHARES ONE WORLD. Two bodies in a ring meet as matter: the match
+    // builds one Dynamics and hands it to both physiques, so the cross-body
+    // contacts and the grips live in the same solve. A fighter built alone
+    // (tests, the target range) owns its own world and steps it.
+    this.dyn = world || new Dynamics({ gravity: WORLD.gravity });
+    this.shared = !!world;
+
+    const seg = (share, len, extra = {}) =>
+      this.dyn.add(new Segment({ mass: share * M, length: len, ...extra }));
+
+    // THE PLACEMENT IS EXACT FK: every child's centre of mass is placed from
+    // its parent's own anchor point, so the constraints wake with zero
+    // position error — a body does not begin its life being yanked together.
+    const place = (parent, pLocal, child, cLocal, worldAngle) => {
+      const a = parent.point(pLocal.x, pLocal.y);
+      const c = Math.cos(worldAngle), s2 = Math.sin(worldAngle);
+      child.x = a.x - (cLocal.x * c - cLocal.y * s2);
+      child.y = a.y - (cLocal.x * s2 + cLocal.y * c);
+      child.a = worldAngle;
+    };
+
+    const hipY = b.hip_h;
+    const HANG = -Math.PI / 2, STAND = Math.PI / 2;
+
+    // ---------- the trunk: the spine is a chain -----------------------------
+    // THE TRUNK IS THREE RODS ON TWO HINGES, not one rod: the abdomen (the
+    // pelvis and the lumbar column), the thorax (the chest, the shoulders and
+    // the thoracic column), and the head on its neck. A one-rod trunk had no
+    // joint its push-pitch could load and no muscle to hold its chest up —
+    // every stance push bought a backward somersault. The spine's hinges are
+    // where the trunk's pitch now lives: the erector PDs hold the chest over
+    // the pelvis, the tissue's own curl (the roll's tuck) bends them, and the
+    // walk's lean is the lumbar's forward pitch. rod local +x runs UP each
+    // rod; the abdomen's frame keeps the old trunk's coordinates (hips at
+    // −0.19 along the old rod, so the legs and the landing bookkeeping keep
+    // their anchors).
+    const hipDrop = -TRUNK.hip, shoulderUp = TRUNK.shoulder, crown = TRUNK.headTop - 0.19 - 0.065;
+    const ABD_HI = TRUNK.abdHi, THX_LO = TRUNK.thxLo, THX_HI = TRUNK.thxHi, THX_MID = (THX_LO + THX_HI) / 2,
+      ABD_MID = (TRUNK.abdLo + ABD_HI) / 2, HEAD_MID = (THX_HI + TRUNK.headTop) / 2;
+    this.root = seg(MASS_SHARE.pelvis + MASS_SHARE.abdomen, ABD_HI - TRUNK.abdLo,
+      { x: fighter.x, y: hipY + hipDrop + ABD_MID, angle: STAND });
+    // the abdomen's second moment about its own centre: the pelvis's disc and
+    // the lumbar column's rod, at their distances along the old trunk frame
+    this.root.I = M * (
+      MASS_SHARE.pelvis * (Math.pow(TRUNK.hip - ABD_MID, 2) + 0.14 * 0.14 / 12)
+      + MASS_SHARE.abdomen * (Math.pow((TRUNK.hip + ABD_HI) / 2 - ABD_MID, 2) + Math.pow(ABD_HI - TRUNK.hip, 2) / 12)
+    );
+    this.thorax = seg(MASS_SHARE.thorax, THX_HI - THX_LO,
+      { x: fighter.x, y: hipY + hipDrop + THX_MID, angle: STAND });
+    this.thorax.I = M * MASS_SHARE.thorax * ((THX_HI - THX_LO) * (THX_HI - THX_LO) / 12 + 0.09 * 0.09 / 12 * 2);
+    this.head = seg(MASS_SHARE.head, TRUNK.headTop - THX_HI,
+      { x: fighter.x, y: hipY + hipDrop + HEAD_MID, angle: STAND });
+
+    // ---------- the spine's hinges -----------------------------------------
+    // the lumbar hinge (the abdomen→thorax boundary) and the cervical (the
+    // thorax→neck): the trunk's pitch lives here now
+    this.lumbar = this.dyn.joint({
+      parent: this.root, child: this.thorax,
+      pLocal: { x: ABD_HI - ABD_MID, y: 0 },
+      cLocal: { x: -(THX_HI - THX_LO) / 2, y: 0 },
+      min: -0.55, max: 0.20,
+    });
+    this.cervical = this.dyn.joint({
+      parent: this.thorax, child: this.head,
+      pLocal: { x: THX_HI - THX_MID, y: 0 },
+      cLocal: { x: -(TRUNK.headTop - THX_HI) / 2, y: 0 },
+      min: -0.5, max: 0.3,
+    });
+
+    // ---------- the arms ----------------------------------------------------
+    this.arms = [0, 1].map((i) => {
+      const up = seg(MASS_SHARE.upper_arm, 0.34, {});
+      const fore = seg(MASS_SHARE.forearm, 0.30, {});
+      const hand = seg(MASS_SHARE.hand, 0.14, {});
+      place(this.thorax, { x: shoulderUp - THX_MID, y: (i ? 0.03 : -0.03) * facing }, up, { x: -0.17, y: 0 }, HANG);
+      place(up, { x: 0.17, y: 0 }, fore, { x: -0.15, y: 0 }, HANG);
+      place(fore, { x: 0.15, y: 0 }, hand, { x: -0.07, y: 0 }, HANG);
+      return { up, fore, hand };
+    });
+
+    // ---------- the legs ----------------------------------------------------
+    const ankleH = b.hip_h - b.thigh - b.shin;   // the ankle's own height above the sole
+    this.legs = [0, 1].map((i) => {
+      const side = i === 0 ? -1 : 1;
+      const thigh = seg(MASS_SHARE.thigh, b.thigh, {});
+      const shank = seg(MASS_SHARE.shank, b.shin, {});
+      const foot = seg(MASS_SHARE.foot, b.foot_len, {});
+      place(this.root, { x: TRUNK.hip - ABD_MID, y: side * 0.07 }, thigh, { x: -b.thigh / 2, y: 0 }, HANG);
+      place(thigh, { x: b.thigh / 2, y: 0 }, shank, { x: -b.shin / 2, y: 0 }, HANG);
+      place(shank, { x: b.shin / 2, y: 0 }, foot, { x: -b.foot_len / 2 + 0.05, y: 0 }, facing > 0 ? 0 : -Math.PI);
+      // THE SOLE'S ROCKER INERTIA. The foot's rod inertia would make every
+      // sole impulse spin it violently (a point impulse against a 0.006
+      // inertia kicks the rod a radian per substep); the rocker that meets
+      // the floor carries the leg's inertia through the ankle's stiff
+      // tendons. Documented solver adaptation.
+      foot.I = 0.09 * (b.mass / 78);
+      return { thigh, shank, foot, side };
+    });
+
+    // ---------- the joints, with the bones' own limits ----------------------
+    const J = (spec) => this.dyn.joint(spec);
+    const half = (s) => s.len / 2;
+    this.hip = [0, 1].map((i) => J({
+      parent: this.root, child: this.legs[i].thigh,
+      pLocal: { x: TRUNK.hip - ABD_MID, y: this.legs[i].side * 0.07 },
+      cLocal: { x: -half(this.legs[i].thigh), y: 0 },
+      min: -Math.PI - LIM.hipSwing, max: -Math.PI + LIM.hipSwing,
+    }));
+    this.knee = [0, 1].map((i) => J({
+      parent: this.legs[i].thigh, child: this.legs[i].shank, cLocal: { x: -half(this.legs[i].shank), y: 0 },
+      min: facing > 0 ? -LIM.kneeFlex : 0, max: facing > 0 ? 0 : LIM.kneeFlex,
+    }));
+    this.ankle = [0, 1].map((i) => J({
+      parent: this.legs[i].shank, child: this.legs[i].foot,
+      cLocal: { x: -half(this.legs[i].foot) + 0.05, y: 0 },
+      min: facing * Math.PI / 2 - LIM.ankleSwing, max: facing * Math.PI / 2 + LIM.ankleSwing,
+    }));
+    const shLim = { min: -Math.PI - LIM.shoulderSpread, max: -Math.PI + LIM.shoulderSpread };
+    this.shoulder = [0, 1].map((i) => J({
+      parent: this.thorax, child: this.arms[i].up,
+      pLocal: { x: shoulderUp - THX_MID, y: (i ? 0.03 : -0.03) * facing },
+      cLocal: { x: -half(this.arms[i].up), y: 0 }, ...shLim,
+    }));
+    this.elbow = [0, 1].map((i) => J({
+      parent: this.arms[i].up, child: this.arms[i].fore, cLocal: { x: -half(this.arms[i].fore), y: 0 },
+      min: LIM.elbow[0], max: LIM.elbow[1],
+    }));
+    this.wrist = [0, 1].map((i) => J({
+      parent: this.arms[i].fore, child: this.arms[i].hand, cLocal: { x: -half(this.arms[i].hand), y: 0 },
+      min: LIM.wrist[0], max: LIM.wrist[1],
+    }));
+
+    // ---------- the floor contacts -----------------------------------------
+    // the soles: heel and toe of each foot, active only while the foot is
+    // planted (the stance bookkeeping toggles them)
+    this.soles = [0, 1].map((i) => [
+      this.dyn.contactFloor({ seg: this.legs[i].foot, lx: -b.foot_len / 2 + 0.03, ly: -ankleH, mu: WORLD.floor_friction }),
+      this.dyn.contactFloor({ seg: this.legs[i].foot, lx: b.foot_len / 2 - 0.02, ly: -ankleH, mu: WORLD.floor_friction }),
+    ]);
+    // the trunk's landing points: the pelvis's underside, the chest's front
+    // and back faces, the skull's crown. An upright body keeps them all off
+    // the plane; a body that tips or falls finds its support on whatever
+    // touches. They wake with the down state or a tipped trunk: THE DOWNED
+    // BODY LIES ON THESE.
+    // the sole is a face: its two corners share the face's own load
+    for (const sole of this.soles) { sole[0].faceOther = sole[1]; sole[1].faceOther = sole[0]; }
+
+    this.landing = [
+      // the pelvis's underside and the glutes
+      this.dyn.contactFloor({ seg: this.root, lx: TRUNK.abdLo + 0.06 - ABD_MID, ly: 0, mu: 0.7 }),
+      this.dyn.contactFloor({ seg: this.root, lx: TRUNK.hip - 0.10 - ABD_MID, ly: 0, mu: 0.7 }),
+      // the chest's front and back faces
+      this.dyn.contactFloor({ seg: this.thorax, lx: 0.05, ly: 0.11, mu: 0.7 }),
+      this.dyn.contactFloor({ seg: this.thorax, lx: 0.05, ly: -0.11, mu: 0.7 }),
+      // the skull's crown
+      this.dyn.contactFloor({ seg: this.head, lx: (TRUNK.headTop - HEAD_MID) - 0.02, ly: 0.02, mu: 0.7 }),
+    ];
+    for (const c of this.landing) c.enabled = false;
+
+    // ---------- the muscles -------------------------------------------------
+    // a PD on the joint: torque = KP·(target − φ) − KD·ω_rel, with
+    // KD = 1.2·√(KP·I_eff) — under-damped (ζ ≈ 0.6), the settle shape the
+    // pendulum comment chose. The weakness channel scales the gain as the
+    // square it always was (the old rate² multiplied eff²).
+    const pd = (joint, KP0, cap, relTarget, relVel, extra = null) => {
+      const Ieff = joint.child.I + joint.child.m * (joint.child.len * joint.child.len) / 4;
+      // a dynamic gain (the arm's weakness-scaled stiffness is a fn) passes
+      // its damping through as a fn too, so the two stay in step
+      const kd = typeof KP0 === 'function'
+        ? () => 1.2 * Math.sqrt(KP0() * Ieff)
+        : 1.2 * Math.sqrt(KP0 * Ieff);
+      this.dyn.muscle(joint, {
+        kp: KP0, kd, cap,
+        target: relTarget,
+        extra: extra ? () => extra() : null,
+      });
+    };
+    const relW = (j) => j.child.w - j.parent.w;
+    const f = this.f;
+
+    for (let i = 0; i < 2; i++) {
+      const act = (id) => (f.tissue.muscles[id][i] ? f.tissue.muscles[id][i].activation : 1);
+      const armEff = () => (f.tissue.arm_eff ? f.tissue.arm_eff(i) : 1);
+      const weak = (base, kp) => () => {
+        const e = armEff();
+        const a = 0.5 + 0.5 * base;
+        return kp * a * a * e * e;   // the old rate² shape: eff² and activation²
+      };
+      // the legs: the hip's target holds the THIGH-TO-TRUNK angle — the
+      // thigh is held vertical by the planted chain (sole → ankle → knee,
+      // each PD-held), and the trunk is thereby held level by the hips'
+      // co-contraction against it: that is the standing body's mechanism
+      const legEff = () => (f.tissue.tendon_eff && f.tissue.joint_eff)
+        ? (f.tissue.tendon_eff(i) * 0.5 + f.tissue.joint_eff(i) * 0.5) : 1;
+      // THE HIP STRATEGY, BOTH HALVES. The position term rides the trunk's
+      // lean (the correction's torque pairs across the hip and the reaction
+      // runs down the planted chain); the rate term damps the trunk's own
+      // WORLD pitch — a walker's trunk is pitched by every push it makes and
+      // only the hips can absorb it, because the trunk is one rod and its
+      // pitch has no spine of its own to flex. Without the rate term every
+      // stance push bought a backward somersault.
+      pd(this.hip[i], KP.hip * PHYS_GAINS.hipK * legEff() * legEff(), MUSCLE_TORQUE.hip,
+        () => -Math.PI + facing * this.hipT[i] + PHYS_GAINS.pitchDamp * this.root.w, () => relW(this.hip[i]));
+      pd(this.knee[i], KP.knee * legEff() * legEff(), MUSCLE_TORQUE.knee,
+        () => -facing * this.kneeT[i], () => relW(this.knee[i]));
+      // THE ANKLE HOLDS THE SOLE FLAT IN THE WORLD: its target is the foot
+      // rod's world angle (a hair of plantarflex the stride's push reads),
+      // riding whatever the knee's own flex does to the shank below it —
+      // this is what keeps the sole's face on the floor while the knee
+      // carries its standing flex
+      pd(this.ankle[i], KP.ankle * legEff() * legEff(), MUSCLE_TORQUE.ankle,
+        () => -facing * this.ankleT[i] - this.legs[i].shank.a, () => relW(this.ankle[i]));
+      // the arms: the aim is a WORLD angle; the muscle contracts on the
+      // joint's relative angle, so the target rides the trunk's own pitch
+      pd(this.shoulder[i], weak(act('deltoid'), KP.shoulder), MUSCLE_TORQUE.shoulder,
+        () => (this.aimW[i] - this.thorax.a), () => relW(this.shoulder[i]));
+      pd(this.elbow[i], weak(act('triceps'), KP.elbow), MUSCLE_TORQUE.elbow,
+        () => this.bendW[i], () => relW(this.elbow[i]));
+      pd(this.wrist[i], weak(act('forearm_flexor'), KP.wrist), MUSCLE_TORQUE.wrist,
+        () => -this.bendW[i], () => relW(this.wrist[i]));
+    }
+
+    // THE ERECTORS. The trunk's pitch is held at the lumbar hinge: the chest
+    // rides parallel over the pelvis (the world term), the tissue's own curl
+    // bends it (the roll's tuck is now the spine's real flexion), and the
+    // walk's forward lean is the lumbar's own pitch — a body leaning into its
+    // stride leans in the spine, where a trunk can carry it. The neck holds
+    // the skull's world pitch and carries the cervical curl.
+    const curl = () => clamp((f.spine.l || 0) + (f.spine.t || 0), 0, 0.5);
+    pd(this.lumbar, KP.spine, MUSCLE_TORQUE.spine,
+      () => (Math.PI / 2 - this.root.a) - facing * (curl() + PHYS_GAINS.lean * (f.lean_cmd || 0)),
+      () => relW(this.lumbar));
+    pd(this.cervical, KP.neck, MUSCLE_TORQUE.neck,
+      () => (Math.PI / 2 - this.thorax.a) - facing * clamp(f.spine.c || 0, 0, 0.4),
+      () => relW(this.cervical));
+
+    this.hipT = [0, 0]; this.kneeT = [0.05, 0.05]; this.ankleT = [0, 0];
+    this.leanGain = [0, 0]; this.comX = null;
+    this.aimW = [null, null]; this.bendW = [0.34, 0.34];
+    this.balance = 0;
+  }
+
+  // ---- the muscle program: the channels' targets, read per frame ---------
+  program(dt = 1 / 120) {
+    const f = this.f, b = f.body, facing = f.facing;
+
+    // THE LEGS' DRIVE — the hip's swing from the stance leg's extension, the
+    // knee and ankle releases the old schedule ran. command() owns the
+    // schedule (nerve latency is the body's own clock); the muscles own the
+    // angles. A lifted leg tucks (knee 0.9, ankle 0.55, the old numbers); a
+    // planted leg extends into the floor and pushes.
+    // THE BALANCE: the trunk's lean rides the hip's target (the hip
+    // strategy — the correction's torque pairs across the hip and the
+    // reaction runs down the planted chain into the floor), and the COM's
+    // line over the support rides the stance ankles (the ankle strategy —
+    // the CoP chases the COM). Both read the honest centre of mass.
+    const lean = this.root.a - Math.PI / 2;
+    const com = this.com();
+    let sx = 0, sn = 0;
+    for (let i = 0; i < 2; i++) {
+      if (!f.feet[i].planted) continue;
+      const heel = this.soles[i][0].point(), toe = this.soles[i][1].point();
+      sx += (heel.x + toe.x) / 2; sn++;
+    }
+    const eX = sn ? com.x - sx / sn : 0;
+    // the COM's own rate over the support: the strategy's damping term —
+    // the pendulum mode of a standing body is otherwise near-undamped
+    const comV = (com.x - (this.comX ?? com.x)) / dt;
+    this.comX = com.x;
+    let svx = 0, sn2 = 0;
+    for (let i = 0; i < 2; i++) {
+      if (!f.feet[i].planted) continue;
+      svx += this.legs[i].foot.vx; sn2++;
+    }
+    const vRel = sn2 ? comV - svx / sn2 : 0;
+    this.balance = eX;
+    const act = f.last_act;
+    // the walk's direction: the body moves along a.x, the stance leg's push is
+    // the thigh extending against the planted foot, the swing leg's swing is
+    // the thigh flexing forward. The sole's friction holds the foot; the
+    // extension's reaction is what carries the mass — that is the whole walk.
+    const go = f.last_axes ? f.last_axes.x : 0;
+    const goSign = Math.abs(go) < 0.05 ? 0 : Math.sign(go);
+
+    // THE GAIT IS THE PROGRAM'S OWN, AND IT IS A SWEEP. A stride is not a held
+    // offset — a leg held at full extension would pour its whole reaction into
+    // the trunk's pitch and tip the body over its own heels. A real stride
+    // sweeps: the stance thigh travels from heel-strike (forward, flexed) to
+    // toe-off (back, extended) over its stance, the swing thigh carries back
+    // to forward through the air, and the two hips' pitch reactions alternate
+    // instead of adding. The gait phase drives both legs off one clock, the
+    // swing lifts the sole on the fighter's own planted bookkeeping, and the
+    // explicit foot keys still own a lift when the body asks for one. A roll,
+    // a grip, a fall or a snare keeps the feet to themselves.
+    const a = f.last_axes || {};
+    const manual = !!(a.lf || a.lk || a.rf || a.rk);
+    const gaitable = goSign !== 0 && !f.ko && !(f.down > f.clock) && !f.roll && !manual
+      && Math.abs(this.root.a - Math.PI / 2) < 1.1
+      && !(f.grapple && f.grapple.phase === 'grip');
+    const lt = b.lift_time || 0.10;
+    const SWING_SHARE = 0.4;                 // the swing's share of the stride
+    const SWING_T = lt * 1.6;                // the swing's own duration
+    const T = SWING_T / SWING_SHARE;         // one full stride cycle
+    if (gaitable) {
+      this.gaitPhase = ((this.gaitPhase ?? 0) + dt / T) % 1;
+      f.still = 0;   // a stride is not standing
+      for (let i = 0; i < 2; i++) {
+        const ph = (this.gaitPhase + (i ? 0.5 : 0)) % 1;
+        const swinging = ph < SWING_SHARE;
+        const s = swinging ? ph / SWING_SHARE : (ph - SWING_SHARE) / (1 - SWING_SHARE);
+        if (swinging && f.feet[i].planted) {
+          f.feet[i].planted = false;
+          f.feet[i].lift = 0;
+          f.weight = clamp(f.weight + Math.sign(f.feet[1 - i].side - f.weight) * (b.shift_speed || 4) * dt * 2, -1, 1);
+        } else if (!swinging && !f.feet[i].planted) {
+          f.feet[i].planted = true;
+          f.feet[i].y = 0;
+          f.weight = lerp(f.weight, f.feet[i].side * 0.55, 0.4);
+        }
+        // the sweep: stance runs +A (heel strike) to −A (toe off), the swing
+        // runs −A back to +A; the tissue's own drive scales the stride's
+        // amplitude, so a gentle stick is a small step and a full stick is
+        // the hip's whole range
+        const A = (b.hip_swing || 0.42) * (act ? clamp(act.leg[i].hip_t ?? 0, -1, 1) / (b.hip_swing || 0.42) : 0);
+        const amp = Math.min(A, b.hip_swing || 0.42);
+        this.gaitAmp = amp;
+        this.gaitStance = this.gaitStance || [0, 0];
+        this.gaitStance[i] = swinging ? -1 : s;
+        this.hipT[i] = amp * (swinging ? 2 * s - 1 : 1 - 2 * s) * goSign;
+      }
+    } else {
+      this.gaitPhase = 0;
+      for (let i = 0; i < 2; i++) {
+        const lifted = !f.feet[i].planted;
+        // THE STANCE LEG EXTENDS (target below the hang: the knee-end drives
+        // back against the planted sole, the friction holds, and the pelvis
+        // is carried forward over the foot); the swing leg FLEXES through the
+        // step. The extension's own reaction pitches the trunk back — that
+        // pitch is what the hip strategy's lean term is for, not a sign flip.
+        const drive = act ? clamp(act.leg[i].hip_t ?? 0, -1, 1) : 0;
+        const swingSign = lifted ? 1 : -1;
+        this.hipT[i] = drive * swingSign * goSign;
+      }
+    }
+
+    for (let i = 0; i < 2; i++) {
+      const lifted = !f.feet[i].planted;
+      if (!gaitable) {
+        // the standing law: the planted leg extends into its hold, the lifted
+        // leg tucks (knee 0.9, ankle 0.55, the old numbers)
+        this.leanGain[i] = lean - (f.lean_cmd || 0);  // the hip's strategy rides this, plus the channel's own trunk pitch
+        this.kneeT[i] = lifted ? 0.9 : 0.05 + (f.crouch_cmd || 0) * 3.2;  // a crouch is a knee fold: the channel's own verb, the physics' own answer
+        this.ankleT[i] = lifted ? 0.55 : PHYS_GAINS.cop * eX + PHYS_GAINS.copDamp * vRel;   // the sole lies flat; the CoP bias rides it
+      } else {
+        // the stride's law: the swing knee tucks the foot over the floor, the
+        // stance knee holds its standing flex, and the CoP rides the soles
+        // that are actually down
+        this.leanGain[i] = lean - (f.lean_cmd || 0);
+        this.kneeT[i] = lifted ? 0.9 : 0.05 + (f.crouch_cmd || 0) * 3.2;
+        this.ankleT[i] = lifted ? 0.55 : PHYS_GAINS.cop * eX + PHYS_GAINS.copDamp * vRel;
+        // THE PUSH-OFF. Late in the stride's stance the calf fires: the
+        // plantarflexion pivots the body over the toe, and its ground
+        // reaction runs up ahead of the COM — the one push whose moment
+        // pitches the trunk FORWARD, the exact counter to the stance hip's
+        // backward reaction.
+        if (!lifted && this.gaitAmp != null && this.gaitStance != null && this.gaitStance[i] > 0.6) {
+          this.ankleT[i] += PHYS_GAINS.push * (this.gaitStance[i] - 0.6) / 0.4 * goSign;
+        }
+      }
+    }
+
+    // THE ARMS' AIM — the same aim the arm servo chased: the guard when
+    // idle, the hand's own line when a cut or a reach is live
+    for (let i = 0; i < 2; i++) {
+      const h = f.hands[i];
+      const guard = { x: f.facing * 0.7, y: 0.34 };
+      const aim = h.phase === 'idle' ? guard : (h.dir || guard);
+      this.aimW[i] = Math.atan2(aim.y, aim.x);
+      this.bendW[i] = (f.elbows[i] > 0.5 || h.phase !== 'idle') ? 0.8 : 0.34;
+    }
+  }
+
+  // A LAUNCH INTO THE TRUNK'S OWN MASS. The roll, the drag and the Pythian
+  // glide all arrive here as real motion: the trunk's momentum is what the
+  // world reads, the floor's friction owns the rest.
+  launch(vx, w) {
+    this.root.vx += vx;
+    if (w) this.root.w += w;
+  }
+
+  step(dt) {
+    this.program(dt);
+    // the stance bookkeeping toggles the soles: a planted foot's contacts
+    // take the floor; a lifted foot's do not
+    for (let i = 0; i < 2; i++) {
+      const on = this.f.feet[i].planted;
+      for (const c of this.soles[i]) {
+        c.enabled = true;
+        // a planted sole grips; a swinging sole is only a floor guard — it
+        // may not tunnel through the plane mid-swing, but it pulls nothing:
+        // its friction is zero until the foot plants again
+        c.mu = on ? WORLD.floor_friction : 0;
+      }
+    }
+    // the landing points wake when the body is down or has tipped past
+    // standing: the body that lies, lies on something
+    const f = this.f;
+    const downed = f.down > f.clock || f.ko;
+    const tipped = Math.abs(this.root.a - Math.PI / 2) > 0.9;
+    for (const c of this.landing) c.enabled = downed || tipped;
+    // a shared world is stepped once by the match, after both bodies' programs
+    // have spoken; the read-back happens there too. A private world is stepped
+    // and read here.
+    if (this.shared) return;
+    this.dyn.step(dt);
+    // the read-back: the sim's own state is the matter's answer, every frame
+    this.read();
+  }
+
+  // ---- the readback: the sim and the pose read the same matter -----------
+  read() {
+    const f = this.f;
+    // the root IS the body: the ring position and the stance's height
+    f.x = this.root.x;
+    f.vx = this.root.vx;
+    // the hip line's height, read off the trunk's own frame
+    const hipPt = this.root.point(TRUNK.hip - (TRUNK.abdLo + TRUNK.abdHi) / 2, 0);
+    f.crouch = Math.max(0, f.hip_h - hipPt.y);   // derived, not commanded
+    // the trunk's pitch in the old convention (positive leans forward): the
+    // rod's local +x runs UP the trunk, so a rod angle past π/2 leans back
+    f.lean = Math.PI / 2 - this.root.a;
+
+    // the joint angles are the states the whole sim reads — the tissue
+    // chain's pendulum states are now the dynamics' own angles
+    const T = f.tissue;
+    for (let i = 0; i < 2; i++) {
+      const st = T.arm[i];
+      st.shoulder = this.arms[i].up.a;
+      st.elbow = this.arms[i].fore.a;
+      st.wrist = this.arms[i].hand.a;
+      st.w_shoulder = this.arms[i].up.w;
+      st.w_elbow = this.arms[i].fore.w;
+      st.w_wrist = this.arms[i].hand.w;
+      // the steel's line rides the physics chain: the hand's direction is the
+      // hand rod's own world angle, and the arm's reach is the chain's real
+      // extension as a share of the arm's full length
+      const sh = this.armAnchor(i);
+      const handEnd = this.arms[i].hand.point(this.arms[i].hand.len / 2, 0);
+      const L = Math.hypot(handEnd.x - sh.x, handEnd.y - sh.y) || 1e-6;
+      st.dir = { x: Math.cos(this.arms[i].hand.a), y: Math.sin(this.arms[i].hand.a) };
+      st.aligned = +clamp(1 - Math.abs(this.arms[i].hand.a - (this.aimW[i] ?? Math.atan2(st.dir.y, st.dir.x))) / 1.2, 0, 1).toFixed(3);
+      st.reach = clamp(L / this.armLen(), 0.35, 1);
+      const ls = T.leg[i];
+      ls.hip = this.legs[i].thigh.a;
+      ls.knee = this.legs[i].shank.a;
+      ls.ankle = this.legs[i].foot.a;
+      ls.w_hip = this.legs[i].thigh.w;
+      ls.w_knee = this.legs[i].shank.w;
+      ls.w_ankle = this.legs[i].foot.w;
+    }
+
+    // the feet's own bookkeeping reads the sole's world placement
+    for (let i = 0; i < 2; i++) {
+      const heel = this.soles[i][0].point();
+      const toe = this.soles[i][1].point();
+      f.feet[i].x = (heel.x + toe.x) / 2;
+      f.feet[i].y = Math.min(heel.y, toe.y);
+    }
+  }
+
+  armAnchor(i) {
+    return this.thorax.point(TRUNK.shoulder - (TRUNK.thxLo + TRUNK.thxHi) / 2, (i ? 1 : -1) * 0.03 * this.facing);
+  }
+  armLen() { return 0.34 + 0.30 + 0.14; }
+
+  // WHAT A HAND CAN HOLD, IN MATTER. The anchor table names points in the
+  // body's own frame (f forward, r across, u up from the pelvis); the hold is
+  // a constraint on a segment, so every anchor binds to the physique's own
+  // segment and a point along it: the trunk's u rides the root rod (its hip
+  // line sits at local −0.19), a leg point walks the leg chain by its depth
+  // below the pelvis, an arm point walks the arm chain by its depth below the
+  // shoulder. This is the whole grapple's bridge between the policy's words
+  // and the physics' bodies.
+  bindAnchor(name) {
+    const A = ANCHORS[name];
+    if (!A) return null;
+    const b = this.f.body;
+    const u = A.u, r = A.r;
+    // THE ARMS ARE THE LATERAL POINTS. The trunk's own width runs to |r| 0.22
+    // (the shoulders); an anchor further out than that is a hold on an arm.
+    if (u >= -0.02 && Math.abs(r) < 0.23) {
+      // the trunk rides its three rods: the abdomen to the lumbar hinge, the
+      // thorax to the neck, the head above it
+      const t = clamp(u - 0.19, TRUNK.hip, TRUNK.headTop);
+      if (t < TRUNK.abdHi) return { seg: this.root, local: { x: t - (TRUNK.abdLo + TRUNK.abdHi) / 2, y: 0 } };
+      if (t < TRUNK.thxHi) return { seg: this.thorax, local: { x: t - (TRUNK.thxLo + TRUNK.thxHi) / 2, y: 0 } };
+      return { seg: this.head, local: { x: t - (TRUNK.thxHi + TRUNK.headTop) / 2, y: 0 } };
+    }
+    if (u >= -0.02) {
+      // an arm point: depth below the shoulder line, walking up→fore→hand
+      const arm = this.arms[r >= 0 ? 1 : 0];
+      const dep = 0.44 - u;
+      if (dep <= 0.34) return { seg: arm.up, local: { x: dep - 0.17, y: 0 } };
+      if (dep <= 0.64) return { seg: arm.fore, local: { x: dep - 0.34 - 0.15, y: 0 } };
+      return { seg: arm.hand, local: { x: 0, y: 0 } };
+    }
+    const d = -u;   // depth below the pelvis
+    // the legs: the hip line is at the root's −0.19, the thigh hangs from it
+    const leg = this.legs[r >= 0 ? 1 : 0];
+    const L1 = b.thigh, L2 = b.shin;
+    if (d <= L1) return { seg: leg.thigh, local: { x: d - L1 / 2, y: 0 } };
+    if (d <= L1 + L2) return { seg: leg.shank, local: { x: d - L1 - L2 / 2, y: 0 } };
+    return { seg: leg.foot, local: { x: 0, y: 0 } };
+  }
+
+  // ---- the pose: the renderer hangs everything off these points ----------
+  measure() {
+    const f = this.f, b = f.body;
+    const hipPt = this.root.point(TRUNK.hip - (TRUNK.abdLo + TRUNK.abdHi) / 2, 0);
+    const chest = this.thorax.point(TRUNK.shoulder - (TRUNK.thxLo + TRUNK.thxHi) / 2, 0);
+    // the head rides its own rod at the skull's crown, minus its own radius
+    const head = this.head.point((TRUNK.headTop - (TRUNK.thxHi + TRUNK.headTop) / 2) - b.head_r, 0);
+    const shoulder = V(chest.x, chest.y - 0.04);
+    const curl = f.spine;
+    // THE FLOOR IS A CONSTRAINT, NOT A SUGGESTION. The physics holds the body
+    // out of the plane; the pose's derived points (a knee, a folded elbow) can
+    // still dip, and the clamp at the source is what the render inherits.
+    const FLOOR_Y = 0;
+    const ground = (q) => V(q.x, Math.max(q.y, FLOOR_Y));
+    const legs = [0, 1].map((i) => {
+      const l = this.legs[i];
+      const knee = l.thigh.point(l.thigh.len / 2, 0);
+      const heel = this.soles[i][0].point(), toe = this.soles[i][1].point();
+      const foot = V((heel.x + toe.x) / 2, Math.min(heel.y, toe.y));
+      return { f: f.feet[i], knee: ground(knee), foot: ground(foot) };
+    });
+    const arms = [0, 1].map((i) => {
+      const a = this.arms[i];
+      const sh = ground(this.armAnchor(i));
+      const elbow = ground(a.up.point(a.up.len / 2, 0));
+      // the weapon's tip rides the hand's line: the shoulder's anchor plus the
+      // line's own reach along the hand's direction
+      const dir = { x: Math.cos(a.hand.a), y: Math.sin(a.hand.a) };
+      const h = f.hands[i];
+      const w = WEAPONS[h.weapon] || UNARMED;
+      const cut = CUTS[h.cut] || CUTS.mid;
+      const reach = (h.nova && w.nova ? w.nova.reach : w.reach) * cut.reach * (h.reach_scale ?? 1);
+      const tip = ground(V(sh.x + dir.x * reach, sh.y + dir.y * reach));
+      // the elbow's hinge decomposition, as measure() always returned it
+      const st = f.tissue.arm[i];
+      const bend = Math.abs(st.elbow - st.shoulder) + (h.elbow || 0) * 0.30;
+      const dx = tip.x - sh.x, dy = tip.y - sh.y;
+      const L = Math.hypot(dx, dy) || 1e-6;
+      const perp = Math.sin(Math.min(1.25, bend)) * 0.42 * (i ? 1 : -1);
+      const along = Math.min(Math.max(L, 0.38), 0.62) * 0.55;
+      const fold = { along, perp };
+      return { h, side: i ? 1 : -1, sh, elbow, tip, fold };
+    });
+    return { hips: ground(hipPt), chest: ground(chest), head: ground(head), shoulder: ground(shoulder),
+      curl, legs, arms };
+  }
+
+  // the centre of mass of the whole body, planar — the honest COM, for the
+  // balance test and the ankle strategy both. THE BODY'S OWN SEGMENTS ONLY:
+  // a shared world holds the other fighter's matter too, and a COM read over
+  // the whole ring would have this body balancing against the pair of them.
+  com() {
+    let mx = 0, my = 0, m = 0;
+    for (const s of this.ownSegments()) { mx += s.m * s.x; my += s.m * s.y; m += s.m; }
+    return { x: mx / m, y: my / m, m };
+  }
+
+  // THE WHOLE BODY, MOVED AS ONE. A fighter's position is a matter question:
+  // every own segment translates by the same delta, so the joints wake with
+  // zero error and no velocity — teleporting one segment would leave the rest
+  // of the body behind for the solver to yank together.
+  place(x) {
+    const dx = x - this.root.x;
+    if (!dx) return;
+    for (const s of this.ownSegments()) { s.x += dx; s.prevx += dx; }
+  }
+
+  // this physique's own segments — the trunk, both arms, both legs
+  ownSegments() {
+    if (this._own) return this._own;
+    this._own = [
+      this.root, this.thorax, this.head,
+      ...this.arms.flatMap((a) => [a.up, a.fore, a.hand]),
+      ...this.legs.flatMap((l) => [l.thigh, l.shank, l.foot]),
+    ];
+    return this._own;
+  }
+}

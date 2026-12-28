@@ -6,6 +6,7 @@ import { RULES, WORLD, WEAPONS, CLASSES, CAM, UNARMED, STORM, BRAMBLE, ANODOS, G
 import { Fighter, resolve, seg_dist } from './body.js';
 import { Brain } from './brain.js';
 import { ANCHORS, anchor_of, grab_point, world_point } from './anchor.js';
+import { Dynamics, BodyContact, Grip } from './dynamics.js';
 
 export class Match {
   constructor(clsA, clsB, stage, { level = 1, player_side = 0, rounds = RULES.rounds_to_win, time = RULES.round_time, bare = false } = {}) {
@@ -38,14 +39,20 @@ export class Match {
     this.grapple_t = 0;   // how long the current hold has lasted
     this.frame = 0;       // whose body moves and swings first: it alternates
 
+    // ONE WORLD FOR THE WHOLE RING. Both bodies are matter in the same solve:
+    // the contacts between them are the bodies touching, the holds are grips
+    // in the same constraint set, and the match steps the world once a frame
+    // after both bodies' programs have spoken.
+    this.world = new Dynamics({ gravity: WORLD.gravity });
+
     this.setup_round();
   }
 
   setup_round() {
     // far enough apart that the opening decision is a real one: archers need
     // distance they have not been given yet
-    this.a = new Fighter({ cls: this.clsA, x: -1.55, facing: 1, driven: true });
-    this.b = new Fighter({ cls: this.clsB, x: 1.55, facing: -1, driven: true });
+    this.a = new Fighter({ cls: this.clsA, x: -1.55, facing: 1, driven: true, world: this.world });
+    this.b = new Fighter({ cls: this.clsB, x: 1.55, facing: -1, driven: true, world: this.world });
     if (this.bare) {
       for (const f of [this.a, this.b]) {
         f.slots = [];
@@ -121,8 +128,9 @@ export class Match {
       f.incoming = nearest;
     }
 
-    const aa = this.player_side === 0 && player_axes ? player_axes : this.brains[0].axes(this.a, this.b, dt);
-    const ab = this.player_side === 1 && player_axes ? player_axes : this.brains[1].axes(this.b, this.a, dt);
+    const QUIET = this.brains[0] === null && this.brains[1] === null;
+    const aa = QUIET ? { x: 0, y: 0, sx: 0, yaw: 0 } : this.player_side === 0 && player_axes ? player_axes : this.brains[0].axes(this.a, this.b, dt);
+    const ab = QUIET ? { x: 0, y: 0, sx: 0, yaw: 0 } : this.player_side === 1 && player_axes ? player_axes : this.brains[1].axes(this.b, this.a, dt);
 
     // WHO MOVES FIRST IS A TIE-BREAK, SO IT ALTERNATES. Both axis sets are read
     // before either body moves, but the body that updates second sees the other one
@@ -359,36 +367,73 @@ export class Match {
 
     this.update_shots(dt);
 
-    const gap = Math.abs(this.b.x - this.a.x);
-    if (gap < 0.55) {
-      const push = (0.55 - gap) * 0.5;
-      const sgn = Math.sign(this.b.x - this.a.x || 1);
-      // The shove moves the STANCE, not just the pelvis. Pushing the body alone
-      // left the feet where they were, so the centre of mass sat outside its own
-      // support and both bodies stood permanently off balance — unable to cut,
-      // unable to fall, leaning on each other forever. Two bodies in contact
-      // shuffle their feet; that is what contact is.
-      //
-      // AND IT CARRIES MASS. The separation is shared the way momentum is: the
-      // light body gives ground and the heavy one keeps his, and a body that is
-      // already off its base cannot brace at all, so it gives still more. A fixed
-      // half-and-half shove made a 72 kg frame and a 108 kg frame lean on each
-      // other like equals, which is the one thing a heavy chassis is supposed to
-      // be for.
-      const give = (f) => 1 / f.body.mass;
-      const ga = give(this.a), gb = give(this.b);
-      const sa = (ga / (ga + gb)) * 2 * push;
-      const sb = (gb / (ga + gb)) * 2 * push;
-      this.a.x -= sa * sgn;
-      this.b.x += sb * sgn;
-      for (const f of this.a.feet) f.x -= sa * sgn;
-      for (const f of this.b.feet) f.x += sb * sgn;
+    // THE BODIES ARE MATTER IN ONE SOLVE. The frames have spoken through their
+    // programs; the match refreshes the cross-body contacts (the segments that
+    // actually touch), binds the live grips (a hold is a constraint, not a
+    // score), steps the shared world once, and reads both bodies back. The
+    // shove that used to separate overlapping pelvises is gone: two bodies that
+    // run into each other are two capsule stacks, and the solver owns the
+    // separation — a light body gives ground because it is lighter, the way
+    // the old mass-share shove tried to approximate by hand.
+    this.refresh_contacts();
+    this.refresh_grips();
+    this.world.step(dt);
+    for (const f of this.fighters) f.physique.read();
+
+    // THE RING IS A WALL THE MATTER STOPS AT. The clamp is on the trunk's root
+    // now — the body's position IS the physique's root — and a root the clamp
+    // stops loses the velocity it was carrying into the apron.
+    for (const f of this.fighters) {
+      const r = f.physique.root;
+      if (r.x < -3.2) { r.x = -3.2; if (r.vx < 0) r.vx = 0; }
+      else if (r.x > 3.2) { r.x = 3.2; if (r.vx > 0) r.vx = 0; }
     }
-    this.a.x = Math.max(-3.2, Math.min(3.2, this.a.x));
-    this.b.x = Math.max(-3.2, Math.min(3.2, this.b.x));
 
     if (this.a.ko || this.b.ko) this.end_round();
     else if (this.timer <= 0) this.end_round();
+  }
+
+  // ---------- the shared solve ----------------------------------------------
+  // THE CONTACTS ARE THE BODIES TOUCHING. Every segment of one body against
+  // every segment of the other, kept only while the capsules can still meet:
+  // the feed the tissue exchange reads, the thing a slam and a pile both are.
+  refresh_contacts() {
+    const own = (p) => p.ownSegments();
+    const A = own(this.a.physique), B = own(this.b.physique);
+    const out = [];
+    for (const sa of A) {
+      for (const sb of B) {
+        // coarse reject: two rods can only touch inside the sum of their
+        // half-lengths and radii
+        const dx = sb.x - sa.x, dy = sb.y - sa.y;
+        const rr = (sa.len + sb.len) / 2 + sa.rad + sb.rad + 0.04;
+        if (dx * dx + dy * dy > rr * rr) continue;
+        out.push(new BodyContact({ a: sa, b: sb, mu: 0.4 }));
+      }
+    }
+    this.world.bodyContacts = out;
+  }
+
+  // THE HOLD IS A CONSTRAINT. A grappled grip is a point-to-point hold between
+  // the holder's hand segment and the segment the anchor names on the held
+  // body: the solver owns the dragging, the pinning and the lean, and the
+  // grip's own pressure readback is the hold's load on the tissue.
+  refresh_grips() {
+    const out = [];
+    for (const f of this.fighters) {
+      const g = f.grapple;
+      if (!g || g.phase !== 'grip' || !g.anchor) continue;
+      const other = f === this.a ? this.b : this.a;
+      const bind = other.physique.bindAnchor(g.anchor);
+      if (!bind) continue;
+      out.push(new Grip({
+        hand: f.physique.arms[g.hand].hand,
+        held: bind.seg,
+        local: { x: bind.local.x, y: bind.local.y },
+        mu: 0.5,
+      }));
+    }
+    this.world.grips = out;
   }
 
   // ---------- the grapple -----------------------------------------------------
@@ -560,19 +605,13 @@ export class Match {
       }
     }
     if (lead.grapple) lead.grapple.gain = (lead.grapple.gain || 0) + load * GRAPPLE.gain * dt;
-    // THE STANCE GOES WHERE THE WEIGHT GOES. The losing body is walked, not warped:
-    // its feet are dragged with it, because a body pulled off its base has to catch
-    // itself with the foot that is still under it.
+    // THE STANCE GOES WHERE THE WEIGHT GOES. The losing body is walked, not
+    // warped: the grip constraint is the drag now — the winner's walk pulls
+    // the hand, the hand pulls the held segment, and the held body's own feet
+    // have to catch it — and what the score still owns is the WEIGHT the hold
+    // puts on the loser, the lean the brain reads.
     if (load > 0.05 && lag.grappled_by) {
       const dir = Math.sign(lead.x - lag.x) || 1;
-      // THE CLINCH STANDS OFF. The drag used to close without a floor: two
-      // bodies walked onto one line, pelvises leading, and the hold read as a
-      // grind. The loser is walked in to the stand-off — chest to chest, the
-      // hold's own reach still on the anchor — and no further.
-      const room = Math.max(0, Math.abs(lead.x - lag.x) - GRAPPLE.stand_off);
-      const step = Math.min(GRAPPLE.slip * dt * Math.min(1, load), room * 0.25);
-      lag.x += dir * step;
-      for (const f of lag.feet) f.x += dir * step;
       lag.weight = Math.max(-1, Math.min(1, lag.weight + dir * 0.8 * dt));
     }
     if (lead.grapple && lead.grapple.gain >= 1) {

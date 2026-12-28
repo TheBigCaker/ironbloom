@@ -326,6 +326,8 @@ export const ROLL = {
   time: 0.42,     // s on the floor
   cd: 0.30,       // s after it before another
   share: 0.55,    // the share of your own throw speed a roll keeps
+  spin: 11,       // rad/s of tumble the launch carries: a full turn takes 0.57 s,
+                  // so the body is partway into its second turn when the window ends
 };
 export function roll_line(f) {
   const mass = (f && f.body && f.body.mass) || BODY.mass;

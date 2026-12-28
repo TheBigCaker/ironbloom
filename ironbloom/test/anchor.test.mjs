@@ -96,9 +96,11 @@ test('a grapple closes on the point nearest the hand, and only inside the point 
   // this scenario to the neutral no-direction path the test is about
   match.brains.forEach((br) => { br.decide = () => {}; });
   a.x = 0;
+  if (a.physique) a.physique.place(0);
   // the nearest point of b to the hand, derived from the table
   const nearest = (gap) => {
     b.x = gap;
+    if (b.physique) b.physique.place(gap);
     const h = hand_at(a);
     let best = null, bestD = Infinity;
     for (const name of b.anchors()) {
@@ -119,7 +121,12 @@ test('a grapple closes on the point nearest the hand, and only inside the point 
   const [c, d] = m2.fighters;
   d.facing = -1;
   c.x = 0;
-  d.x = 1.9;
+  if (c.physique) c.physique.place(0);
+  // THE GUARD IS MATTER NOW: a defending body's raised forearm juts toward
+  // the foe, so the far body stands a little further out than the old
+  // kinematic table put it — the arm's own reach is the matter's reach.
+  d.x = 2.15;
+  if (d.physique) d.physique.place(2.15);
   const h2 = hand_at(c);
   let bestD = Infinity;
   for (const name of d.anchors()) {

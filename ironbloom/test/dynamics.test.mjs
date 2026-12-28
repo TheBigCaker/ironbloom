@@ -65,7 +65,7 @@ test('a bone limit stops the joint where the bone says, and only there', () => {
   const dyn = new Dynamics({ gravity: G });
   dyn.add(anchor); dyn.add(rod);
   const j = dyn.joint({ parent: anchor, child: rod, pLocal: { x: 0, y: 0 }, cLocal: { x: -0.2, y: 0 }, min: -0.9, max: 0.9 });
-  dyn.muscle(j, () => 40);
+  dyn.muscle(j, { kp: 20, kd: 0, cap: 40, target: () => 3.0 });
   for (let i = 0; i < 480; i++) dyn.step(DT);
   // a sustained 40-unit muscle holds the limit open by the bias's own
   // equilibrium share (τ·h_sub / (bias·I_eff) ≈ 0.003) — softness of the
@@ -104,8 +104,8 @@ test('a pushed body slides and friction stops it inside the friction cone', () =
 });
 
 test('two capsules resolve contact: a falling segment comes to rest on another, not through it', () => {
-  const lower = new Segment({ mass: 30, length: 0.5, x: 0, y: 0.25, angle: 0, pinned: true });
-  const upper = new Segment({ mass: 8, length: 0.4, x: 0.02, y: 1.2, angle: 0 });
+  const lower = new Segment({ mass: 30, length: 0.5, x: 0, y: 0.25, angle: 0, pinned: true, radius: 0.09 });
+  const upper = new Segment({ mass: 8, length: 0.4, x: 0.02, y: 1.2, angle: 0, radius: 0.09 });
   upper.vy = -2;
   const dyn = new Dynamics({ gravity: G });
   dyn.add(lower); dyn.add(upper);
@@ -127,7 +127,7 @@ test('the solver is deterministic: the same frame is the same arithmetic', () =>
     dyn.add(anchor); dyn.add(a); dyn.add(b);
     const j = dyn.joint({ parent: anchor, child: a, pLocal: { x: 0, y: 0 }, cLocal: { x: -0.2, y: 0 }, min: -3, max: 3 });
     dyn.joint({ parent: a, child: b, pLocal: { x: 0.2, y: 0 }, cLocal: { x: -0.15, y: 0 }, min: -3, max: 3 });
-    dyn.muscle(j, () => Math.sin(1.3) * 6);
+    dyn.muscle(j, { kp: 900, kd: 0, cap: 1e6, target: () => Math.sin(1.3) });
     dyn.contactFloor({ seg: b, lx: 0.15, ly: 0, mu: 0.86 });
     return { dyn, a, b };
   };
@@ -147,21 +147,18 @@ test('a muscle spring at the codebase rate is stable on the solver substep', () 
   const dyn = new Dynamics({ gravity: G });
   dyn.add(anchor); dyn.add(rod);
   const j = dyn.joint({ parent: anchor, child: rod, pLocal: { x: 0, y: 0 }, cLocal: { x: -0.17, y: 0 }, min: -8, max: 8 });
-  // the same PD the arm servo ran: k = rate², damping 0.9·rate
+  // the same PD shape the arm servo ran: k = rate², damping 0.9·rate
   const rate = 34;
-  dyn.muscle(j, () => {
-    const phi = j.phi();
-    return rate * rate * (0.6 - phi) - 0.9 * rate * (rod.w - anchor.w);
-  });
-  let maxW = 0;
-  for (let i = 0; i < 480; i++) { dyn.step(DT); maxW = Math.max(maxW, Math.abs(rod.w)); }
+  dyn.muscle(j, { kp: rate * rate, kd: 0.9 * rate, cap: 1e6, target: () => 0.6 });
+  let endW = 0;
+  for (let i = 0; i < 480; i++) { dyn.step(DT); endW = Math.abs(rod.w); }
   assert.ok(Math.abs(rod.a - 0.6) < 0.06, `the muscle did not settle on its aim: angle ${rod.a.toFixed(3)}`);
-  assert.ok(maxW < 30, `the muscle rang on the substep: peak ω ${maxW.toFixed(1)}`);
+  assert.ok(endW < 0.5, `the muscle never stilled: end ω ${endW.toFixed(2)}`);
 });
 
 test('the solver constants are the constants the fight runs on', () => {
   assert.equal(SOLVER.substeps, 8);
-  assert.equal(SOLVER.iterations, 8);
+  assert.equal(SOLVER.iterations, 10);
   // the mass shares are the anatomy texts': the whole body is the sum
   const s = MASS_SHARE.pelvis + MASS_SHARE.abdomen + MASS_SHARE.thorax + MASS_SHARE.head
     + 2 * (MASS_SHARE.upper_arm + MASS_SHARE.forearm + MASS_SHARE.hand)

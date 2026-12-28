@@ -1192,6 +1192,8 @@ export class Anatomy {
     const st = this.leg[i];
     const eff = this.tendon_eff(i) * 0.5 + this.joint_eff(i) * 0.5;
     const hip_t = clamp(drive, -1, 1) * (this.body.hip_swing || 0.42);
+    st.hip_t = hip_t;   // the commanded swing, kept beside the chain's own angle:
+                        // the physics body reads the command, not its own output
     const knee_t = want_lift ? 0.9 : 0.15;
     const ankle_t = want_lift ? 0.55 : 0.08;
     // the leg swings from the hip the way the arm swings from the shoulder, on

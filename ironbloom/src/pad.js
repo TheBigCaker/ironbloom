@@ -339,7 +339,13 @@ P.update = function (a, target) {
       const rest = f.x - this.pad_lock_foot[i];
       const err = rest - this.x;
       const step = PAD.hinge_pull * WORLD.dt;
-      if (Math.abs(err) > 1e-9) this.x += clamp(err, -step, step);
+      if (Math.abs(err) > 1e-9) {
+        // the pull lands on the MATTER: the body's position is the physique's
+        // root now, and a write to the fighter's own x would be overwritten by
+        // the read-back before the next frame saw it
+        if (this.physique) this.physique.root.x += clamp(err, -step, step);
+        this.x += clamp(err, -step, step);
+      }
     }
     const hand = !!(a.hinge_hand && a.hinge_hand[i]);
     if (!hand) this.pad_lock_reach[i] = null;

@@ -250,6 +250,15 @@ export function anchor_of(name) { return ANCHORS[name] || ANCHORS.hip_r; }
 export function world_point(b, name) {
   const a = anchor_of(name);
   const facing = b.facing < 0 ? -1 : 1;
+  // THE POINT IS THE MATTER'S OWN. A physics body's points are its segments'
+  // points: the physique binds the anchor to the segment the hold actually
+  // lands on, so a crouched, tipped or dragged body's points are where its
+  // matter put them. (bindAnchor needs ANCHORS, so the binding lives on the
+  // physique and is read from here duck-typed.)
+  if (b.physique && b.physique.bindAnchor) {
+    const bind = b.physique.bindAnchor(name);
+    if (bind) return bind.seg.point(bind.local.x, bind.local.y);
+  }
   // the points ride the body's LIVE pelvis: a crouched body's belt and jaw
   // are where the crouch put them, not where standing puts them
   const py = (b.lift || 0) + (b.hip_h ?? b.body?.hip_h ?? 0.94) - (b.crouch || 0);

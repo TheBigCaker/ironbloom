@@ -1,30 +1,36 @@
 // dynamics.js — THE BODY IS MATTER, NOT A MARIONETTE.
 //
 // Every limb segment is a rigid planar body with its own mass, its own
-// inertia and its own momentum. Joints are hinges the solver holds together;
-// muscles are torques the driven channels ask for; the floor and the other
-// body are contacts the impulses resolve. The grammar — pad, keyboard,
-// brains — keeps speaking in the voices it always spoke: it asks a joint for
-// a contraction, and the physics answers with the angle the mass actually
-// takes. Nothing is posed here. Everything falls, swings, lands and resists.
+// inertia and its own momentum. Joints are hinges the solver holds
+// together; muscles are contractions the driven channels ask for; the
+// floor and the other body are contacts the solver resolves. The grammar —
+// pad, keyboard, brains — keeps speaking in the voices it always spoke: it
+// asks a joint for a contraction, and the physics answers with the angle
+// the mass actually takes. Nothing is posed here. Everything falls,
+// swings, lands and resists.
 //
 // The plane is the fight's own plane: x the ring axis, y up. The lane (the
 // third axis) stays the sidestep's own kinematics — a body sidesteps, it
 // does not free-fall across the ring.
 //
-// The solver is a sequential-impulse rigid-body solver in the planar idiom
-// (Featherstone's algebra is what the constraints evaluate; the impulse
-// iteration scheme is what keeps them honest): fixed substeps, a fixed
-// iteration count, no randomness anywhere — the same match stepped twice
-// lands on the same state to the last bit. Determinism is a feature of the
-// fight, and the solver may not spend it.
+// THE SOLVER IS XPBD — extended position-based dynamics (Müller et al.'s
+// detailed balance of compliance and iteration): predict the segments'
+// motion from their velocities under gravity, then project the constraints
+// — anchors, bone limits, muscle contractions, floor, body-to-body — back
+// onto the predicted state, and read the velocities off the motion that
+// survived. Positional projection cannot explode the way impulse solvers
+// do when a light body hangs between heavy ones (the foot under a trunk),
+// which is exactly the configuration a standing body lives in. Fixed
+// substeps, a fixed iteration count, no randomness anywhere: the same
+// frame is the same arithmetic to the last bit. Determinism is a feature
+// of the fight, and the solver may not spend it.
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 
 // Standard anthropometric mass shares (Dempster's segmentation, the same
 // table anatomy texts teach): each segment's mass is its share of the whole
-// body's. These are the shares the segments are built from — a limb's mass
-// is not a tuned number, it is the body's own mass cut at the joints.
+// body's. A limb's mass is not a tuned number, it is the body's own mass
+// cut at the joints.
 export const MASS_SHARE = {
   pelvis: 0.142,
   abdomen: 0.102,      // the lumbar column's share (L1–L5)
@@ -39,26 +45,26 @@ export const MASS_SHARE = {
 };
 
 // THE SEGMENT. A rod of the given length, with the rod's inertia about its
-// own centre — the honest inertia for a limb whose mass runs down its length
-// (I = mL²/12; the parallel-axis work happens in the solver through the
-// anchors, where it belongs). A PINNED segment is the world's own stand-in:
-// the solver still feels its mass, but no force moves it — that is what a
-// body stands on, and what a test pivots from.
+// own centre — the honest inertia for a limb whose mass runs down its
+// length. A PINNED segment is the world's own stand-in: the solver feels
+// its mass, but nothing moves it.
 export class Segment {
-  constructor({ mass, length, x = 0, y = 0, angle = 0, pinned = false }) {
+  constructor({ mass, length, x = 0, y = 0, angle = 0, pinned = false, inertia = null, radius = 0.06 }) {
     this.m = mass;
+    this.rad = radius;      // the capsule's own radius, for the body-to-body contacts
     this.len = length;
-    this.I = Math.max(1e-6, (mass * length * length) / 12);
-    // centre of mass, planar
+    this.I = inertia ?? Math.max(1e-6, (mass * length * length) / 12);
+    this.invm = pinned ? 0 : 1 / this.m;
+    this.invI = pinned ? 0 : 1 / this.I;
+    this.pinned = pinned;
+    // state: the centre of mass, planar, and the rod's world angle
     this.x = x; this.y = y; this.a = angle;
     this.vx = 0; this.vy = 0; this.w = 0;
-    this.pinned = pinned;
-    // accumulators, cleared each substep: forces in units, torque in units·units
-    this.fx = 0; this.fy = 0; this.t = 0;
+    this.prevx = x; this.prevy = y; this.preva = angle;
   }
 
-  // a point in the segment's own frame (origin at the centre, x down the rod)
-  // read out into the world
+  // a point in the segment's own frame (origin at the centre, x down the
+  // rod), read out into the world
   point(lx, ly) {
     const c = Math.cos(this.a), s = Math.sin(this.a);
     return { x: this.x + lx * c - ly * s, y: this.y + lx * s + ly * c };
@@ -69,218 +75,264 @@ export class Segment {
     return { x: this.vx - this.w * ry, y: this.vy + this.w * rx };
   }
 
+  // apply a world impulse at a body-fixed point (the joint reactions' own
+  // bookkeeping; the solver's constraints are positional, and this is what
+  // a test probe reads the effective mass through)
   applyImpulse(jx, jy, rx, ry) {
-    // a pinned segment is the world's own stand-in: no impulse budges it
     if (this.pinned) return;
-    this.vx += jx / this.m;
-    this.vy += jy / this.m;
-    this.w += (rx * jy - ry * jx) / this.I;
+    this.vx += jx * this.invm;
+    this.vy += jy * this.invm;
+    this.w += (rx * jy - ry * jx) * this.invI;
   }
 
-  // zero the accumulators — the muscles add their torques afresh every substep
-  clearForces() { this.fx = 0; this.fy = 0; this.t = 0; }
-
-  integrateVelocity(g, h) {
-    if (this.pinned) { this.vx = 0; this.vy = 0; this.w = 0; return; }
-    this.vx += (this.fx / this.m) * h;
-    this.vy += (this.fy / this.m - g) * h;
-    this.w += (this.t / this.I) * h;
-  }
-
-  integratePosition(h) {
-    if (this.pinned) return;
-    this.x += this.vx * h;
-    this.y += this.vy * h;
-    this.a += this.w * h;
+  // the world position of a body-fixed point, corrected by (dx, dy): the
+  // positional projection's own move — the centre follows the point by the
+  // mass's share, the rotation by the lever's
+  correctPoint(dx, dy, rx, ry, wRemain) {
+    if (this.pinned) return 0;
+    // the share of the correction this body's own inertia takes, and the
+    // rotation the off-centre lever adds — the pair that makes a point
+    // constraint move a body the way a force through a lever does
+    const c = 1 / wRemain;
+    this.x += dx * this.invm * c;
+    this.y += dy * this.invm * c;
+    this.a += (rx * dy - ry * dx) * this.invI * c;
+    return 1;
   }
 }
 
 // THE REVOLUTE JOINT. Two anchors — one on the parent, one on the child —
-// are held to the same world point by a two-axis velocity constraint, and
-// the relative angle is held inside the bone's limit by a one-axis clamp.
-// The accumulated impulses are the joint's reaction forces, warm-started
-// across the frame's substeps: a standing chain does not re-derive its own
-// support eight times a frame.
+// are held to the same world point; the relative angle is held inside the
+// bone's limit. The anchors' constraint is positional: at every iteration
+// the two anchor points are walked together, split by the generalized
+// inverse masses, which is how the reaction forces of every pull and push
+// propagate through the chain without a single stored impulse.
 export class Joint {
   constructor({ parent, child, pLocal, cLocal, min = -Infinity, max = Infinity }) {
     this.parent = parent;
     this.child = child;
-    // anchors default to the rod ends: the parent carries the child from its
-    // far end, the child hangs from its near end
+    // anchors default to the rod ends: the parent carries the child from
+    // its far end, the child hangs from its near end
     this.pLocal = pLocal || { x: parent.len / 2, y: 0 };
     this.cLocal = cLocal || { x: -child.len / 2, y: 0 };
     this.min = min; this.max = max;
-    this.px = 0; this.py = 0;   // accumulated point-constraint impulse
-    this.limp = 0;              // accumulated limit impulse
-    this.r1x = 0; this.r1y = 0; this.r2x = 0; this.r2y = 0;
+    this.compliance = 0;      // a bone's hinge is rigid
   }
 
   // the relative angle the muscles contract against and the limit guards
   phi() { return this.child.a - this.parent.a; }
 
-  // the muscle's torque: +τ on the child, −τ on the parent — the reaction
-  // the pull puts on the body is real, which is why a hard cut rocks the
-  // shoulder it was thrown from.
-  addTorque(tq) {
-    this.child.t += tq;
-    this.parent.t -= tq;
-  }
-
-  // world anchors and their moment arms about each centre of mass
+  // the anchors' world positions and the offset from each centre of mass
   anchors() {
-    const pc = Math.cos(this.parent.a), ps = Math.sin(this.parent.a);
-    const cc = Math.cos(this.child.a), cs = Math.sin(this.child.a);
-    const r1x = this.pLocal.x * pc - this.pLocal.y * ps;
-    const r1y = this.pLocal.x * ps + this.pLocal.y * pc;
-    const r2x = this.cLocal.x * cc - this.cLocal.y * cs;
-    const r2y = this.cLocal.x * cs + this.cLocal.y * cc;
-    return {
-      r1x, r1y, r2x, r2y,
-      // the anchor separation: the position error the constraint eats
-      ex: this.parent.x + r1x - (this.child.x + r2x),
-      ey: this.parent.y + r1y - (this.child.y + r2y),
-    };
+    const pA = this.parent.point(this.pLocal.x, this.pLocal.y);
+    const pB = this.child.point(this.cLocal.x, this.cLocal.y);
+    return { pA, pB, r1x: pA.x - this.parent.x, r1y: pA.y - this.parent.y, r2x: pB.x - this.child.x, r2y: pB.y - this.child.y };
   }
 
-  // the 2×2 effective mass of the point constraint and its velocity bias,
-  // computed once per substep before the iterations run
-  presolve(bias_rate) {
-    const { r1x, r1y, r2x, r2y, ex, ey } = this.anchors();
-    this.r1x = r1x; this.r1y = r1y; this.r2x = r2x; this.r2y = r2y;
-    const A = this.parent, B = this.child;
-    const im = 1 / A.m + 1 / B.m;
-    // the standard planar assembly: mass terms on the diagonal, the lever
-    // terms coupling the two axes of the impulse
-    this.a11 = im + (r1y * r1y) / A.I + (r2y * r2y) / B.I;
-    this.a12 = -(r1x * r1y) / A.I - (r2x * r2y) / B.I;
-    this.a22 = im + (r1x * r1x) / A.I + (r2x * r2x) / B.I;
-    const det = this.a11 * this.a22 - this.a12 * this.a12;
-    this.i11 = this.a22 / det; this.i12 = -this.a12 / det; this.i22 = this.a11 / det;
-    // the anchor error is a velocity the iterations should also carry: a
-    // joint does not snap closed, it drifts closed at the bias rate — a
-    // standing chain is held tight by the iterations, not by a teleport
-    this.bx = -bias_rate * ex;
-    this.by = -bias_rate * ey;
-    // warm start from the reaction the joint carried last substep
-    A.applyImpulse(-this.px, -this.py, r1x, r1y);
-    B.applyImpulse(this.px, this.py, r2x, r2y);
-  }
-
-  // one iteration of the point constraint
+  // one projection: the hinge's two scalar constraints, along the world's
+  // own axes — each walks the anchor pair's separation on that axis to
+  // zero, split by the generalized inverse masses (the mass's share plus
+  // the lever's). Two scalar axes, not one distance: a hinge's anchors sit
+  // ON each other, and a distance-to-zero is degenerate.
   solve() {
-    const A = this.parent, B = this.child;
-    const v1 = A.velocityAt(this.r1x, this.r1y);
-    const v2 = B.velocityAt(this.r2x, this.r2y);
-    // the relative anchor velocity plus the share of the position error
-    const cdotx = v2.x - v1.x + this.bx;
-    const cdoty = v2.y - v1.y + this.by;
-    const jx = -(this.i11 * cdotx + this.i12 * cdoty);
-    const jy = -(this.i12 * cdotx + this.i22 * cdoty);
-    A.applyImpulse(-jx, -jy, this.r1x, this.r1y);
-    B.applyImpulse(jx, jy, this.r2x, this.r2y);
-    this.px += jx; this.py += jy;
+    const { pA, pB, r1x, r1y, r2x, r2y } = this.anchors();
+    const ex = pB.x - pA.x, ey = pB.y - pA.y;
+    this.solveAxis(1, 0, ex, r1x, r1y, r2x, r2y);
+    this.solveAxis(0, 1, ey, r1x, r1y, r2x, r2y);
   }
 
-  // THE BONE'S LIMIT. Past it, the relative angular velocity is driven back
-  // inside by an impulse pair about the joint axis — an elbow stops at
-  // straight because the joint says so, not because a servo clamps the angle.
-  // The limit only ever pushes back inside; it never holds a joint out.
-  solveLimit(bias_rate) {
+  solveAxis(nx, ny, C, r1x, r1y, r2x, r2y) {
+    const A = this.parent, B = this.child;
+    const wA = A.invm + (r1x * ny - r1y * nx) * (r1x * ny - r1y * nx) * A.invI;
+    const wB = B.invm + (r2x * ny - r2y * nx) * (r2x * ny - r2y * nx) * B.invI;
+    const w = wA + wB;
+    if (w < 1e-12) return;
+    const corr = C / w;          // the shared move that closes this axis
+    const cx = corr * nx, cy = corr * ny;
+    A.x += cx * A.invm;
+    A.y += cy * A.invm;
+    A.a += (r1x * cy - r1y * cx) * A.invI;
+    B.x -= cx * B.invm;
+    B.y -= cy * B.invm;
+    B.a -= (r2x * cy - r2y * cx) * B.invI;
+  }
+
+  // THE BONE'S LIMIT. Past it, the relative angle is walked back to the
+  // bone's own edge — an elbow stops at straight because the joint says
+  // so, not because a servo clamps the angle. The walk splits by inverse
+  // inertia, and it only ever pushes back inside.
+  solveLimit() {
     if (this.min === -Infinity && this.max === Infinity) return;
     const phi = this.phi();
-    let viol = 0, dir = 0;
-    if (phi < this.min) { viol = this.min - phi; dir = -1; }
-    else if (phi > this.max) { viol = phi - this.max; dir = 1; }
-    else { this.limp = 0; return; }
-    const A = this.parent, B = this.child;
-    const wRel = B.w - A.w;
-    const iEff = 1 / A.I + 1 / B.I;
-    // the relative angular velocity that walks the violation back out at the
-    // bias rate: dir −1 needs the angle rising, dir +1 needs it falling
-    const target = -dir * bias_rate * viol;
-    let j = (target - wRel) / iEff;
-    if (dir * j > 0) return;   // the correction never pushes further out
-    A.w -= j / A.I;
-    B.w += j / B.I;
-    this.limp += j;
+    const clamped = clamp(phi, this.min, this.max);
+    const dphi = clamped - phi;       // 0 when the joint is inside its bone
+    if (dphi === 0) return;
+    const wSum = this.parent.invI + this.child.invI;
+    if (wSum < 1e-12) return;
+    // Δφ = dphi, delivered as Δa_child − Δa_parent, split by inertia
+    this.child.a += dphi * this.child.invI / wSum;
+    this.parent.a -= dphi * this.parent.invI / wSum;
+  }
+}
+
+// A MUSCLE'S CONTRACT. The muscle is a force, not a constraint: its torque
+// τ = KP·(target − φ) − KD·ω_rel is integrated into the segments' angular
+// velocities at the head of each substep — the same place gravity is — and
+// the joint's own projection holds the hinge together around it. A torque
+// delivered as an h²-scaled positional correction inside the iteration
+// loop is a compliant spring, not a PD: the same KP answered 3.4× softer
+// than the force it names, and a standing body cannot hold itself up on
+// springs that soft. The contraction senses the joint's state fresh each
+// substep — a muscle answers the state it finds.
+export class Muscle {
+  constructor({ joint, kp, kd, cap, target, extra }) {
+    // kp and kd may be functions: a muscle's strength is read live
+    this.joint = joint;
+    this.kp = kp; this.kd = kd; this.cap = cap;
+    this.target = target;    // a fn: the contraction's target angle
+    this.extra = extra;      // a fn: an added torque (the balance strategy)
+    this.torque = 0;         // read back: what the muscle last pulled
+  }
+
+  resolve(v) { return typeof v === 'function' ? v() : v; }
+
+  // the torque, integrated into the two bodies' angular velocities. The
+  // pair is Newton's third: what the muscle does to the joint's child, the
+  // child's parent feels the opposite of — a pull's reaction lands on the
+  // body it pulls from.
+  applyVelocity(h) {
+    const j = this.joint;
+    const phi = j.phi();
+    const wRel = j.child.w - j.parent.w;
+    const kp = this.resolve(this.kp), kd = this.resolve(this.kd);
+    let tq = kp * (this.target() - phi) - kd * wRel;
+    if (this.extra) tq += this.extra();
+    tq = clamp(tq, -this.cap, this.cap);
+    this.torque = tq;
+    if (tq === 0 || j.parent.pinned && j.child.pinned) return;
+    j.parent.w -= tq * h * j.parent.invI;
+    j.child.w += tq * h * j.child.invI;
   }
 }
 
 // A FLOOR CONTACT. One point of one segment against the ground plane y=0.
-// The normal impulse stops the penetration and pushes the point back up at
-// the bias rate; the friction impulse is held inside μ times the normal
-// impulse — the sole grips the floor, it does not skate on it.
+// Positional: the point is walked back to the plane (a body resting on it
+// rests EXACTLY on it), and the friction holds the point's tangential
+// motion inside μ times the normal correction — the sole grips the floor,
+// it does not skate on it.
 export class FloorContact {
   constructor({ seg, lx, ly, mu = 0.86 }) {
     this.seg = seg;
     this.lx = lx; this.ly = ly;
     this.mu = mu;
-    this.jn = 0; this.jt = 0;
+    this.enabled = true;   // the stance bookkeeping toggles the soles
     this.active = false;
+    this.jn = 0;           // the normal correction, read back as pressure
+    this.depth = 0;
+    this.subPX = undefined;   // the tangential reference this substep
   }
 
   point() { return this.seg.point(this.lx, this.ly); }
 
-  presolve(bias_rate) {
+  presolve() {
+    if (this.enabled === false) { this.active = false; this.jn = 0; return; }
     const p = this.point();
     this.rX = p.x - this.seg.x;
     this.rY = p.y - this.seg.y;
-    // depth: how far the point sits below the plane (0 when it is above it)
+    this.active = p.y < 0.002;
     this.depth = Math.max(0, -p.y);
-    this.target = bias_rate * this.depth;
-    this.active = this.depth > 0 || p.y < 1e-6;
-    if (!this.active) return;
-    // the tangential effective mass, for a friction impulse that is scaled
-    // by the inertia it actually has to move
-    const s = this.seg;
-    this.kT = 1 / s.m + (this.rX * this.rX) / s.I;
-    this.jn = 0; this.jt = 0;
+    this.jn = 0;
+    // the tangential memory: where the point started the substep, for the
+    // friction's own share of the motion
+    this.slipX = 0;
   }
 
-  solve() {
-    if (!this.active) return;
+  solve(h, gAcc = 9.81) {
+    if (!this.enabled) return;
     const s = this.seg;
-    // normal: the point's upward velocity is held to the bias target, and
-    // the accumulated normal impulse never goes negative — the floor pushes,
-    // it does not pull
-    const vn = s.velocityAt(this.rX, this.rY).y;
-    const want = this.target - vn;
-    const acc = Math.max(0, this.jn + want);
-    const jn = acc - this.jn;
-    if (jn !== 0) s.applyImpulse(0, jn, this.rX, this.rY);
-    this.jn = acc;
-    // friction: opposed to the tangential velocity, clamped by μ·jn —
-    // the classic cone, reading the normal impulse that holds the contact
-    const vt = s.velocityAt(this.rX, this.rY).x;
-    const maxF = this.mu * this.jn;
-    const wantT = -vt / this.kT;
-    const accT = clamp(this.jt + wantT, -maxF, maxF);
-    const jt = accT - this.jt;
-    if (jt !== 0) s.applyImpulse(jt, 0, this.rX, this.rY);
-    this.jt = accT;
-  }
-
-  // the position pass: lift the segment so the contact point sits on the
-  // plane, a share of the depth at a time. A place correction, not a
-  // velocity — applied after the positions integrate, before the next
-  // substep's velocities are read.
-  correct(share) {
     const p = this.point();
-    const depth = -p.y;
-    if (depth <= 0) return;
-    this.seg.y += depth * share;
+    const rx = p.x - s.x, ry = p.y - s.y;
+    // THE FACE, NOT THE POINT: a sole is a face, and a face rests on
+    // whichever corner digs in. The face is touching when either of its
+    // corners is below the plane; the face's load is the deeper corner's
+    // dig, and the whole face grips with that load — a corner the sole's
+    // own tilt leaves a hair above the plane still grips like the face it
+    // is part of. The lift stays strictly per-corner and unilateral: only
+    // a corner below the plane is walked back to it.
+    const faceY = this.faceOther ? Math.min(p.y, this.faceOther.point().y) : p.y;
+    if (faceY >= 0) { this.jn = 0; this.hasPrev = false; return; }
+    if (p.y < 0) {
+      // the generalized inverse mass for a vertical correction at this lever
+      const w = s.invm + rx * rx * s.invI;
+      if (w < 1e-12) return;
+      const corr = -p.y / w;
+      // the vertical share lifts the centre, the lever's share rotates
+      s.y += corr * s.invm;
+      s.a += corr * rx * s.invI;
+      this.jn += corr;
+    }
+  }
+
+  // THE FRICTION PASS, once per substep after the constraint iterations. The
+  // bound is the Coulomb cone stated positionally: a sliding point
+  // decelerates at exactly mu·g, which per substep is a tangential
+  // point-correction of mu·g·h² — enough to hold any static load the cone
+  // allows, because the load a rigid leg can put on its sole is
+  // mu·(the body's weight) and the slip that load buys is mu·g·h² by the
+  // same arithmetic. (The old bound was mu times the instant penetration
+  // depth: at rest that depth is gravity's own residual, ~1e-5 m, and the
+  // bound vanished with it — a standing body micro-slid forever, a pushed
+  // body's foot skated out from under it.) The correction is applied through
+  // the point's own generalized masses, so it moves the point, not just the
+  // segment's centre, and it is measured against the substep's own start so
+  // the normal lift's lever motion never reads as sliding.
+  // ONE FACE, ONE GRIP. The corners' wanted point moves are fitted with a
+  // single (translation, rotation) of the segment — the contact patch's own
+  // answer. The centre's part is clamped to the Coulomb cone: a sliding body
+  // decelerates at exactly mu·g, which per substep is a centre correction of
+  // mu·g·h². (The old bound was mu × the instant penetration depth: at rest
+  // that depth is gravity's own residual, ~1e-5 m, and the bound vanished
+  // with it — a standing body micro-slid forever and a pushed body's foot
+  // skated out from under it.) When the translation saturates the cone, the
+  // rotation is dropped: the slide is the bigger truth.
+  static frictSegment(seg, corners, h, gAcc) {
+    const bound = corners[0].mu * gAcc * h * h;
+    let a11 = 0, a12 = 0, a22 = 0, b1 = 0, b2 = 0;
+    for (const c of corners) {
+      const p = c.point();
+      const ry = p.y - seg.y;
+      const want = clamp(-(p.x - (c.subPX ?? p.x)), -bound, bound);
+      a11 += 1; a12 += -ry; a22 += ry * ry;
+      b1 += want; b2 += -ry * want;
+    }
+    // a flat sole's corners share one height: translation and rotation
+    // decouple, so each is fitted on its own; the general case solves the
+    // 2x2. (The degenerate flat case is the common one — a level foot.)
+    const flat = Math.abs(a11 * a22 - a12 * a12) < 1e-9 * Math.max(1, a22);
+    let dx, da;
+    if (flat) {
+      dx = a11 > 0 ? b1 / a11 : 0;
+      da = a22 > 1e-12 ? b2 / a22 : 0;
+    } else {
+      const det = a11 * a22 - a12 * a12;
+      dx = (b1 * a22 - b2 * a12) / det;
+      da = (a11 * b2 - a12 * b1) / det;
+    }
+    if (Math.abs(dx) > bound) { dx = clamp(dx, -bound, bound); da = 0; }
+    seg.x += dx;
+    seg.a += da;
   }
 }
 
 // A BODY-TO-BODY CONTACT: the closest capsule pair between two segments of
-// two different fighters. The solver keeps them out of each other, and the
-// contact reads back the pressure it spent — the pressure the tissue that
-// touches pays for, wherever tissue touches tissue.
+// two different fighters. Positional: the pair is walked apart, split by
+// inverse mass — no interpenetration anywhere — and the correction's
+// magnitude is read back as the pressure the touch spends, for the tissue
+// that touches to pay.
 export class BodyContact {
   constructor({ a, b, radius = 0.09, mu = 0.4 }) {
     this.a = a; this.b = b; this.radius = radius; this.mu = mu;
-    this.jn = 0;
-    this.pressure = 0;   // normal impulse per second, read by the tissue exchange
+    this.pressure = 0; this.pSum = 0;
     this.active = false;
   }
 
@@ -316,105 +368,111 @@ export class BodyContact {
     return { c1, c2 };
   }
 
-  presolve(bias_rate) {
+  presolve() {
     const { c1, c2 } = this.closestPoints();
     const dx = c2.x - c1.x, dy = c2.y - c1.y;
     const dist = Math.hypot(dx, dy) || 1e-9;
-    const sep = dist - 2 * this.radius;
-    this.sep = sep;
-    this.active = sep < 0;
+    this.sep = dist - this.a.rad - this.b.rad;
+    this.active = this.sep < 0;
     if (!this.active) { this.pressure = 0; return; }
-    // the normal points from a's surface to b's: along it, a positive
-    // relative velocity is the bodies separating
     this.nx = dx / dist; this.ny = dy / dist;
     this.r1x = c1.x - this.a.x; this.r1y = c1.y - this.a.y;
     this.r2x = c2.x - this.b.x; this.r2y = c2.y - this.b.y;
-    const A = this.a, B = this.b;
-    const im = 1 / A.m + 1 / B.m;
-    const rn1 = this.r1x * this.ny - this.r1y * this.nx;
-    const rn2 = this.r2x * this.ny - this.r2y * this.nx;
-    this.kN = im + (rn1 * rn1) / A.I + (rn2 * rn2) / B.I;
-    this.target = bias_rate * (-sep);
-    this.jn = 0;
-    // the tangential effective mass, for the friction cone
-    const tx = -this.ny, ty = this.nx;
-    const rt1 = this.r1x * tx - this.r1y * ty;
-    const rt2 = this.r2x * tx - this.r2y * ty;
-    this.kT = im + (rt1 * rt1) / A.I + (rt2 * rt2) / B.I;
-    this.jt = 0;
-  }
-
-  // the position pass: push the two segments apart along the normal, split
-  // by inverse mass, a share of the depth at a time — a correction of place,
-  // not of momentum. A pinned segment is the world's own stand-in and does
-  // not move for it.
-  correct(share) {
-    if (!this.active) return;
-    const depth = -this.sep;
-    if (depth <= 0) return;
-    const A = this.a, B = this.b;
-    const imA = A.pinned ? 0 : 1 / A.m, imB = B.pinned ? 0 : 1 / B.m;
-    const sum = imA + imB;
-    if (sum <= 0) return;
-    const wa = imA / sum, wb = imB / sum;
-    A.x -= this.nx * depth * share * wa;
-    A.y -= this.ny * depth * share * wa;
-    B.x += this.nx * depth * share * wb;
-    B.y += this.ny * depth * share * wb;
   }
 
   solve() {
-    if (!this.active) return;
     const A = this.a, B = this.b;
-    const v1 = A.velocityAt(this.r1x, this.r1y);
-    const v2 = B.velocityAt(this.r2x, this.r2y);
-    const vn = (v2.x - v1.x) * this.nx + (v2.y - v1.y) * this.ny;
-    const want = this.target - vn;
-    const acc = Math.max(0, this.jn + want);
-    const jn = acc - this.jn;
-    if (jn !== 0) {
-      A.applyImpulse(-jn * this.nx, -jn * this.ny, this.r1x, this.r1y);
-      B.applyImpulse(jn * this.nx, jn * this.ny, this.r2x, this.r2y);
-      this.jn = acc;
-    }
-    // friction along the tangent, inside the cone
-    const tx = -this.ny, ty = this.nx;
-    const w1 = A.velocityAt(this.r1x, this.r1y);
-    const w2 = B.velocityAt(this.r2x, this.r2y);
-    const vt = (w2.x - w1.x) * tx + (w2.y - w1.y) * ty;
-    const maxF = this.mu * this.jn;
-    const wantT = -vt / this.kT;
-    const accT = clamp(this.jt + wantT, -maxF, maxF);
-    const jt = accT - this.jt;
-    if (jt !== 0) {
-      A.applyImpulse(-jt * tx, -jt * ty, this.r1x, this.r1y);
-      B.applyImpulse(jt * tx, jt * ty, this.r2x, this.r2y);
-      this.jt = accT;
-    }
+    const { c1, c2 } = this.closestPoints();
+    const ddx = c2.x - c1.x, ddy = c2.y - c1.y;
+    const dist = Math.hypot(ddx, ddy) || 1e-9;
+    const sep = dist - this.a.rad - this.b.rad;
+    if (sep >= 0) { this.active = false; this.pressure = 0; return; }
+    this.active = true;
+    this.nx = ddx / dist; this.ny = ddy / dist;
+    this.r1x = c1.x - A.x; this.r1y = c1.y - A.y;
+    this.r2x = c2.x - B.x; this.r2y = c2.y - B.y;
+    // the generalized inverse masses along the contact's normal
+    const rn1 = this.r1x * this.ny - this.r1y * this.nx;
+    const rn2 = this.r2x * this.ny - this.r2y * this.nx;
+    const w = A.invm + B.invm + rn1 * rn1 * A.invI + rn2 * rn2 * B.invI;
+    if (w < 1e-12) return;
+    const corr = -sep / w;
+    const cx = corr * this.nx, cy = corr * this.ny;
+    A.x -= cx * A.invm; A.y -= cy * A.invm;
+    A.a -= (this.r1x * cy - this.r1y * cx) * A.invI;
+    B.x += cx * B.invm; B.y += cy * B.invm;
+    B.a += (this.r2x * cy - this.r2y * cx) * B.invI;
+    this.pressure += corr;
   }
 }
 
-// THE SOLVER. Fixed substeps, fixed iterations, warm-started joints: the
-// numbers that decide the step's cost and its stability are constants, and
-// the same frame is the same arithmetic every time it runs.
+// A GRIP. The holder's hand is held to a point on the held body's own
+// segment: the constraint's projection is the hold's real pressure, and
+// what it spends is the grip's load — the hand's bone strains under it,
+// and past the bone's yield the grip opens. The pressure feeds the tissue
+// that the hold touches, on both bodies.
+export class Grip {
+  constructor({ hand, held, local, mu = 0.5 }) {
+    this.hand = hand;   // the holder's segment
+    this.held = held;   // the held body's segment
+    this.local = local; // { x, y } on the held segment
+    this.mu = mu;
+    this.active = false;
+    this.pressure = 0;  // the hold's pressure this frame, read back
+  }
+
+  worldPoint() { return this.held.point(this.local.x, this.local.y); }
+
+  solve() {
+    const hp = this.hand.point(this.hand.len / 2, 0);
+    const bp = this.held.point(this.local.x, this.local.y);
+    const ex = bp.x - hp.x, ey = bp.y - hp.y;
+    const dist = Math.hypot(ex, ey);
+    this.active = dist > 1e-6;
+    if (!this.active) return;
+    const nx = ex / dist, ny = ey / dist;
+    const r1x = hp.x - this.hand.x, r1y = hp.y - this.hand.y;
+    const r2x = bp.x - this.held.x, r2y = bp.y - this.held.y;
+    const w1 = this.hand.invm + (r1x * ny - r1y * nx) ** 2 * this.hand.invI;
+    const w2 = this.held.invm + (r2x * ny - r2y * nx) ** 2 * this.held.invI;
+    const w = w1 + w2;
+    if (w < 1e-12) return;
+    const corr = dist / w;
+    const cx = corr * nx, cy = corr * ny;
+    this.hand.x += cx * this.hand.invm; this.hand.y += cy * this.hand.invm;
+    this.hand.a += (r1x * cy - r1y * cx) * this.hand.invI;
+    this.held.x -= cx * this.held.invm; this.held.y -= cy * this.held.invm;
+    this.held.a -= (r2x * cy - r2y * cx) * this.held.invI;
+    this.pressure += corr;
+  }
+}
+
+// THE SOLVER. Fixed substeps, fixed iterations: the numbers that decide the
+// step's cost and its stability are constants, and the same frame is the
+// same arithmetic every time it runs.
 export const SOLVER = {
-  substeps: 8,          // 8 × 1/960 s: the stiffest muscle spring (34 rad/s) sits
-                        // far from its stability edge at this substep
-  iterations: 8,        // impulse iterations per substep
-  bias_rate: 0.18,      // Baumgarte: the share of an error eaten per second
+  substeps: 8,          // 8 × 1/960 s
+  iterations: 10,       // constraint projections per substep
+  bias_rate: 0.18,      // unused by the positional solve; kept for probes
 };
 
 export class Dynamics {
-  constructor({ gravity = 9.81, substeps = SOLVER.substeps, iterations = SOLVER.iterations, bias_rate = SOLVER.bias_rate } = {}) {
+  constructor({ gravity = 9.81, substeps = SOLVER.substeps, iterations = SOLVER.iterations } = {}) {
     this.g = gravity;
     this.substeps = substeps;
     this.iterations = iterations;
-    this.bias_rate = bias_rate;
     this.segments = [];
     this.joints = [];
     this.floorContacts = [];
     this.bodyContacts = [];   // refreshed by the match: segment-vs-segment between fighters
-    this.torques = [];        // { joint, fn } — the muscles, sensed fresh each substep
+    this.muscles = [];        // { applyVelocity(h) } — the muscles, sensed fresh each substep
+    this.grips = [];          // the holds: hand-to-body constraints the match owns
+  }
+
+  grip(spec) {
+    const g = new Grip(spec);
+    this.grips.push(g);
+    return g;
   }
 
   add(seg) { this.segments.push(seg); return seg; }
@@ -431,51 +489,70 @@ export class Dynamics {
     return c;
   }
 
-  // a muscle: a torque function over a joint, sensed fresh every substep so
-  // the contraction reads the angle it is turning
-  muscle(joint, fn) { this.torques.push({ joint, fn }); return this; }
+  muscle(joint, spec) {
+    const m = new Muscle({ joint, ...spec });
+    this.muscles.push(m);
+    return m;
+  }
 
   step(dt) {
     const N = this.substeps, h = dt / N;
-    // the frame's warm start starts cold: the accumulators carry one frame
-    for (const j of this.joints) { j.px = 0; j.py = 0; j.limp = 0; }
     for (let sub = 0; sub < N; sub++) {
-      // 1. the muscles sense and pull; gravity and any applied forces land
-      for (const s of this.segments) s.clearForces();
-      for (const m of this.torques) {
-        const tq = m.fn(h);
-        if (tq) m.joint.addTorque(tq);
+      for (const c of this.floorContacts) { c.subPX = c.point().x; c.jn = 0; }   // the tangential reference: before this substep's predict
+      // 1. forces: gravity and the muscles' contractions, integrated into
+      //    the velocities where forces belong
+      for (const s of this.segments) {
+        if (s.pinned) { s.vx = 0; s.vy = 0; s.w = 0; continue; }
+        s.vy -= this.g * h;
       }
-      for (const s of this.segments) s.integrateVelocity(this.g, h);
+      for (const m of this.muscles) m.applyVelocity(h);
 
-      // 2. presolve: anchors, biases, warm starts
-      for (const j of this.joints) j.presolve(this.bias_rate);
-      for (const c of this.floorContacts) c.presolve(this.bias_rate);
-      for (const c of this.bodyContacts) c.presolve(this.bias_rate);
+      // 2. predict: momentum carries each segment
+      for (const s of this.segments) {
+        if (s.pinned) { s.prevx = s.x; s.prevy = s.y; s.preva = s.a; continue; }
+        s.prevx = s.x; s.prevy = s.y; s.preva = s.a;
+        s.x += s.vx * h;
+        s.y += s.vy * h;
+        s.a += s.w * h;
+      }
 
-      // 3. iterate: joints hold, limits clamp, contacts push
+      // 3. project: anchors hold, bones limit, the floor and the other body
+      //    resolve — all positional, all bounded
       for (let it = 0; it < this.iterations; it++) {
         for (const j of this.joints) j.solve();
-        for (const j of this.joints) j.solveLimit(this.bias_rate);
-        for (const c of this.floorContacts) c.solve();
+        for (const j of this.joints) j.solveLimit();
+        for (const c of this.floorContacts) c.solve(h, this.g);
         for (const c of this.bodyContacts) c.solve();
+        for (const g of this.grips) g.solve();
+      }
+      // the friction's own pass, per sole: the segment's corners are one
+      // rigid face, so their wanted tangential moves are fitted with one
+      // (translation, rotation) pair — what a real contact patch does
+      const soles = new Map();
+      for (const c of this.floorContacts) {
+        if (!c.enabled || !c.mu) continue;
+        const fy = c.faceOther ? Math.min(c.point().y, c.faceOther.point().y) : c.point().y;
+        if (fy > 0) continue;
+        if (!soles.has(c.seg)) soles.set(c.seg, []);
+        soles.get(c.seg).push(c);
+      }
+      for (const [seg, corners] of soles) FloorContact.frictSegment(seg, corners, h, this.g);
+
+      // 3. the velocities read off the motion that survived: the corrections
+      //    ARE the impulse the constraints delivered
+      for (const s of this.segments) {
+        if (s.pinned) { s.vx = 0; s.vy = 0; s.w = 0; continue; }
+        s.vx = (s.x - s.prevx) / h;
+        s.vy = (s.y - s.prevy) / h;
+        s.w = (s.a - s.preva) / h;
       }
 
-      // 4. positions carry the velocities the constraints settled
-      for (const s of this.segments) s.integratePosition(h);
-
-      // 5. the floor's position pass: the velocity bias alone leaves a body
-      // resting at the depth where bias·depth cancels gravity's substep —
-      // centimetres of quiet sink. The position pass lifts the contact point
-      // the rest of the way (a share of the depth, relaxed across the
-      // contacts), which is a correction of place, not of momentum: nothing
-      // bounces, nothing pumps, and a sole rests where it stands.
-      for (const c of this.floorContacts) c.correct(0.5);
-      for (const c of this.bodyContacts) c.correct(0.5);
-
-      // the contact pressure this frame spends, for the tissue that touches
-      for (const c of this.bodyContacts) c.pressure += c.jn / h;
+      for (const c of this.bodyContacts) { c.pSum += c.pressure; c.pressure = 0; }
+      for (const g of this.grips) { g.pSum = (g.pSum || 0) + g.pressure; g.pressure = 0; }
     }
-    for (const c of this.bodyContacts) c.pressure /= N;
+    // the contact pressure this frame spends, for the tissue that touches:
+    // the correction per unit time, averaged over the substeps
+    for (const c of this.bodyContacts) c.pressure = c.pSum / h / N;
+    for (const g of this.grips) { g.pressure = (g.pSum || 0) / h / N; g.pSum = 0; }
   }
 }

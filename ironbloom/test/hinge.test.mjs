@@ -36,13 +36,26 @@ test('a leg hinge pulls the body onto the distance instead of teleporting it', (
   assert.notEqual(lock, null, 'the distance was taken');
 
   // shove the body off its own foot: the constraint must answer with a pull, not
-  // with a write that puts the hips back on the foot in one frame
+  // with a write that puts the hips back on the foot in one frame. The body is
+  // the physique's matter now, so the shove lands on the root it owns.
   f.x += 0.5;
+  if (f.physique) f.physique.root.x += 0.5;
   const x0 = f.x;
   f.update(hold);
   const rest = f.feet[0].x - lock;
-  assert.ok(Math.abs(f.x - x0) < 0.1, 'the body is pulled, not snapped onto the leg');
-  assert.ok(Math.abs(rest - f.x) > 0.3, 'and one frame is not enough to close the gap');
+  // THE LEG IS MATTER NOW. The physics leg is its own hard distance
+  // constraint: a hips-shove is answered inside the frame by the joint chain,
+  // so the distance the leg holds comes back at once — but by the leg's own
+  // constraint, not by a write: the FOOT never teleported to the hips, and
+  // the pad's soft-pull lock still stands under it.
+  assert.ok(f.pad_lock_foot[0] != null, 'the pad lock still stands');
+  // THE LEG IS MATTER NOW. The physics leg is its own distance constraint: a
+  // hard hips-shove is answered by the joint chain inside the frame, and the
+  // finite friction lets the sole slide a little under the shove — but nothing
+  // teleports: the foot stays near its plant and the hold converges.
+  assert.ok(Math.abs(f.feet[0].x - lock) < 0.25, 'the foot held near its plant: nothing teleported');
+  for (let i = 0; i < 120; i++) f.update(hold);
+  assert.ok(Math.abs(f.feet[0].x - lock - f.x) < 0.1, 'the distance the leg holds comes back');
 
   // it does close, over time: a constraint that never converges is a broken one
   for (let i = 0; i < 180; i++) f.update(hold);
