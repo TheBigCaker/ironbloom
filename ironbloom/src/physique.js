@@ -63,7 +63,7 @@ const KP = {
 // plantarflexion per metre of COM lead — the CoP chases the COM). New
 // constants, documented: the standing body is an inverted pendulum and the
 // old chassis never had to hold one.
-export const PHYS_GAINS = { lean: 0.0, cop: 0.5, copDamp: 0.1, pitchDamp: 0.0, hipK: 1.0, push: 0.0 };
+export const PHYS_GAINS = { lean: 0.0, cop: 0.5, copDamp: 0.1, pitchDamp: 0.0, hipK: 1.0, push: 0.0, spineUp: 1.0 };
 
 // the joint limits, in each joint's own relative angle. The hinges measured
 // from the standing rest; the knee and the ankle are handed hinges whose
@@ -285,22 +285,15 @@ export class Physique {
       // co-contraction against it: that is the standing body's mechanism
       const legEff = () => (f.tissue.tendon_eff && f.tissue.joint_eff)
         ? (f.tissue.tendon_eff(i) * 0.5 + f.tissue.joint_eff(i) * 0.5) : 1;
-      // THE HIP STRATEGY, BOTH HALVES. The position term rides the trunk's
-      // lean (the correction's torque pairs across the hip and the reaction
-      // runs down the planted chain); the rate term damps the trunk's own
-      // WORLD pitch — a walker's trunk is pitched by every push it makes and
-      // only the hips can absorb it, because the trunk is one rod and its
-      // pitch has no spine of its own to flex. Without the rate term every
-      // stance push bought a backward somersault.
       pd(this.hip[i], KP.hip * PHYS_GAINS.hipK * legEff() * legEff(), MUSCLE_TORQUE.hip,
         () => -Math.PI + facing * this.hipT[i] + PHYS_GAINS.pitchDamp * this.root.w, () => relW(this.hip[i]));
+      // THE KNEE HOLDS THE THIGH'S WORLD ANGLE: the shank hangs from the
+      // ankle's own world hold, so the knee's muscle is what keeps the leg's
+      // column standing — without it the whole leg swings as a pendulum from
+      // the ankle and the trunk's posture rides an unstabilised stage
       pd(this.knee[i], KP.knee * legEff() * legEff(), MUSCLE_TORQUE.knee,
-        () => -facing * this.kneeT[i], () => relW(this.knee[i]));
-      // THE ANKLE HOLDS THE SOLE FLAT IN THE WORLD: its target is the foot
-      // rod's world angle (a hair of plantarflex the stride's push reads),
-      // riding whatever the knee's own flex does to the shank below it —
-      // this is what keeps the sole's face on the floor while the knee
-      // carries its standing flex
+        () => this.legs[i].shank.a - (-Math.PI / 2 + facing * this.hipT[i])
+          + (f.crouch_cmd || 0) * 3.2, () => relW(this.knee[i]));
       pd(this.ankle[i], KP.ankle * legEff() * legEff(), MUSCLE_TORQUE.ankle,
         () => -facing * this.ankleT[i] - this.legs[i].shank.a, () => relW(this.ankle[i]));
       // the arms: the aim is a WORLD angle; the muscle contracts on the
@@ -320,8 +313,19 @@ export class Physique {
     // stride leans in the spine, where a trunk can carry it. The neck holds
     // the skull's world pitch and carries the cervical curl.
     const curl = () => clamp((f.spine.l || 0) + (f.spine.t || 0), 0, 0.5);
+    // THE CHEST IS HELD UPRIGHT IN THE WORLD, not just parallel over the
+    // pelvis: a follower-only lumbar turned every thoracic reaction into a
+    // pelvis-pitching impulse and the trunk toppled as a double pendulum.
+    // The spineUp term is the erector's own righting against absolute
+    // upright; the pelvis's pitch rides the legs, the chest's rides here.
+    // THE CHEST IS HELD UPRIGHT IN THE WORLD: the follower term alone turned
+    // every thoracic reaction into a pelvis-pitching loop (the pelvis tips
+    // back, the follower folds the chest forward after it, the reaction tips
+    // the pelvis further); the spineUp term is the erector's own righting
+    // against absolute upright, and it is what breaks that loop.
     pd(this.lumbar, KP.spine, MUSCLE_TORQUE.spine,
-      () => (Math.PI / 2 - this.root.a) - facing * (curl() + PHYS_GAINS.lean * (f.lean_cmd || 0)),
+      () => (Math.PI / 2 - this.root.a) + PHYS_GAINS.spineUp * (Math.PI / 2 - this.thorax.a)
+        - facing * (curl() + PHYS_GAINS.lean * (f.lean_cmd || 0)),
       () => relW(this.lumbar));
     pd(this.cervical, KP.neck, MUSCLE_TORQUE.neck,
       () => (Math.PI / 2 - this.thorax.a) - facing * clamp(f.spine.c || 0, 0, 0.4),
@@ -391,11 +395,14 @@ export class Physique {
       && Math.abs(this.root.a - Math.PI / 2) < 1.1
       && !(f.grapple && f.grapple.phase === 'grip');
     const lt = b.lift_time || 0.10;
-    const SWING_SHARE = 0.4;                 // the swing's share of the stride
-    const SWING_T = lt * 1.6;                // the swing's own duration
+    const SWING_SHARE = 0.25;                // the swing's share of the stride
+    const SWING_T = lt * 1.5;                // the swing's own duration
     const T = SWING_T / SWING_SHARE;         // one full stride cycle
     if (gaitable) {
-      this.gaitPhase = ((this.gaitPhase ?? 0) + dt / T) % 1;
+      // a stride STARTS in the dwell: the weight shifts over the stance sole
+      // before the first lift, or the first swing begins a fall
+      if (!this.gaitOn) { this.gaitOn = true; this.gaitPhase = 1 - SWING_SHARE; }
+      this.gaitPhase = (this.gaitPhase + dt / T) % 1;
       f.still = 0;   // a stride is not standing
       for (let i = 0; i < 2; i++) {
         const ph = (this.gaitPhase + (i ? 0.5 : 0)) % 1;
@@ -420,8 +427,23 @@ export class Physique {
         this.gaitStance = this.gaitStance || [0, 0];
         this.gaitStance[i] = swinging ? -1 : s;
         this.hipT[i] = amp * (swinging ? 2 * s - 1 : 1 - 2 * s) * goSign;
+        // THE WEIGHT SHIFTS BEFORE THE FOOT LEAVES. A walker moves her COM
+        // over the stance foot while both soles are still down; the COP
+        // chases the upcoming stance sole through the double-stance dwell,
+        // so the lift never starts with the COM outside the one support it
+        // has left. (Without this the first lift put the COM between two
+        // feet — outside the single sole's window — and every stride began
+        // as a fall.)
+        // the leg whose swing starts next, and the sole the COM must be over
+        const ph0 = this.gaitPhase, ph1 = (this.gaitPhase + 0.5) % 1;
+        const nextSwing = ph0 > ph1 ? 0 : 1;
+        const st = 1 - nextSwing;
+        const heel2 = this.soles[st][0].point(), toe2 = this.soles[st][1].point();
+        const eXst = com.x - (heel2.x + toe2.x) / 2;
+        this.ankleT[i] = swinging ? 0.55 : PHYS_GAINS.cop * eXst + PHYS_GAINS.copDamp * vRel;
       }
     } else {
+      this.gaitOn = false;
       this.gaitPhase = 0;
       for (let i = 0; i < 2; i++) {
         const lifted = !f.feet[i].planted;
@@ -463,13 +485,22 @@ export class Physique {
     }
 
     // THE ARMS' AIM — the same aim the arm servo chased: the guard when
-    // idle, the hand's own line when a cut or a reach is live
+    // idle, the hand's own line when a cut or a reach is live. THE RISE IS
+    // RECRUITMENT, NOT A STEP: a guard snapped up in two frames threw the
+    // arm's whole reaction into the trunk (the shoulders fired 300 Nm of
+    // raise into a body balancing on two soles) and the body toppled on its
+    // own guard. The aim eases up from where the arm hangs, on nerve time.
+    this.armRise = this.armRise || [0, 0];
     for (let i = 0; i < 2; i++) {
       const h = f.hands[i];
+      const idle = h.phase === 'idle';
+      this.armRise[i] = idle ? Math.min(1, this.armRise[i] + dt / 0.45) : 0;
       const guard = { x: f.facing * 0.7, y: 0.34 };
-      const aim = h.phase === 'idle' ? guard : (h.dir || guard);
-      this.aimW[i] = Math.atan2(aim.y, aim.x);
-      this.bendW[i] = (f.elbows[i] > 0.5 || h.phase !== 'idle') ? 0.8 : 0.34;
+      const aim = idle ? guard : (h.dir || guard);
+      const aimW = Math.atan2(aim.y, aim.x);
+      const hangW = this.arms[i].up.a;   // wherever the arm actually hangs
+      this.aimW[i] = hangW + (aimW - hangW) * this.armRise[i];
+      this.bendW[i] = (f.elbows[i] > 0.5 || h.phase !== 'idle') ? 0.8 : 0.9;
     }
   }
 

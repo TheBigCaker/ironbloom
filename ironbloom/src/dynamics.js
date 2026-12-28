@@ -286,41 +286,30 @@ export class FloorContact {
   // the point's own generalized masses, so it moves the point, not just the
   // segment's centre, and it is measured against the substep's own start so
   // the normal lift's lever motion never reads as sliding.
-  // ONE FACE, ONE GRIP. The corners' wanted point moves are fitted with a
-  // single (translation, rotation) of the segment — the contact patch's own
-  // answer. The centre's part is clamped to the Coulomb cone: a sliding body
-  // decelerates at exactly mu·g, which per substep is a centre correction of
-  // mu·g·h². (The old bound was mu × the instant penetration depth: at rest
-  // that depth is gravity's own residual, ~1e-5 m, and the bound vanished
-  // with it — a standing body micro-slid forever and a pushed body's foot
-  // skated out from under it.) When the translation saturates the cone, the
-  // rotation is dropped: the slide is the bigger truth.
-  static frictSegment(seg, corners, h, gAcc) {
-    const bound = corners[0].mu * gAcc * h * h;
-    let a11 = 0, a12 = 0, a22 = 0, b1 = 0, b2 = 0;
-    for (const c of corners) {
-      const p = c.point();
-      const ry = p.y - seg.y;
-      const want = clamp(-(p.x - (c.subPX ?? p.x)), -bound, bound);
-      a11 += 1; a12 += -ry; a22 += ry * ry;
-      b1 += want; b2 += -ry * want;
-    }
-    // a flat sole's corners share one height: translation and rotation
-    // decouple, so each is fitted on its own; the general case solves the
-    // 2x2. (The degenerate flat case is the common one — a level foot.)
-    const flat = Math.abs(a11 * a22 - a12 * a12) < 1e-9 * Math.max(1, a22);
-    let dx, da;
-    if (flat) {
-      dx = a11 > 0 ? b1 / a11 : 0;
-      da = a22 > 1e-12 ? b2 / a22 : 0;
-    } else {
-      const det = a11 * a22 - a12 * a12;
-      dx = (b1 * a22 - b2 * a12) / det;
-      da = (a11 * b2 - a12 * b1) / det;
-    }
-    if (Math.abs(dx) > bound) { dx = clamp(dx, -bound, bound); da = 0; }
-    seg.x += dx;
-    seg.a += da;
+  // THE GRIP, stated as the Coulomb cone it is, spent inside the solve's
+  // own iterations. The bound: a sliding point decelerates at exactly mu·g,
+  // which per substep is a tangential correction of mu·g·h² — the whole
+  // substep's budget, spent across the iterations against the slip the
+  // predict and the constraints' own churn produce. (The old bound was mu
+  // × the instant penetration depth: at rest that depth is gravity's own
+  // residual and the bound vanished with it — a standing body micro-slid
+  // forever.) The grip is TRANSLATIONAL only: the contact patch's pitch
+  // resistance is the normal distribution's own (the COP lives there), and
+  // a friction that also fitted a rotation over-gripped the sole's pitch
+  // and turned every ankle correction into a body-pitch torque.
+  grip(h, gAcc) {
+    if (!this.enabled || !this.mu) return;
+    const s = this.seg;
+    const p = this.point();
+    const faceY = this.faceOther ? Math.min(p.y, this.faceOther.point().y) : p.y;
+    if (faceY > 0.002) return;   // a resting sole sits at the plane, a lift's hair above it
+    const bound = this.mu * gAcc * h * h;
+    const budget = bound - Math.abs(this.fricSpent || 0);
+    if (budget <= 0) return;
+    const slip = p.x - (this.subPX ?? p.x);
+    const corr = clamp(-slip, -budget, budget);
+    s.x += corr;
+    this.fricSpent = (this.fricSpent || 0) + corr;
   }
 }
 
@@ -498,7 +487,7 @@ export class Dynamics {
   step(dt) {
     const N = this.substeps, h = dt / N;
     for (let sub = 0; sub < N; sub++) {
-      for (const c of this.floorContacts) { c.subPX = c.point().x; c.jn = 0; }   // the tangential reference: before this substep's predict
+      for (const c of this.floorContacts) { c.subPX = c.point().x; c.fricSpent = 0; c.jn = 0; }   // the tangential reference: before this substep's predict
       // 1. forces: gravity and the muscles' contractions, integrated into
       //    the velocities where forces belong
       for (const s of this.segments) {
@@ -521,22 +510,11 @@ export class Dynamics {
       for (let it = 0; it < this.iterations; it++) {
         for (const j of this.joints) j.solve();
         for (const j of this.joints) j.solveLimit();
-        for (const c of this.floorContacts) c.solve(h, this.g);
+        for (const c of this.floorContacts) { c.solve(h, this.g); c.grip(h, this.g); }
         for (const c of this.bodyContacts) c.solve();
         for (const g of this.grips) g.solve();
       }
-      // the friction's own pass, per sole: the segment's corners are one
-      // rigid face, so their wanted tangential moves are fitted with one
-      // (translation, rotation) pair — what a real contact patch does
-      const soles = new Map();
-      for (const c of this.floorContacts) {
-        if (!c.enabled || !c.mu) continue;
-        const fy = c.faceOther ? Math.min(c.point().y, c.faceOther.point().y) : c.point().y;
-        if (fy > 0) continue;
-        if (!soles.has(c.seg)) soles.set(c.seg, []);
-        soles.get(c.seg).push(c);
-      }
-      for (const [seg, corners] of soles) FloorContact.frictSegment(seg, corners, h, this.g);
+
 
       // 3. the velocities read off the motion that survived: the corrections
       //    ARE the impulse the constraints delivered
