@@ -232,6 +232,7 @@ export class FloorContact {
     this.depth = 0;
     this.subPX = undefined;   // the tangential reference this substep
     this.jImp = 0;            // the normal impulse this substep has carried
+    this.slipped = false;     // the cone's budget was exhausted this substep
     this.massRatio = 1;       // the cone's load share: the body over the limb
   }
 
@@ -332,6 +333,10 @@ export class FloorContact {
     const corr = clamp(-slip, -budget, budget);
     s.x += corr;
     this.fricSpent = (this.fricSpent || 0) + corr;
+    // the cone's own verdict, read back by the gait: a correction that ran
+    // to the budget's edge is a sole that SLIPPED — the stride asked its
+    // foot for more than the ground anchors
+    if (Math.abs(corr) >= budget * 0.999) this.slipped = true;
   }
 }
 
@@ -509,7 +514,7 @@ export class Dynamics {
   step(dt) {
     const N = this.substeps, h = dt / N;
     for (let sub = 0; sub < N; sub++) {
-      for (const c of this.floorContacts) { c.subPX = c.point().x; c.fricSpent = 0; c.jn = 0; c.jImp = 0; }   // the tangential reference: before this substep's predict
+      for (const c of this.floorContacts) { c.subPX = c.point().x; c.fricSpent = 0; c.jn = 0; c.jImp = 0; c.slipped = false; }   // the tangential reference: before this substep's predict
       // 1. forces: gravity and the muscles' contractions, integrated into
       //    the velocities where forces belong
       for (const s of this.segments) {

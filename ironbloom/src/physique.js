@@ -63,7 +63,18 @@ const KP = {
 // plantarflexion per metre of COM lead — the CoP chases the COM). New
 // constants, documented: the standing body is an inverted pendulum and the
 // old chassis never had to hold one.
-export const PHYS_GAINS = { lean: 0.0, cop: 6, copDamp: 1.0, pitchDamp: 0, hipK: 1.0, push: 0.0, spineUp: 1.0, copHip: 1500, gaitLean: 0.12 };
+export const PHYS_GAINS = {
+  lean: 0.0, cop: 6, copDamp: 1.0, pitchDamp: 0, hipK: 1.0, push: 0.0, spineUp: 1.0, copHip: 1500, gaitLean: 0.12,
+  // THE STANCE CONTROLLER's gains (new with the controller; nothing moved):
+  // kx/kv own the COM's passage through the COP (rad of ankle trim per metre
+  // and per m/s of passage error), kp/kw own the pelvis's pitch through the
+  // stance hip's commanded offset (dimensionless rad of target per rad and
+  // per rad/s of pitch error, divided by the hip's own kp), kc/kvh are the
+  // hip strategy's own share (Nm per metre and per m/s of the COM's passage
+  // error, also divided by the hip's kp), vdes is the pace a full drive
+  // asks the passage to hold (m/s).
+  stance: { kx: 8, kv: 0.4, kp: 600, kw: 60, kc: 800, kvh: 80, vdes: 0.3 },
+};
 
 // the joint limits, in each joint's own relative angle. The hinges measured
 // from the standing rest; the knee and the ankle are handed hinges whose
@@ -308,18 +319,14 @@ export class Physique {
       // planted hip spends a slice of its own torque damping the pelvis's
       // pitch rate — the torque's pair goes into the thigh, down the column,
       // into the ground — which is the hip strategy a real walker uses.
+      // THE STANCE HIP SWEEPS ITS THIGH (the travel's mechanism) while the
+      // trunk's pitch is held in the world by the lumbar; the planted hip
+      // also spends a slice of its torque damping the pelvis's pitch rate
+      // (the hip strategy's damper).
       pd(this.hip[i], () => KP.hip * PHYS_GAINS.hipK * legEff() * legEff() * swing(),
         () => MUSCLE_TORQUE.hip * bothDown(),
-        // THE STANCE HIP HOLDS THE TRUNK UPRIGHT ON ITS THIGH; the sweep
-        // belongs to the swing. A rel sweep on a chain-pinned stance thigh
-        // does not sweep the thigh at all — the anchor projections hand the
-        // motion to the pelvis, and the trunk leaned back by the amplitude
-        // of every stride. The planted hip's job is the pelvis's pitch
-        // (held against the swing's reaction, closed into the ground
-        // through the leg it stands on); the lifted hip's job is the step.
-        () => (f.feet[i].planted ? -Math.PI : -Math.PI + facing * this.hipT[i]),
-        () => relW(this.hip[i]),
-        () => f.feet[i].planted && this.gaitOn ? -PHYS_GAINS.copHip * (this.copX || 0) : 0);
+        () => -Math.PI + facing * (this.hipT[i] + (this.hipCor ? this.hipCor[i] : 0)),
+        () => relW(this.hip[i]));
       // THE HEIGHT-HOLD: THE STANCE KNEE IS A TWO-LINK IK SERVO ON THE SOLE'S
       // OWN PLACE. Everything else in the leg is relative — the hip holds the
       // trunk's posture, the ankle holds the foot's line — so the one joint
@@ -333,7 +340,19 @@ export class Physique {
       // while the sole kisses the floor carrying nothing, is gone: no load,
       // no cone, no COP. Standing keeps the world law that already stands;
       // the lifted knee tucks.
-      pd(this.knee[i], () => KP.knee * legEff() * legEff() * swing(), () => MUSCLE_TORQUE.knee * bothDown(),
+      // THE KNEE IS AN EXTENSOR: a FORCE TASK, not a position servo. The
+      // stance knee carries the body's weight as an extension moment sized
+      // each substep from the sole's measured load (the contacts' normal
+      // impulse) and the leg's live lever (the ground reaction's horizontal
+      // offset behind the knee — where the knee leads the sole, the weight
+      // folds the leg and the quadriceps pays; where the knee trails it,
+      // the structure carries itself and the muscle rests). The fold servo
+      // rides on top for geometry only, its cap a quarter in a stride so it
+      // never out-muscles the support. The height finally has an owner that
+      // cannot be out-muscled by a freed DOF, and the pivot over the stance
+      // foot becomes the sweep plus the extensor's metered give.
+      pd(this.knee[i], () => KP.knee * legEff() * legEff() * swing(),
+        () => MUSCLE_TORQUE.knee * bothDown() * (f.feet[i].planted && this.gaitOn ? 0.25 : 1),
         () => {
           if (!f.feet[i].planted) return -this.kneeT[i];
           if (!this.gaitOn) return this.legs[i].shank.a - (-Math.PI / 2 + facing * this.hipT[i])
@@ -343,8 +362,19 @@ export class Physique {
           const dx = A.x - H.x, dy = A.y - H.y;
           const Lt = this.legs[i].thigh.len, Ls = this.legs[i].shank.len;
           const cphi = clamp((dx * dx + dy * dy - Lt * Lt - Ls * Ls) / (2 * Lt * Ls), -1, 1);
+          if (cphi >= 0.999) return relW(this.knee[i]);
           return -facing * Math.acos(cphi) * 0.9 - (f.crouch_cmd || 0) * 3.2;
-        }, () => relW(this.knee[i]));
+        }, () => relW(this.knee[i]),
+        () => {
+          if (!(f.feet[i].planted && this.gaitOn)) return 0;
+          const hSub = WORLD.dt / this.dyn.substeps;
+          const N = ((this.soles[i][0].jImp || 0) + (this.soles[i][1].jImp || 0)) / hSub;
+          if (!(N > 0)) return 0;
+          const Kx = this.legs[i].thigh.point(this.legs[i].thigh.len / 2, 0);
+          const Sx = (this.soles[i][0].point().x + this.soles[i][1].point().x) / 2;
+          const lever = Math.max(0, (Kx.x - Sx) * facing);
+          return clamp(N * lever, 0, MUSCLE_TORQUE.knee * 0.9);
+        });
       // THE ANKLE HOLDS THE SHANK VERTICAL IN THE WORLD (the COP's
       // plantarflex bias rides it): the sole's contact flattens the foot, so
       // holding the shank's world angle through the ankle's relative hold is
@@ -391,6 +421,18 @@ export class Physique {
     // therefore holds its POSTURE on the pelvis (the lumbar carries the
     // curl and the lean, the pelvis's pitch belongs to the stance leg and
     // the COP), and the world righting returns the frame the stride ends.
+    //
+    // THE STRIDE'S OWNER OF TRUNK PITCH IS THE PELVIS. The pelvis is the
+    // one body whose pitch the stride must pivot — a pelvis chained upright
+    // through its stance thigh cannot travel over its own foot, and every
+    // unlock attempt that left the thorax's world hold in charge traded the
+    // march's stability away, because the thorax's hold spends its reaction
+    // on a pelvis mid-swing is the lightest loaded link in the chain. So in
+    // a stride the LUMBAR servos the PELVIS against the world (the sign is
+    // mirrored on purpose: driving the rel to the NEGATIVE of the pelvis's
+    // error rights the pelvis and lets the chest ride it, the thorax's
+    // mirrored pitch the visible cost of a pelvis that answers the swing),
+    // while standing keeps the chest's own world hold that already stands.
     pd(this.lumbar, KP.spine, MUSCLE_TORQUE.spine,
       () => (this.gaitOn ? 0 : (Math.PI / 2 - this.root.a) + PHYS_GAINS.spineUp * (Math.PI / 2 - this.thorax.a))
         - facing * (curl() + PHYS_GAINS.lean * (f.lean_cmd || 0)
@@ -465,7 +507,14 @@ export class Physique {
       && !(f.grapple && f.grapple.phase === 'grip');
     const lt = b.lift_time || 0.10;
     const SWING_SHARE = 0.25;                // the swing's share of the stride
-    const SWING_T = lt * 4;                  // the swing's own duration
+    // THE CADENCE IS EARNED. A fixed 0.4 s swing caps the stride's speed at
+    // the hip's own reach divided by the cycle: the band's pace needs a
+    // quicker stride than a beginner's. The swing's duration shortens as
+    // the body's own forward velocity demonstrates the gait can carry it —
+    // a walker lengthens nothing she cannot land — down to the old lt*1.5
+    // at a run.
+    const strideQuick = clamp(1 - Math.abs(comV) / 2.0, 0.3, 1);
+    const SWING_T = lt * 4 * strideQuick;    // the swing's own duration
     const T = SWING_T / SWING_SHARE;         // one full stride cycle
     if (gaitable) {
       // a stride STARTS in the dwell: the weight shifts over the stance sole
@@ -501,11 +550,15 @@ export class Physique {
         // amplitude, so a gentle stick is a small step and a full stick is
         // the hip's whole range
         const A = (b.hip_swing || 0.42) * (act ? clamp(act.leg[i].hip_t ?? 0, -1, 1) / (b.hip_swing || 0.42) : 0);
-        const amp = Math.min(A, b.hip_swing || 0.42) * ramp;
+        const amp = Math.min(A, b.hip_swing || 0.42) * ramp * (this.coneThrottle ?? 1);
         this.gaitAmp = amp;
         this.gaitStance = this.gaitStance || [0, 0];
         this.gaitStance[i] = swinging ? -1 : s;
-        this.hipT[i] = amp * (swinging ? 2 * s - 1 : 1 - 2 * s) * goSign;
+        // the swing's sweep uses the capture's placement once it exists
+        // this frame (the controller below sets it); the stance sweeps the
+        // drive's own amplitude
+        this.hipT[i] = (swinging && this.placeAmp != null ? this.placeAmp : amp)
+          * (swinging ? 2 * s - 1 : 1 - 2 * s) * goSign;
         // THE WEIGHT SHIFTS BEFORE THE FOOT LEAVES. A walker moves her COM
         // over the stance foot while both soles are still down; the COP
         // chases the upcoming stance sole through the double-stance dwell,
@@ -513,19 +566,101 @@ export class Physique {
         // has left. (Without this the first lift put the COM between two
         // feet — outside the single sole's window — and every stride began
         // as a fall.)
-        // the leg whose swing starts next, and the sole the COM must be over
         const ph0 = this.gaitPhase, ph1 = (this.gaitPhase + 0.5) % 1;
         const nextSwing = ph0 > ph1 ? 0 : 1;
         const st = 1 - nextSwing;
         const heel2 = this.soles[st][0].point(), toe2 = this.soles[st][1].point();
         const eXst = com.x - (heel2.x + toe2.x) / 2;
-        this.ankleT[i] = swinging ? 0.55 : clamp(PHYS_GAINS.cop * eXst, -0.15, 0.15)
-          + clamp(PHYS_GAINS.copDamp * vRel, -0.1, 0.1);
         this.copX = eXst;
+
+        // ============ THE STANCE CONTROLLER ============
+        // ONE measured state — the COM's position and velocity, the pelvis's
+        // pitch and pitch rate, the stance sole's center — three outputs of
+        // one feedback, one owner per coupling:
+        //   the COP trim owns the COM's PASSAGE (translation along the
+        //     sole, from behind it at heel strike to ahead of it at
+        //     toe-off, at the drive's own pace);
+        //   the stance hip's commanded offset owns the pelvis's PITCH
+        //     (righted to the passage's own plan, its rate damped);
+        //   the swing's footfall owns the CATCH (placed at the capture
+        //     point of the same state, paced by the drive's target speed).
+        // Every reference is a plan of the passage, computed from the
+        // phase — nothing chases a target that moves with the plant.
+        // (The three couplings — height, pitch, travel — stay owned where
+        // they already are: the height in the knee's IK hold, the pitch
+        // here, the travel here and in the placement.)
+        const walk = facing * goSign;          // the passage's direction
+        this.hipCor = this.hipCor || [0, 0];
+        // THE STRIDE THROTTLES ITSELF TO ITS OWN FRICTION. The cone's
+        // verdict is read off the soles: a corner whose correction ran to
+        // the budget's edge slipped, and the stride's amplitude yields
+        // until the ground anchors it again — the walk a real body walks,
+        // shortening its steps when they outrun the friction. The pitch's
+        // budget is the cone's too: the offset is capped at the horizontal
+        // force the stance sole's measured load can anchor, at the leg's
+        // own lever.
+        const slipped = this.soles[0][0].slipped || this.soles[0][1].slipped
+          || this.soles[1][0].slipped || this.soles[1][1].slipped;
+        this.coneThrottle = this.coneThrottle ?? 1;
+        this.coneThrottle = clamp(this.coneThrottle + (slipped ? -2 : 0.5) * dt, 0.4, 1);
+        if (swinging) {
+          // THE CATCH: the capture point of the same state — where the COM
+          // will be when this swing's stance takes the load, plus the
+          // pace the drive asks for — solved into the sweep's amplitude
+          // (the sole's landing offset is the leg's length times the
+          // sweep's sine), clamped to the hip's range.
+          const legLen = this.legs[i].thigh.len + this.legs[i].shank.len;
+          const dtLand = SWING_T * (1 - s);
+          const omega = Math.sqrt(9.81 / 0.9);
+          const vDes = walk * PHYS_GAINS.stance.vdes * (amp / (b.hip_swing || 0.42));
+          const xi = com.x + (comV || 0) / omega + vDes * dtLand * 0.5;
+          const want = clamp((xi - this.root.x) / (legLen * (walk || 1)), -0.41, 0.41);
+          this.ankleT[i] = 0.55;
+          this.hipCor[i] = 0;
+          this.placeAmp = clamp(Math.asin(want), 0.05, b.hip_swing || 0.42) * ramp;
+        } else {
+          // THE PASSAGE (translation): the COM's progress along the sole
+          // against the plan, and its pace against the plan — the COP
+          // trims behind a COM that runs ahead of the passage, ahead of
+          // one that lags.
+          const soleC = (this.soles[i][0].point().x + this.soles[i][1].point().x) / 2;
+          // the passage starts where the body actually stands (a plan that
+          // starts 8 cm behind a COM that is over its sole yanks the body
+          // backward to meet the plan — the stride's own first topple)
+          if (this.passOff == null) this.passOff = eXst;
+          const off = this.passOff + 0.10 * s * walk;
+          const prog = (com.x - (soleC + off * walk)) * walk;
+          const vErr = (comV - PHYS_GAINS.stance.vdes * (amp / (b.hip_swing || 0.42)) * (0.25 + 0.75 * s) * walk) * walk;
+          this.ankleT[i] = clamp(-PHYS_GAINS.stance.kx * prog - PHYS_GAINS.stance.kv * vErr, -0.06, 0.06)
+            + clamp(PHYS_GAINS.copDamp * vRel, -0.05, 0.05);
+          // THE PIVOT (rotation): the pelvis's pitch against the passage's
+          // plan (slightly back at heel strike, forward at toe-off), its
+          // rate damped — delivered as an offset on the stance hip's own
+          // target, so the height stays owned where it is and the pitch's
+          // torque flows down the same leg into the same sole.
+          const pitchFwd = -(this.root.a - Math.PI / 2) * facing;
+          const pitchRate = -this.root.w * facing;
+          const pitchErr = 0.12 * (2 * s - 1) - pitchFwd;
+          // the signs: a pelvis behind the plan (pitchFwd short of it) or a
+          // COM behind the passage both ask for a forward pitch, and the
+          // COM's terms are the hip strategy the old copHip term carried —
+          // the controller owns it now, so it is here and not bolted on
+          // the cone funds about mu*N*L of horizontal force at the sole —
+          // a pitch torque beyond ~800 Nm slides the very foot it stands
+          // on. The offset is clamped to what the ground can anchor.
+          const hSub = WORLD.dt / this.dyn.substeps;
+          const Nsole = ((this.soles[i][0].jImp || 0) + (this.soles[i][1].jImp || 0)) / hSub;
+          const pitchCap = clamp(WORLD.floor_friction * Nsole * 0.9 / KP.hip, 0.02, 0.16);
+          this.hipCor[i] = clamp((-PHYS_GAINS.stance.kp * pitchErr - PHYS_GAINS.stance.kw * pitchRate
+            - PHYS_GAINS.stance.kc * prog - PHYS_GAINS.stance.kvh * vErr) / KP.hip, -pitchCap, pitchCap);
+        }
+        // ============ END THE STANCE CONTROLLER ============
       }
     } else {
       this.gaitOn = false;
       this.gaitPhase = 0;
+      this.passOff = null;
+      this.placeAmp = null;
       for (let i = 0; i < 2; i++) {
         const lifted = !f.feet[i].planted;
         // THE STANCE LEG EXTENDS (target below the hang: the knee-end drives
