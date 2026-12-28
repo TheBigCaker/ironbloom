@@ -520,9 +520,28 @@ export class Physique {
       // strength split: the swing's ankle runs at a quarter of stance
       // stiffness (old->new: the airborne gain share 0.06 -> 0.25; the
       // target itself unchanged from the original constant form).
+      // THE ANKLE HOLDS THE SOLE FLAT IN THE WORLD, NOT PERPENDICULAR TO
+      // THE SHANK — WHEN STANDING. The old rel target was shank-tilt-blind
+      // (rel = pi/2 - facing*ankleT): correct only while the shank hung
+      // vertical, and through a stance whose shank tilts the blind target
+      // tilts the SOLE by the shank's own tilt — measured through the
+      // crouch's catch, the heel climbing 0 -> 0.139 m while the sole's
+      // tilt ran 0 -> -0.64 rad and the body rocked backward over its own
+      // toe. But the WALK leans on that same geometry: the stride's
+      // heel-toe rock over the planted sole is part of how the base gait
+      // stays up, and forcing the sole flat through every stride broke
+      // the walk at t~1.0 (measured). So the sole's world-flat hold is
+      // the standing law; the stride keeps the original blind form whose
+      // rock the walk already knows how to ride.
+      // (old->new: the ankle's rel target pi/2 - facing*ankleT -> the
+      // same minus (shank.a + pi/2) — the shank's live tilt off
+      // vertical — only while NOT gaitOn; the gait keeps the old form.)
       pd(this.ankle[i], () => KP.ankle * legEff() * legEff() * swing(),
         () => MUSCLE_TORQUE.ankle * bothDown(),
-        () => Math.PI / 2 - facing * this.ankleT[i], () => relW(this.ankle[i]));
+        () => this.gaitOn
+          ? Math.PI / 2 - facing * this.ankleT[i]
+          : Math.PI / 2 - facing * this.ankleT[i] - (this.legs[i].shank.a + Math.PI / 2),
+        () => relW(this.ankle[i]));
       // the arms: the aim is a WORLD angle; the muscle contracts on the
       // joint's relative angle, so the target rides the trunk's own pitch
       pd(this.shoulder[i], weak(act('deltoid'), KP.shoulder), MUSCLE_TORQUE.shoulder,
@@ -861,7 +880,8 @@ export class Physique {
           const dtLand = SWING_T * (1 - sS);
           const omega = Math.sqrt(9.81 / 0.9);
           const vDes = walk * PHYS_GAINS.stance.vdes * (amp / (b.hip_swing || 0.42));
-          const xi = com.x + (comV || 0) / omega + vDes * dtLand * 0.5;
+          const xi = com.x + clamp((comV || 0) / omega + vDes * dtLand * 0.5, -0.15, 0.15);
+
           const want = clamp((xi - this.root.x) / (legLen * (walk || 1)), -0.41, 0.41);
           this.ankleT[i] = 0.55;
           this.hipCor[i] = 0;
