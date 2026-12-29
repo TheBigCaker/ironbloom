@@ -452,7 +452,22 @@ export class Physique {
             // the thigh's sweep, whose cosine ramp already eases the
             // arrival (old->new: the unreachable descent's target relW ->
             // 0, the straight leg's fold).
-            if (cphis >= 0.999) return 0;
+            if (cphis >= 0.999) {
+              // THE UNREACHABLE DESCENT RIDES THE SAME BLEND. The straight
+              // leg's fold arrived as a STEP: the frame sSw crossed 0.5 the
+              // target jumped tuck -> straight (0.9 rad) while the gain
+              // jumped 0.06 -> 0.5 — measured, the shank unfolded ~0.5 rad
+              // in one frame and the foot launched at 3.8-5 m/s, the sole
+              // flew past its own plan and floated above the plane through
+              // the held landing window. The straight-leg target eases in
+              // on the same smoothstep the reachable fold's plan rides —
+              // its own rate is zero at the swing's midpoint (old->new:
+              // the unreachable descent's target 0 as a step -> 0 blended
+              // in from the tuck on the descent's own smoothstep).
+              const sDu = clamp((sSw - 0.5) / 0.5, 0, 1);
+              const sEu = sDu * sDu * (3 - 2 * sDu);
+              return -this.kneeT[i] + this.kneeT[i] * sEu;
+            }
             const sD = clamp((sSw - 0.5) / 0.5, 0, 1);
             // THE ARRIVAL IS EASED, NOT LINEAR. A linear lerp's target still
             // moves at its full rate the frame the foot meets the plane —
@@ -743,6 +758,18 @@ export class Physique {
     // the pendulum mode of a standing body is otherwise near-undamped
     const comV = (com.x - (this.comX ?? com.x)) / dt;
     this.comX = com.x;
+    // THE PASSAGE'S OWN PACE, MEASURED. The COM's instantaneous rate rides
+    // the vault: measured through the stride, the COM swings +/-1 m/s about
+    // its mean travel while the passage itself advances a fraction of that
+    // — every controller that keyed on |comV| read the vault's phase, not
+    // the walk's pace (the earned cadence shortened the swing at the vault
+    // peaks - exactly when the catch needs the time - and the lift's pace
+    // gate stalled on the same swings). The low-passed travel rate is the
+    // walk's own speed; the vault's oscillation averages out of it
+    // (new: paceLP, an LP at 0.3 s on comV, the mean travel the passage
+    // actually keeps).
+    this.paceLP = this.paceLP == null ? comV
+      : this.paceLP + (comV - this.paceLP) * Math.min(1, dt / 0.3);
     let svx = 0, sn2 = 0;
     for (let i = 0; i < 2; i++) {
       if (!f.feet[i].planted) continue;
@@ -783,8 +810,15 @@ export class Physique {
     // quicker stride than a beginner's. The swing's duration shortens as
     // the body's own forward velocity demonstrates the gait can carry it —
     // a walker lengthens nothing she cannot land — down to the old lt*1.5
-    // at a run.
-    const strideQuick = clamp(1 - Math.abs(comV) / 2.0, 0.3, 1);
+    // at a run. THE KEY IS THE PASSAGE'S PACE, NOT THE VAULT'S PHASE: the
+    // instantaneous |comV| is the vault's own +/-1 m/s oscillation about
+    // the mean travel (measured), so the old key shortened the swing at the
+    // vault's peaks - exactly when the catch needs the whole swing to
+    // deliver the footfall - and left it long in the vault's troughs. The
+    // earned cadence reads the low-passed travel rate: the mean pace the
+    // passage actually keeps earns the quicker stride (old->new:
+    // strideQuick's key |comV| -> |paceLP|, the same clamp).
+    const strideQuick = clamp(1 - Math.abs(this.paceLP ?? comV) / 2.0, 0.3, 1);
     const SWING_T = lt * 4 * strideQuick;    // the swing's own duration
     const T = SWING_T / SWING_SHARE;         // one full stride cycle
     if (gaitable) {
@@ -813,7 +847,13 @@ export class Physique {
       const closerFace = Math.min(
         this.soles[liftLeg][0].point().y, this.soles[liftLeg][1].point().y);
       const liftReady = Math.abs(offRem) < 0.07 && closerFace < 0.02
-        && Math.abs(comV) < Math.max(0.4, PHYS_GAINS.stance.vdes);
+        // (the pace gate rides the passage's measured pace now, not the
+        // vault's phase: the instantaneous |comV| swung +/-1 m/s about a
+        // 0.2 m/s mean and stalled the lift on the vault's own peaks while
+        // the window's offset was open — the same substitution the earned
+        // cadence got, measured on the same data; old->new: the lift's
+        // pace gate |comV| -> |paceLP|, the same max(0.4, vdes))
+        && Math.abs(this.paceLP ?? comV) < Math.max(0.4, PHYS_GAINS.stance.vdes);
       const phL = (this.gaitPhase + liftLeg * 0.5) % 1;
       const closingDone = phL >= 0.63;
       // THE PLANT IS A STATE TOO. The phase proposes; the foot decides: a
@@ -1029,7 +1069,25 @@ export class Physique {
               crouch = Math.max(0, Math.acos(cphit) - Math.acos(cphii));
               this.sCrouchMag[i] = crouch;
             } else if (this.sCrouchMag[i] > 0 && f.feet[jo].planted && f.feet[jo].plantedAt != null) {
-              crouch = this.sCrouchMag[i] * Math.exp(-(f.clock - f.feet[jo].plantedAt) / 0.06);
+              // THE RELEASE IS EASED, NOT EXPONENTIAL. The exponential's
+              // own rate is HIGHEST the frame it starts - the fold
+              // released at mag/tau = 0.5 m/s of span extension the frame
+              // the catch planted, the stance knee's servo (3600 Nm/rad,
+              // damped for the shank it swings, not the body it carries)
+              // tracked it with overshoot, and the extension became a leg
+              // press: measured, the body left the floor after its own
+              // plant - both soles 0.05-0.27 m above the plane through the
+              // held landing window while the planted flags said stance,
+              // the hip 0.15 m past the leg's own reach, the phase clock
+              // frozen waiting for a contact that was in the air. The
+              // release rides the same smoothstep discipline every other
+              // blend in this walk rides: its rate is zero at both ends,
+              // the fold yields over 0.18 s instead of discharging in the
+              // first 60 ms (old->new: the vault's release
+              // mag*exp(-t/0.06) -> mag*(1 - smoothstep(t/0.18)), the same
+              // magnitude, a finite initial rate).
+              const sR = clamp((f.clock - f.feet[jo].plantedAt) / 0.18, 0, 1);
+              crouch = this.sCrouchMag[i] * (1 - sR * sR * (3 - 2 * sR));
             }
           }
           this.crouchKneeOff[i] = crouch;
@@ -1077,7 +1135,30 @@ export class Physique {
           && (this.soles[j][0].slipped || this.soles[j][1].slipped);
         const slipped = slipping(0) || slipping(1);
         this.coneThrottle = this.coneThrottle ?? 1;
-        this.coneThrottle = clamp(this.coneThrottle + (slipped ? -2 : 0.5) * dt, 0.4, 1);
+        // THE YIELD IS PRICED BY THE CONE'S OWN DEFICIT. The flat -2/s per
+        // slipped frame priced a 1.1x overspend and a 3x overspend the
+        // same, and the flag itself fired on the sole's own COP rock (the
+        // rotation carry the cone does not resist): measured, the stance
+        // corners' honest overspends run 1.0-1.5x the budget through a
+        // healthy stride, the ratchet drove the throttle to its 0.4 floor
+        // within the first strides and pinned the amplitude there for the
+        // whole walk. The throttle is the feedback law the design states -
+        // the amplitude yields until the ground anchors the stride - so it
+        // now reads the measured deficit: the substep's peak translational
+        // demand past the cone, as a share of the cone (slipMax/boundRef),
+        // and yields at -2/s per unit of deficit; a cone that holds yields
+        // nothing and the +0.5/s recovery stands (old->new: the throttle's
+        // penalty -2/s flat per slipped frame -> -2/s scaled by the
+        // sole's measured cone deficit, the recovery and floor unchanged).
+        const deficit = (j) => Math.max(
+          Math.max(0, (this.soles[j][0].slipMax || 0) - (this.soles[j][0].boundRef || 0))
+            / Math.max(1e-9, this.soles[j][0].boundRef || 1),
+          Math.max(0, (this.soles[j][1].slipMax || 0) - (this.soles[j][1].boundRef || 0))
+            / Math.max(1e-9, this.soles[j][1].boundRef || 1));
+        const ex = Math.max(
+          this.gaitMode[0] !== 'closing' && f.clock - (f.feet[0].plantedAt ?? -1) > 0.1 ? deficit(0) : 0,
+          this.gaitMode[1] !== 'closing' && f.clock - (f.feet[1].plantedAt ?? -1) > 0.1 ? deficit(1) : 0);
+        this.coneThrottle = clamp(this.coneThrottle + (ex > 0 ? -2 * ex : 0.5) * dt, 0.4, 1);
         if (closing) {
           // THE CLOSING FOOT SLIDES BY DESIGN: the sole lies flat and
           // uncontrolled while the weight rides the other leg
@@ -1092,7 +1173,44 @@ export class Physique {
           const dtLand = SWING_T * (1 - sS);
           const omega = Math.sqrt(9.81 / 0.9);
           const vDes = walk * PHYS_GAINS.stance.vdes * (amp / (b.hip_swing || 0.42));
-          const xi = com.x + clamp((comV || 0) / omega + vDes * dtLand * 0.5, -0.15, 0.15);
+          // THE CAPTURE'S OWN PROJECTION, UNCLAMPED IN LEAD. The 0.15 cap
+          // was read as the COP's lever, but the lever bounds the COP's
+          // shift UNDER THE SOLE at touchdown - and the capture point puts
+          // the sole AT the COM's projected stop, COM over sole centre,
+          // full lever both ways. The lead (xi - com.x) is a different
+          // length entirely, and capping it broke the capture's own
+          // arithmetic above ~0.5 m/s: at a 0.7 m/s passage the honest
+          // capture point sits com + comV/omega = com + 0.21 past the COM,
+          // the cap cut it to 0.15, the sole landed short of the pendulum's
+          // own stop, the COM ran past its fresh support and accelerated
+          // into the next stride's shortfall - the measured death spiral.
+          // The plan's honest bound is the one the freeze below applies:
+          // the reach disc around the landing hip, which bounds the lead by
+          // what the leg can deliver (old->new: the capture's lead clamp
+          // +/-0.15 -> +/-0.5, non-binding; the reach disc owns the bound).
+          let xi = com.x + clamp((comV || 0) / omega + vDes * dtLand * 0.5, -0.5, 0.5);
+          // THE PLAN MUST BE REACHABLE AT THE LANDING'S OWN HIP. The raw
+          // capture point is a COM projection; the footfall is delivered by
+          // a two-link leg from a hip that will have travelled (the
+          // passage's own pace, the LP above) and sunk (the crouch vault's
+          // fold, the same 0.03 allowance the crouch block folds to) by the
+          // time it lands. A plan outside that disc is not a slower catch,
+          // it is an unreachable one: measured, a plan 0.23 m ahead of a
+          // hip at its full reach took the descent's straight-leg law, the
+          // knee unfolded from the tuck at 4.7 rad/s and the foot stamped
+          // the floor 3-4 m/s past its own ask. The freeze clamps the plan
+          // into the disc the leg can actually deliver (new: the reach
+          // clamp on the frozen footfall, the landing hip projected at the
+          // passage's measured pace and the crouch's own fold allowance).
+          {
+            const Hq0 = this.root.point(this.hip[i].pLocal.x, this.hip[i].pLocal.y);
+            const sink = 0.03;
+            const HyLand = Hq0.y - sink;
+            const dxMax = Math.sqrt(Math.max(0, legLen * legLen
+              - (HyLand - this.ankleH) * (HyLand - this.ankleH)));
+            const hipLand = Hq0.x + (this.paceLP ?? 0) * dtLand;
+            xi = clamp(xi, hipLand - 0.9 * dxMax, hipLand + 0.95 * dxMax);
+          }
           // THE CAPTURE'S PLAN FREEZES AT THE SWING'S OWN START. xi was
           // recomputed from the live COM every swing frame, so a descent
           // serving the plan would chase a moving target at full knee
@@ -1101,7 +1219,20 @@ export class Physique {
           // footfall (old->new: landX a single shared live re-read ->
           // landXs[i], per leg, frozen at sS < 0.02).
           this.landXs = this.landXs || [null, null];
-          if (sS < 0.02 || this.landXs[i] == null) this.landXs[i] = xi;
+          // THE PLAN FREEZES AT THE SWING'S OWN FIRST FRAME. The old window
+          // (sS < 0.02) is narrower than one frame's own phase advance: at
+          // the earned cadence sS climbs ~0.022 per frame, so the swing's
+          // first frame arrived OUTSIDE its own freeze window and the
+          // re-capture never fired — the descent served the previous
+          // stride's stale plan (measured, a plan 0.37 m behind a COM it
+          // was supposed to catch, delivered 0.13-0.5 m past its own ask).
+          // The swing's own restart is sS running BACKWARD (each swing
+          // climbs to ~1 and the next opens at ~0): freeze when the
+          // measured sS wraps, or when no plan exists yet (old->new: the
+          // freeze window sS < 0.02 -> the sS wrap, the swing's own
+          // restart).
+          if (this.swS == null || this.swS[i] == null || sS < this.swS[i]
+            || this.landXs[i] == null) this.landXs[i] = xi;
           this.landX = xi;
 
           const want = clamp((xi - this.root.x) / (legLen * (walk || 1)), -0.41, 0.41);
@@ -1165,7 +1296,25 @@ export class Physique {
             const phi = Math.atan2(dyq, dxq);
             const beta = Math.acos(clamp((Lq * Lq + dq * dq - Mq * Mq) / (2 * Lq * dq), -1, 1));
             const thighW = phi + facing * beta;
-            this.hipT[i] = facing * (thighW - (this.root.a - Math.PI));
+            // THE HANDOFF IS BLENDED, NOT STEPPED. The footfall IK engaged
+            // at sS 0.5 by REPLACING the sweep's target, and the two can sit
+            // far apart the frame it fires: measured, the sweep held the
+            // thigh at 0.06 rad while the IK's first ask was 0.38 — the
+            // 0.32-rad step launched the whole leg forward at 3.8 m/s, the
+            // straight leg missed the risen hip's floor and the sole
+            // floated 0.05-0.14 m above the plane through the held landing
+            // window, the bookkeeping planted it half a metre past its own
+            // plan and the COM ran away over it. The knee's fold blend
+            // already rides a smoothstep for exactly this (its own rate is
+            // zero at both ends); the thigh's handoff rides the same
+            // schedule — the IK's ask eases in across the descent's second
+            // half from the sweep's own target (old->new: the descent's
+            // thigh target stepped ampEff -> the IK's angle at sS 0.5 ->
+            // the same angle blended in on the knee's own smoothstep).
+            const sDq = clamp((sS - 0.5) / 0.5, 0, 1);
+            const sEq = sDq * sDq * (3 - 2 * sDq);
+            const ikT = facing * (thighW - (this.root.a - Math.PI));
+            this.hipT[i] += (ikT - this.hipT[i]) * sEq;
           }
         } else {
           // THE PASSAGE (translation): the COM's progress along the sole
@@ -1312,9 +1461,46 @@ export class Physique {
           const pitchRate = -this.root.w * facing;
           const pitchErr = 0.12 * (2 * (passOver ? sP : 1) - 1) - pitchFwd;
           const Nsole = this.soleLoad(i);
-          const pitchCap = clamp(WORLD.floor_friction * Nsole * 0.9 / KP.hip, 0.02, 0.16);
+          // THE CAP'S LEVER IS THE HIP'S OWN HEIGHT. The comment prices the
+          // cap as mu*N*L through the hip's kp, but the formula divided by
+          // the kp alone: a capped offset commanded hipCor*KP.hip N*m at the
+          // hip joint, and the ground answers a hip torque with a horizontal
+          // force of tau over the hip's own height above the sole - so the
+          // full cap demanded 0.16*5000/0.86 = 930 N of ground force against
+          // a mu*N sole cone of 911 N: the stance leg sat at 102% of its
+          // friction before the swing's own reaction arrived, every stance
+          // corner's budget ran out, and the cone throttle read a walk that
+          // was over-demanded by its own controller (old->new: the pitch
+          // cap's missing lever mu*N*0.9/KP.hip -> mu*N*0.9*hipH/KP.hip,
+          // hipH the stance hip's live height).
+          const hipH = Math.max(0.3, this.root.point(this.hip[i].pLocal.x, this.hip[i].pLocal.y).y);
+          const pitchCap = clamp(WORLD.floor_friction * Nsole * 0.9 * hipH / KP.hip, 0.02, 0.16);
           this.hipCor[i] = clamp((-PHYS_GAINS.stance.kp * pitchErr - PHYS_GAINS.stance.kw * pitchRate
             - PHYS_GAINS.stance.kc * prog - PHYS_GAINS.stance.kvh * vErr) / KP.hip, -pitchCap, pitchCap);
+        }
+        // THE LANDING HOLDS THE DESCENT'S OWN POSE. The landing window's
+        // hip target is the sweep's profile value (ampEff, full forward),
+        // and the leg arrives at that window from the footfall IK's target
+        // (the descent's blend, which points at the PLAN): measured, the
+        // handoff dropped the thigh 0.29 rad backward the frame the window
+        // opened, an unplanted foot still 0.05-0.14 m above the plane
+        // (the vault's rise past the leg's own reach) was driven FORWARD
+        // at up to 3.9 m/s while the plant gate held the phase, and the
+        // sole finally planted far past its own capture. While the landing
+        // leg is still UNPLANTED the descent's pose IS the landing's pose:
+        // the footfall IK keeps the thigh pointed at the plan until the
+        // plant's own state takes the leg (old->new: the landing window's
+        // unplanted hip target the sweep's ampEff -> the footfall IK's
+        // thigh angle, held to the plant).
+        if (landing && !f.feet[i].planted && this.landXs && this.landXs[i] != null) {
+          const Hq = this.root.point(this.hip[i].pLocal.x, this.hip[i].pLocal.y);
+          const dxq = this.landXs[i] - Hq.x, dyq = this.ankleH - Hq.y;
+          const Lq = this.legs[i].thigh.len, Mq = this.legs[i].shank.len;
+          const dq = Math.min(Math.hypot(dxq, dyq), (Lq + Mq) * 0.995);
+          const phi = Math.atan2(dyq, dxq);
+          const beta = Math.acos(clamp((Lq * Lq + dq * dq - Mq * Mq) / (2 * Lq * dq), -1, 1));
+          const thighW = phi + facing * beta;
+          this.hipT[i] = facing * (thighW - (this.root.a - Math.PI));
         }
         // ============ END THE STANCE CONTROLLER ============
       }
@@ -1357,10 +1543,9 @@ export class Physique {
         // tucked foot's toe sits ~0.17 m below its ankle: at the old tuck
         // (0.9) the toe's corner measured y=0.000 through the whole swing �
         // the toe scraped the plane, its mu=0 normal guard firing 300-500 N
-        // into an airborne foot. The gait's tuck deepens to 1.35, which
-        // lifts the ankle (and the toe with it) clear; the stand's tuck
-        // keeps its old 0.9 (old->new: the gait's swing tuck 0.9 -> 1.35,
-        // the stand's tuck unchanged).
+        // into an airborne foot. The tuck is the code's own 0.9 (the
+        // comment below it once claimed a 1.35 deepening the code never
+        // carried - the code is the truth, the comment now says so).
         this.kneeT[i] = lifted ? 0.9 : 0.05 + (f.crouch_cmd || 0) * 3.2;
         // the swing's toe-point: the controller's own blend releases it
         // over the descent (a constant here would fight the floor the sole

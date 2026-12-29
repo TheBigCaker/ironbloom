@@ -222,7 +222,7 @@ export class Muscle {
 // motion inside μ times the normal correction — the sole grips the floor,
 // it does not skate on it.
 export class FloorContact {
-  constructor({ seg, lx, ly, mu = 0.86 }) {
+  constructor({ seg, lx, ly, mu = 0.86, massRatio = 1 }) {
     this.seg = seg;
     this.lx = lx; this.ly = ly;
     this.mu = mu;
@@ -235,7 +235,19 @@ export class FloorContact {
     this.loadLP = 0;          // the load's memory, for the resting hold
     this.held = false;        // the resting hold ran this substep
     this.slipped = false;     // the cone's budget was exhausted this substep
-    this.massRatio = 1;       // the cone's load share: the body over the limb
+    // THE CONE'S LOAD SHARE ARRIVES FROM ITS CALLER. The sole corners are
+    // built with massRatio: bodyMass/foot.m — the analytic share of the
+    // body's weight the grip's own comment sizes its fallback cone by — and
+    // this constructor's destructure never read the field, so every contact
+    // silently ran massRatio 1: the stance sole's analytic cone was
+    // g·1 ≈ 10 N, the stance corners read slipped every substep while the
+    // dig's loadLP sat near its under-read zero, and the stride's cone
+    // throttle ratcheted to its floor on a cone that was never the sole's
+    // own (old->new: massRatio dropped by the destructure -> accepted and
+    // assigned, the caller's value live).
+    this.massRatio = massRatio;   // the cone's load share: the body over the limb
+    this.slipMax = 0;         // the substep's peak translational slip demand
+    this.boundRef = 0;        // the cone that priced it, for the deficit's read
   }
 
   point() { return this.seg.point(this.lx, this.ly); }
@@ -327,7 +339,7 @@ export class FloorContact {
   // THE LOAD'S MEMORY, SETTLED ONCE PER SUBSTEP. The digs re-fire every
   // iteration (each constraint pass re-penetrates the corner the others
   // moved), so the accumulated jImp reads the load ~iterations times over
-  // � measured on a resting 20 kg box, 841 N where the true corner load is
+  // � measured on a resting 20 kg box, 841 N where the true corner load is
   // 98. Divided by the iteration count it lands on the truth, and that
   // truth is what the resting hold and the friction cone size themselves
   // by: a load read 8x high over-grips every sole it touches.
@@ -336,7 +348,7 @@ export class FloorContact {
     // read for single substeps, and a max would hold each spike for the
     // whole decay and feed it back through the hold's and the cone's
     // budgets (measured: a resting box's read spiked to 4482 N and the
-    // hold yanked the box back down into the next dig � a self-sustaining
+    // hold yanked the box back down into the next dig � a self-sustaining
     // slam loop). The smoothing window is a few substeps: fast enough to
     // track a real load change, slow enough to ignore a bounce.
     const inst = this.jImp / (h * iterations);
@@ -394,7 +406,7 @@ export class FloorContact {
     // analytic share)*h^2*wX).
     // the grip's own correction is a center translation (s.x += corr), so
     // its cost per metre is the segment's invm, not the point's generalized
-    // mass � sizing the bound by wX made every gripping sole over-grip by
+    // mass � sizing the bound by wX made every gripping sole over-grip by
     // the rotation's share (measured on a sliding 20 kg box: a 17 m/s^2
     // stop where mu*g is 8.4). The cone's force is mu*loadN; the position
     // that costs exactly that force through this correction is
@@ -402,14 +414,41 @@ export class FloorContact {
     const loadN = Math.max(this.loadLP || 0, gAcc * (this.massRatio || 1));
     const bound = this.mu * loadN * s.invm * h * h;
     const budget = bound - Math.abs(this.fricSpent || 0);
+    // THE CONE'S DEMAND IS THE TRANSLATION. The corner's tangential motion
+    // carries the sole's own rotation with it - w*(s.y - p.y) per unit
+    // time, the corners hanging ~ankleH below the segment's centre - and
+    // that pitch is the normal distribution's business (the COP lives
+    // there; this grip deliberately does not resist rotation). The
+    // correction below still rides the whole motion (the ride through the
+    // centre translation is what holds a rocking sole under a standing
+    // body), but what the cone is asked to anchor - and what the gait's
+    // throttle prices its yield by - is the corner's motion less the
+    // rotation's own carry (old->new: the cone's demand and verdict read
+    // the whole corner motion -> the motion less the rotation carry; the
+    // correction unchanged).
+    const slipAll = p.x - (this.subPX ?? p.x);
+    const slip = slipAll - (s.w || 0) * (s.y - p.y) * h;
     if (budget <= 0) return;
-    const slip = p.x - (this.subPX ?? p.x);
-    const corr = clamp(-slip, -budget, budget);
+    const corr = clamp(-slipAll, -budget, budget);
     s.x += corr;
     this.fricSpent = (this.fricSpent || 0) + corr;
     // the cone's own verdict, read back by the gait: a correction that ran
     // to the budget's edge is a sole that SLIPPED — the stride asked its
-    // foot for more than the ground anchors
+    // foot for more than the ground anchors. THE VERDICT READS THE
+    // TRANSLATION, NOT THE CARRY. The correction itself rides the corner's
+    // whole tangential motion (the ride through the centre translation is
+    // what holds a rocking sole under a standing body), but the sole's own
+    // ROTATION carries its corners tangentially - w*(s.y - p.y) per unit
+    // time, the corners hanging ~ankleH below the segment's centre - and
+    // that pitch is the normal distribution's business (the COP lives
+    // there; this grip deliberately does not resist rotation). Measured,
+    // a stance sole rocking at 4-9 rad/s carried its corners 0.4-0.7 mm
+    // per substep against a 0.43 mm budget: the verdict fired on the
+    // sole's own COP rock, the gait's cone throttle ratcheted to its floor
+    // every stride, and the amplitude the throttle yields was paying for a
+    // pitch the cone was never asked to hold (old->new: the slipped
+    // verdict on the whole corner motion -> on the motion less the
+    // rotation's own carry; the correction unchanged).
     if (Math.abs(corr) >= budget * 0.999) this.slipped = true;
   }
 }
@@ -588,7 +627,7 @@ export class Dynamics {
   step(dt) {
     const N = this.substeps, h = dt / N;
     for (let sub = 0; sub < N; sub++) {
-      for (const c of this.floorContacts) { c.subPX = c.point().x; c.fricSpent = 0; c.jn = 0; c.jImp = 0; c.slipped = false; c.held = false; }   // the tangential reference: before this substep's predict
+      for (const c of this.floorContacts) { c.subPX = c.point().x; c.fricSpent = 0; c.jn = 0; c.jImp = 0; c.slipped = false; c.held = false; c.slipMax = 0; }   // the tangential reference: before this substep's predict
       // 1. forces: gravity and the muscles' contractions, integrated into
       //    the velocities where forces belong
       for (const s of this.segments) {

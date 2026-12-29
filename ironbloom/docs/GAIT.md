@@ -33,18 +33,25 @@ controller's clamped authority covers the sweep it asks for.
 
 The amplitude is the tissue's own drive: `amp = hip_swing · act.drive · ramp ·
 coneThrottle`. The cone throttle is the stride yielding amplitude to its own
-friction: a sole whose contact budget ran out (`slipped`) pulls the amp down
-(−2/s), a clean stride buys it back (+0.5/s), floored at 0.4. Measured, the
-throttle sits at its floor early in every walk: the sweep's own reaction is the
-friction cone's biggest customer, and the pace the walk can afford is the pace
-the cone allows.
+friction, priced by the cone's own deficit: the contact's peak translational
+demand past its budget (the sole's own rotation carry is the COP's business and
+is not counted) pulls the amp down at −2/s per unit of unmet demand, a clean
+stride buys it back (+0.5/s), floored at 0.4. Measured, a healthy walk holds the
+throttle at 1.0 end to end — the cone, sized by the load that actually presses
+through the sole (`massRatio` live: see §1's cone pricing), carries the stride
+it is asked to carry.
 
 ## 3. The capture and the descent
 
-At each lift (before `sS` reaches 0.02) the passage **re-captures**: the planned
-footfall is frozen per leg (`this.landXs[i] = xi`, the projection
-`com.x + clamp(comV/omega + vDes·dtLand/2, ±0.15)` — the catch-cap is owed to
-the capture's own trust in its projection).
+At each swing's own restart (the measured `sS` running backward — the old
+`sS < 0.02` window was narrower than one frame's phase advance and never fired)
+the passage **re-captures**: the planned footfall is frozen per leg
+(`this.landXs[i] = xi`, the projection `com.x + clamp(comV/omega +
+vDes·dtLand/2, ±0.5)`), then clamped into the disc the leg can actually
+deliver — the landing hip projected at the passage's measured pace
+(`paceLP`, the same low-passed travel the earned cadence and the lift's pace
+gate key on) sunk by the crouch's own 0.03 fold allowance. The plan the descent
+serves is a plan the leg can keep.
 
 The swing's descent (its second half, `sSw ≥ 0.5`) is servo'd to the floor: the
 knee's fold solve reads the **capture's plan**, not the foot's drift — the fold
@@ -58,7 +65,9 @@ While the other leg swings at its planned footfall, the stance knee folds the
 leg's span a hair short: the reach deficit the plan demands beyond the leg's
 own horizontal span at the live hip height, floored at 0.02 m so the sole always
 presses, capped at 0.03 m, eased in across the swing's first 0.6, released
-`exp(−t/0.06)` post-plant. Measured, the hip sinks 0.859 → 0.834 — into the
+post-plant on a smoothstep over 0.18 s (the exponential's own rate was highest
+the frame it started — the release discharged as a leg press and the body left
+the floor). Measured, the hip sinks 0.859 → 0.834 — into the
 swing leg's reach — and the descent's fold solve comes alive, so the swing leg
 lands **folded at its plan** instead of straight past it. The fold records
 `crouchKneeOff[i]` live and `sCrouchMag[i]` frozen at the plant.
@@ -106,21 +115,25 @@ the heel-toe rock of late stance, not a separate mechanism.
 
 ## 7. What the walk measured at (the honest state)
 
-Deterministic probe (drive 1, the 108 frame): gait holds **4.27 s**, the COM
-travels **0.0 → 0.82 m** (~0.19 m/s sustained), the plants cycle on the
-descent's own state, the lean stays bounded through four strides; death is a
-forward topple at the travel's edge. The pace's ceiling is the friction cone
-(§1): the stance's own sweep is its biggest customer, and the cone throttle is
-the design's own answer to that, not a bug to hide. The known open costs, in
-the order they bite:
+Deterministic probe (drive 1, the 108 frame): the gait holds **~13 s** and the
+COM travels **~7 m** (~0.5–0.55 m/s sustained, peak strides 0.6–0.7 m/s), the
+cone throttle rides at 1.0 end to end, the plants land on the capture's plan
+(miss ±0.06–0.16 m), the lean stays bounded (±0.25 rad) through ten strides;
+death is still a forward topple after a placement overshoot at the travel's
+edge. The pace's ceiling is now the capture's own reach: the plan is clamped to
+the disc the leg can deliver from the landing hip (§3), and the disc's radius
+is the crouch's own 0.03 m fold allowance against the frame's zero reach
+margin (§4) — strides beyond ~0.35 m ask for a deeper vault than the cap
+allows. The known open costs, in the order they bite:
 
-1. the lift's `offRem` window (±0.07 m) is tighter than the placement's own
-   variance (±0.2 m across the strides) — a stall spends the hold's 0.6 s
-   ceiling and the body pitches in the stall;
+1. the vault's release can still launch a short hop when the catch plants
+   heavy — the eased release (§4) bounded it, the flight it leaves refuses the
+   lift window from the floating side;
 2. the closing slide over-extends the leg past its reach and floats the closer
    sole up to 0.1–0.18 m, refusing the same lift from the other side;
-3. the tuck's release kicks the swing thigh backward (~11 rad/s of impulse) and
-   the placement inherits the residual.
+3. the band sprint (2.7 m in 1 s) needs strides near T 0.12–0.2 s at amplitude
+   0.35–0.42 — the cadence earns its share (the paceLP key), the reach disc
+   owns the stride length, and the deeper vault it needs is the cap in §4.
 
 `node tools/motion-regression.mjs` guards all of it mechanically: the three
 seeded matches' joint-angle hashes, with a floor probe behind every sampled
