@@ -402,8 +402,7 @@ export class Physique {
       // gain constant 0.06 -> 0.5 through the descent).
       pd(this.knee[i], () => KP.knee * legEff() * legEff()
         * (f.feet[i].planted ? swing() : ((this.swS && this.swS[i] > 0.5) ? 0.5 : swing())),
-        () => MUSCLE_TORQUE.knee * ((this.swS && this.swS[i] > 0.5 && !f.feet[i].planted) ? 1
-          : bothDown() * (f.feet[i].planted && this.gaitOn ? 1 : 1)),
+        () => MUSCLE_TORQUE.knee * ((this.swS && this.swS[i] > 0.5 && !f.feet[i].planted) ? 1 : bothDown()),
         () => {
           // THE DESCENT IS SERVO'D TO THE FLOOR: the swing's first half
           // tucks the foot clear; the second half solves the fold for the
@@ -475,7 +474,6 @@ export class Physique {
           const dx = A.x - H.x, dy = A.y - H.y;
           const Lt = this.legs[i].thigh.len, Ls = this.legs[i].shank.len;
           const cphi = clamp((dx * dx + dy * dy - Lt * Lt - Ls * Ls) / (2 * Lt * Ls), -1, 1);
-          // BISECT: crouch OFF, COP channel OFF - isolate the NaN source.
           // THE OVER-REACH IS A STRAIGHT LEG, NOT A FREE HINGE. The old
           // surrender (relW: hold wherever the knee is) left the stance
           // knee with NO position feedback the moment the body's reach
@@ -488,8 +486,39 @@ export class Physique {
           // bone's own limit's edge, so the servo now holds the leg AT
           // straight through the over-reach (old->new: the stance knee's
           // over-reach target relW -> 0, the straight leg's fold).
-          if (cphi >= 0.999) return 0;
-          return -facing * Math.acos(cphi) * 0.9 - (f.crouch_cmd || 0) * 3.2;
+          // THE CROUCH IS THE WALK'S OWN VAULT. This body is tall to its
+          // own geometry: hip_h equals ankleH + thigh + shank exactly, so
+          // a straight sole-on-plane leg holds the hip AT the leg's full
+          // anchor reach — measured, the hip anchored at 0.865 against a
+          // span limit of 0.78 over a sole plane at 0.08, over-extended
+          // ~5 mm at stand, and BOTH knee solves (this stance IK and the
+          // swing's descent) clamped at straight every frame: the swing
+          // leg landed a rigid ballistic pendulum straight past its
+          // footfall and the walk toppled backward by stride three. The
+          // vault a real pelvis rides: while the other leg swings at its
+          // planned footfall, THIS knee folds the leg's span a hair short
+          // (the reach deficit the plan demands beyond the leg's own
+          // horizontal span at the live hip height, floored at 0.02 so
+          // the sole always presses, capped at 0.03) — the hip sinks into
+          // reach, the descent's fold solve comes alive, and the swing
+          // leg lands FOLDED at its plan instead of straight past it.
+          // Post-plant the fold releases exp(-t/0.06): the catch knee
+          // extends as the body's weight arrives on it. The fold's own
+          // DIRECTION is owned in the stance controller (this.crouchKneeOff,
+          // set with the hip's sweep): measured, a knee-only fold folded
+          // the leg AROUND the knee — the shank swept back, the ankle
+          // anchor rose 2-3 cm, the heel lifted off the plane and the
+          // body toppled on a toe — because the fold's torque pair rotates
+          // the shank back AND the thigh forward about the knee, and the
+          // hip (the whole body's inertia) is the stiffer end. The vault's
+          // split sends half the fold into the hip's back-lean instead:
+          // the thigh leans back crouch/2, the pinned ankle leaves the
+          // shank forward crouch/2 (dorsiflexion), and the hip descends
+          // straight down OVER the sole.
+          const foldCur = Math.acos(cphi);
+          const crouchOff = this.crouchKneeOff ? this.crouchKneeOff[i] : 0;
+          if (cphi >= 0.999) return -facing * crouchOff;
+          return -facing * (foldCur * 0.9 + crouchOff) - (f.crouch_cmd || 0) * 3.2;
         }, () => relW(this.knee[i]),
         () => {
           if (!(f.feet[i].planted && this.gaitOn)) return 0;
@@ -620,7 +649,7 @@ export class Physique {
       // descent's second half, sS > 0.5).
       pd(this.ankle[i], () => KP.ankle * legEff() * legEff()
         * (f.feet[i].planted ? 1 : ((this.swS && this.swS[i] > 0.5) ? 0.5 : swing())),
-        () => MUSCLE_TORQUE.ankle * bothDown(),
+        () => MUSCLE_TORQUE.ankle * ((f.feet[i].planted && this.gaitOn) ? 1 : bothDown()),
         () => Math.PI / 2 - facing * this.ankleT[i]
           - (this.legs[i].shank.a + Math.PI / 2) * (1 - (this.rollRel ? this.rollRel[i] : 0)),
         () => relW(this.ankle[i]));
@@ -680,6 +709,7 @@ export class Physique {
       () => relW(this.cervical));
 
     this.hipT = [0, 0]; this.kneeT = [0.05, 0.05]; this.ankleT = [0, 0];
+    this.crouchKneeOff = [0, 0]; this.sCrouchMag = [0, 0];
     this.copBiasRun = [PHYS_GAINS.stance.copBias, PHYS_GAINS.stance.copBias];
     this.leanGain = [0, 0]; this.comX = null;
     this.aimW = [null, null]; this.bendW = [0.34, 0.34];
@@ -881,7 +911,19 @@ export class Physique {
         const sP = ph / 0.50;
         const sC = (ph - 0.50) / 0.15;
         const sS = (ph - 0.65) / 0.25;
-        if (swinging && f.feet[i].planted) {
+        // THE LIFT UNPLANTS ONCE, AT THE SWING'S OWN START: the swing
+        // window's unplant ran EVERY frame of the window, so a descent foot
+        // that had planted on its own state (the early plant, the plant is
+        // a state not a window) was re-lifted the very next frame - measured,
+        // the early plant flapped ten times across one descent (t 0.58-0.74),
+        // each flap re-capturing the passage from a sole the swing had
+        // already dragged 0.02-0.05 m further forward, and the perfect first
+        // capture (passOff -0.010) decayed to -0.26 by the flap's end. The
+        // unplant owns the LIFT (the window's opening, sS ~ 0); a foot that
+        // has already swung past a third of its window and planted on its
+        // own state STAYS planted (old->new: the swing window's unplant
+        // unconditional -> gated on the swing's own youth, sS <= 0.3).
+        if (swinging && f.feet[i].planted && !(this.swS && this.swS[i] > 0.3)) {
           f.feet[i].planted = false;
           f.feet[i].lift = 0;
           f.weight = clamp(f.weight + Math.sign(f.feet[1 - i].side - f.weight) * (b.shift_speed || 4) * dt * 2, -1, 1);
@@ -906,6 +948,37 @@ export class Physique {
           // feet by stride three
           const soleC0 = (this.soles[i][0].point().x + this.soles[i][1].point().x) / 2;
           this.passOff = com.x - soleC0;
+        } else if (swinging && !f.feet[i].planted && this.swS && this.swS[i] > 0.5) {
+          // THE PLANT IS A STATE, NOT A WINDOW (the lift's own principle,
+          // landed for the plant): measured through the descent, the foot
+          // arrives AT the capture's plan (the sole's center within ~0.01
+          // of landX) at sSw 0.58-0.65 with the sole's vy inside the gate's
+          // own 0.3 window - and the phase's landing window (0.90) is still
+          // 0.25 of a cycle away, so the grounded, unweighted, still-swinging
+          // foot SKIDED forward across the floor at 1-2.3 m/s until the
+          // window finally planted it 0.2-0.37 m past its own plan, the
+          // passage's next capture inherited the skid, the next lift's
+          // offRem window (0.07) refused the overshot sole for the hold's
+          // whole 0.6 s ceiling, and the body pitched past the stall. The
+          // foot decides: a descent foot (sSw > 0.5) whose sole is on the
+          // plane, flat against the ankle's own flatten-to-land target, and
+          // not slamming, PLANTS NOW - the capture re-anchors at the true
+          // footfall and the swing's remaining sweep loads the planted sole
+          // instead of dragging it (old->new: the plant fired only in the
+          // phase's landing window -> the descent's own state plants it).
+          const lowE = Math.min(this.soles[i][0].point().y, this.soles[i][1].point().y);
+          const relE = this.legs[i].foot.a - this.legs[i].shank.a;
+          const wantE = Math.PI / 2 - (this.legs[i].shank.a + Math.PI / 2);
+          const okE = lowE >= -0.005 && Math.abs(relE - wantE) < 0.12
+            && Math.abs(this.legs[i].foot.vy) < 0.3;
+          if (okE) {
+            f.feet[i].planted = true;
+            f.feet[i].plantedAt = f.clock;
+            f.feet[i].y = 0;
+            f.weight = lerp(f.weight, f.feet[i].side * 0.55, 0.4);
+            const soleC0 = (this.soles[i][0].point().x + this.soles[i][1].point().x) / 2;
+            this.passOff = com.x - soleC0;
+          }
         }
         // the tissue's own drive scales the stride's amplitude
         const A = (b.hip_swing || 0.42) * (act ? clamp(act.leg[i].hip_t ?? 0, -1, 1) / (b.hip_swing || 0.42) : 0);
@@ -919,6 +992,48 @@ export class Physique {
             : closing ? (-1 + sC)
             : swinging ? (1 - Math.cos(Math.PI * sS)) / 2
             : 1) * goSign;
+        // THE CROUCH'S VAULT, the height's owner (the knee's fold reads
+        // this.crouchKneeOff[i]; see the stance knee's target): while the
+        // other leg swings at its planned footfall, this stance knee folds
+        // the leg's span a hair short (the plan's reach deficit beyond the
+        // leg's own horizontal span at the live hip height, floored at
+        // 0.02 so the sole always presses, capped at 0.03, eased in across
+        // the swing's first 0.6) so the hip sinks into the swing leg's
+        // reach; post-plant the fold releases exp(-t/0.06) as the catch
+        // knee takes the weight. Half the fold leans the THIGH back
+        // (this line): with the sole pinned, a knee-only fold folded the
+        // leg around the knee — the shank swept back, the ankle anchor
+        // rose 2-3 cm, the heel lifted and the body toppled on a toe —
+        // the vault's split sends the thigh back crouch/2, the shank
+        // forward crouch/2 (the dorsiflexion the pinned ankle's own
+        // closure provides), and the hip descends over the sole.
+        if (f.feet[i].planted) {
+          const jo = 1 - i;
+          let crouch = 0;
+          if (this.landXs && this.landXs[jo] != null) {
+            const swJ = this.swS ? this.swS[jo] : 0;
+            if (!f.feet[jo].planted && swJ > 0) {
+              const Hj = this.root.point(this.hip[jo].pLocal.x, this.hip[jo].pLocal.y);
+              const Ljt = this.legs[jo].thigh.len, Ljs = this.legs[jo].shank.len;
+              const dNeed = Math.hypot(this.landXs[jo] - Hj.x, this.ankleH - Hj.y);
+              const deficit = clamp(dNeed - (Ljt + Ljs), 0, 0.03);
+              const sIn = clamp(swJ / 0.6, 0, 1);
+              const sEase = sIn * sIn * (3 - 2 * sIn);
+              const Lti = this.legs[i].thigh.len, Lsi = this.legs[i].shank.len;
+              const dts = (Lti + Lsi) - deficit * sEase;
+              const cphit = clamp((dts * dts - Lti * Lti - Lsi * Lsi) / (2 * Lti * Lsi), -1, 1);
+              const Hi = this.root.point(this.hip[i].pLocal.x, this.hip[i].pLocal.y);
+              const Ai = this.legs[i].foot.point(this.ankle[i].cLocal.x, this.ankle[i].cLocal.y);
+              const dxi = Ai.x - Hi.x, dyi = Ai.y - Hi.y;
+              const cphii = clamp((dxi * dxi + dyi * dyi - Lti * Lti - Lsi * Lsi) / (2 * Lti * Lsi), -1, 1);
+              crouch = Math.max(0, Math.acos(cphit) - Math.acos(cphii));
+              this.sCrouchMag[i] = crouch;
+            } else if (this.sCrouchMag[i] > 0 && f.feet[jo].planted && f.feet[jo].plantedAt != null) {
+              crouch = this.sCrouchMag[i] * Math.exp(-(f.clock - f.feet[jo].plantedAt) / 0.06);
+            }
+          }
+          this.crouchKneeOff[i] = crouch;
+        } else this.crouchKneeOff[i] = 0;
         // the sole the COM must be over through the next single support
         const ph0 = this.gaitPhase, ph1 = (this.gaitPhase + 0.5) % 1;
         const nextSwing = ph0 > ph1 ? 0 : 1;
