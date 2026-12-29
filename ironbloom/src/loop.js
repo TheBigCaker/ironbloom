@@ -178,10 +178,25 @@ const CHANNELS = ['arousal', 'stress', 'uninhibited', 'detached', 'sluggish', 'u
 // at moderate heat, Rebuke at full heat; Repose holds at the drive deficit alone,
 // Subvert adds heat and inhibition on top of it.
 export const PULL = {
-  // engage and press: warm and pulling, the moderate end of the region Rebuke is
-  // the extreme of. Set at 0.45, not 0.8: at 0.8 it sat on top of Rebuke and held
-  // 2.2% of the sweep while Rebuke took the hot frames.
-  Tend: { arousal: 0.45, stress: 0.0, uninhibited: 0.0, detached: 0.0, sluggish: 0.8, unsteady: 0.0 },
+  // engage and press. Re-fit 2026-12-29 to the region a fight actually produces
+  // (tools/fit-live.mjs on tools/dump-samples.mjs 4, 107,460 frames, k=8: Tend's
+  // live cluster is 4.5% of play and reads heat with released inhibition,
+  // detachment, the drive deficit and unsteadiness together, no stress —
+  // [0.78, 0, 0.89, 0.88, 0.83, 0.89]). The old row read heat and the drive
+  // deficit alone — arousal 0.45 (was 0.8, cut so it would not sit on Rebuke),
+  // uninhibited 0, detached 0, unsteady 0 — and the fight moved out from under
+  // it: Submit and Redress out-cosined Tend everywhere its cluster lives and the
+  // state went dead (0% of the sweep, under the 0.5% match floor).
+  // OLD: arousal 0.45 -> 0.8, uninhibited 0 -> 0.9, detached 0 -> 0.9,
+  //      sluggish 0.8 -> 0.85, unsteady 0 -> 0.9, stress 0 -> -0.3.
+  // The stress weight is negative against the non-negative rule below, on purpose:
+  // the algebra hands Tend the hotter pair's cross-terms ((Rebuke + Redress)
+  // out-read (Repose + Realign) in hot frames by ~0.17), so a non-negative Tend
+  // out-scored Submit inside the fully-overtaxed corner no matter how Submit's own
+  // row was written — measured, Submit 0% of two matches under every non-negative
+  // variant. Tend's own cluster sits at stress exactly 0, so the penalty never
+  // bites in-region; it is the discriminator that hands the stressed corner back.
+  Tend: { arousal: 0.8, stress: -0.3, uninhibited: 0.9, detached: 0.9, sluggish: 0.85, unsteady: 0.9 },
   // repair and recover: the only region where stress and detachment move at all,
   // and they move with everything else — in play this is the fully overtaxed
   // frame, not the hurt-and-calm one the old comment described, because the body
@@ -197,8 +212,14 @@ export const PULL = {
   Subvert: { arousal: 0.8, stress: 0.0, uninhibited: 0.7, detached: 0.0, sluggish: 0.9, unsteady: 0.0 },
   // yield the line: overtaxed on every channel, detachment included
   Submit: { arousal: 0.9, stress: 0.8, uninhibited: 0.9, detached: 0.9, sluggish: 0.8, unsteady: 0.9 },
-  // correct the stance: hot, unbound, slack and unsteady together
-  Redress: { arousal: 0.7, stress: 0.0, uninhibited: 0.8, detached: 0.0, sluggish: 0.9, unsteady: 0.8 },
+  // correct the stance: hot, unbound, slack and unsteady together. Detached is
+  // negative (-0.5, was 0) for the same measured reason as Tend's stress weight:
+  // Redress's old row still cosined 0.89 inside Tend's cluster (which is Redress's
+  // region plus detachment), and with Tend re-fit Redress rode the cross-terms to
+  // within 0.003 of Tend there — inside noise. Tend's cluster carries detachment
+  // 0.88 and Redress's own carries it at exactly 0, so the penalty never bites
+  // in-region and the two states separate for good.
+  Redress: { arousal: 0.7, stress: 0.0, uninhibited: 0.8, detached: -0.5, sluggish: 0.9, unsteady: 0.8 },
   // correct the position: the drive deficit and nothing else. This is the largest
   // region a fight produces — the body under load with every other channel at
   // rest — so Realign is the state a working body holds between exchanges: no

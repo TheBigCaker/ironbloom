@@ -82,7 +82,7 @@ export const PHYS_GAINS = {
   // hip strategy's own share (Nm per metre and per m/s of the COM's passage
   // error, also divided by the hip's kp), vdes is the pace a full drive
   // asks the passage to hold (m/s).
-  stance: { kx: 8, kv: 0.4, kp: 600, kw: 60, kc: 800, kvh: 80, vdes: 0.3,
+  stance: { kx: 8, kv: 0.4, kp: 600, kw: 600, kc: 800, kvh: 80, vdes: 0.3,
     // THE COP TRIM'S BIAS (new with the trim; nothing moved): the flat-sole
     // ankle hold took the sole's heel-toe rock - the base walk's own
     // balance channel - away, and the trim path carries its replacement.
@@ -209,7 +209,13 @@ export class Physique {
       const foot = seg(MASS_SHARE.foot, b.foot_len, {});
       place(this.root, { x: TRUNK.hip - ABD_MID, y: side * 0.07 }, thigh, { x: -b.thigh / 2, y: 0 }, HANG);
       place(thigh, { x: b.thigh / 2, y: 0 }, shank, { x: -b.shin / 2, y: 0 }, HANG);
-      place(shank, { x: b.shin / 2, y: 0 }, foot, { x: -b.foot_len / 2 + 0.05, y: 0 }, facing > 0 ? 0 : -Math.PI);
+      // THE ANKLE STANDS OVER THE SOLE'S CENTER, a hair behind it - the natural
+      // foot: the old anchor hung the ankle a fifth of the sole from its heel,
+      // so the spawn put the body's whole mass 0.07 m from its support's edge
+      // and the first second of every bout was the catch of a fall the pose
+      // itself had made (old->new: the foot's anchor -foot_len/2+0.05 ->
+      // -0.02, the ankle over the sole's center).
+      place(shank, { x: b.shin / 2, y: 0 }, foot, { x: -0.02, y: 0 }, facing > 0 ? 0 : -Math.PI);
       // THE SOLE'S ROCKER INERTIA. The foot's rod inertia would make every
       // sole impulse spin it violently (a point impulse against a 0.006
       // inertia kicks the rod a radian per substep); the rocker that meets
@@ -234,7 +240,7 @@ export class Physique {
     }));
     this.ankle = [0, 1].map((i) => J({
       parent: this.legs[i].shank, child: this.legs[i].foot,
-      cLocal: { x: -half(this.legs[i].foot) + 0.05, y: 0 },
+      cLocal: { x: -0.02, y: 0 },
       min: facing * Math.PI / 2 - LIM.ankleSwing, max: facing * Math.PI / 2 + LIM.ankleSwing,
     }));
     const shLim = { min: -Math.PI - LIM.shoulderSpread, max: -Math.PI + LIM.shoulderSpread };
@@ -275,9 +281,18 @@ export class Physique {
         (this.soles[i][0].loadLP || 0) + (this.soles[i][1].loadLP || 0),
         9.81 * bodyMass * share);
     };
+    // THE SOLE'S RIDE HEIGHT FLIPS WITH THE FOOT'S SPAWN FLIP. The foot rod
+    // spawns at angle 0 on an +x-facing body and at -pi on a -x-facing one
+    // (the toe has to point at the foe), and a rod flipped by pi maps local
+    // +y to world -y: corners placed at ly = -ankleH rode 2*ankleH ABOVE the
+    // plane on every -x body — measured at the bell, jupiter's toe corner
+    // hung 0.156 m off the floor (heel 0.007), the body stood on one heel
+    // point, and the first second of every bout was its fall. (new: ly
+    // carries the facing, so both corners wake flat on the plane on both
+    // sides; old->new: ly -ankleH -> -ankleH*facing.)
     this.soles = [0, 1].map((i) => [
-      this.dyn.contactFloor({ seg: this.legs[i].foot, lx: -b.foot_len / 2 + 0.03, ly: -ankleH, mu: WORLD.floor_friction, massRatio: bodyMass / this.legs[i].foot.m }),
-      this.dyn.contactFloor({ seg: this.legs[i].foot, lx: b.foot_len / 2 - 0.02, ly: -ankleH, mu: WORLD.floor_friction, massRatio: bodyMass / this.legs[i].foot.m }),
+      this.dyn.contactFloor({ seg: this.legs[i].foot, lx: -b.foot_len / 2 + 0.03, ly: -ankleH * facing, mu: WORLD.floor_friction, massRatio: bodyMass / this.legs[i].foot.m }),
+      this.dyn.contactFloor({ seg: this.legs[i].foot, lx: b.foot_len / 2 - 0.02, ly: -ankleH * facing, mu: WORLD.floor_friction, massRatio: bodyMass / this.legs[i].foot.m }),
     ]);
     // the trunk's landing points: the pelvis's underside, the chest's front
     // and back faces, the skull's crown. An upright body keeps them all off
@@ -361,7 +376,17 @@ export class Physique {
       // also spends a slice of its torque damping the pelvis's pitch rate
       // (the hip strategy's damper).
       pd(this.hip[i], () => KP.hip * PHYS_GAINS.hipK * legEff() * legEff() * swing(),
-        () => MUSCLE_TORQUE.hip * bothDown(),
+        // THE PLANTED HIP KEEPS ITS FULL STRENGTH THROUGH THE STRIDE. The
+        // shared bothDown gate ran the stance hip at half muscle while its
+        // own foot was the only anchor left — and the swing's reaction (the
+        // sweep's pair on the pelvis, measured 540 N*m against the stance
+        // hip's 450 cap) pumped the pelvis's pitch past every damper's
+        // authority: jupiter folded root -0.02 -> -1.5 inside its first
+        // second of walking and the gait's own upright gate then locked the
+        // stride out for good. A planted leg is the body's one ground anchor;
+        // it carries the whole muscle. (old->new: the hip's cap bothDown() ->
+        // planted ? 1 : bothDown().)
+        () => MUSCLE_TORQUE.hip * (f.feet[i].planted ? 1 : bothDown()),
         () => -Math.PI + facing * (this.hipT[i] + (this.hipCor ? this.hipCor[i] : 0)),
         () => relW(this.hip[i]));
 
@@ -662,10 +687,23 @@ export class Physique {
       // through the descent); the ankle rides the same schedule
       // (old->new: the airborne ankle's gain share 0.06 -> 0.5 through the
       // descent's second half, sS > 0.5).
+      // THE ANKLE'S TARGET MIRRORS WITH THE FOOT'S SPAWN FLIP. The foot rod
+      // wakes at angle 0 on an +x-facing body and at -pi on a -x-facing one
+      // (the toe points at the foe), so the flat-sole hold's world angle is
+      // NOT -facing*ankleT on both sides: on a -x body that target is the
+      // rod pointing BACKWARDS, and the servo spent its whole life rotating
+      // the foot half a turn — through the floor. The sole corners ejected
+      // off the plane inside 0.1 s (measured, toe y 0 -> 0.21 m while the
+      // knees held 0.00 rad), the column pivoted over the heel and every
+      // -x body folded flat by t=1.2 — the quiet ring was two heaps and the
+      // renders show it. fpi mirrors the hold's both right angles with the
+      // rod's flip; on an +x body this is byte-identical to the old form.
+      // (old->new: the hold's pi/2 constants -> fpi = facing > 0 ? pi/2 :
+      // -pi/2, here and in the two plant-gate wantLi copies below.)
       pd(this.ankle[i], () => KP.ankle * legEff() * legEff()
         * (f.feet[i].planted ? 1 : ((this.swS && this.swS[i] > 0.5) ? 0.5 : swing())),
         () => MUSCLE_TORQUE.ankle * ((f.feet[i].planted && this.gaitOn) ? 1 : bothDown()),
-        () => Math.PI / 2 - facing * this.ankleT[i]
+        () => (facing > 0 ? Math.PI / 2 : -Math.PI / 2) - facing * this.ankleT[i]
           - (this.legs[i].shank.a + Math.PI / 2) * (1 - (this.rollRel ? this.rollRel[i] : 0)),
         () => relW(this.ankle[i]));
       // the arms: the aim is a WORLD angle; the muscle contracts on the
@@ -717,7 +755,8 @@ export class Physique {
     pd(this.lumbar, KP.spine, MUSCLE_TORQUE.spine,
       () => (this.gaitOn ? 0 : (Math.PI / 2 - this.root.a) + PHYS_GAINS.spineUp * (Math.PI / 2 - this.thorax.a))
         - facing * (curl() + PHYS_GAINS.lean * (f.lean_cmd || 0)
-          + (this.gaitOn ? PHYS_GAINS.gaitLean : 0)),
+          + (this.gaitOn ? PHYS_GAINS.gaitLean : 0))
+        + facing * (this.balLean || 0),
       () => relW(this.lumbar));
     pd(this.cervical, KP.neck, MUSCLE_TORQUE.neck,
       () => (Math.PI / 2 - this.thorax.a) - facing * clamp(f.spine.c || 0, 0, 0.4),
@@ -776,6 +815,17 @@ export class Physique {
       svx += this.legs[i].foot.vx; sn2++;
     }
     const vRel = sn2 ? comV - svx / sn2 : 0;
+    // THE STAND'S BALANCE READS THROUGH ITS OWN LOW-PASS. The COM's offset
+    // and rate over the support are frame differences off a contact solve
+    // whose corners load and unload every substep: read raw they swing
+    // +/-0.3 m and +/-5 m/s inside 10 ms, and the balance channels slammed
+    // clamp to clamp at ~10 Hz until the body bucked itself off the floor
+    // (measured, apollo's root.w swung -1.5 -> +2.7 -> -5.8 -> +9.4 in the
+    // first quarter second). An 80 ms LP keeps the strategy's own bandwidth
+    // and drops the contact noise. (new with the stand's balance fix.)
+    const lp = (cur, v) => (cur == null ? v : cur + (v - cur) * Math.min(1, dt / 0.08));
+    this.eXLP = lp(this.eXLP, eX);
+    this.vRelLP = lp(this.vRelLP, vRel);
     this.balance = eX;
     this.rollRel = [0, 0];
     this.biasRel = [1, 1];
@@ -784,8 +834,22 @@ export class Physique {
     // the thigh extending against the planted foot, the swing leg's swing is
     // the thigh flexing forward. The sole's friction holds the foot; the
     // extension's reaction is what carries the mass — that is the whole walk.
+    // A.X IS WORLD-SIGNED (the brains write "the foe is at +x, walk at +x"),
+    // so the passage's sign folds the facing in HERE, once, and every
+    // consumer reads honest: the hip targets enter the world as
+    // facing*hipT, the passage's direction (walk, line ~1113) and the
+    // COM-over-sole offset (offRem) are world lengths, and the ankle's
+    // push leaves as facing*ankleT. The sign used to be bare sign(a.x):
+    // written when the stick was facing-local, it made every body facing -x
+    // stride AWAY from its own walk command — measured in the ring, both
+    // titans of a bout backed off each other from the bell (jupiter +0.4 m/s
+    // at a -0.35 stick), the gap ran 3.1 -> 6.4 m, no line was ever in
+    // reach, the hands never committed, and the fight starved the loop's
+    // chemistry cold (arousal 0 on 90% of frames). The weight channel made
+    // this exact facing-local mistake once already (body.js, the wc/go
+    // split: "a keyboard never noticed, a bot did"); this is its last copy.
     const go = f.last_axes ? f.last_axes.x : 0;
-    const goSign = Math.abs(go) < 0.05 ? 0 : Math.sign(go);
+    const goSign = Math.abs(go) < 0.05 ? 0 : Math.sign(go) * facing;
 
     // THE GAIT IS THE PROGRAM'S OWN, AND IT IS A SWEEP. A stride is not a held
     // offset — a leg held at full extension would pour its whole reaction into
@@ -886,7 +950,7 @@ export class Physique {
           // 0.6 s ceiling burned and the body pitched forward past the
           // catch (old->new: the plant gate's wantLi pi/2 - facing*ankleT
           // -> the same minus (shank.a + pi/2), the held form itself).
-          const wantLi = Math.PI / 2 - facing * this.ankleT[li] - (this.legs[li].shank.a + Math.PI / 2);
+          const wantLi = (facing > 0 ? Math.PI / 2 : -Math.PI / 2) - facing * this.ankleT[li] - (this.legs[li].shank.a + Math.PI / 2);
           if (!(lowLi >= -0.005 && Math.abs(relLi - wantLi) < 0.12
             && Math.abs(this.legs[li].foot.vy) < 0.3)) landReady = false;
         }
@@ -974,7 +1038,7 @@ export class Physique {
           const relLi = this.legs[i].foot.a - this.legs[i].shank.a;
           // the gate measures the pose the flat-sole ankle actually holds
           // (the same fix as the lift-state's landReady check above)
-          const wantLi = Math.PI / 2 - facing * this.ankleT[i] - (this.legs[i].shank.a + Math.PI / 2);
+          const wantLi = (facing > 0 ? Math.PI / 2 : -Math.PI / 2) - facing * this.ankleT[i] - (this.legs[i].shank.a + Math.PI / 2);
           const okPose = lowLi >= -0.005 && Math.abs(relLi - wantLi) < 0.12
             && Math.abs(this.legs[i].foot.vy) < 0.3;
           if (!okPose && this.holdTime < 0.6) continue;
@@ -1457,9 +1521,23 @@ export class Physique {
           // passage's plan, its rate damped — delivered as an offset on
           // the stance hip's own target, clamped to what the sole's
           // measured load can anchor (mu*N*L through the hip's own kp).
+          // THE PITCH PLAN MIRRORS WITH THE PASSAGE. The plan term is the
+          // vault's own forward pitch: a body striding FORWARD leans into
+          // the travel, and the plan swung the pelvis one way regardless of
+          // direction — on a BACKWARD passage (the yield's own give-ground
+          // walk, Mend and Submit together a third of a fight) the plan
+          // drove the pelvis's pitch the travel was already carrying, and
+          // the fold ran away: measured, jupiter yielding at a +0.3 stick
+          // folded root -0.02 -> -1.02 inside 0.8 s of its own stride,
+          // past the gait's own upright gate, which locked the stride out
+          // and left the fold permanent. The plan rides the passage's
+          // direction: a backward stride's vault leans out of the travel.
+          // (old->new: the pitch plan 0.12*(...) -> the same * goSign — the
+          // body-relative travel direction; the world walk carries no body
+          // frame, and the plan's pitch is a facing-local quantity.)
           const pitchFwd = -(this.root.a - Math.PI / 2) * facing;
           const pitchRate = -this.root.w * facing;
-          const pitchErr = 0.12 * (2 * (passOver ? sP : 1) - 1) - pitchFwd;
+          const pitchErr = goSign * 0.12 * (2 * (passOver ? sP : 1) - 1) - pitchFwd;
           const Nsole = this.soleLoad(i);
           // THE CAP'S LEVER IS THE HIP'S OWN HEIGHT. The comment prices the
           // cap as mu*N*L through the hip's kp, but the formula divided by
@@ -1529,8 +1607,99 @@ export class Physique {
         // leg tucks (knee 0.9, ankle 0.55, the old numbers)
         this.leanGain[i] = lean - (f.lean_cmd || 0);  // the hip's strategy rides this, plus the channel's own trunk pitch
         this.kneeT[i] = lifted ? 0.9 : 0.05 + (f.crouch_cmd || 0) * 3.2;  // a crouch is a knee fold: the channel's own verb, the physics' own answer
-        this.ankleT[i] = lifted ? 0.55 : 0.5 * eX + 0.1 * vRel;   // the sole lies flat; the stand's own gentle CoP bias rides it
+        // THE STAND'S COP CHASE IS THE STRIDE'S, not the gentle pair the
+        // standing law kept: the stride's chase was re-measured up in the
+        // gait (0.5*eX + 0.1*vRel -> 1.2*eX + 0.3*vRel clamped +/-0.20,
+        // see the passage trim above) because the gentle pair read its
+        // brake too late and no ankle can catch a COM already past the
+        // sole — and standing is that same fall with both feet down.
+        // Measured without this: a quiet apollo/jupiter ring ran the COM
+        // to 0.89 m ahead of the support inside 1.2 s on the 0.5/0.1 pair
+        // alone and both titans folded onto the floor (the "grapple" that
+        // two lying bodies still manage). (old->new: the stand's chase
+        // 0.5*eX + 0.1*vRel unclamped -> 1.2*eX + 0.3*vRel clamped
+        // +/-0.20, the gait's own measured pair.)
+        // THE STAND'S BALANCE READS THE BODY'S OWN FORE-AFT. eX and vRel are
+        // WORLD-x differences; the trim and the strategy act in the body's
+        // frame (ankleT tilts the sole about its facing-local toe/heel, the
+        // hip offset mirrors through facing). On an -x body the world sign
+        // is inverted: jupiter's COM sat BEHIND its soles (eX +0.09 world),
+        // the chase read it as "ahead", trimmed the TOE up — measured, both
+        // sole corners climbed off the plane (0 -> 0.19 m in 0.3 s) while
+        // the foot's angle ran -3.11 -> -2.78, and the column rotated free
+        // into the fall. (old->new: the stand's balance terms read eX/vRel
+        // raw -> folded by facing.)
+        // THE RIG'S LOCKS OWN THE BODY. The pad's hinge and heel locks hold a
+        // distance the soft-pull converges by finite steps; the stand's balance
+        // channels read the same lock's offset as a COM error and trim against
+        // it — measured, a hinge-locked body shoved half a metre slid its sole
+        // 1.4 m and pitched onto its back while the pad pulled. A lock is the
+        // rig speaking: the balance stands down while one is live.
+        const locked = !!(f.pad_lock_foot && (f.pad_lock_foot[0] != null || f.pad_lock_foot[1] != null));
+        const eXb = locked ? 0 : (this.eXLP ?? eX) * facing, vRelb = locked ? 0 : (this.vRelLP ?? vRel) * facing;
+        // under a rig lock the stand keeps its OLD gentle chase (the pair the
+        // pad's own convergence was calibrated against); the fight's stronger
+        // measured pair runs only where nothing else owns the body.
+        // THE CHASE STAYS GENTLE ON PURPOSE. The measured stronger pair
+        // (1.2/0.3) belongs to the stride, where the phase clock paces the
+        // trim; read live by a standing servo it outruns the ankle's own
+        // bandwidth and the muscle saturates cap to cap every frame
+        // (measured, both ankles pinned at +/-520 N*m from t=0.2, the sole
+        // kicked off the plane, the column toppled) — the stand's recovery
+        // belongs to the hip strategy and the trunk lean below, and the
+        // gentle pair keeps the sole's contact coherent under them.
+        this.ankleT[i] = lifted ? 0.55 : 0.5 * eXb + 0.1 * vRelb;   // the sole lies flat; the stand's gentle CoP chase rides it
+        // THE STAND'S HIP STRATEGY. The gait's stance controller owns the
+        // pelvis's pitch and a share of the COM's passage through the stance
+        // hip's commanded offset, friction-capped — but only inside the
+        // stride: standing computed hipCor never, so the ankles alone
+        // carried a COM that runs past the sole, and a body whose COM is
+        // outside its own support has exactly one balance channel left —
+        // the hips. Same owner, same cap, zero plan: the pelvis is held
+        // upright (the gait's pitchErr with the passage's plan term at 0)
+        // and the COM's error and rate ride the same kc/kvh share the
+        // stride uses, each hip capped by its own sole's measured load.
+        // (new with this fix; the cap formula is the gait's, mu*N*0.9*hipH
+        // through the hip's kp.)
+        if (!lifted) {
+          const Nsole = this.soleLoad(i);
+          const hipH = Math.max(0.3, this.root.point(this.hip[i].pLocal.x, this.hip[i].pLocal.y).y);
+          const pitchCap = clamp(WORLD.floor_friction * Nsole * 0.9 * hipH / KP.hip, 0.02, 0.16);
+          const pitchErr = (this.root.a - Math.PI / 2) * facing;   // the gait's pitchErr with the passage plan at zero
+          const pitchRate = -this.root.w * facing;
+          this.hipCor = this.hipCor || [0, 0];
+          if (this.hipCorTest) {}
+          // THE STAND'S COM SHARE LEANS THE TRUNK BACK AGAINST A COM THAT
+          // RUNS AHEAD — the opposite sign to the stride's passage share
+          // (there a COM ahead of the CAPTURE PLAN is already being caught
+          // by the planned footfall, and the hip's job is to damp the
+          // passage; here the support is fixed and the only way to bring a
+          // COM back inside it is to rotate the trunk back over the heels).
+          // Measured with the stride's sign: jupiter's hipCor read -0.03 at
+          // eX +0.14 — the controller folding the body INTO the fall it was
+          // trying to catch — and the fold ran to the floor.
+          this.hipCor[i] = clamp((-PHYS_GAINS.stance.kp * pitchErr - PHYS_GAINS.stance.kw * pitchRate
+            + PHYS_GAINS.stance.kc * eXb + PHYS_GAINS.stance.kvh * vRelb) / KP.hip, -pitchCap, pitchCap);
+        } else {
+          this.hipCor = this.hipCor || [0, 0];
+          this.hipCor[i] = 0;
+        }
+        // THE STAND'S TRUNK STRATEGY, the balance channel the leg servos
+        // cannot be: the ankle's CoP ends at the sole's own edge and the
+        // hips' friction cap ends at the sole's load — past either, the one
+        // honest way to bring a COM back inside the support is to rotate
+        // the trunk's own mass back over it (the hip strategy a body
+        // actually uses). The erectors carry it: a COM lead reads as a
+        // backward lumbar bend, its rate damped, clamped to a lean a spine
+        // can hold. Measured without it: jupiter's COM sat 0.14 m ahead of
+        // its soles at the bell, the ankle pinned at its clamp by 0.2 s,
+        // and the column pivoted over the toe and folded flat by 1.2 s —
+        // the quiet ring was two heaps, which is what the renders show.
+        // (new with this fix; the stride owns the trunk again the moment
+        // the gait is live, so balLean is a standing-only channel.)
+        this.balLean = locked ? 0 : clamp(0.5 * eXb + 0.15 * vRelb, -0.45, 0.45);
       } else {
+        this.balLean = 0;
         // the stride's law: the swing knee tucks the foot over the floor, the
         // stance knee holds its standing flex, and the CoP rides the soles
         // that are actually down. The planted ankle's COP value is the gait

@@ -95,6 +95,15 @@ test('a grapple closes on the point nearest the hand, and only inside the point 
   // the brain aims the reach every frame now (it picks its point), so pin
   // this scenario to the neutral no-direction path the test is about
   match.brains.forEach((br) => { br.decide = () => {}; });
+  // AND THE FEET: the stride belongs to the physique now (the brain names the
+  // direction and the gait schedules the steps), so a body in 'close' starts
+  // walking from its first frame and the hand's nearest point moves inside
+  // this test's two-frame window — the pre-step snapshot below went stale.
+  // The guard here is the grapple's own point choice, not the footwork, so
+  // the walk is pinned to stillness the way the decision clock is. (The pin
+  // rode the old step schedule's shift-phase dead time before the gait took
+  // the feet over.)
+  match.brains.forEach((br) => { br.walk = () => 0; });
   a.x = 0;
   if (a.physique) a.physique.place(0);
   // the nearest point of b to the hand, derived from the table
@@ -120,6 +129,7 @@ test('a grapple closes on the point nearest the hand, and only inside the point 
   const m2 = new Match(cls('jupiter'), cls('susanoo'), null, { level: 3, player_side: -1, rounds: 1, time: 99 });
   const [c, d] = m2.fighters;
   d.facing = -1;
+  m2.brains.forEach((br) => { br.decide = () => {}; br.walk = () => 0; });
   c.x = 0;
   if (c.physique) c.physique.place(0);
   // THE GUARD IS MATTER NOW: a defending body's raised forearm juts toward

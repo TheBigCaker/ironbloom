@@ -1281,6 +1281,18 @@ export class Brain {
   // The same QWOP gate the player has: weight first, then the foot, then the stick.
   walk(self, dir) {
     if (self.stun > 0) { this.hold_foot = -1; this.step = { phase: 'idle', t: 0 }; return 0; }
+    // THE GAIT OWNS THE FEET. This schedule (shift, lift, swing, plant on
+    // hold_foot keys) was the walk before the body had a real one: it lifted
+    // feet by key and the leg-drive fallback dragged the chassis after them.
+    // The physique's stride is that walk now — measured, it paces the passage
+    // at 0.5-0.55 m/s with plants on its own capture plan — and a foot key
+    // from this schedule reads as MANUAL down in body.js and physique.js, so
+    // every bot ran the legacy shuffle and the gait never fired at all
+    // (gaitOn 0 for a whole bout, both titans backing off each other from the
+    // bell, the gap 3.1 -> 6.4 m, no line ever in reach). The brain names the
+    // direction; the gait schedules the steps. The schedule below stays for
+    // dir === 0 only, where it just resets itself.
+    if (dir !== 0) return dir;
     // which foot is actually in front is a fact about the stance, not about facing
     const reach0 = (self.feet[0].x - self.x) * self.facing;
     const reach1 = (self.feet[1].x - self.x) * self.facing;
