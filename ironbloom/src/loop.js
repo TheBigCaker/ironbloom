@@ -548,7 +548,20 @@ export class LoopBrain {
       // brain pull the same planted foot in the same frame and the body stutters
       // instead of striding. The loop only needs to supply a step in the frames the
       // brain supplies none — which are exactly the committed ones.
-      if (!self.hands_idle && !a.lf && !a.rf && Math.abs(want) > 0.25) {
+      // THE SHUFFLE STANDS DOWN UNDER THE GAIT. The keys exist for the walk
+      // the body had before the physique's stride - a body whose mass only
+      // moved on the free leg's drag. The stride owns the walk now, and a
+      // key from this schedule reads as MANUAL in the gait's own gate: the
+      // gait drops, the phase rewinds to 0.5, and the stride never reaches
+      // its swing window. Measured on the Tend walk: the shuffle pulsed
+      // every 0.17 s while the hands were busy, the gait died at 0.717 s
+      // and 0.9 s (keys a.lf/a.rf), the phase sat rewound in the closing
+      // window for the whole bout, the COM ran 0.7-1.5 m/s past the sole
+      // with nothing stepping, and the body folded root -0.02 -> -1.5. A
+      // gait that is walking IS the step supply. The legacy lift stays for
+      // a body the gait cannot carry.
+      if (!self.hands_idle && !a.lf && !a.rf && Math.abs(want) > 0.25
+        && !(self.physique && self.physique.gaitOn)) {
         this.gait_t = (this.gait_t || 0) + dt;
         if (this.gait_t >= 0.17) {
           this.gait_t = 0;

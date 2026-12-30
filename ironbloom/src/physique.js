@@ -39,7 +39,24 @@ const V = (x, y) => ({ x, y });
 // meets (the weakness is the gain's fall, the cap is the wall behind it).
 const MUSCLE_TORQUE = {
   shoulder: 300, elbow: 160, wrist: 60,
-  hip: 900, knee: 900, ankle: 520,
+  hip: 900, knee: 900,
+  // THE ANKLE'S CAP IS THE COP'S OWN MOMENT, NOT THE MUSCLE'S FANTASY.
+  // The old 520 let the ankle servo ask the leg chain for 5x what the
+  // sole's COP can anchor (a flat sole's COP shifts ~half a foot length,
+  // 0.105 m, along the floor - at the body's weight that is ~104 N*m of
+  // ground moment, and the load's own moment about the ankle the servo
+  // must hold is the same 104-200). Measured through the pelvis fold:
+  // with the ankle muscles muted the walk's fold vanished outright (the
+  // root stayed within +/-0.06 rad for its whole first second; every
+  // other group's ablation left the fold standing) - the ankles were the
+  // fold's pump, the servo's over-cap chasing tilts the sole cannot
+  // deliver and pumping the excess up the knee and hip chain into the
+  // pelvis. A bisect on the cap: 520 folded to 1.64 rad by 1.5 s, 300
+  // held both bodies within 0.55 rad to 1.5 s (120 softened the strut
+  // and the fold returned at 1.57). 300 is the measured ceiling that
+  // keeps the sole's hold and stops the pump. (old->new: the ankle's
+  // muscle cap 520 -> 300, the COP's anchored share.)
+  ankle: 300,
   spine: 700, neck: 150,   // the erector spinae hold the chest over the pelvis
 };
 
@@ -179,7 +196,18 @@ export class Physique {
       parent: this.root, child: this.thorax,
       pLocal: { x: ABD_HI - ABD_MID, y: 0 },
       cLocal: { x: -(THX_HI - THX_LO) / 2, y: 0 },
-      min: -0.55, max: 0.20,
+      // THE LUMBAR'S RANGE IS THE SPINE'S OWN. The old hinge allowed 0.55 of
+      // flexion and 0.20 of extension - a fifth of what a real lumbar
+      // extends - and the extension side is the one the balance reads: the
+      // chest's counter-lean is the trunk's own COM recovery (the erector's
+      // reaction leans the chest back, the trunk's mass moves over the
+      // sole, the column's moment about its own edge reverses), and it was
+      // capped a fifth short exactly when the fold needed it - measured,
+      // jupiter's fold ran to -1.48 with the chest pinned at its 0.20
+      // counter-lean, the servo's target 1.5 rad past the hinge. A real
+      // lumbar flexes ~0.9 rad and extends ~0.35. (old->new: the lumbar's
+      // hinge -0.55/+0.20 -> -0.90/+0.35.)
+      min: -0.90, max: 0.35,
     });
     this.cervical = this.dyn.joint({
       parent: this.thorax, child: this.head,
@@ -747,13 +775,22 @@ export class Physique {
     // unlock attempt that left the thorax's world hold in charge traded the
     // march's stability away, because the thorax's hold spends its reaction
     // on a pelvis mid-swing is the lightest loaded link in the chain. So in
-    // a stride the LUMBAR servos the PELVIS against the world (the sign is
-    // mirrored on purpose: driving the rel to the NEGATIVE of the pelvis's
-    // error rights the pelvis and lets the chest ride it, the thorax's
-    // mirrored pitch the visible cost of a pelvis that answers the swing),
-    // while standing keeps the chest's own world hold that already stands.
+    // THE SPINE OWNS THE PELVIS'S PITCH, BOTH STATES. The stride's lumbar
+    // target was 0 - the posture rode the pelvis and nothing servod the
+    // pelvis's world pitch at all (the stance leg's capped hip offsets were
+    // the only channel), and the fold ran away: measured, a walking body's
+    // root went -0.02 -> -1.5 inside its first second of stride under every
+    // pin (Tend, Submit, free), every class once the walk was honest. The
+    // erector spinae hold the pelvis's pitch - the same servo the standing
+    // law already runs, the trunk's musculature through the spine chain:
+    // the pelvis's world-pitch error feeds the lumbar's rel target, the
+    // erector's reaction is a torque on the pelvis, and the planted leg's
+    // hip strategy (hipCor, below) takes the dynamics. The chest's own
+    // counter-lean is the visible cost, as it is in a real body.
+    // (old->new: the stride's lumbar target 0 -> the standing law's
+    // (pi/2 - root.a) + spineUp*(pi/2 - thorax.a).)
     pd(this.lumbar, KP.spine, MUSCLE_TORQUE.spine,
-      () => (this.gaitOn ? 0 : (Math.PI / 2 - this.root.a) + PHYS_GAINS.spineUp * (Math.PI / 2 - this.thorax.a))
+      () => (Math.PI / 2 - this.root.a) + PHYS_GAINS.spineUp * (Math.PI / 2 - this.thorax.a)
         - facing * (curl() + PHYS_GAINS.lean * (f.lean_cmd || 0)
           + (this.gaitOn ? PHYS_GAINS.gaitLean : 0))
         + facing * (this.balLean || 0),
@@ -911,13 +948,26 @@ export class Physique {
       const closerFace = Math.min(
         this.soles[liftLeg][0].point().y, this.soles[liftLeg][1].point().y);
       const liftReady = Math.abs(offRem) < 0.07 && closerFace < 0.02
-        // (the pace gate rides the passage's measured pace now, not the
-        // vault's phase: the instantaneous |comV| swung +/-1 m/s about a
-        // 0.2 m/s mean and stalled the lift on the vault's own peaks while
-        // the window's offset was open — the same substitution the earned
-        // cadence got, measured on the same data; old->new: the lift's
-        // pace gate |comV| -> |paceLP|, the same max(0.4, vdes))
-        && Math.abs(this.paceLP ?? comV) < Math.max(0.4, PHYS_GAINS.stance.vdes);
+        // THE PACE GATE STARVED THE WALK ITSELF. The gate's last conjunct
+        // (|paceLP| < max(0.4, vdes)) measured the travel rate against a
+        // fixed floor - but the passage's own plan is what raises the
+        // pace: the COM's ramp drags the body toward the sole at the
+        // plan's rate, the COM crosses the lift's +/-0.07 m window at the
+        // pace that crossing takes, and measured, jupiter's crossing ran
+        // 0.40-0.46 m/s - a hair past the gate's 0.4 floor - so the gate
+        // refused the lift on the very frame the window was open, the
+        // pace kept climbing (no step, the momentum and the topple carry
+        // the COM past the sole at 0.7-1.5 m/s), the window never opened
+        // again, and the body folded over its own feet: root -0.02 ->
+        // -1.5 inside 1.2 s with the phase held at 0.63 the whole time.
+        // The gate's own comment already recorded the data calling it
+        // nearly irrelevant; what it guards - a lift into a fall the
+        // stance cannot catch - is owned by the capture itself, whose
+        // plan is solved for the moving COM (com + comV/omega, unclamped
+        // in lead) and bounded by the reach disc the leg can deliver. A
+        // walker lifts INTO her pace; the catch catches it. (old->new:
+        // the lift's pace gate |paceLP| < max(0.4, vdes) -> removed, the
+        // capture's reach disc owns the bound.)
       const phL = (this.gaitPhase + liftLeg * 0.5) % 1;
       const closingDone = phL >= 0.63;
       // THE PLANT IS A STATE TOO. The phase proposes; the foot decides: a
@@ -972,7 +1022,25 @@ export class Physique {
       } else if (!(liftHold || plantHold)) this.holdTime = 0;
       // an early lift: the state is ready while the closing still runs —
       // jump the phase so the lift's leg enters its swing now
-      if (liftReady && !closingDone && phL > 0.5 && this.gaitTime > 0.3) {
+      // THE RESCUE CANNOT WAIT FOR THE GAIT'S AGE. The jump's old
+      // gaitTime > 0.3 gate measured the stride's youth, not the body's
+      // state - and the fast cycle crosses the lift's window inside that
+      // gate: measured, jupiter's T_eff ~0.8 s puts the COM's crossing of
+      // the stance sole at t 0.2-0.26 (liftReady true, closing not done,
+      // phL > 0.5 - every state condition met), the gate refused the jump,
+      // the COM receded past +/-0.07 for good (offRem -0.17 -> -0.94 by
+      // 1.4 s), the swing opened only at the 0.6 s hold's ceiling with the
+      // COM half a metre past the sole at 0.77 m/s, no reach disc can
+      // deliver that catch, and the body toppled about its planted soles
+      // (the ankle's COP tops out at N*0.105 ~104 N*m; a COM 0.2 m past
+      // the sole carries 208 N*m of topple the COP cannot buy back). The
+      // slow-cycle body (susanoo, T ~1.6-3 s) crossed after 0.3 s, its
+      // rescue fired, and it walked - the gate was a coin on the cycle's
+      // own speed. The state is the condition; the ramp's own readiness is
+      // inside liftReady, whose window the ramp itself drags the COM
+      // through. (old->new: the early lift's gaitTime > 0.3 gate ->
+      // removed, the state owns the jump.)
+      if (liftReady && !closingDone && phL > 0.5) {
         this.gaitPhase = ((0.65 - liftLeg * 0.5) % 1 + 1) % 1;
       }
       // THE CYCLE'S RATE EARNS ITSELF. A heavy body starts slow: the young
@@ -1120,7 +1188,16 @@ export class Physique {
               const Hj = this.root.point(this.hip[jo].pLocal.x, this.hip[jo].pLocal.y);
               const Ljt = this.legs[jo].thigh.len, Ljs = this.legs[jo].shank.len;
               const dNeed = Math.hypot(this.landXs[jo] - Hj.x, this.ankleH - Hj.y);
-              const deficit = clamp(dNeed - (Ljt + Ljs), 0, 0.03);
+              // THE SINK IS THE STRIDE'S OWN GEOMETRY. A real stride passes
+              // the pelvis over the planted leg and drops the hip ~8-10 cm
+              // doing it - the vault's fold carried a 0.03 cap, a third of
+              // the body's own measure, and the capture's reach disc priced
+              // the footfall off the same shallow hip: the plan could not ask
+              // a stride the leg could deliver at a sunk hip (measured, the
+              // disc 0.36 m at the 0.03 sink against the leg's own 0.86 m
+              // reach). The cap and the capture's sink are the body's number
+              // now. (old->new: the vault fold cap 0.03 -> 0.10.)
+              const deficit = clamp(dNeed - (Ljt + Ljs), 0, 0.10);
               const sIn = clamp(swJ / 0.6, 0, 1);
               const sEase = sIn * sIn * (3 - 2 * sIn);
               const Lti = this.legs[i].thigh.len, Lsi = this.legs[i].shank.len;
@@ -1257,7 +1334,7 @@ export class Physique {
           // capture point is a COM projection; the footfall is delivered by
           // a two-link leg from a hip that will have travelled (the
           // passage's own pace, the LP above) and sunk (the crouch vault's
-          // fold, the same 0.03 allowance the crouch block folds to) by the
+          // fold, the same 0.10 allowance the crouch block folds to) by the
           // time it lands. A plan outside that disc is not a slower catch,
           // it is an unreachable one: measured, a plan 0.23 m ahead of a
           // hip at its full reach took the descent's straight-leg law, the
@@ -1268,7 +1345,10 @@ export class Physique {
           // passage's measured pace and the crouch's own fold allowance).
           {
             const Hq0 = this.root.point(this.hip[i].pLocal.x, this.hip[i].pLocal.y);
-            const sink = 0.03;
+            // the stride's own hip sink (see the vault's fold above; the
+            // capture's disc prices the footfall at the hip the catch will
+            // actually sink to; old->new: the capture sink 0.03 -> 0.10)
+            const sink = 0.10;
             const HyLand = Hq0.y - sink;
             const dxMax = Math.sqrt(Math.max(0, legLen * legLen
               - (HyLand - this.ankleH) * (HyLand - this.ankleH)));
@@ -1416,8 +1496,24 @@ export class Physique {
           // +kx*prog + kv*vErr; the copDamp term keeps its sign - the
           // feet's forward slide under the COM is real and the heel-press
           // chases it correctly).
-          this.ankleT[i] = clamp(PHYS_GAINS.stance.kx * prog + PHYS_GAINS.stance.kv * vErr, -0.06, 0.06)
-            + clamp(PHYS_GAINS.copDamp * vRel, -0.05, 0.05);
+          this.ankleT[i] = clamp(PHYS_GAINS.stance.kx * prog + PHYS_GAINS.stance.kv * vErr, -0.06, 0.06) * facing
+            + clamp(PHYS_GAINS.copDamp * vRel * facing, -0.05, 0.05);
+          // THE TRIM'S OUTPUT IS MIRRORED WITH THE BODY. The trim's inputs
+          // are travel-frame (prog and vErr ride walk, and vRel is the
+          // COM's slide over its own feet) but the ankle's servo consumes
+          // the tilt facing-local: the same +ankleT that toe-presses a
+          // +x-facing body heel-presses a -x one. The trim was tuned and
+          // measured on forward (+x) walkers, where the mirror is
+          // identity; read raw by a -x-facing body it is anti-restoring -
+          // the same inversion the stand's balance already documented
+          // ("the COM sat BEHIND its soles, the chase read it as ahead,
+          // trimmed the TOE up"): measured here, f1 - always the backward
+          // walker under the loop's spacing - folded root -0.02 -> -1.5
+          // inside 1 s in every pairing while its own trim accelerated
+          // every crossing, and the baseline probe at dfca5d5 shows the
+          // same fold, so this is the walk's own sign, not a new one.
+          // (old->new: the passage trim's ankleT raw -> *facing, and the
+          // copDamp term vRel -> vRel*facing.)
           // THE COP TRIM'S BIAS. The flat-sole ankle hold pinned the
           // sole's COP at the sole's center and took the heel-toe rock with
           // it � the base walk's own balance channel � and measured, the
@@ -1501,7 +1597,30 @@ export class Physique {
           // measured, the COM ran to 0.53 m/s past the sole and no ankle
           // can catch a COM that far gone (old->new: the chase 0.5*eX + 0.1*vRel ->
           // 1.2*eX + 0.3*vRel, clamped +/-0.20)
-          const chase = 1.2 * (com.x - soleC) + 0.3 * vRel;
+          // THE CHASE READS THE BODY'S OWN FORE-AFT. The chase's terms are
+          // world-x (the COM's offset over the sole, its slide rate) and
+          // the ankle's tilt is facing-local: raw, a -x-facing body's own
+          // chase accelerated its fall (the stand's fix documented the
+          // same inversion - "the COM sat BEHIND its soles, the chase read
+          // it as ahead, trimmed the TOE up"; the stride's chase is that
+          // inversion's last raw copy).
+          // THE CHASE READS THROUGH THE STAND'S OWN LOW-PASS. The contact
+          // solve's corners load and unload every substep: the raw offset
+          // and slide rate swing +/-0.3 m and +/-5 m/s inside 10 ms (the
+          // stand's own measurement), the kp-2200 ankle servo slammed its
+          // +/-520 N*m cap to cap at ~10 Hz and the brake averaged to
+          // zero - measured here, both ankles pinned at +/-520 with the
+          // sign flipping every sample through the fold while no sole
+          // held a steady COP. The stand's 80 ms LP is the medicine it
+          // already shipped; the stride's chase rides the same filter on
+          // its per-sole offset and the stand's own vRelLP.
+          // (old->new: the chase's terms raw -> *facing and LP'd: the
+          // offset an 80 ms per-sole LP, the rate the stand's vRelLP.)
+          this.chaseX = this.chaseX || [null, null];
+          this.chaseX[i] = this.chaseX[i] == null ? (com.x - soleC)
+            : this.chaseX[i] + ((com.x - soleC) - this.chaseX[i]) * Math.min(1, dt / 0.08);
+          const chase = clamp(1.2 * this.chaseX[i] * facing
+            + 0.3 * (this.vRelLP ?? vRel) * facing, -0.20, 0.20);
           this.ankleT[i] += this.biasRel[i] * (-facing * this.copBiasRun[i] / KP.ankle)
             + (1 - this.biasRel[i]) * clamp(chase, -0.20, 0.20);
           // THE BIAS FOLLOWS THE BODY IT CARRIES. The stride's static ankle
@@ -1552,7 +1671,23 @@ export class Physique {
           // cap's missing lever mu*N*0.9/KP.hip -> mu*N*0.9*hipH/KP.hip,
           // hipH the stance hip's live height).
           const hipH = Math.max(0.3, this.root.point(this.hip[i].pLocal.x, this.hip[i].pLocal.y).y);
-          const pitchCap = clamp(WORLD.floor_friction * Nsole * 0.9 * hipH / KP.hip, 0.02, 0.16);
+          // THE PITCH'S CEILING IS THE MUSCLE'S OWN AUTHORITY. The clamp's
+          // old 0.16 ceiling sat below the muscle's own 900 N*m / KP.hip =
+          // 0.18 rad, so the stride's pitch correction was never allowed
+          // the strength the body actually has: measured through the fold,
+          // the strategy ran its caps at 0.04-0.13 rad (220-665 N*m)
+          // against the sweep's measured 540 N*m reaction and the
+          // contact-chain's +/-200-1000 N*m residue - the pelvis's pitch
+          // was outbid by the stride's own reactions exactly when the
+          // topple needed the hip's full moment. The friction-lever term
+          // still prices the SWEEP's share (a leg-angle change is a ground
+          // force, and the cone bounds it); the pitch's own righting is
+          // the hip's internal pair - the muscle's moment between the
+          // thigh and the pelvis, the ground only anchoring the thigh's
+          // translation - so its ceiling is the muscle's, not the cone's.
+          // (old->new: the pitch cap's ceiling 0.16 -> 0.18, the muscle's
+          // own 900 N*m.)
+          const pitchCap = clamp(WORLD.floor_friction * Nsole * 0.9 * hipH / KP.hip, 0.02, 0.18);
           this.hipCor[i] = clamp((-PHYS_GAINS.stance.kp * pitchErr - PHYS_GAINS.stance.kw * pitchRate
             - PHYS_GAINS.stance.kc * prog - PHYS_GAINS.stance.kvh * vErr) / KP.hip, -pitchCap, pitchCap);
         }
@@ -1664,7 +1799,9 @@ export class Physique {
         if (!lifted) {
           const Nsole = this.soleLoad(i);
           const hipH = Math.max(0.3, this.root.point(this.hip[i].pLocal.x, this.hip[i].pLocal.y).y);
-          const pitchCap = clamp(WORLD.floor_friction * Nsole * 0.9 * hipH / KP.hip, 0.02, 0.16);
+          // (the stand's cap shares the gait's ceiling: the muscle's own
+          // 900 N*m = 0.18 rad; old->new: the ceiling 0.16 -> 0.18.)
+          const pitchCap = clamp(WORLD.floor_friction * Nsole * 0.9 * hipH / KP.hip, 0.02, 0.18);
           const pitchErr = (this.root.a - Math.PI / 2) * facing;   // the gait's pitchErr with the passage plan at zero
           const pitchRate = -this.root.w * facing;
           this.hipCor = this.hipCor || [0, 0];
