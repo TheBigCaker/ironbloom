@@ -1187,6 +1187,12 @@ export class Physique {
           // feet by stride three
           const soleC0 = (this.soles[i][0].point().x + this.soles[i][1].point().x) / 2;
           this.passOff = com.x - soleC0;
+          // the catch's own honesty: a footfall short of its own plan
+          // throttles the stride (the throttle's read, below)
+          if (this.landXs && this.landXs[i] != null) {
+            this.catchDef = Math.max((this.catchDef ?? 0) * Math.max(0, 1 - dt / 0.4),
+              Math.max(0, this.landXs[i] - soleC0) / 0.2);
+          }
         } else if (swinging && !f.feet[i].planted && this.swS && this.swS[i] > 0.5) {
           // THE PLANT IS A STATE, NOT A WINDOW (the lift's own principle,
           // landed for the plant): measured through the descent, the foot
@@ -1217,6 +1223,12 @@ export class Physique {
             f.weight = lerp(f.weight, f.feet[i].side * 0.55, 0.4);
             const soleC0 = (this.soles[i][0].point().x + this.soles[i][1].point().x) / 2;
             this.passOff = com.x - soleC0;
+            // the catch's own honesty: a footfall short of its own plan
+            // throttles the stride (the throttle's read, below)
+            if (this.landXs && this.landXs[i] != null) {
+              this.catchDef = Math.max((this.catchDef ?? 0) * Math.max(0, 1 - dt / 0.4),
+                Math.max(0, this.landXs[i] - soleC0) / 0.2);
+            }
           }
         }
         // the tissue's own drive scales the stride's amplitude
@@ -1365,7 +1377,21 @@ export class Physique {
             / Math.max(1e-9, this.soles[j][1].boundRef || 1));
         const ex = Math.max(
           this.gaitMode[0] !== 'closing' && f.clock - (f.feet[0].plantedAt ?? -1) > 0.1 ? deficit(0) : 0,
-          this.gaitMode[1] !== 'closing' && f.clock - (f.feet[1].plantedAt ?? -1) > 0.1 ? deficit(1) : 0);
+          this.gaitMode[1] !== 'closing' && f.clock - (f.feet[1].plantedAt ?? -1) > 0.1 ? deficit(1) : 0,
+          // THE CATCH'S OWN HONESTY THROTTLES THE STRIDE. The cone's
+          // deficit reads the friction's overspend - and the walk's pace
+          // outgrew its friction long before it slipped: measured, the
+          // paces built to 1.1 m/s with the throttle pinned at 1.0 (no
+          // slip anywhere) while the catches landed behind their own
+          // plans by 0.09-0.2 m and the walk folded through supports it
+          // had already outrun. The same yield law reads the catch: a
+          // footfall landing SHORT of its own plan is the stride
+          // outrunning its own delivery, and the amplitude yields to it
+          // - the deficit normalized against a 0.2 m miss, decaying over
+          // ~0.4 s so one landing's transient does not pin the walk.
+          // (old->new: the throttle's read the cone's deficit -> the
+          // cone's deficit and the catch's own shortfall.)
+          this.catchDef ?? 0);
         this.coneThrottle = clamp(this.coneThrottle + (ex > 0 ? -2 * ex : 0.5) * dt, 0.4, 1);
         if (closing) {
           // THE CLOSING FOOT SLIDES BY DESIGN: the sole lies flat and
