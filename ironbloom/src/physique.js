@@ -392,6 +392,21 @@ export class Physique {
       // gains drop to a fraction, and the stance cap halves when the other
       // foot is in the air (the cone there is half the weight).
       const swing = () => f.feet[i].planted ? 1 : 0.06;
+      // THE DESCENT'S THIGH RETURNS TO THE STANCE'S OWN STRENGTH. The
+      // swing's 1/16 gain is for the sweep's flight; the descent is a
+      // delivery: measured, the footfall landed 0.09-0.2 m short of the
+      // capture's ask every catch with the 1/16 thigh (the knee's own
+      // descent already returned to 0.5 for the same reason), the fresh
+      // support opened with the COM already ~0.19 m past the sole's
+      // centre - past the COP's own ~0.105 m reach - and every stride
+      // began unbrakeable. The descent's thigh rides a quarter of stance
+      // stiffness through the second half of its own swing, the same
+      // share the airborne ankle's fix chose, and the swing's first half
+      // keeps the gentle servo.
+      // (old->new: the swing hip's gain constant 0.06 -> 0.25 through the
+      // descent, sSw > 0.5.)
+      const swingGain = () => f.feet[i].planted ? 1
+        : ((this.swS && this.swS[i] > 0.5) ? 0.25 : 0.06);
       const bothDown = () => f.feet[0].planted && f.feet[1].planted ? 1 : 0.5;
       // THE HIP STRATEGY, AS A DAMPER: a stride's swing reaction is a torque
       // on a pelvis whose only other anchor is one sole, and the COP's lever
@@ -403,7 +418,7 @@ export class Physique {
       // trunk's pitch is held in the world by the lumbar; the planted hip
       // also spends a slice of its torque damping the pelvis's pitch rate
       // (the hip strategy's damper).
-      pd(this.hip[i], () => KP.hip * PHYS_GAINS.hipK * legEff() * legEff() * swing(),
+      pd(this.hip[i], () => KP.hip * PHYS_GAINS.hipK * legEff() * legEff() * swingGain(),
         // THE PLANTED HIP KEEPS ITS FULL STRENGTH THROUGH THE STRIDE. The
         // shared bothDown gate ran the stance hip at half muscle while its
         // own foot was the only anchor left — and the swing's reaction (the
@@ -521,7 +536,19 @@ export class Physique {
               const sEu = sDu * sDu * (3 - 2 * sDu);
               return -this.kneeT[i] + this.kneeT[i] * sEu;
             }
-            const sD = clamp((sSw - 0.5) / 0.5, 0, 1);
+            // THE POSE SETTLES BEFORE THE PLANT. The blend's old window ran
+            // to the swing's own end (sSw 0.5 -> 1.0), so the target was
+            // still moving the frame the foot met the plane - measured, the
+            // footfall landed 0.09-0.2 m short of the capture's ask every
+            // catch, the fresh support opened with the COM already ~0.19
+            // past the sole's centre (the COP's own reach is ~0.105 m of
+            // shift), every stride began past its own brake, and the walk
+            // folded forward through the support it had just caught. The
+            // blend compresses to sSw 0.5 -> 0.85: the descent's pose is
+            // the capture's pose by the last 15% of the swing, the foot
+            // transits EARLY and arrives settled at the plan.
+            // (old->new: the descent's fold blend window 0.5 -> 0.35.)
+            const sD = clamp((sSw - 0.5) / 0.35, 0, 1);
             // THE ARRIVAL IS EASED, NOT LINEAR. A linear lerp's target still
             // moves at its full rate the frame the foot meets the plane —
             // measured, the sole arrived at 6.6 m/s, the floor's positional
@@ -1455,7 +1482,7 @@ export class Physique {
             // half from the sweep's own target (old->new: the descent's
             // thigh target stepped ampEff -> the IK's angle at sS 0.5 ->
             // the same angle blended in on the knee's own smoothstep).
-            const sDq = clamp((sS - 0.5) / 0.5, 0, 1);
+            const sDq = clamp((sS - 0.5) / 0.3, 0, 1);
             const sEq = sDq * sDq * (3 - 2 * sDq);
             const ikT = facing * (thighW - (this.root.a - Math.PI));
             this.hipT[i] += (ikT - this.hipT[i]) * sEq;

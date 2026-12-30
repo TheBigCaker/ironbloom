@@ -1,21 +1,21 @@
 {
-  "blessed": "2026-12-30T10:04:50.133Z",
+  "blessed": "2026-12-30T10:34:14.369Z",
   "runs": {
     "bare-clinch": {
-      "frames": 11332,
-      "hash": "fdc01c2b",
+      "frames": 16200,
+      "hash": "07e45b9b",
       "floor_min": 0,
       "floor_bad": 0
     },
     "bare-wing": {
       "frames": 11332,
-      "hash": "fc9f34d2",
+      "hash": "46ece9e4",
       "floor_min": 0,
       "floor_bad": 0
     },
     "armed-wall": {
-      "frames": 6667,
-      "hash": "9ccd6c04",
+      "frames": 11332,
+      "hash": "d585200f",
       "floor_min": 0,
       "floor_bad": 0
     }
