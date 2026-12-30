@@ -860,6 +860,7 @@ export class Physique {
     // the COM's own rate over the support: the strategy's damping term —
     // the pendulum mode of a standing body is otherwise near-undamped
     const comV = (com.x - (this.comX ?? com.x)) / dt;
+    this.comV = comV;   // the extensor's meter reads the pace live
     this.comX = com.x;
     // THE PASSAGE'S OWN PACE, MEASURED. The COM's instantaneous rate rides
     // the vault: measured through the stride, the COM swings +/-1 m/s about
@@ -1395,7 +1396,23 @@ export class Physique {
           // the reach disc around the landing hip, which bounds the lead by
           // what the leg can deliver (old->new: the capture's lead clamp
           // +/-0.15 -> +/-0.5, non-binding; the reach disc owns the bound).
-          let xi = com.x + clamp((comV || 0) / omega + vDes * dtLand * 0.5, -0.5, 0.5);
+          // THE FOOTFALL LANDS AHEAD OF THE COM'S PLANT POSITION. The old
+          // lead priced the LIP's stop margin (comV/omega) and the drive's
+          // own push (vDes*dtLand*0.5) but not the COM's own travel
+          // through the swing - and the swing is not free: the stance
+          // leg's extension drive and the vault's release keep pushing
+          // while the swing runs, measured, the COM arrived at the plant
+          // 0.15-0.19 m past the sole's centre against a plan that led
+          // only 0.11 - the fresh support opened BEHIND the moving COM,
+          // past the COP's own ~0.105 m reach, and every stride began
+          // unbrakeable. A walker's foot lands ahead of her COM so the
+          // support opens in front and the body walks INTO it: the lead
+          // now prices the swing's own travel (comV*dtLand*0.5, the front
+          // half of the swing's travel) beside the stop margin and the
+          // drive's push. (old->new: the capture's lead comV/omega +
+          // vDes*dtLand*0.5 -> + comV*dtLand*0.5.)
+          let xi = com.x + clamp((comV || 0) / omega + comV * dtLand * 0.5
+            + vDes * dtLand * 0.5, -0.5, 0.5);
           // THE PLAN MUST BE REACHABLE AT THE LANDING'S OWN HIP. The raw
           // capture point is a COM projection; the footfall is delivered by
           // a two-link leg from a hip that will have travelled (the
