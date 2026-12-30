@@ -1377,21 +1377,7 @@ export class Physique {
             / Math.max(1e-9, this.soles[j][1].boundRef || 1));
         const ex = Math.max(
           this.gaitMode[0] !== 'closing' && f.clock - (f.feet[0].plantedAt ?? -1) > 0.1 ? deficit(0) : 0,
-          this.gaitMode[1] !== 'closing' && f.clock - (f.feet[1].plantedAt ?? -1) > 0.1 ? deficit(1) : 0,
-          // THE CATCH'S OWN HONESTY THROTTLES THE STRIDE. The cone's
-          // deficit reads the friction's overspend - and the walk's pace
-          // outgrew its friction long before it slipped: measured, the
-          // paces built to 1.1 m/s with the throttle pinned at 1.0 (no
-          // slip anywhere) while the catches landed behind their own
-          // plans by 0.09-0.2 m and the walk folded through supports it
-          // had already outrun. The same yield law reads the catch: a
-          // footfall landing SHORT of its own plan is the stride
-          // outrunning its own delivery, and the amplitude yields to it
-          // - the deficit normalized against a 0.2 m miss, decaying over
-          // ~0.4 s so one landing's transient does not pin the walk.
-          // (old->new: the throttle's read the cone's deficit -> the
-          // cone's deficit and the catch's own shortfall.)
-          this.catchDef ?? 0);
+          this.gaitMode[1] !== 'closing' && f.clock - (f.feet[1].plantedAt ?? -1) > 0.1 ? deficit(1) : 0);
         this.coneThrottle = clamp(this.coneThrottle + (ex > 0 ? -2 * ex : 0.5) * dt, 0.4, 1);
         if (closing) {
           // THE CLOSING FOOT SLIDES BY DESIGN: the sole lies flat and
@@ -1437,8 +1423,26 @@ export class Physique {
           // half of the swing's travel) beside the stop margin and the
           // drive's push. (old->new: the capture's lead comV/omega +
           // vDes*dtLand*0.5 -> + comV*dtLand*0.5.)
-          let xi = com.x + clamp((comV || 0) / omega + comV * dtLand * 0.5
-            + vDes * dtLand * 0.5, -0.5, 0.5);
+          // THE PLAN PRICES ITS OWN DELIVERY. The capture's lead asked
+          // what the descent's delivery could not always give - measured,
+          // the footfall landed 0.09-0.2 m short of its own plan every
+          // catch, the fresh support opened behind the moving COM, and
+          // the walk folded through supports it had already outrun. The
+          // plan now scales its lead by the delivery's own measured
+          // honesty (this.catchDef, the shortfall recorded at the plants,
+          // normalized against a 0.2 m miss): the plan asks what the leg
+          // delivered before, the catches land AT their plans, and the
+          // support opens where the plan put it. The walk's own amplitude
+          // is not throttled by this - the catch's honesty belongs to the
+          // plan's ask, not the stride's intent (the amplitude throttle
+          // slowed the walk-in's approach and starved the fight's close
+          // passes; measured, the Realign hands' floor fell 3.4% -> 0%).
+          // (old->new: the capture's lead uncalibrated -> scaled by
+          // clamp(1 - catchDef*0.7, 0.3, 1).)
+          const lead = (comV || 0) / omega + comV * dtLand * 0.5
+            + vDes * dtLand * 0.5;
+          let xi = com.x + clamp(lead * clamp(1 - (this.catchDef ?? 0) * 0.7, 0.3, 1),
+            -0.5, 0.5);
           // THE PLAN MUST BE REACHABLE AT THE LANDING'S OWN HIP. The raw
           // capture point is a COM projection; the footfall is delivered by
           // a two-link leg from a hip that will have travelled (the
