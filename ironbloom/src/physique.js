@@ -927,7 +927,27 @@ export class Physique {
     // a grip, a fall or a snare keeps the feet to themselves.
     const a = f.last_axes || {};
     const manual = !!(a.lf || a.lk || a.rf || a.rk);
-    const gaitable = goSign !== 0 && !f.ko && !(f.down > f.clock) && !f.roll && !manual
+    // THE FOOT KEYS OWN A LIFT INSIDE THE GAIT. The gaitable check read the
+    // keys as MANUAL and switched the whole stride off - the exact reading
+    // this block's own design comment names and rejects ("the explicit
+    // foot keys still own a lift when the body asks for one"). Measured on
+    // the driven walk (the sim's own band shape: held stick, alternating
+    // keys): with the gait switched off the manual drive carried no
+    // balance machinery at all - the key beats' 0.06 s gaps let the gait
+    // flicker on and off (gaitOn 1 at t 0.50 inside a manual walk), the
+    // swing's 0.55 toe-point leaked onto planted legs (both ankles asked
+    // 0.57 mid-stance, the heels lifted, the support died), the pelvis
+    // spun at -10 rad/s by t 0.5, the legs windmilled to -7.3 rad against
+    // targets 0.42 off the hang, and travel netted -0.02 m against the
+    // band's own 2.7 m ask. The keys now own their lift WITHIN the
+    // stride: the gait keeps its stance controller and its catch, and a
+    // key's lift jumps the phase to that leg's own swing window (the
+    // key-lift jump below) - the stride's clock yields to the body's own
+    // beat, the way the lift's state already yields to the controller.
+    // (old->new: gaitable !manual -> the keys ride the gait; the key
+    // lifts drive the phase, the non-gait branch stays for the gaitless
+    // states.)
+    const gaitable = goSign !== 0 && !f.ko && !(f.down > f.clock) && !f.roll
       && Math.abs(this.root.a - Math.PI / 2) < 1.1
       && !(f.grapple && f.grapple.phase === 'grip');
     const lt = b.lift_time || 0.10;
@@ -955,6 +975,25 @@ export class Physique {
       // pass-over — both feet planted, neither in its swing window
       if (!this.gaitOn) { this.gaitOn = true; this.gaitPhase = 0.5; this.gaitTime = 0; this.holdTime = 0; }
       this.gaitTime += dt;
+      // THE KEY'S LIFT IS THE BODY'S OWN BEAT. A foot key that lifts a
+      // planted leg asks for that leg's own swing now: jump the phase so
+      // the key's leg enters its swing window - the stride's clock yields
+      // to the body's own beat, the same yielding the lift's state gives
+      // the controller. The jump reads the key's lift ONCE (the planted
+      // -> lifted edge; body.js's own lift handling unplants the foot
+      // before physique.step sees it), so a held key does not re-jump the
+      // phase every frame.
+      this._wasP = this._wasP || [f.feet[0].planted, f.feet[1].planted];
+      for (let i = 0; i < 2; i++) {
+        const keyLift = !!(i === 0 ? (a.lf || a.lk) : (a.rf || a.rk));
+        const phI = (this.gaitPhase + i * 0.5) % 1;
+        const inSwing = phI >= 0.65 && phI < 0.90;
+        if (keyLift && !f.feet[i].planted && this._wasP[i] && !inSwing
+          && Math.abs(this.root.a - Math.PI / 2) < 1.1) {
+          this.gaitPhase = ((0.65 - i * 0.5) % 1 + 1) % 1;
+        }
+        this._wasP[i] = f.feet[i].planted;
+      }
       // THE LIFT IS A STATE, NOT A CLOCK. The phase proposes; the COM
       // decides: the lift fires when the measured offset from the sole
       // that will carry the next swing's load is inside the MEASURED
