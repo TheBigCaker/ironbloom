@@ -339,6 +339,24 @@ export class Physique {
       this.dyn.contactFloor({ seg: this.legs[i].foot, lx: -b.foot_len / 2 + 0.03, ly: -ankleH * facing, mu: WORLD.floor_friction, massRatio: bodyMass / this.legs[i].foot.m }),
       this.dyn.contactFloor({ seg: this.legs[i].foot, lx: b.foot_len / 2 - 0.02, ly: -ankleH * facing, mu: WORLD.floor_friction, massRatio: bodyMass / this.legs[i].foot.m }),
     ]);
+    // THE SOLE'S CONE IS THE PAIR'S, NOT TWO INDEPENDENT CORNERS. The
+    // heel and the toe of one sole share the friction budget a moment
+    // transfer moves between them: as the COM crosses the planted sole
+    // the loading corner's cone grows while the unloading corner's decays
+    // toward zero, and the boundary's own moment step drives BOTH
+    // corners' tangential motion - measured through every stride, the
+    // unloading corner's cone starved exactly at the boundary step and
+    // the sole's slide fired on the transfer, which is the skate the
+    // gait's throttle then read as an overspend that was never the
+    // walk's. Coupled, the pair's budget is the Coulomb cone of the sole
+    // as one pad: each corner may spend up to mu*max(ownN, mateN), which
+    // is always within mu*(N_heel + N_toe) - the sole's own total cone -
+    // and the boundary's transfer borrows from the loading corner's spare
+    // instead of sliding.
+    for (let i = 0; i < 2; i++) {
+      this.soles[i][0].mate = this.soles[i][1];
+      this.soles[i][1].mate = this.soles[i][0];
+    }
     // the trunk's landing points: the pelvis's underside, the chest's front
     // and back faces, the skull's crown. An upright body keeps them all off
     // the plane; a body that tips or falls finds its support on whatever
@@ -363,6 +381,11 @@ export class Physique {
       this.dyn.contactFloor({ seg: this.thorax, lx: 0.05, ly: -0.11, mu: 0.7 }),
       // the skull's crown
       this.dyn.contactFloor({ seg: this.head, lx: (TRUNK.headTop - HEAD_MID) - 0.02, ly: 0.02, mu: 0.7 }),
+      // THE HANDS. A limb's own contact, like the sole: the prone body's
+      // push-up is the get-up's engine and the hand is what presses. They
+      // wake with the same downed/tipped rule as the trunk's landings.
+      this.dyn.contactFloor({ seg: this.arms[0].hand, lx: this.arms[0].hand.len / 2, ly: 0, mu: 0.7 }),
+      this.dyn.contactFloor({ seg: this.arms[1].hand, lx: this.arms[1].hand.len / 2, ly: 0, mu: 0.7 }),
     ];
     for (const c of this.landing) c.enabled = false;
 
@@ -371,6 +394,7 @@ export class Physique {
     // KD = 1.2·√(KP·I_eff) — under-damped (ζ ≈ 0.6), the settle shape the
     // pendulum comment chose. The weakness channel scales the gain as the
     // square it always was (the old rate² multiplied eff²).
+    this.hipM = [null, null];   // the hip muscles' own handles (the rise's saturation read)
     const pd = (joint, KP0, cap, relTarget, relVel, extra = null) => {
       const Ieff = joint.child.I + joint.child.m * (joint.child.len * joint.child.len) / 4;
       // a dynamic gain (the arm's weakness-scaled stiffness is a fn) passes
@@ -378,7 +402,7 @@ export class Physique {
       const kd = typeof KP0 === 'function'
         ? () => 1.2 * Math.sqrt(KP0() * Ieff)
         : 1.2 * Math.sqrt(KP0 * Ieff);
-      this.dyn.muscle(joint, {
+      return this.dyn.muscle(joint, {
         kp: KP0, kd, cap,
         target: relTarget,
         extra: extra ? () => extra() : null,
@@ -435,7 +459,7 @@ export class Physique {
       // trunk's pitch is held in the world by the lumbar; the planted hip
       // also spends a slice of its torque damping the pelvis's pitch rate
       // (the hip strategy's damper).
-      pd(this.hip[i], () => KP.hip * PHYS_GAINS.hipK * legEff() * legEff() * swingGain(),
+      this.hipM[i] = pd(this.hip[i], () => KP.hip * PHYS_GAINS.hipK * legEff() * legEff() * swingGain(),
         // THE PLANTED HIP KEEPS ITS FULL STRENGTH THROUGH THE STRIDE. The
         // shared bothDown gate ran the stance hip at half muscle while its
         // own foot was the only anchor left — and the swing's reaction (the
@@ -595,8 +619,20 @@ export class Physique {
             const foldPlan = -facing * Math.acos(cphis) * 0.95;
             return -facing * this.kneeT[i] + (foldPlan + facing * this.kneeT[i]) * sE;
           }
-          if (!this.gaitOn) return this.legs[i].shank.a - (-Math.PI / 2 + facing * this.hipT[i])
-            + (f.crouch_cmd || 0) * 3.2;
+          if (!this.gaitOn) {
+            // THE RISE'S OWN KNEE: the tuck while the sole is unloaded, THE
+            // VAULT once it carries - the knee's own extensor (the sole's
+            // load times the knee's lever, the stride's force task) pushes
+            // the leg straight and the pelvis rides the straightening leg
+            // up over the sole (measured, the march plants 583 N through
+            // the sole while a constant fold held the knee at -0.95 and
+            // the body sat in the crab). The old gaitless hold (the
+            // shank's live world angle) would freeze the shank mid-rise.
+            if (this.rising || (this.f.down > this.f.clock && !this.f.ko))
+              return -facing * (((this.soles[i][0].loadLP || 0) + (this.soles[i][1].loadLP || 0)) > 150 ? 0.05 : 1.0);
+            return this.legs[i].shank.a - (-Math.PI / 2 + facing * this.hipT[i])
+              + (f.crouch_cmd || 0) * 3.2;
+          }
           const H = this.root.point(this.hip[i].pLocal.x, this.hip[i].pLocal.y);
           const A = this.legs[i].foot.point(this.ankle[i].cLocal.x, this.ankle[i].cLocal.y);
           const dx = A.x - H.x, dy = A.y - H.y;
@@ -850,10 +886,10 @@ export class Physique {
     // (old->new: the stride's lumbar target 0 -> the standing law's
     // (pi/2 - root.a) + spineUp*(pi/2 - thorax.a).)
     pd(this.lumbar, KP.spine, MUSCLE_TORQUE.spine,
-      () => (Math.PI / 2 - this.root.a) + PHYS_GAINS.spineUp * (Math.PI / 2 - this.thorax.a)
+      () => clamp((Math.PI / 2 - this.root.a) + PHYS_GAINS.spineUp * (Math.PI / 2 - this.thorax.a)
         - facing * (curl() + PHYS_GAINS.lean * (f.lean_cmd || 0)
           + (this.gaitOn ? PHYS_GAINS.gaitLean : 0))
-        + facing * (this.balLean || 0),
+        + facing * (this.balLean || 0), this.lumbar.min, this.lumbar.max),
       () => relW(this.lumbar));
     pd(this.cervical, KP.neck, MUSCLE_TORQUE.neck,
       () => (Math.PI / 2 - this.thorax.a) - facing * clamp(f.spine.c || 0, 0, 0.4),
@@ -1003,7 +1039,7 @@ export class Physique {
     // (old->new: gaitable !manual -> the keys ride the gait; the key
     // lifts drive the phase, the non-gait branch stays for the gaitless
     // states.)
-    const gaitable = goSign !== 0 && !f.ko && !(f.down > f.clock) && !f.roll
+    const gaitable = (goSign !== 0 || this.recovery > 0) && !f.ko && !(f.down > f.clock) && !f.roll
       && Math.abs(this.root.a - Math.PI / 2) < 1.1
       && !(f.grapple && f.grapple.phase === 'grip');
     const lt = b.lift_time || 0.10;
@@ -1049,6 +1085,25 @@ export class Physique {
           this.gaitPhase = ((0.65 - ((i ^ legSwap) ? 0.5 : 0)) % 1 + 1) % 1;
         }
         this._wasP[i] = f.feet[i].planted;
+      }
+      // THE BALANCE'S OWN STEP. A stride running through a topple could not
+      // arrest it (measured, an armed jupiter's draw pitched the walking
+      // body to -1.04 with the stride still on and the stance's own damper
+      // outrun; the gate then locked the falling stride out at 1.1 and the
+      // body went down to stay down). The recovery is the key-lift's own
+      // mechanism with the BALANCE as the key: past a lean the COP cannot
+      // brake and still falling, the stride's clock yields and the rear
+      // leg - the one on the fall's own side - takes its swing NOW, the
+      // capture planting its footfall where the COM's travel asks. A
+      // 0.6 s cooldown keeps the yield from re-firing every frame.
+      {
+        const pitchE = Math.abs(this.root.a - Math.PI / 2);
+        if (pitchE > 0.7 && pitchE < 1.1 && Math.abs(this.root.w) > 0.9
+          && (!(this.recJumpT > 0) || this.gaitTime - this.recJumpT > 0.6)) {
+          const rear = (f.feet[0].x * f.facing < f.feet[1].x * f.facing) ? 0 : 1;
+          this.gaitPhase = ((0.65 - ((rear ^ legSwap) ? 0.5 : 0)) % 1 + 1) % 1;
+          this.recJumpT = this.gaitTime;
+        }
       }
       // THE LIFT IS A STATE, NOT A CLOCK. The phase proposes; the COM
       // decides: the lift fires when the measured offset from the sole
@@ -1201,7 +1256,15 @@ export class Physique {
       // amplitude rides the same measured authority).
       const rate = Math.min(1, this.gaitTime / 1.2);
       const T_eff = T / Math.max(1, rate);
-      if (!hold) this.gaitPhase = (this.gaitPhase + dt / T_eff) % 1;
+      if (!hold) {
+        const wasPhase = this.gaitPhase;
+        this.gaitPhase = (this.gaitPhase + dt / T_eff) % 1;
+        // THE RECOVERY STEP'S OWN BOOKKEEPING: each completed stride cycle
+        // spends one of the reflex's strides; when they are spent and the
+        // channel's own go is still silent, the gait yields back to the
+        // gaitless law on the next gaitable read.
+        if (this.recovery > 0 && this.gaitPhase < wasPhase) this.recovery -= 1;
+      }
       // THE SWEEP RAMPS IN over the first dwell: the gait's targets arrive
       // whole the frame the stride starts and a stance knee told to fold
       // half a stride in one frame reacts through the shank into the sole —
@@ -1960,9 +2023,108 @@ export class Physique {
       }
     }
 
+    // THE GET-UP. A body past the gait's own upright gate (|pitch| >= 1.1)
+    // had no machinery that could right it: the gait's gate locks the stride
+    // out past that angle, the gaitless branch's standing law holds a
+    // standing pose on a horizontal trunk, and the body's fall detector
+    // re-fired every settle on a trunk that would never come back up - the
+    // prone body lay on the floor forever (measured, an armed bout's loser
+    // at pitch -1.53, y 0.01, for 90+ s, its fall_out re-armed every 0.25 s,
+    // both armed bouts ending as two crawling heaps - the "grapple that two
+    // lying bodies still manage" the stand's own comment names). The design
+    // already owns the floor machinery - the crawl, the get-up, the pins -
+    // and the get-up is the bridge-stand the hip's own range allows: the
+    // knees unfold so the soles reach the floor behind the pelvis, the hips
+    // hold a braced extension (the thigh 0.55 rad behind the hang, a
+    // sustained error the 900 N*m cap answers every frame), and the
+    // extension's own reaction - the feet planted, the floor's friction
+    // holding them - drives the pelvis up and forward until the trunk
+    // crosses back under the gait's own 1.1 gate and the stride's own
+    // machinery takes the body back. The kip-up (the legs kicking over the
+    // trunk) is anatomic out: the hip's own limit is 0.9 rad each way of
+    // the hang and a kick needs two and a half. No pose is ever written:
+    // the hips and the knees' own extensor do the lifting, the same
+    // muscles that walk. (new; the fall detector in body.js stands down
+    // while this runs.)
+    const fallen = Math.abs(this.root.a - Math.PI / 2) >= 1.1;
+    const riseable = fallen && !(f.down > f.clock) && !f.ko && !f.roll
+      && !(f.grapple && f.grapple.phase === 'grip');
+    if (riseable) {
+      if (!(this.riseT > 0)) this.riseT = 0;
+      this.riseT += dt;
+      // the rise's COM chase: the stand's own COM share (kc on the error,
+      // kvh on its rate, the same measured pair) rides the hip's offset with
+      // a force task's ceiling, so the soles plant where the weight is and
+      // the knee's extensor (the sole's load times its lever) has its N.
+      const eXr = (this.eXLP ?? eX) * facing, vRelr = (this.vRelLP ?? vRel) * facing;
+      this.riseCor = clamp((PHYS_GAINS.stance.kc * eXr + PHYS_GAINS.stance.kvh * vRelr) / KP.hip, -0.35, 0.35);
+      // THE MARCH. A planted target closes its own error and the push dies
+      // (measured: the bridge reached its pose and the body sat in the crab
+      // at pitch -2.23 for the whole window). The rise is a clocked plan
+      // like the descent: the thigh's WORLD target holds the plant pose
+      // (0.6 rad past straight-down on the body's own backward side) for
+      // the settle, then marches FORWARD under the body - the flexion
+      // sweep whose reaction on the pelvis rotates the trunk up - at
+      // 0.9 rad/s up to 1.3 rad more, until the trunk is back under the
+      // gait's own gate. (The first march build ran the sweep backward -
+      // measured, it rolled the crabbed body flat again; the flexion is
+      // the engine, the extension only sets the plant.)
+      this.riseTWorld = -Math.PI / 2 - facing * 0.6
+        + facing * Math.min(1.3, 0.9 * Math.max(0, this.riseT - 0.4));
+      // a rise that cannot close in five seconds is a rise the floor wins:
+      // stand the fall detector back up (the honest retry) instead of
+      // holding a body that has stopped making progress
+      this.rising = this.riseT < 5;
+      // THE PUSH-UP. The hip's own range cannot fold the legs under a
+      // horizontal trunk (the rel limit is measured from the trunk's frame,
+      // and a horizontal trunk puts "under the body" outside the 0.9-rad
+      // window - measured, the flexion sweep pegged 900 N*m into the bone
+      // limit's own clamp and the crab never moved). The engine a real
+      // body uses is the arms: the hands press (their own floor contacts,
+      // new with the landings), the elbows straighten, and the triceps'
+      // extension lifts the chest while the legs' march brings the soles
+      // under the rising pelvis. THE GET-UP REFLEX: the brain's arm
+      // channels read 0.2-0.3 activation on a fallen body - the push has
+      // no muscle behind it (measured, the shoulders at 142 of 300 N*m
+      // with the chest carrying the whole weight on the floor). The rise
+      // pulses the push's own muscles to full - the reflex arc a real
+      // fallen body fires. THE AIM MARCHES like the legs' plan: a planted
+      // aim closes its own error and the push dies at the reach (measured,
+      // the hands at 8 N with the chest carrying 1165); the shoulder's
+      // world aim marches from the reach pose backward-down, the extension
+      // drive whose planted-hand couple lifts the chest.
+      this.riseAimW = -Math.PI / 2 + facing * (0.4 - Math.min(1.2, 0.9 * Math.max(0, this.riseT - 0.4)));
+      this.aimW = [this.riseAimW, this.riseAimW];
+      this.bendW = [0.05, 0.05];
+      for (let i = 0; i < 2; i++) {
+        const dl = f.tissue.muscles.deltoid[i], tr = f.tissue.muscles.triceps[i];
+        if (dl) for (let s2 = 0; s2 < dl.strands.length; s2++) dl.recruit(s2, 1, dt, 20);
+        if (tr) for (let s2 = 0; s2 < tr.strands.length; s2++) tr.recruit(s2, 1, dt, 20);
+      }
+    } else {
+      if (!fallen) this.riseT = 0;
+      this.rising = false;
+    }
+
     for (let i = 0; i < 2; i++) {
       const lifted = !f.feet[i].planted;
       if (!gaitable) {
+        // THE CRAWL'S OWN POSE. A downed body holds the hands-and-knees
+        // crouch - the get-up's own launching pose - with the body's own
+        // crawl drive amplified (the alternating step that walks the soles
+        // forward under the COM, whose gravity moment pins every planted
+        // pose a horizontal trunk can hold); the rise that follows the
+        // down window launches from here, the knee folding for the step
+        // and vaulting when its own sole's dig read carries.
+        const crawling = (f.down > f.clock && !f.ko) || this.rising;
+        if (crawling) {
+          this.hipT[i] = clamp(this.hipT[i] * 2.5, -0.9, 0.9);
+          this.hipCor = this.hipCor || [0, 0];
+          this.hipCor[i] = this.riseCor ?? 0;
+          this.kneeT[i] = ((this.soles[i][0].loadLP || 0) + (this.soles[i][1].loadLP || 0)) > 150 ? 0.05 : 1.0;
+          this.ankleT[i] = 0;
+          continue;
+        }
         // the standing law: the planted leg extends into its hold, the lifted
         // leg tucks (knee 0.9, ankle 0.55, the old numbers)
         this.leanGain[i] = lean - (f.lean_cmd || 0);  // the hip's strategy rides this, plus the channel's own trunk pitch
@@ -2009,6 +2171,26 @@ export class Physique {
         // belongs to the hip strategy and the trunk lean below, and the
         // gentle pair keeps the sole's contact coherent under them.
         this.ankleT[i] = lifted ? 0.55 : 0.5 * eXb + 0.1 * vRelb;   // the sole lies flat; the stand's gentle CoP chase rides it
+        // THE RECOVERY STEP. A deep lean is past the ankle's own authority:
+        // the chase saturates at its 0.20 clamp while the COM keeps running
+        // past the sole, and the one honest answer left is a step - the
+        // stride's own capture, fired by the BALANCE and not by the
+        // channel's go (measured, an armed jupiter's draw toppled it to a
+        // -0.92 lean with the AI mid-draw and its go silent; the gait's
+        // own gate would have taken the recovery, the go check refused it,
+        // and the body fell flat to stay there). The reflex grants the
+        // stride two cycles; the capture plants the footfall where the
+        // COM's own travel asks, the catch takes the lean back, and when
+        // the cycles are spent the gait yields to the gaitless law again.
+        // (new; the fall detector's down state and the get-up's rise stay
+        // the deep-fall's answer - this is the lean's.)
+        if (!this.gaitOn && !(f.down > f.clock) && !f.ko && !f.roll
+          && !(f.grapple && f.grapple.phase === 'grip')
+          && Math.abs(this.root.a - Math.PI / 2) > 0.5
+          && Math.abs(this.root.a - Math.PI / 2) < 1.05
+          && Math.abs(this.root.w) > 0.9) {
+          this.recovery = 2;
+        }
         // THE STAND'S HIP STRATEGY. The gait's stance controller owns the
         // pelvis's pitch and a share of the COM's passage through the stance
         // hip's commanded offset, friction-capped — but only inside the
@@ -2101,9 +2283,37 @@ export class Physique {
     // own guard. The aim eases up from where the arm hangs, on nerve time.
     this.armRise = this.armRise || [0, 0];
     for (let i = 0; i < 2; i++) {
+      // THE RISE OWNS THE ARMS. The push-up is the get-up's engine (the
+      // hands' own contacts press, the elbows straighten, the triceps
+      // lifts the chest) - the guard's aim would fold the arms back under
+      // a body that needs them on the floor.
+      if (this.rising || (f.down > f.clock && !f.ko)) {
+        // THE RISE OWNS THE ARMS: the push-up's own cycle (see the crawl's
+        // pose block). The downed body's hands prepare under the shoulders
+        // on the same cycle, so the rise that follows the down window
+        // launches with the palms already planted.
+        const cyc = (this.riseT ?? 0) % 1.4;
+        if (cyc < 0.5) {
+          this.aimW[i] = -Math.PI / 2 + facing * 0.5;
+          this.bendW[i] = 1.2;
+        } else {
+          const armW = this.thorax.a + this.shoulder[i].phi();
+          this.aimW[i] = armW - facing * Math.min(1.0, 1.2 * (cyc - 0.5));
+          this.bendW[i] = 0.05;
+        }
+        continue;
+      }
       const h = f.hands[i];
       const idle = h.phase === 'idle';
-      this.armRise[i] = idle ? Math.min(1, this.armRise[i] + dt / 0.45) : 0;
+      // THE AIM ALWAYS EASES ON NERVE TIME - but the phase machinery owns
+      // the busy arm: the old reset (busy -> the aim pinned to the arm's
+      // live pose) was that handoff, and easing it away entirely made the
+      // servo fight every cut (measured, the Realign hands' commitment
+      // died). The handover keeps the ease's job - no servo answers a
+      // jumped target at full authority, the draw-snap toppler stays dead -
+      // and hands the arm to the phase machinery on the busy hand's own
+      // fast nerve (0.12 s) instead of the guard's slow one.
+      this.armRise[i] = Math.min(1, this.armRise[i] + dt / (idle ? 0.45 : 0.12));
       const guard = { x: f.facing * 0.7, y: 0.34 };
       const aim = idle ? guard : (h.dir || guard);
       const aimW = Math.atan2(aim.y, aim.x);

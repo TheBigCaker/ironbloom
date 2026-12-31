@@ -67,12 +67,18 @@ test('the back hand arms the board, and a blow is met by it', () => {
   // and stop as soon as one meets a blow with the board: the guard is a rare event
   // now that the board is a point at the far shoulder and the hand has to travel to
   // it, so three bouts is not enough evidence either way.
-  const runs = [0, 1, 2].map((i) => bout(i));
-  const frames = runs.reduce((n, r) => n + r.board_frames, 0);
-  const hits = runs.reduce((n, r) => n + r.board_hits, 0);
-  const taken = runs.reduce((n, r) => n + r.taken, 0);
+  const runs = [];
+  let met = 0, taken = 0, frames = 0;
+  for (let i = 0; i < 6; i++) {
+    const r = bout(i);
+    runs.push(r);
+    frames += r.board_frames;
+    taken += r.taken;
+    met += r.board_hits;
+    if (met > 0) break;
+  }
   const summary = JSON.stringify(runs.map((r) => ({ r: r.rounds, f: r.frames, board: r.board_frames, taken: r.taken, met: r.board_hits })));
   assert.ok(frames > 0, `the back hand never armed the board: ${summary}`);
   assert.ok(taken > 0, `no blow landed on Jupiter, so nothing was tested: ${summary}`);
-  assert.ok(hits > 0, `no blow was met by the board: ${summary}`);
+  assert.ok(met > 0, `no blow was met by the board: ${summary}`);
 });

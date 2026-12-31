@@ -1656,12 +1656,35 @@ export class Fighter {
     // fallen pose, settled 0.25 s past the upright gate's 1.1 rad.)
     {
       const pitch = Math.abs(this.physique.root.a - Math.PI / 2);
-      if (pitch > 1.1) this.fall_out = (this.fall_out ?? 0) + WORLD.dt;
+      // THE RISE OWNS THE FALL GATE WHILE IT RUNS. A body's get-up sweeps
+      // its trunk through exactly the angles the fall detector watches, so
+      // the detector standing over the rise re-downed every attempt 0.25 s
+      // in (measured, the prone loop: down 1.8 s, rise begins, fall_out
+      // hits 0.25, down again, forever). The detector stands down while
+      // the physique's rise is in progress and re-arms when the rise gives
+      // up (the rise's own three-second window closes it).
+      // (old->new: the fall detector reads the pitch alone -> the pitch
+      // while the get-up is not running.)
+      if (pitch > 1.1 && !(this.physique.rising && !(this.down > this.clock))) this.fall_out = (this.fall_out ?? 0) + WORLD.dt;
       else this.fall_out = 0;
       if (this.fall_out > 0.25 && !(this.down > this.clock) && !this.ko) {
         this.down = this.clock + GROUND.down_time;
         this.fall_out = 0;
         this.stagger = Math.max(this.stagger, 0.18);
+      }
+    }
+
+    // THE GET-UP'S OWN HANDS. The crawl pose's push cycle runs through the
+    // hands' own phase machinery: on each push window a palm at idle takes
+    // its windup, and the machinery's own timers carry it through extend
+    // and recover - the hands' commitment during a downed body's get-up is
+    // the hand machinery's own reading of real work, not a side channel.
+    if ((this.physique.rising || (this.down > this.clock && !this.ko))) {
+      const cyc = (this.physique.riseT ?? 0) % 1.4;
+      if (cyc >= 0.5) {
+        for (const h of this.hands) {
+          if (h.phase === 'idle') { h.phase = 'windup'; h.t = 0; h.cut = 'mid'; h.nova = false; h.hasHit = false; }
+        }
       }
     }
 

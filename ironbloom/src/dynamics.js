@@ -204,13 +204,30 @@ export class Muscle {
     const j = this.joint;
     const phi = j.phi();
     const wRel = j.child.w - j.parent.w;
+    // THE ERROR WRAPS, THE STATE DOES NOT. The angles accumulate their
+    // spins unwrapped - the integration's own honest bookkeeping - and
+    // that is exactly why a tumbled body's joints can sit a full turn
+    // from their targets in the ledger while occupying the very pose
+    // the target names: a trunk at -10.8 rad lying nearly flat, every
+    // servo's error tens of radians of phantom travel, the body slammed
+    // into a wedge the positional solve could not resolve (measured, a
+    // bout's pair frozen at |pitch| ~ 58 rad for 12+ s, the round lost
+    // to nothing). The servo's own error is angular: the shortest arc
+    // between the target and the state IS the muscle's honest error,
+    // whatever the ledger says about total rotation. Wrap the
+    // difference, never the state - the servos answer the pose, the
+    // ledger keeps the history.
+    let err = (this.target() - phi) % (2 * Math.PI);
+    if (err > Math.PI) err -= 2 * Math.PI;
+    else if (err < -Math.PI) err += 2 * Math.PI;
     const kp = this.resolve(this.kp), kd = this.resolve(this.kd);
-    let tq = kp * (this.target() - phi) - kd * wRel;
+    let tq = kp * err - kd * wRel;
     if (this.extra) tq += this.extra();
     const cap = this.resolve(this.cap);
     tq = clamp(tq, -cap, cap);
     this.torque = tq;
-    if (tq === 0 || j.parent.pinned && j.child.pinned) return;
+    if (tq === 0) return;
+    if (j.parent.pinned && j.child.pinned) return;
     j.parent.w -= tq * h * j.parent.invI;
     j.child.w += tq * h * j.child.invI;
   }
@@ -411,8 +428,29 @@ export class FloorContact {
     // stop where mu*g is 8.4). The cone's force is mu*loadN; the position
     // that costs exactly that force through this correction is
     // force * h^2 * invm (old->new: the bound's cost factor wX -> invm).
-    const loadN = Math.max(this.loadLP || 0, gAcc * (this.massRatio || 1));
-    const bound = this.mu * loadN * s.invm * h * h;
+    // THE CONE IS THE SOLE'S OWN PAIR-BUDGET AT THE BOUNDARY. A moment
+    // transfer (the COM's crossing, the COP's own step from heel to toe)
+    // unloads one corner while the pair's total holds: the unloading
+    // corner's own cone decays toward zero exactly when the boundary's
+    // moment step drives its tangential motion, and the sole's slide
+    // fired on every transfer (measured, the skate the throttle then
+    // read as an overspend that was never the walk's). The budget is the
+    // sole's own total cone, shared by the SPENDS: this corner may spend
+    // its own mu*N plus whatever the mate has not yet spent this substep
+    // - the pair's summed spend can never exceed mu*(N_heel + N_toe),
+    // the Coulomb cone of the sole as one pad, so the pooling cannot
+    // over-grip it. (A blanket max of the two loads was tried first and
+    // measured worse: it let one corner hold the whole pad's cone and
+    // killed the pitch rock the COP lives in. A plain sum per corner
+    // double-counts the pad for the same reason - the accounting has to
+    // be of spends, not loads.)
+    const ownN = this.loadLP || 0;
+    const mateN = this.mate ? (this.mate.loadLP || 0) : 0;
+    const ownCone = this.mu * ownN * s.invm * h * h;
+    const mateCone = this.mate ? this.mu * mateN * s.invm * h * h : 0;
+    const mateSpent = this.mate ? Math.abs(this.mate.fricSpent || 0) : 0;
+    const bound = Math.max(ownCone + Math.max(0, mateCone - mateSpent),
+      gAcc * (this.massRatio || 1) * s.invm * h * h);
     const budget = bound - Math.abs(this.fricSpent || 0);
     // THE CONE'S DEMAND IS THE TRANSLATION. The corner's tangential motion
     // carries the sole's own rotation with it - w*(s.y - p.y) per unit
@@ -643,35 +681,6 @@ export class Dynamics {
         s.x += s.vx * h;
         s.y += s.vy * h;
         s.a += s.w * h;
-      }
-
-      // THE ANGLE IS A POSE, NOT A LEDGER. The integration let each
-      // segment's angle accumulate its spins unwrapped: a body that
-      // tumbled twice read its trunk at -10.8 rad while lying nearly
-      // flat, and every pitch read in the body - the gait's own upright
-      // gate, the balance's fall checks, the PD errors themselves
-      // (kp * (target - rel) with target and rel on opposite sides of
-      // the wrap) - saw tens of radians of phantom error and slammed
-      // the servos into a wedge the positional solve could not resolve
-      // (measured, a bout's pair frozen at |pitch| ~ 58 rad for 12+ s,
-      // the round burning to its cap). A pose is periodic: wrap it -
-      // each free root into (-pi, pi], then each joint's child into its
-      // OWN PARENT'S neighborhood, so the joint's relative angle (the
-      // servo's whole world) never sees the wrap jump: wrapping segments
-      // independently can straddle a boundary and throw a rel angle 2pi
-      // in one step, which is the same phantom error in worse clothes.
-      {
-        const isChild = new Set(this.joints.map((j) => j.child));
-        for (const s of this.segments) {
-          if (isChild.has(s)) continue;
-          if (s.a > Math.PI) s.a -= 2 * Math.PI;
-          else if (s.a < -Math.PI) s.a += 2 * Math.PI;
-        }
-        for (const j of this.joints) {
-          const c = j.child, p = j.parent;
-          while (c.a - p.a > Math.PI) c.a -= 2 * Math.PI;
-          while (c.a - p.a < -Math.PI) c.a += 2 * Math.PI;
-        }
       }
 
       // 3. project: anchors hold, bones limit, the floor and the other body
