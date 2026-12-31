@@ -2015,8 +2015,18 @@ export class Fighter {
     const hands_idle = this.hands.every((h) => h.phase === 'idle');
     const k = this.shield_slot;
     const board = k >= 0 ? WEAPONS[this.slots[k].id] : null;
-    const in_hand = k >= 0 && (this.hold[0].slot === k || this.hold[1].slot === k);
-    const board_guard = board && hands_idle && in_hand ? (board.guard || 0)
+    // WHICH HAND, AND ONLY THAT HAND'S COMMITMENT. "In a hand that is not
+    // committed" is the board's own hand, not the pair: the gate read every
+    // hand's phase, so a front hand mid-strike dropped the board's cover at
+    // the exact frames blows land (old->new: the all-hands gate -> the
+    // holding hand's own phase; measured, a blow landed on the held board
+    // with the other hand mid-extend and the cover read none).
+    const board_hand = k >= 0
+      ? this.hold.findIndex((h) => h.slot === k && (h.state === 'held' || h.state === 'grip'))
+      : -1;
+    const board_free = board_hand >= 0 && !!this.hands[board_hand]
+      && this.hands[board_hand].phase === 'idle';
+    const board_guard = board && board_free ? (board.guard || 0)
       : board && this.strap_slot >= 0 ? (board.guard_arm || 0) : 0;
     // THE WINGS. Not a board: flesh and feather over a long bone, so they take the
     // front of a blow worse than steel does and give up more of it. On the ground

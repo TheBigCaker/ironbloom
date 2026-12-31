@@ -71,13 +71,19 @@ const REGION_SPAN = {
 };
 
 // One spec per belly: the library entry scaled to this frame. Girth and force go
-// as the square root of mass, because cross-section is what carries both.
-export function muscle_spec(lib, frame) {
+// as the square root of mass, because cross-section is what carries both. The
+// body's own mass joins the scale when the caller has it: the library's forces
+// are tuned on the reference (male, medium) 76-kg body, and a class that carries
+// more mass carries more muscle - cross-section again - so an absolute-mass
+// class ran the reference's strength at any weight (measured, jupiter at 108 kg
+// throwing with a 76-kg arm: the round robin's 6% is that arithmetic).
+export function muscle_spec(lib, frame, bodyMass = null) {
   const f = frame || { S: { female: false }, frame: { build: 'base' } };
   const sex = (SEX_MASS[f.S && f.S.female ? 'female' : 'male'] || {})[lib.region] ?? 1;
   const build = BUILD_MASS[(f.frame && f.frame.build) || 'base'] ?? 1;
   const k = sex * build;
-  const root = Math.sqrt(k);
+  const massRoot = bodyMass ? bodyMass / 76 : 1;
+  const root = Math.sqrt(k) * Math.sqrt(massRoot);
   return {
     ...lib,
     span: lib.span ?? REGION_SPAN[lib.region] ?? 0.35,

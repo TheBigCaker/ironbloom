@@ -556,7 +556,7 @@ export class Anatomy {
     this.muscles = {};
     for (const lib of MUSCLE_LIBRARY) {
       const n = lib.side ? 2 : 1;
-      const spec = muscle_spec(lib, this.frame);
+      const spec = muscle_spec(lib, this.frame, body.mass ?? 76);
       this.muscles[lib.id] = Array.from({ length: n }, (_, i) => new Muscle(
         n > 1 ? `${lib.id}-${i}` : lib.id,
         { groups: spec.groups || 2, max_force: spec.force ?? 0.6, lib: spec },
