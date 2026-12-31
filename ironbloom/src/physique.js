@@ -1466,7 +1466,19 @@ export class Physique {
             const dxMax = Math.sqrt(Math.max(0, legLen * legLen
               - (HyLand - this.ankleH) * (HyLand - this.ankleH)));
             const hipLand = Hq0.x + (this.paceLP ?? 0) * dtLand;
-            xi = clamp(xi, hipLand - 0.9 * dxMax, hipLand + 0.95 * dxMax);
+            // THE LEAD'S BOUND IS THE LEG'S OWN REACH, NOT A BLANKET. The
+            // clamp's 0.9/0.95 haircuts capped every catch at ~0.33 m -
+            // a blanket over the body's own geometry. The catch's lead is
+            // the swing leg's own reserve: the leg's reach (0.86-0.88 per
+            // class) minus the vertical drop the landing pose already
+            // spends (the hip's landing height 0.84 over the sole's
+            // clearance ankleH ~0.06 = 0.78) - the same dxMax this disc
+            // already prices - with the swing leg's own tuck reserve (the
+            // span ~0.5 of the reach) unfolding INTO the catch as it
+            // delivers. The haircuts cut a catch the leg can make.
+            // (old->new: the reach disc's 0.9/0.95 haircuts -> the leg's
+            // own horizontal reach, dxMax either way.)
+            xi = clamp(xi, hipLand - dxMax, hipLand + dxMax);
           }
           // THE CAPTURE'S PLAN FREEZES AT THE SWING'S OWN START. xi was
           // recomputed from the live COM every swing frame, so a descent
