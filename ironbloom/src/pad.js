@@ -338,13 +338,34 @@ P.update = function (a, target) {
       // where the hips have to be for the distance to hold, and the pull towards it
       const rest = f.x - this.pad_lock_foot[i];
       const err = rest - this.x;
-      const step = PAD.hinge_pull * WORLD.dt;
       if (Math.abs(err) > 1e-9) {
-        // the pull lands on the MATTER: the body's position is the physique's
-        // root now, and a write to the fighter's own x would be overwritten by
-        // the read-back before the next frame saw it
-        if (this.physique) this.physique.root.x += clamp(err, -step, step);
-        this.x += clamp(err, -step, step);
+        // THE PULL IS REAL MOTION, NOT A WRITE. The body's position is the
+        // physique's matter, and a positional write to the root is erased by
+        // the leg chain's own solve before the frame ends - the chain reads
+        // the displaced root as an error against its servo-held pose and
+        // resolves it back (measured, the pull's own step came out the other
+        // end as the foot's drift: the body never moved, the distance never
+        // closed, and the convergence test stood red from the day the body
+        // became matter). The pull is a VELOCITY the chain carries: the root
+        // glides toward the rest position, the planted sole's friction
+        // anchors the foot, and the strain is what shows.
+        //
+        // THE PULL RIDES THE SOLE'S OWN CONE. The pull's demand lands on the
+        // foot's friction, and the friction is a Coulomb cone: a pull faster
+        // than the cone can anchor does not close the distance, it skates
+        // the foot after the body (measured, the hinge's 2.4 units/s against
+        // a 0.75 units/s cone - the foot slid at the cone's own rate and the
+        // rest distance receded with the slide). The pull's rate is the
+        // cone the planted sole actually offered and has not spent - the
+        // constraint pulls exactly as fast as its anchor can honestly hold.
+        const sole = this.physique ? this.physique.soles[i] : null;
+        const cone = sole ? (sole[0].coneSum || 0) + (sole[1].coneSum || 0) : 0;
+        const spent = sole ? Math.abs((sole[0].spentSum || 0) + (sole[1].spentSum || 0)) : 0;
+        const anchorV = Math.max(0, cone - spent) / WORLD.dt;
+        const vDes = clamp(err * 30, -PAD.hinge_pull, PAD.hinge_pull);
+        const vPull = Math.sign(vDes) * Math.min(Math.abs(vDes), anchorV);
+        if (this.physique) this.physique.root.vx += vPull - this.physique.root.vx;
+        this.x += vPull * WORLD.dt;
       }
     }
     const hand = !!(a.hinge_hand && a.hinge_hand[i]);

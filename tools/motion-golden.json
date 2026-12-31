@@ -1,15 +1,15 @@
 {
-  "blessed": "2026-12-31T07:44:43.892Z",
+  "blessed": "2026-12-31T19:27:12.825Z",
   "runs": {
     "bare-clinch": {
       "frames": 16200,
-      "hash": "adae29cb",
+      "hash": "6dfd4b39",
       "floor_min": 0,
       "floor_bad": 0
     },
     "bare-wing": {
-      "frames": 16200,
-      "hash": "9a3675bc",
+      "frames": 11332,
+      "hash": "3a49e660",
       "floor_min": 0,
       "floor_bad": 0
     },

@@ -340,15 +340,11 @@ export class FloorContact {
       // the generalized inverse mass for a vertical correction at this lever
       const w = s.invm + rx * rx * s.invI;
       if (w < 1e-12) return;
-      // THE LIFT IS BOUNDED BY GRAVITY'S OWN SINK. A light limb (a foot is a
-      // fraction of a kilogram) under a whole body's load reads a huge
-      // inverse mass, and an unbounded positional correction turns one
-      // substep's dig into a launch — the sole popped the body into the air
-      // and the stance lost its floor. The correction is clamped to a few
-      // gravity sinks per substep; the residual penetration stays in the
-      // sole, which is what a compressed pad is.
+      // the vertical share lifts the centre, the lever's share rotates; the
+      // correction brings the corner to the plane and never past it for the
+      // centre's own share (invm/w <= 1), so the digs carry the stance's
+      // support without launching the segment
       const corr = -p.y / w;
-      // the vertical share lifts the centre, the lever's share rotates
       s.y += corr * s.invm;
       s.a += corr * rx * s.invI;
       this.jn += corr;
@@ -702,7 +698,7 @@ export class Dynamics {
     // read at the frame, so they reset once per frame and peak over the
     // substeps; the budget's own bookkeeping (the tangential reference,
     // the spend) stays per substep.
-    for (const c of this.floorContacts) { c.slipped = false; c.slipMax = 0; c.boundRef = 0; c.spentSum = 0; c.coneSum = 0; }
+    for (const c of this.floorContacts) { c.slipped = false; c.slipMax = 0; c.boundRef = 0; c.subBound = 0; c.spentSum = 0; c.coneSum = 0; }
     for (let sub = 0; sub < N; sub++) {
       for (const c of this.floorContacts) { c.subPX = c.point().x; c.fricSpent = 0; c.jn = 0; c.jImp = 0; c.held = false; }   // the tangential reference: before this substep's predict
       // 1. forces: gravity and the muscles' contractions, integrated into
