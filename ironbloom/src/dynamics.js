@@ -645,6 +645,35 @@ export class Dynamics {
         s.a += s.w * h;
       }
 
+      // THE ANGLE IS A POSE, NOT A LEDGER. The integration let each
+      // segment's angle accumulate its spins unwrapped: a body that
+      // tumbled twice read its trunk at -10.8 rad while lying nearly
+      // flat, and every pitch read in the body - the gait's own upright
+      // gate, the balance's fall checks, the PD errors themselves
+      // (kp * (target - rel) with target and rel on opposite sides of
+      // the wrap) - saw tens of radians of phantom error and slammed
+      // the servos into a wedge the positional solve could not resolve
+      // (measured, a bout's pair frozen at |pitch| ~ 58 rad for 12+ s,
+      // the round burning to its cap). A pose is periodic: wrap it -
+      // each free root into (-pi, pi], then each joint's child into its
+      // OWN PARENT'S neighborhood, so the joint's relative angle (the
+      // servo's whole world) never sees the wrap jump: wrapping segments
+      // independently can straddle a boundary and throw a rel angle 2pi
+      // in one step, which is the same phantom error in worse clothes.
+      {
+        const isChild = new Set(this.joints.map((j) => j.child));
+        for (const s of this.segments) {
+          if (isChild.has(s)) continue;
+          if (s.a > Math.PI) s.a -= 2 * Math.PI;
+          else if (s.a < -Math.PI) s.a += 2 * Math.PI;
+        }
+        for (const j of this.joints) {
+          const c = j.child, p = j.parent;
+          while (c.a - p.a > Math.PI) c.a -= 2 * Math.PI;
+          while (c.a - p.a < -Math.PI) c.a += 2 * Math.PI;
+        }
+      }
+
       // 3. project: anchors hold, bones limit, the floor and the other body
       //    resolve — all positional, all bounded
       for (let it = 0; it < this.iterations; it++) {

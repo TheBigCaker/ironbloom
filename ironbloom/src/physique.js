@@ -143,8 +143,25 @@ export class Physique {
     this.dyn = world || new Dynamics({ gravity: WORLD.gravity });
     this.shared = !!world;
 
-    const seg = (share, len, extra = {}) =>
-      this.dyn.add(new Segment({ mass: share * M, length: len, ...extra }));
+    // THE BODY'S OWN MASS, NOT THE WORLD'S. The dyn is SHARED between
+    // both fighters (the cross-body contacts and the grips live in one
+    // solve), so a mass sum over dyn.segments counts the OTHER body too:
+    // the fighter built first captured half the world's mass, the fighter
+    // built second the whole - measured (apollo v apollo): the +x body's
+    // bodyMass read 66.0 with its own segments honestly totaling 66.0,
+    // the -x body's read 132.0 (both bodies in the shared dyn) - every
+    // controller prior sized by the read (the sole floors, the friction
+    // cone's massRatio, the pitch caps) ran at half weight on one body
+    // and full on the other, purely by build order. The builder records
+    // its own segments; the body's mass is its own.
+    // (old->new: bodyMass = the shared dyn's whole segment list -> the
+    // physique's own recorded segments.)
+    const ownSegs = [];
+    const seg = (share, len, extra = {}) => {
+      const s2 = this.dyn.add(new Segment({ mass: share * M, length: len, ...extra }));
+      ownSegs.push(s2);
+      return s2;
+    };
 
     // THE PLACEMENT IS EXACT FK: every child's centre of mass is placed from
     // its parent's own anchor point, so the constraints wake with zero
@@ -289,7 +306,7 @@ export class Physique {
     // ---------- the floor contacts -----------------------------------------
     // the soles: heel and toe of each foot, active only while the foot is
     // planted (the stance bookkeeping toggles them)
-    const bodyMass = this.dyn.segments.reduce((m, s) => m + s.m, 0);
+    const bodyMass = ownSegs.reduce((m, s) => m + s.m, 0);
     this.bodyMass = bodyMass;
     // THE SOLE'S LOAD, READ HONESTLY. The dig impulses under-read a
     // chained limb's true load 3-13x (the press arrives late through the
@@ -480,7 +497,23 @@ export class Physique {
           // planted it in mid-air and it slammed (~2700 N measured)
           if (!f.feet[i].planted) {
             const sSw = this.swS ? this.swS[i] : 0;
-            if (sSw < 0.5) return -this.kneeT[i];
+            // THE TUCK'S FOLD IS ANATOMY, AND ANATOMY IS FACING-RELATIVE.
+            // The knee's target lives in the joint's world-relative angle
+            // (the same convention the descent's own foldPlan converts
+            // with -facing, and the stance knee's fold law rides): in that
+            // frame a body's OWN flexion reads -facing*(the bend). The
+            // tuck's bare -kneeT was f0's flexion and f1's EXTENSION -
+            // measured (the mirror rig, apollo v apollo, both sides driven
+            // forward): the -x body's swing knee drove -886 N*m against a
+            // knee it was straightening, its swing sole stayed LOADED on
+            // the floor through the whole flight (the drag the tuck should
+            // have cleared), the drag's recoil carried the COM backward
+            // out of its own capture's plan, the stance knee folded under
+            // the shifted load (+1.0 rad - the scissor), and the body
+            // tumbled - every facing -1 forward walk dead by 1 s, every
+            // facing +1 walk alive. (old->new: the tuck's target
+            // -kneeT[i] -> -facing*kneeT[i], all three blend sites.)
+            if (sSw < 0.5) return -facing * this.kneeT[i];
             const Hs = this.root.point(this.hip[i].pLocal.x, this.hip[i].pLocal.y);
             const As = this.legs[i].foot.point(this.ankle[i].cLocal.x, this.ankle[i].cLocal.y);
             // THE DESCENT TARGETS THE SOLE'S PLANE, NOT THE ANKLE: the old
@@ -534,7 +567,7 @@ export class Physique {
               // in from the tuck on the descent's own smoothstep).
               const sDu = clamp((sSw - 0.5) / 0.5, 0, 1);
               const sEu = sDu * sDu * (3 - 2 * sDu);
-              return -this.kneeT[i] + this.kneeT[i] * sEu;
+              return -facing * this.kneeT[i] + facing * this.kneeT[i] * sEu;
             }
             // THE POSE SETTLES BEFORE THE PLANT. The blend's old window ran
             // to the swing's own end (sSw 0.5 -> 1.0), so the target was
@@ -560,7 +593,7 @@ export class Physique {
             // sD·sD·(3 - 2·sD)).
             const sE = sD * sD * (3 - 2 * sD);
             const foldPlan = -facing * Math.acos(cphis) * 0.95;
-            return -this.kneeT[i] + (foldPlan + this.kneeT[i]) * sE;
+            return -facing * this.kneeT[i] + (foldPlan + facing * this.kneeT[i]) * sE;
           }
           if (!this.gaitOn) return this.legs[i].shank.a - (-Math.PI / 2 + facing * this.hipT[i])
             + (f.crouch_cmd || 0) * 3.2;
@@ -612,6 +645,7 @@ export class Physique {
           // straight down OVER the sole.
           const foldCur = Math.acos(cphi);
           const crouchOff = this.crouchKneeOff ? this.crouchKneeOff[i] : 0;
+          if (Number(process.env.KNEE_ABL || 0) === 1) return 0;
           if (cphi >= 0.999) return -facing * crouchOff;
           return -facing * (foldCur * 0.9 + crouchOff) - (f.crouch_cmd || 0) * 3.2;
         }, () => relW(this.knee[i]),
@@ -915,6 +949,28 @@ export class Physique {
     // split: "a keyboard never noticed, a bot did"); this is its last copy.
     const go = f.last_axes ? f.last_axes.x : 0;
     const goSign = Math.abs(go) < 0.05 ? 0 : Math.sign(go) * facing;
+    // THE PHASE'S LEG MAP MIRRORS WITH THE FACING. The legs' anatomical
+    // fore/aft assignment flips with the facing (leg 1 is the AFT sole on
+    // a +x-facing body and the FORE sole on a -x one - measured, apollo v
+    // apollo at the bell: f0's sole-1 center sat AFT of its sole-0, f1's
+    // FORE), but the stride's phase-to-leg map did not: the windows
+    // (pass-over/closing/swing/landing), the lift's leg choice, and the
+    // lift's jump all read the raw leg index. Measured (probe-mirror,
+    // apollo v apollo, both sides driven forward): at t 0.05 the +x
+    // body's weight already rested on its next-stance sole (the early
+    // lift jumped, the swing opened, the walk ran 4.5-8 s) while the -x
+    // body's machine asked it to stand on its FORE leg with its weight
+    // still AFT - the lift's window shut, the phase crawled through the
+    // closing for 0.2+ s, the closing drive's own reaction pumped the
+    // fold (e -0.008 -> -0.36 inside the crawl), the capture froze a
+    // footfall the body then walked past, the hips slammed to their
+    // +/-0.42 stops, and the body tumbled - every facing -1 forward walk
+    // dead by 0.8 s in every class, while the same walk on the +x body
+    // ran the full bout. The swap mirrors the phase's leg map: leg i's
+    // real phase is the phase of its mirrored index.
+    // (old->new: the phase-to-leg sites read the raw leg index -> the
+    // facing-mirrored index i^legSwap.)
+    const legSwap = facing < 0 ? 1 : 0;
 
     // THE GAIT IS THE PROGRAM'S OWN, AND IT IS A SWEEP. A stride is not a held
     // offset — a leg held at full extension would pour its whole reaction into
@@ -987,11 +1043,11 @@ export class Physique {
       this._wasP = this._wasP || [f.feet[0].planted, f.feet[1].planted];
       for (let i = 0; i < 2; i++) {
         const keyLift = !!(i === 0 ? (a.lf || a.lk) : (a.rf || a.rk));
-        const phI = (this.gaitPhase + i * 0.5) % 1;
+        const phI = (this.gaitPhase + ((i ^ legSwap) ? 0.5 : 0)) % 1;
         const inSwing = phI >= 0.65 && phI < 0.90;
         if (keyLift && !f.feet[i].planted && this._wasP[i] && !inSwing
           && Math.abs(this.root.a - Math.PI / 2) < 1.1) {
-          this.gaitPhase = ((0.65 - i * 0.5) % 1 + 1) % 1;
+          this.gaitPhase = ((0.65 - ((i ^ legSwap) ? 0.5 : 0)) % 1 + 1) % 1;
         }
         this._wasP[i] = f.feet[i].planted;
       }
@@ -1007,14 +1063,14 @@ export class Physique {
       // needs, to a 0.6 s ceiling so a stalled state cannot stall the
       // walk). The clock yields to the controller; it does not own the
       // lift.
-      const ph0pre = this.gaitPhase, ph1pre = (this.gaitPhase + 0.5) % 1;
+      const ph0pre = (this.gaitPhase + (legSwap ? 0.5 : 0)) % 1, ph1pre = (this.gaitPhase + (legSwap ? 0 : 0.5)) % 1;
       const liftLeg = ph0pre > ph1pre ? 0 : 1;
       const stLeg = 1 - liftLeg;
       const soleSt = (this.soles[stLeg][0].point().x + this.soles[stLeg][1].point().x) / 2;
-      const offRem = (com.x - soleSt) * (facing * goSign || 1);
+      const offRem = (com.x - soleSt) * (goSign || 1);
       const closerFace = Math.min(
         this.soles[liftLeg][0].point().y, this.soles[liftLeg][1].point().y);
-      const liftReady = Math.abs(offRem) < 0.07 && closerFace < 0.02
+      const liftInWin = Math.abs(offRem) < 0.07 && closerFace < 0.02
         // THE PACE GATE STARVED THE WALK ITSELF. The gate's last conjunct
         // (|paceLP| < max(0.4, vdes)) measured the travel rate against a
         // fixed floor - but the passage's own plan is what raises the
@@ -1035,8 +1091,35 @@ export class Physique {
         // walker lifts INTO her pace; the catch catches it. (old->new:
         // the lift's pace gate |paceLP| < max(0.4, vdes) -> removed, the
         // capture's reach disc owns the bound.)
-      const phL = (this.gaitPhase + liftLeg * 0.5) % 1;
+      const phL = (this.gaitPhase + ((liftLeg ^ legSwap) ? 0.5 : 0)) % 1;
       const closingDone = phL >= 0.63;
+      // THE LIFT'S WINDOW CANNOT DEADLOCK ON A RECEDING COM. The window
+      // waits for the COM to arrive over the stance sole - but the
+      // closing drive's own reaction can run the COM PAST the window
+      // before the gate ever samples it inside, and then the wait has no
+      // end: measured (probe-lift, susanoo v jupiter), offRem sat at
+      // -0.105 the frame the close's own window opened (already outside
+      // the +/-0.07), receded monotonically to -0.92 while the phase
+      // held at 0.634 for the hold's whole 0.6 s ceiling, the closing
+      // drive stayed live through the stall, and the stalled reaction
+      // pumped the fold (e -0.001 -> -0.53 inside the stall; the swing
+      // opened at the ceiling's edge with the COM 0.6-0.9 m past the
+      // sole at 1.17 m/s, beyond any catch). The body's own answer: the
+      // closing foot's unload is the lift's own trigger - a real walker
+      // lifts the trailing foot when it is flat and unloaded, not when
+      // her COM arrives over the other - so when the close is delivered,
+      // the foot is unloaded, the COM sits OUTSIDE the window and is
+      // RECEDING from it, the lift is overdue and fires: the swing's own
+      // capture, which reads the COM's real momentum rather than the
+      // plan's frame, takes the stumble's catch. (old->new: the lift's
+      // only trigger |offRem| < 0.07 -> the same OR the overdue arm
+      // closingDone && closerFace < 0.02 && |offRem| > 0.07 && receding
+      // 5 frames.)
+      this._offRec = offRem * (offRem - (this._offRemP ?? offRem)) > 0 ? (this._offRec || 0) + 1 : 0;
+      this._offRemP = offRem;
+      const liftOverdue = closingDone && closerFace < 0.02
+        && Math.abs(offRem) > 0.07 && this._offRec > 5;
+      const liftReady = liftInWin || liftOverdue;
       // THE PLANT IS A STATE TOO. The phase proposes; the foot decides: a
       // landing-window foot plants when its sole is at or above the floor
       // AND its swing pose has converged onto the planted pose (the ankle's
@@ -1052,7 +1135,7 @@ export class Physique {
       // a slam from bookkeeping, not from impact.
       let landPending = false, landReady = true;
       for (let li = 0; li < 2; li++) {
-        const phLi = (this.gaitPhase + li * 0.5) % 1;
+        const phLi = (this.gaitPhase + ((li ^ legSwap) ? 0.5 : 0)) % 1;
         if (phLi >= 0.90 && !f.feet[li].planted) {
           landPending = true;
           const lowLi = Math.min(this.soles[li][0].point().y, this.soles[li][1].point().y);
@@ -1108,7 +1191,7 @@ export class Physique {
       // through. (old->new: the early lift's gaitTime > 0.3 gate ->
       // removed, the state owns the jump.)
       if (liftReady && !closingDone && phL > 0.5) {
-        this.gaitPhase = ((0.65 - liftLeg * 0.5) % 1 + 1) % 1;
+        this.gaitPhase = ((0.65 - ((liftLeg ^ legSwap) ? 0.5 : 0)) % 1 + 1) % 1;
       }
       // THE CYCLE'S RATE EARNS ITSELF. A heavy body starts slow: the young
       // gait's cycle is stretched (the pass-over's pivot rate scales down
@@ -1129,7 +1212,7 @@ export class Physique {
       const ramp = Math.min(1, this.gaitTime / (T_eff * 0.5));
       f.still = 0;   // a stride is not standing
       for (let i = 0; i < 2; i++) {
-        const ph = (this.gaitPhase + (i ? 0.5 : 0)) % 1;
+        const ph = (this.gaitPhase + ((i ^ legSwap) ? 0.5 : 0)) % 1;
         // THE FOUR WINDOWS (old->new: SWING_SHARE 0.25 with the closing
         // bolted after the swing -> the roles-swapped cycle: pass-over
         // [0,0.50), closing [0.50,0.65), swing [0.65,0.90), landing
@@ -1313,7 +1396,7 @@ export class Physique {
           this.crouchKneeOff[i] = crouch;
         } else this.crouchKneeOff[i] = 0;
         // the sole the COM must be over through the next single support
-        const ph0 = this.gaitPhase, ph1 = (this.gaitPhase + 0.5) % 1;
+        const ph0 = (this.gaitPhase + (legSwap ? 0.5 : 0)) % 1, ph1 = (this.gaitPhase + (legSwap ? 0 : 0.5)) % 1;
         const nextSwing = ph0 > ph1 ? 0 : 1;
         const st = 1 - nextSwing;
         const heel2 = this.soles[st][0].point(), toe2 = this.soles[st][1].point();
@@ -1330,7 +1413,25 @@ export class Physique {
         // nothing chases a target that moves with the plant. The height
         // stays owned where it is (the knee's IK hold; the extensor's
         // force task carries the load).
-        const walk = facing * goSign;          // the passage's direction
+        // THE PASSAGE'S FRAME IS THE TRAVEL'S, NOT THE FACING'S. The old
+        // walk = facing*goSign re-localized a world sign: goSign is
+        // ALREADY the stick's world direction (sign(axes.x)*facing - the
+        // conversion the hips' own sweep rides, the one that fixed "every
+        // body facing -x strides AWAY from its own walk command"), and
+        // facing*goSign = sign(axes.x) collapses it back to facing-local.
+        // Measured (probe-pump/probe-lift, susanoo v jupiter): the drive
+        // obeys goSign and carries the COM at +0.11->1.17 m/s while the
+        // plan's frame read that same motion as BACKWARD lag - the
+        // passage's ramp extended opposite the travel, the pace-deficit
+        // gate read the running COM as starving (biasRel pinned 1.00 for
+        // 0.9 s straight), the bias pushed into the fall it measured, and
+        // every facing -1 body folded inside 1 s in every pairing while
+        // its own trim accelerated the runaway. Facing +1 bodies are
+        // untouched (facing*goSign = goSign there - the whole f0 history
+        // stands). (old->new: walk = facing*goSign -> walk = goSign; the
+        // lift's offRem frame factor facing*goSign -> goSign, the bias's
+        // push-off and the vault's split ride the same travel frame.)
+        const walk = goSign;          // the passage's direction
         this.hipCor = this.hipCor || [0, 0];
         this.gaitMode = this.gaitMode || ['stance', 'stance'];
         this.gaitMode[i] = swinging ? 'swing' : closing ? 'closing' : 'stance';

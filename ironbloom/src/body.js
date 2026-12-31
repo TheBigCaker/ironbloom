@@ -1637,6 +1637,34 @@ export class Fighter {
       }
     }
 
+    // THE FALLEN BODY OWNS THE FLOOR. The down state fired only from the
+    // throw's slam: a body felled by its own walk's fold, a blow's knock,
+    // or a snare never entered it - it lay in the shared contact solve
+    // wedged past every standing pose (measured, a bout's pair frozen at
+    // |pitch| ~ 58 rad for 12+ s, the round burning to its cap with
+    // nothing in it, the choreography waiting on a state that never came)
+    // while the floor machinery the design already owns - the crawl, the
+    // get-up, the pins - sat unused. The body's own pose is the trigger:
+    // a trunk past the gait's own upright gate (1.1 rad, the stride's own
+    // definition of "no longer standable") held for a fall's own settle
+    // puts the body DOWN on the same floor window the slam uses. A
+    // stride's lean never holds that long past that angle: the gait's
+    // own gate would have locked the stride out first, and a recovering
+    // stumble dips back under the angle and resets the settle.
+    // (new: the down state reads the body's own pose; old->new: the
+    // down state's only writer the slam -> the slam OR the body's own
+    // fallen pose, settled 0.25 s past the upright gate's 1.1 rad.)
+    {
+      const pitch = Math.abs(this.physique.root.a - Math.PI / 2);
+      if (pitch > 1.1) this.fall_out = (this.fall_out ?? 0) + WORLD.dt;
+      else this.fall_out = 0;
+      if (this.fall_out > 0.25 && !(this.down > this.clock) && !this.ko) {
+        this.down = this.clock + GROUND.down_time;
+        this.fall_out = 0;
+        this.stagger = Math.max(this.stagger, 0.18);
+      }
+    }
+
     for (const h of this.limbs) this.advance_cut(h);
     this.parts = this.measure();
   }
