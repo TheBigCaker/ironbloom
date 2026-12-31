@@ -609,6 +609,13 @@ export class Fighter {
   // the weapon is what the grip costs.
   grapple_hand(hand = 0) {
     if (this.ko || this.stun > 0 || this.drawing || this.sheathe_t > 0 || this.grapple) return false;
+    // THE GRAB GATES ON THE FEET'S HONEST SHARE. A grab is a committed
+    // movement of one hand, and the commitment is anchored in the stance:
+    // a body with no honestly gripping sole has nothing to pull from —
+    // the reach would close and the hold would drag the grabber instead.
+    // The share is the sole layer's own read (the same windows the
+    // stride's throttle prices), not a bookkeeping flag.
+    if (this.physique && this.physique.footHold() <= 0) return false;
     const h = this.hold[hand];
     if (!h || !this.hands[hand] || this.hands[hand].phase !== 'idle') return false;
     if (h.state === 'grip') return false;                    // that hand is on a haft
@@ -633,7 +640,18 @@ export class Fighter {
   // weight — leaning into the hold adds pressure, leaning away gives it up.
   grapple_score() {
     const armed = this.grapple && this.grapple.armed ? GRAPPLE.armed : 1;
-    const brace = this.balanced() ? 1 : GRAPPLE.brace;
+    // THE BRACE IS THE FEET'S HONEST SHARE. "A body over its own feet can
+    // push, a shaken body cannot" — and over its own feet is not a
+    // geometric test: a sole that honestly slipped is not carrying, and
+    // the stance's brace is the share of the planted, asked feet that
+    // grip, run from the off-feet floor (a body whose every sole slides
+    // braces exactly as much as a body off its feet: its mass arrives,
+    // its push does not) up to the full share. The floor is GRAPPLE.brace,
+    // David's number, untouched.
+    const hold = this.physique ? this.physique.footHold() : 1;
+    const brace = this.balanced()
+      ? GRAPPLE.brace + (1 - GRAPPLE.brace) * hold
+      : GRAPPLE.brace;
     const mass = Math.pow(this.body.mass / BODY.mass, 0.5);
     const push = clamp(this.grapple ? (this.grapple.push || 0) : 0, -1, 1);
     const lean = Math.max(0.2, 1 + GRAPPLE.shift * push);

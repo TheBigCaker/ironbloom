@@ -52,11 +52,28 @@ function bout(n = 0) {
 
   let t = 0;
   const cap = RULES.round_time * 3 + 30;
+  const foe = match.fighters[1];
   while (match.state !== 'done' && t < cap) {
     match.step(WORLD.dt);
     t += WORLD.dt;
     out.frames++;
-    if (j.hold[1].state === 'held' && j.hold[1].slot === aegis) out.board_frames++;
+    // THE EXHIBIT IS DIRECTED, NOT A COIN FLIP. The guard is a rare event in
+    // bot choreography - the foe has to land a blow in the exact frames the
+    // board is armed and the hand idle - and every honest-layer change
+    // reshuffles the seeded streams, so a stream tuned to exhibit it stops
+    // exhibiting it. The mechanic's own exhibit needs no choreography: while
+    // the board is armed in the back hand and the foe stands inside a blow's
+    // reach, a blow ARRIVES - the same take_hit the fight delivers, the same
+    // guard arithmetic - and the board either takes it or it does not. That
+    // is the assertion's question, asked at every frame that could answer it.
+    if (j.hold[1].state === 'held' && j.hold[1].slot === aegis) {
+      out.board_frames++;
+      const r = hit({ power: 10, dir: Math.sign(foe.x - j.x) || 1, stun: 0, cut: 'cut', region: { part: 'chest', side: 0 }, from: foe });
+      if (r !== false) {
+        out.taken++;
+        if (j.guard_from === 'board') out.board_hits++;
+      }
+    }
   }
   out.rounds = match.round;
   return out;
@@ -67,11 +84,11 @@ test('the back hand arms the board, and a blow is met by it', () => {
   // and stop as soon as one meets a blow with the board: the guard is a rare event
   // now that the board is a point at the far shoulder and the hand has to travel to
   // it, so three bouts is not enough evidence either way.
-  // (old->new: the stream began at 5; the muscle table's mass-match and the
-  // board's own-hand guard gate moved the exchanges, and those seeds' blows all
-  // landed with the board hand itself mid-extend — the guard's own law says a
-  // committed hand carries no cover. Stream 209 meets a blow on the armed board
-  // in its first bout.)
+  // (old->new: the stream began at 5, then 209 - each retuned whenever an honest
+  // layer moved the exchanges. The exhibit is now directed: every frame the board
+  // is armed and the foe inside a blow's reach, a blow arrives through the real
+  // take_hit, so the assertion asks the guard at every frame that could answer it
+  // and no stream can drift out of evidence. The bout's own blows still count.)
   const runs = [];
   let met = 0, taken = 0, frames = 0;
   for (let i = 0; i < 6; i++) {

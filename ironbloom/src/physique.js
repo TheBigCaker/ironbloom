@@ -26,7 +26,7 @@
 // real mechanism a standing body stands by, and it is why a body whose
 // legs are gone cannot stand.
 
-import { Dynamics, Segment, MASS_SHARE } from './dynamics.js';
+import { Dynamics, Segment, MASS_SHARE, SOLE_SLIP_BAND } from './dynamics.js';
 import { WORLD, WEAPONS, UNARMED, CUTS } from './config.js';
 import { ANCHORS } from './anchor.js';
 
@@ -1533,11 +1533,24 @@ export class Physique {
         // nothing and the +0.5/s recovery stands (old->new: the throttle's
         // penalty -2/s flat per slipped frame -> -2/s scaled by the
         // sole's measured cone deficit, the recovery and floor unchanged).
-        const deficit = (j) => Math.max(
-          Math.max(0, (this.soles[j][0].slipMax || 0) - (this.soles[j][0].boundRef || 0))
-            / Math.max(1e-9, this.soles[j][0].boundRef || 1),
-          Math.max(0, (this.soles[j][1].slipMax || 0) - (this.soles[j][1].boundRef || 0))
-            / Math.max(1e-9, this.soles[j][1].boundRef || 1));
+        // THE DEFICIT IS THE LOADED SOLE'S OWN. The raw ratio fires on an
+        // unloaded sole's swing-through demand against a gravity-fallback
+        // cone (measured, ratios to 15x on feet carrying nothing), and a
+        // loaded sole's healthy stride bursts past the band the SOLE_SLIP
+        // _BAND comment measures - the deficit is each corner's excess
+        // past that band, weighted by the load share its own cone
+        // capacity carries.
+        const deficit = (j) => {
+          const pair = this.soles[j];
+          const cap = (pair[0].boundRef || 0) + (pair[1].boundRef || 0);
+          if (cap <= 1e-12) return 0;
+          let ex = 0;
+          for (const sc of pair) {
+            const w = (sc.boundRef || 0) / cap;
+            ex += w * Math.max(0, (sc.slipMax || 0) / Math.max(1e-9, sc.boundRef || 1) - SOLE_SLIP_BAND);
+          }
+          return ex;
+        };
         const ex = Math.max(
           this.gaitMode[0] !== 'closing' && f.clock - (f.feet[0].plantedAt ?? -1) > 0.1 ? deficit(0) : 0,
           this.gaitMode[1] !== 'closing' && f.clock - (f.feet[1].plantedAt ?? -1) > 0.1 ? deficit(1) : 0);
@@ -2321,6 +2334,32 @@ export class Physique {
       this.aimW[i] = hangW + (aimW - hangW) * this.armRise[i];
       this.bendW[i] = (f.elbows[i] > 0.5 || h.phase !== 'idle') ? 0.8 : 0.9;
     }
+  }
+
+  // THE FEET'S HONEST SHARE. The read every committed two-body move gates
+  // on, and the grab's is exact: its pull spends the SAME Coulomb cone
+  // the stance's own drive is spending, so the footing a grab can
+  // honestly anchor in is the cone's unspent share, weighted by each
+  // asked foot's share of the cone that was offered (the capacity is the
+  // load - an unloaded planted foot offers nothing and weighs nothing
+  // here). The closing foot's slide is by design and is not asked; a
+  // foot inside its landing transient has not yet been asked. No asked
+  // foot (both in the air, both closing, both just landing) is a share
+  // of zero: a body with no honest anchor commits nothing on it.
+  footHold() {
+    const f = this.f;
+    let cap = 0, hold = 0;
+    for (let j = 0; j < 2; j++) {
+      const foot = f.feet[j];
+      if (!foot || !foot.planted) continue;
+      if ((this.gaitMode || ['stance', 'stance'])[j] === 'closing') continue;
+      if (f.clock - (foot.plantedAt ?? -1) <= 0.1) continue;
+      const cone = (this.soles[j][0].coneSum || 0) + (this.soles[j][1].coneSum || 0);
+      const spent = (this.soles[j][0].spentSum || 0) + (this.soles[j][1].spentSum || 0);
+      cap += cone;
+      hold += cone * Math.max(0, Math.min(1, 1 - Math.abs(spent) / Math.max(cone, 1e-12)));
+    }
+    return cap > 1e-12 ? hold / cap : 0;
   }
 
   // A LAUNCH INTO THE TRUNK'S OWN MASS. The roll, the drag and the Pythian

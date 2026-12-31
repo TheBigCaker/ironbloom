@@ -265,6 +265,9 @@ export class FloorContact {
     this.massRatio = massRatio;   // the cone's load share: the body over the limb
     this.slipMax = 0;         // the substep's peak translational slip demand
     this.boundRef = 0;        // the cone that priced it, for the deficit's read
+    this.subBound = 0;        // this substep's own cone, for the frame's sum
+    this.spentSum = 0;        // the frame's total friction spend
+    this.coneSum = 0;         // the frame's total cone capacity offered
   }
 
   point() { return this.seg.point(this.lx, this.ly); }
@@ -365,11 +368,19 @@ export class FloorContact {
     // read for single substeps, and a max would hold each spike for the
     // whole decay and feed it back through the hold's and the cone's
     // budgets (measured: a resting box's read spiked to 4482 N and the
-    // hold yanked the box back down into the next dig � a self-sustaining
+    // hold yanked the box back down into the next dig — a self-sustaining
     // slam loop). The smoothing window is a few substeps: fast enough to
     // track a real load change, slow enough to ignore a bounce.
     const inst = this.jImp / (h * iterations);
     this.loadLP = this.loadLP + (inst - this.loadLP) * Math.min(1, h / 0.004);
+    // THE FRAME'S CONE LEDGER. What the sole spent of its own cone this
+    // frame, over what the cone offered - signed: the COP's rock spends
+    // the cone alternately in both directions and nets zero, while a
+    // drive or a pull spends it in one direction, so the NET spend is
+    // what a committed two-body move (the grab's pull shares this exact
+    // cone) reads as the sole's honest headroom.
+    this.spentSum += (this.fricSpent || 0);
+    this.coneSum += (this.subBound || this.boundRef || 0);
   }
 
   // THE FRICTION PASS, once per substep after the constraint iterations. The
@@ -466,6 +477,17 @@ export class FloorContact {
     // correction unchanged).
     const slipAll = p.x - (this.subPX ?? p.x);
     const slip = slipAll - (s.w || 0) * (s.y - p.y) * h;
+    // THE READBACK THE HONEST LAYER OWNS. slipMax is this substep's peak
+    // translational demand and boundRef the cone that priced it - the
+    // throttle's deficit and the grabs' footing read their share of the
+    // cone from these, and they were declared and never written: the
+    // deficit-priced yield never went live (old->new: slipMax and
+    // boundRef declared only -> recorded here at the sole, the peak over
+    // the frame's substeps, the cone that priced it even when the budget
+    // was already spent).
+    this.slipMax = Math.max(this.slipMax || 0, Math.abs(slip));
+    this.boundRef = Math.max(this.boundRef || 0, bound);
+    this.subBound = bound;
     if (budget <= 0) return;
     const corr = clamp(-slipAll, -budget, budget);
     s.x += corr;
@@ -623,6 +645,17 @@ export const SOLVER = {
   bias_rate: 0.18,      // unused by the positional solve; kept for probes
 };
 
+// THE HEALTHY STRIDE'S OWN ENVELOPE. A LOADED stance sole's honest peak
+// demand runs 3.8-4.7x its cone at the median and to 11.8x at the worst
+// through the four classes' CALIBRATED, working walks (measured; the
+// peaks are bursty substeps - the sole's net drift stays
+// millimetre-scale - so a peak past this envelope is not the stride
+// working). The gait throttle's deficit prices the LOADED demand past
+// this envelope: everything the calibration produces yields nothing,
+// and a sole genuinely walked out from under its load - the demand no
+// healthy stride ever produced - does.
+export const SOLE_SLIP_BAND = 12;
+
 export class Dynamics {
   constructor({ gravity = 9.81, substeps = SOLVER.substeps, iterations = SOLVER.iterations } = {}) {
     this.g = gravity;
@@ -664,8 +697,14 @@ export class Dynamics {
 
   step(dt) {
     const N = this.substeps, h = dt / N;
+    // THE VERDICTS ARE THE FRAME'S, NOT THE SUBSTEP'S. slipped, slipMax
+    // and boundRef are what the gait's throttle and the grabs' footing
+    // read at the frame, so they reset once per frame and peak over the
+    // substeps; the budget's own bookkeeping (the tangential reference,
+    // the spend) stays per substep.
+    for (const c of this.floorContacts) { c.slipped = false; c.slipMax = 0; c.boundRef = 0; c.spentSum = 0; c.coneSum = 0; }
     for (let sub = 0; sub < N; sub++) {
-      for (const c of this.floorContacts) { c.subPX = c.point().x; c.fricSpent = 0; c.jn = 0; c.jImp = 0; c.slipped = false; c.held = false; c.slipMax = 0; }   // the tangential reference: before this substep's predict
+      for (const c of this.floorContacts) { c.subPX = c.point().x; c.fricSpent = 0; c.jn = 0; c.jImp = 0; c.held = false; }   // the tangential reference: before this substep's predict
       // 1. forces: gravity and the muscles' contractions, integrated into
       //    the velocities where forces belong
       for (const s of this.segments) {
