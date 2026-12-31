@@ -645,7 +645,6 @@ export class Physique {
           // straight down OVER the sole.
           const foldCur = Math.acos(cphi);
           const crouchOff = this.crouchKneeOff ? this.crouchKneeOff[i] : 0;
-          if (Number(process.env.KNEE_ABL || 0) === 1) return 0;
           if (cphi >= 0.999) return -facing * crouchOff;
           return -facing * (foldCur * 0.9 + crouchOff) - (f.crouch_cmd || 0) * 3.2;
         }, () => relW(this.knee[i]),
