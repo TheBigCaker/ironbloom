@@ -589,9 +589,32 @@ export class Physique {
               // guess. (measured: the seat line's catch held the perch
               // at pitch 0.4-1.5 for half a second and the feet never
               // marched - the COM's line was nobody's job.)
+              // THE SIT-UP'S PARKED FOLD CANNOT HOLD THE BODY. The flick's
+              // ask parks at the flexion edge (situp saturates at 1) and
+              // measured, a trunk heaped at pitch 1.88 froze there forever:
+              // the parked fold held the thigh against the chest, the soles
+              // never reached the plane (0/0 loads for whole windows), and
+              // both legs folded into the dead-circle the earlier layers
+              // fixed. Past the sit-up's own finish (~1.5) the seat's line
+              // takes the ask - aimed at the sole it seats the sole and the
+              // load-gated column finishes the vault. The stance law's ask
+              // still owns inside the gate.
               if (Math.abs(pitchW) < 1.1) {
                 return near(w2((-Math.PI + facing * (this.hipT[i] + (this.hipCor ? this.hipCor[i] : 0)))
                   - this.root.a));
+              }
+              if (Math.abs(pitchW) < 1.95 && situp >= 1) {
+                const hipPt = this.root.point(this.hip[i].pLocal.x, this.hip[i].pLocal.y);
+                const sx = (this.soles[i][0].point().x + this.soles[i][1].point().x) / 2;
+                const syNow = (this.soles[i][0].point().y + this.soles[i][1].point().y) / 2;
+                // THE SEAT'S LINE AIMS AT THE PLANE, NOT AT THE AIR. The
+                // aim's target is the sole's own x ON the plane: a sole in
+                // the air made the ask chase itself (the thigh aims at
+                // where the sole already is, the fold holds the sole up,
+                // the load never builds - measured, 0/0 loads for whole
+                // windows). The plane's own touch is the aim.
+                const sy = Math.min(syNow, 0.08);
+                return near(w2(Math.atan2(sy - hipPt.y, sx - hipPt.x) - this.root.a));
               }
               return near(-Math.PI + facing * (-0.6 + 1.45 * situp));
               const hipPt = this.root.point(this.hip[i].pLocal.x, this.hip[i].pLocal.y);
@@ -852,18 +875,36 @@ export class Physique {
               // body over its heel. So the column's extension is gated
               // on the leg's own carry - the push belongs to the leg
               // the weight is on.
-              if (load < 120) return -facing * 1.6;
+              // the load's gate belongs to the perch only: a heaped
+              // body's non-dig leg must COLUMN (the sole swings down to
+              // the plane and the load builds) - the fold's hold kept the
+              // sole up in the air forever (measured, 0/0 loads at pitch
+              // 1.88: both knees folded, no seat ever built, the same
+              // dead-circle the beat's alternation was built to fix).
+              if (load < 120 && Math.abs(pK) < 1.5) return -facing * 1.6;
               // the guard lives at the perch only: deep heaps fold (the
               // fall's own spin passes through them); near the seat the
               // cartwheeling trunk's push holds its fold.
               if (Math.abs(pK) < 1.5 && Math.abs(this.root.w) > 3) return 1.2;
-              const ease = clamp((1.5 - Math.abs(pK)) / 1.5, 0, 1);
+              // THE EASE BELONGS TO THE DIGGING LEG ONLY. The old blend
+              // folded BOTH knees whenever the pitch sat deep (the ease's
+              // own 1.5 gate) - measured, both knees folded at pitch 1.88
+              // and the heap froze there forever: two folded legs hold
+              // both soles in the air (0/0 loads, no seat ever built, the
+              // same dead-circle the beat's alternation exists to break).
+              // The beat's own shape is the law: the dig's leg folds (its
+              // ask eased to a real tuck), the other leg COLUMNS so its
+              // sole swings down to the plane and the load can build.
+              const ease = digging
+                ? clamp((1.5 - Math.abs(pK)) / 1.5, 0, 1)
+                : 0;
               // the push is a force task: a real stand's extension runs
               // near the weight's share (the knee's torque ~ the mass at
               // the thigh's own lever), not the stride's 900 N*m slam -
               // the cap's fn reads the push's share below.
               this.pushCap = this.pushCap || [1, 1];
               this.pushCap[i] = 0.38;
+              if (!digging) return -facing * 0.05;
               return -facing * (1.8 * (1 - ease) + 0.05 * ease);
             }
             if (this.f.down > this.f.clock && !this.f.ko)
@@ -2284,7 +2325,21 @@ export class Physique {
         // pitch is what the hip strategy's lean term is for, not a sign flip.
         const drive = act ? clamp(act.leg[i].hip_t ?? 0, -1, 1) : 0;
         const swingSign = lifted ? 1 : -1;
-        this.hipT[i] = drive * swingSign * goSign;
+        // THE CADENCE YIELDS TO THE GATE'S OWN REFUSAL. The loop's cadence
+        // oscillation is the stride's plan; a body the gait's 1.1 gate
+        // locked (the trunk past the gate) cannot take the stride, yet
+        // measured, the drive kept sweeping the hips at full amplitude and
+        // the trunk's lean settled at ~1.9 rad for tens of seconds - both
+        // fighters bowed backward, the COM balanced over the soles, the
+        // exchange's upright nobody's hold. The cadence's amplitude yields
+        // as the gate's own line approaches and dies past it: the crawl
+        // (the downed body's own walk) keeps its drive whole - the gate
+        // owns the stride, not the crawl.
+        const crawling0 = (f.down > f.clock && !f.ko) || this.rising;
+        const pitch0 = ((this.root.a - Math.PI / 2 + Math.PI) % (2 * Math.PI) + 2 * Math.PI)
+          % (2 * Math.PI) - Math.PI;
+        const gateGive = crawling0 ? 1 : clamp((1.3 - Math.abs(pitch0)) / 0.5, 0, 1);
+        this.hipT[i] = drive * swingSign * goSign * gateGive;
       }
     }
 
@@ -2406,11 +2461,27 @@ export class Physique {
         this.risePitchPrev = pitch;
       }
       const drift = Math.abs(pitch - (this.risePitchPrev ?? pitch));
-      const stuck = drift < 0.15;
-      // THE ROCK'S FAMILY OFF: the crest release + sled release + crunch
-      // measured as a barrel-roll (raw pitch -149/+160 across bouts,
-      // hits starved to [0,0]). The climb lands without it; the heap's
-      // honest break needs a mechanism that is measured first.
+      // the drift read alone measured blind to a SLOW spin: a crest
+      // riding 0.5 rad/s passes both tests (its 0.3 s drift is 0.15) and
+      // the crunch's bias kept feeding the roll - bouts measured at raw
+      // pitch -149/+160 again. The honest stuck is BOTH: the drift small
+      // AND the rate near zero.
+      const stuck = drift < 0.15 && Math.abs(this.root.w) < 0.5;
+      // THE ROCK'S WINDOW, WITHOUT ITS MOTOR. The barrel-roll measured
+      // with the launch's pump live (the +7 spin re-armed each crest's
+      // rate dip); the pump is gone, so the window now only releases the
+      // crest (the tripod's three contacts measured pinning a prone
+      // trunk flat) and rides the crunch's bounded torque. The drift's
+      // read keeps the window off a spinner.
+      // THE ROCK'S FAMILY OFF. Re-armed with the launch gone and the
+      // crunch's gentle bias, it still measured a barrel-roll (raw pitch
+      // -170/+145 across bouts) - the spin's driver is not the window
+      // itself: with every gate closed (drift < 0.15 AND |w| < 0.5) a
+      // fall's own tumble still sustained ~10 rad/s for the whole rise.
+      // The driver is upstream (the leg servos' rel tracking of a
+      // spinning trunk is the prime suspect: kp 4000 x a 0.083 rad/frame
+      // drift = 332 N*m of whip torque, dwarfing the sled's 71 N*m
+      // friction brake). Off until the driver is measured directly.
       this.rollSled = false;
       this.riseT += dt;
       // the rise's COM chase: the stand's own COM share (kc on the error,
