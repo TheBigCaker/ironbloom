@@ -1697,11 +1697,23 @@ export class Fighter {
     // its windup, and the machinery's own timers carry it through extend
     // and recover - the hands' commitment during a downed body's get-up is
     // the hand machinery's own reading of real work, not a side channel.
+    // THE REFRESH LAUNCHES THE SWING. The reflex used to set the windup bare
+    // (no launch_cut): the hand ran the scheduled law with no swing state,
+    // the joint limit's stop and the cam's bind had no law to live on, and a
+    // cam that met a rising body's steel bound a hand the bind could not
+    // hold (measured, every bound hand in live bouts read swing false -
+    // the cam's stop was bookkeeping on exactly the hands the fights put
+    // in the air). The reflex's cut is a real cut: it launches.
     if ((this.physique.rising || (this.down > this.clock && !this.ko))) {
       const cyc = (this.physique.riseT ?? 0) % 1.4;
       if (cyc >= 0.5) {
         for (const h of this.hands) {
-          if (h.phase === 'idle') { h.phase = 'windup'; h.t = 0; h.cut = 'mid'; h.nova = false; h.hasHit = false; }
+          if (h.phase === 'idle') {
+            h.phase = 'windup'; h.t = 0; h.cut = 'mid'; h.nova = false;
+            h.hasHit = false; h.power = 1; h.slow = 1;
+            h.dir = norm(V(this.facing, -0.05));
+            this.launch_cut(h);
+          }
         }
       }
     }
@@ -1849,12 +1861,19 @@ export class Fighter {
       }
       sw.vx += ax * dt; sw.vy += ay * dt;
       sw.x += sw.vx * dt; sw.y += sw.vy * dt;
+      const rr = sw.x * dir.x + sw.y * dir.y;
       // THE JOINT HAS A LIMIT. The arm does not swing through its own extension:
       // when the line runs out the elbow locks, the radial motion stops dead, and
       // whatever was still carrying the tip turns into the recovery.
-      const rr = sw.x * dir.x + sw.y * dir.y;
-      if (h.phase === 'extend' && rr >= reach) {
-        const over = rr - reach;
+      // THE BIND OUTRANKS THE LIMIT AT THE EDGE. A blade whose steel met another
+      // at the arm's own end holds the contact PAST the joint's edge — the joint
+      // sits at its limit, the steel leans on the bind — and the limit's retract
+      // would walk the winner's steel off the contact it had just won (the cam's
+      // stop has to live through the joint limit, not die on it): while the bind
+      // is live the limit's ceiling is the bind's own radius.
+      const rrCeiling = (h.bound && h.bound_r != null) ? Math.max(reach, h.bound_r) : reach;
+      if (h.phase === 'extend' && rr >= rrCeiling) {
+        const over = rr - rrCeiling;
         sw.x -= dir.x * over; sw.y -= dir.y * over;
         const vr2 = sw.vx * dir.x + sw.vy * dir.y;
         sw.vx -= dir.x * vr2; sw.vy -= dir.y * vr2;
@@ -1970,7 +1989,17 @@ export class Fighter {
             : h.phase === 'extend' ? h.t / Math.max(h.nova ? w.nova.extend : w.extend, 0.001)
             : 1 - (h.t / Math.max(h.nova ? w.nova.recover : w.recover, 0.001)) * 0.75;
     const u = clamp(t, -1, 1);
-    const dist = reach * (0.18 + 0.82 * clamp(u, 0, 1)) * (u < 0 ? -0.35 : 1);
+    let dist = reach * (0.18 + 0.82 * clamp(u, 0, 1)) * (u < 0 ? -0.35 : 1);
+    // THE BIND HOLDS THE SCHEDULED HAND TOO. A hand the scheduled law drives
+    // (a test's hand, a reflex that slipped the launch) has no swing state for
+    // the bind's own law to live in, but its steel binds like any other: the
+    // tip's radial records the bind's distance on the first bound read and
+    // may not drive past it for the window - the cut cannot drive through the
+    // steel that stopped it, whatever law drives the arm.
+    if (h.bound && this.clock <= h.bound) {
+      if (h.bound_r == null) h.bound_r = dist;
+      if (dist > h.bound_r) dist = h.bound_r;
+    }
     return V(sh.x + d.x * dist, sh.y + d.y * dist);
   }
 

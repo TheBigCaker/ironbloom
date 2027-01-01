@@ -62,16 +62,22 @@ function bout(n = 0) {
     // board is armed and the hand idle - and every honest-layer change
     // reshuffles the seeded streams, so a stream tuned to exhibit it stops
     // exhibiting it. The mechanic's own exhibit needs no choreography: while
-    // the board is armed in the back hand and the foe stands inside a blow's
-    // reach, a blow ARRIVES - the same take_hit the fight delivers, the same
-    // guard arithmetic - and the board either takes it or it does not. That
-    // is the assertion's question, asked at every frame that could answer it.
+    // the board is armed in the back hand AND THAT HAND IS IDLE - the guard's
+    // own precondition, the only frames the board's law can answer in - a
+    // blow ARRIVES - the same take_hit the fight delivers, the same guard
+    // arithmetic - and the board either takes it or it does not. Blows at
+    // the committed frames are not exhibited: the law answers none of them,
+    // and landing them would only beat the body into the dirt the exhibit
+    // is trying to read. That is the assertion's question, asked at every
+    // frame that could answer it.
     if (j.hold[1].state === 'held' && j.hold[1].slot === aegis) {
       out.board_frames++;
-      const r = hit({ power: 10, dir: Math.sign(foe.x - j.x) || 1, stun: 0, cut: 'cut', region: { part: 'chest', side: 0 }, from: foe });
-      if (r !== false) {
-        out.taken++;
-        if (j.guard_from === 'board') out.board_hits++;
+      if (j.hands[1].phase === 'idle') {
+        const r = hit({ power: 10, dir: Math.sign(foe.x - j.x) || 1, stun: 0, cut: 'cut', region: { part: 'chest', side: 0 }, from: foe });
+        if (r !== false) {
+          out.taken++;
+          if (j.guard_from === 'board') out.board_hits++;
+        }
       }
     }
   }

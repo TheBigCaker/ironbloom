@@ -21,7 +21,7 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
 await page.goto('http://127.0.0.1:3000/', { waitUntil: 'load' });
-await page.waitForFunction("window.__ironbloom && document.querySelector('canvas')", { timeout: 15000 });
+await page.waitForFunction("window.__ironbloom && document.querySelector('canvas')", { timeout: 60000 });
 await page.evaluate(() => window.__ironbloom.lowfx());
 await page.evaluate((a, b, bare) => { window.__ironbloom.duel(a, b, !!bare); window.__ironbloom.autoplay(3); }, A, B, process.argv[6] === 'bare');
 await new Promise((r) => setTimeout(r, 800));
