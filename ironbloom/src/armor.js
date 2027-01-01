@@ -17,7 +17,7 @@ export const HEAD_LIFT = 0.15;   // body units from the head joint to the helmet
 const SHOULDER_OUT = 0.30;       // the pauldron socket, out from the chest centre
 const SHOULDER_UP = 0.12;
 const UPPER = 0.34;              // authored upper-arm length, body units
-const WRIST_AT = 0.72;           // where the fist sits along elbow → tip
+const FOREARM = 0.30;            // authored forearm length, body units
 const HAND = 0.13;
 
 const BILATERAL = ['shoulder', 'upperarm', 'forearm', 'hand', 'thigh', 'shin', 'foot'];
@@ -29,39 +29,49 @@ const VOLUMES = ['head', 'face', 'eyes', 'fin', 'antenna', 'chest', 'chest_side'
 
 const up_quat = (d) => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
 
-// shoulder → elbow → wrist, in body units, from the tip the simulation reports.
-// The elbow bends back off the line so the arm has a joint instead of being a rod.
-export function arm_joints(chest, arm, side, wrist_at = WRIST_AT) {
-  const sh = { x: chest.x + side * SHOULDER_OUT, y: chest.y + SHOULDER_UP };
-  const dx = arm.tip.x - sh.x, dy = arm.tip.y - sh.y;
-  const L = Math.hypot(dx, dy) || 0.001;
-  const d = { x: dx / L, y: dy / L };
-  // THE REAL ELBOW RIDES THE LINE THE BODY SOLVED. measure() decomposes the
-  // tissue chain's own pendulum elbow along/perp of the shoulder->tip line;
-  // when the arm carries it, the hinge on screen is the hinge in the rules.
-  // The geometric guess below stays for arms built without a chain (tests).
-  if (arm.fold) {
-    const elbow = {
-      x: sh.x + d.x * arm.fold.along - d.y * arm.fold.perp,
-      y: sh.y + d.y * arm.fold.along + d.x * arm.fold.perp,
-    };
-    const wrist = {
-      x: elbow.x + (arm.tip.x - elbow.x) * wrist_at,
-      y: elbow.y + (arm.tip.y - elbow.y) * wrist_at,
-    };
-    return { sh, elbow, wrist };
+// shoulder → elbow → wrist, in body units. THE ARM IS THE BODY'S OWN CHAIN:
+// measure() exposes the physique's honest elbow, wrist and fist — the rods the
+// physics itself swings — and every consumer hangs on those when they exist.
+// This solve is the fallback for a rig built without a chain (tests): the tip
+// distance is clamped to the anatomy's reach (upper 0.34, fore 0.30), the
+// elbow sits at the circle intersection of the two bone lengths with the
+// fold's perp side, and the wrist is the forearm's END — 0.30 from the elbow
+// — never a fraction of the way to a weapon tip that may sit two bone-lengths
+// past the hand. The blade still reaches the tip: weapon_solve draws the butt
+// back behind the fist to bridge whatever grip-to-tip span remains.
+export function arm_joints(chest, arm, side) {
+  if (arm.elbow && arm.wrist && arm.handEnd) {
+    return { sh: arm.sh, elbow: arm.elbow, wrist: arm.wrist, hand: arm.handEnd };
   }
-  // Neither end of the arm may collapse: the elbow cannot run off the arm, and a
-  // tip that lands close to the body must not fold the arm into the chest.
-  const reach = Math.min(Math.max(L, 0.38), UPPER / 0.55);
-  const bend = (0.045 + 0.055 * Math.max(0, 1 - L / 1.1)) * (side < 0 ? -1 : 1);
+  const sh = { x: chest.x + side * SHOULDER_OUT, y: chest.y + SHOULDER_UP };
+  const L1 = UPPER, L2 = FOREARM;
+  const reach = L1 + L2 - 0.015;                    // never quite locked straight
+  let dx = arm.tip.x - sh.x, dy = arm.tip.y - sh.y;
+  let dist = Math.hypot(dx, dy) || 0.001;
+  // clamp the TIP, not the bones: a tip past the arm's reach is solved at the
+  // reach's end, in the tip's own direction, and the weapon bridges the rest
+  const ux = dx / dist, uy = dy / dist;
+  dist = Math.min(dist, reach);
+  dist = Math.max(dist, 0.20);                      // the elbow never folds into the chest
+  const tx = sh.x + ux * dist, ty = sh.y + uy * dist;
+  // the fold picks the bend's side (the tissue elbow's own side), else the
+  // geometric guess: the joint bends BACK off the shoulder→tip line, away from
+  // the body's centre, so the bend reads on screen. Its SIZE is not chosen —
+  // at the circle intersection both bones reach the clamped tip exactly.
+  const bendSide = arm.fold && Math.sign(arm.fold.perp) ? Math.sign(arm.fold.perp) : (side < 0 ? -1 : 1);
+  const along = Math.max(0, Math.min(1, (L1 * L1 - L2 * L2 + dist * dist) / (2 * dist * dist))) * dist;
+  const perp = Math.sqrt(Math.max(0, L1 * L1 - along * along)) * bendSide;
   const elbow = {
-    x: sh.x + d.x * reach * 0.55 - d.y * bend,
-    y: sh.y + d.y * reach * 0.55 + d.x * bend,
+    x: sh.x + ux * along - uy * perp,
+    y: sh.y + uy * along + ux * perp,
   };
+  // the wrist is the FOREARM'S END along the elbow→tip line — full length,
+  // not a 72% pin that stretched the bone toward a far tip
+  const dx2 = tx - elbow.x, dy2 = ty - elbow.y;
+  const l2 = Math.hypot(dx2, dy2) || 0.001;
   const wrist = {
-    x: elbow.x + (arm.tip.x - elbow.x) * wrist_at,
-    y: elbow.y + (arm.tip.y - elbow.y) * wrist_at,
+    x: elbow.x + (dx2 / l2) * L2,
+    y: elbow.y + (dy2 / l2) * L2,
   };
   return { sh, elbow, wrist };
 }
@@ -214,9 +224,10 @@ export function pose_kit(w, rig, f, p) {
 
     // bicep: shoulder → elbow, exactly the segment the chassis would draw
     seg(S.upperarm[i], J.sh, J.elbow, UPPER, side, z, rx);
-    // forearm: elbow → wrist, and the fist on the wrist
+    // forearm: elbow → wrist, and the fist on its own far end
     seg(S.forearm[i], J.elbow, J.wrist, 0.30, side, z, rx);
-    put(S.hand[i], J.wrist.x, J.wrist.y, z);
+    const fist = J.hand || J.wrist;
+    put(S.hand[i], fist.x, fist.y, z);
 
     // the thigh socket rides on the hip bone, so its offset is the hip's own width
     seg(S.thigh[i], { x: p.hips.x + side * 0.11 * hip.w, y: p.hips.y }, leg.knee, 0.36, side, z, rx);

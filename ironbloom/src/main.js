@@ -463,6 +463,19 @@ window.__ironbloom = {
   // watch a match instead of playing it, and ask where the blades are on screen
   autoplay(level = 1) { if (match) { match.autoplay(level); loop_brains(); } },
   blade_screen() { return match ? world.weapon_screen(match) : null; },
+  // the limbs' ledger: each fighter's measured arm chain (shoulder, elbow,
+  // wrist, fist, in metres) next to the lengths the skeleton actually drew —
+  // the honest-length check David asked for, readable any frame
+  limb_debug() {
+    if (!world) return null;
+    const d = (u, v) => +(Math.hypot(u.x - v.x, u.y - v.y) * VIS).toFixed(3);
+    return [...world.rigs].map(([f]) => ({
+      id: f.cls.id,
+      arms: (f.parts?.arms || []).map((a) => ({
+        upper_m: d(a.sh, a.elbow), fore_m: d(a.elbow, a.wrist), hand_m: d(a.wrist, a.handEnd),
+      })),
+    }));
+  },
   pose_debug() {
     if (!match) return null;
     const one = (f) => ({
@@ -475,9 +488,9 @@ window.__ironbloom = {
     });
     return { scene, a: one(match.a), b: one(match.b), cams: match.stats.cams };
   },
-  // How much steel each hand is actually holding, in metres. span30 is what the
-  // old wrist (0.3 along elbow→tip) drew, span72 the wrist-only span after the
-  // arm fix, drawn the full blade including the part behind the fist.
+  // How much steel each hand is actually holding, in metres. hand_m is the
+  // body's own shoulder→wrist length (the chain's honest bones), span_m the
+  // fist-to-tip gap the blade's butt bridges, drawn_m the blade.
   weapon_debug() {
     if (!match) return null;
     const row = (f, h, i) => {
@@ -487,16 +500,14 @@ window.__ironbloom = {
       const J = arm_joints(p.chest, arm, side);
       const w = WEAPONS[h.phase === 'idle' ? f.weapon_id : h.weapon] || WEAPONS.kusanagi;
       const tip = f.tip_now(h);
-      const old = arm_joints(p.chest, arm, side, 0.3).wrist;
-      const span72 = Math.hypot(tip.x - J.wrist.x, tip.y - J.wrist.y);
-      const span30 = Math.hypot(tip.x - old.x, tip.y - old.y);
-      const W = weapon_solve(w, J.wrist, tip, J.sh);
+      const fist = J.hand || J.wrist;
+      const span = Math.hypot(tip.x - fist.x, tip.y - fist.y);
+      const W = weapon_solve(w, fist, tip, J.sh);
       return {
         id: f.cls.id, hand: i, phase: h.phase, weapon: w.id || h.weapon,
         reach: +w.reach.toFixed(2),
         hand_m: +(Math.hypot(J.wrist.x - J.sh.x, J.wrist.y - J.sh.y) * VIS).toFixed(2),
-        span30_m: +(span30 * VIS).toFixed(2),
-        span72_m: +(span72 * VIS).toFixed(2),
+        span_m: +(span * VIS).toFixed(2),
         drawn_m: +(W.len * VIS).toFixed(2),
       };
     };

@@ -665,28 +665,22 @@ export class World3D {
       L.foot.position.copy(L.ankle.position);
       L.foot.rotation.y = f.facing * Math.PI / 2;
 
-      // The chassis arm reaches along the weapon tip; a skeleton cannot, because a
-      // femur-length forearm is not an arm. The frame keeps human proportions and
-      // only uses the tip for direction — and the ELBOW is the body's own hinge
-      // now: measure() decomposes the tissue chain's pendulum elbow along/perp of
-      // the shoulder->tip line, and the skeleton hangs its forearm on the same
-      // fold the rig and the armour do, instead of a 0.035 decal on a straight rod.
+      // The skeleton hangs on the SAME solved arm the armour does — arm_joints
+      // clamps the tip to the anatomy's reach and lays the wrist at the
+      // forearm's end, so no bone mesh here stretches to bridge a span the
+      // body's own bones cannot span. The tip is the weapon's head, not the
+      // fist; the blade's own solve bridges the grip-to-tip gap.
       const arm = p.arms[i];
       const A = S.arms[i];
       const side = i === 0 ? -1 : 1;
-      const sh = { x: p.chest.x + side * 0.335, y: p.chest.y + 0.26 };
-      let dx = arm.tip.x - sh.x, dy = arm.tip.y - sh.y;
-      const L2 = Math.hypot(dx, dy) || 1;
-      dx /= L2;
-      dy /= L2;
-      const along = arm.fold ? arm.fold.along : 0.5 * Math.min(L2, 0.62);
-      const perp = arm.fold ? arm.fold.perp : 0.035 * side;
-      const elbow = { x: sh.x + dx * along - dy * perp, y: sh.y + dy * along + dx * perp };
-      const wrist = { x: elbow.x + (arm.tip.x - elbow.x) * 0.72, y: elbow.y + (arm.tip.y - elbow.y) * 0.72 };
+      const Jk = arm_joints(p.chest, arm, side);
+      const sh = Jk.sh, elbow = Jk.elbow, wrist = Jk.wrist, fist = Jk.hand || Jk.wrist;
       this.bone_to(A.upper, sh, elbow, z);
       this.bone_to(A.fore, elbow, wrist, z);
-      // the hand is a bone like the rest: 0..1 with fingertips past the end
-      this.bone_to(A.hand, wrist, { x: wrist.x + dx * 0.21, y: wrist.y + dy * 0.21 }, z);
+      // the hand is a bone like the rest: wrist to the fist's own far end
+      const hx = fist.x - wrist.x, hy = fist.y - wrist.y;
+      const hl = Math.hypot(hx, hy) || 1;
+      this.bone_to(A.hand, wrist, { x: wrist.x + hx, y: wrist.y + hy }, z);
       A.shoulder.position.copy(W(sh, z));
       A.elbow.position.copy(W(elbow, z));
       A.wrist.position.copy(W(wrist, z));
@@ -918,7 +912,7 @@ export class World3D {
       this.seg(A.upper, J.sh, J.elbow, 0.072 * VIS, z);
       this.seg(A.elbow, J.elbow, J.elbow, 0.068 * VIS, z);
       this.plate(A.fore, J.elbow, J.wrist, 0.12 * VIS, 0.135 * VIS, z, 1.0);
-      this.box(A.hand, J.wrist, { x: 0.125, y: 0.13, z: 0.125 }, z, true);
+      this.box(A.hand, J.hand || J.wrist, { x: 0.125, y: 0.13, z: 0.125 }, z, true);
 
       this.box(rig.pauldron[i], { x: J.sh.x + side * 0.02, y: J.sh.y + 0.015 }, { x: 0.20, y: 0.16, z: 0.26 }, z + 0.02, true);
       rig.pauldron[i].rotation.z = side * 0.2;
@@ -990,7 +984,7 @@ export class World3D {
       if (idle && !(off_idle || (i === 1 && f.hand_slot >= 0))) continue;
 
       const J_arm = arm_joints(p.chest, arm, i === 0 ? -1 : 1);
-      const wrist = J_arm.wrist;
+      const wrist = J_arm.hand || J_arm.wrist;   // the steel hangs on the fist
       const tip = idle ? rest_tip(f, h, w) : f.tip_now(h);
       const W = weapon_solve(w, wrist, tip, J_arm.sh);
       const butt = W.butt;

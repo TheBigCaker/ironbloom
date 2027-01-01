@@ -2520,6 +2520,12 @@ export class Physique {
       const a = this.arms[i];
       const sh = ground(this.armAnchor(i));
       const elbow = ground(a.up.point(a.up.len / 2, 0));
+      // THE WRIST AND THE HAND ARE THE BODY'S OWN CHAIN, not a solve: the
+      // forearm's far end is the wrist's joint, the hand rod's far end the
+      // fist. Every render hangs on these honest points; the tip is only
+      // ever the steel's far end, never a joint's position.
+      const wrist = ground(a.fore.point(a.fore.len / 2, 0));
+      const handEnd = ground(a.hand.point(a.hand.len / 2, 0));
       // the weapon's tip rides the hand's line: the shoulder's anchor plus the
       // line's own reach along the hand's direction
       const dir = { x: Math.cos(a.hand.a), y: Math.sin(a.hand.a) };
@@ -2536,7 +2542,7 @@ export class Physique {
       const perp = Math.sin(Math.min(1.25, bend)) * 0.42 * (i ? 1 : -1);
       const along = Math.min(Math.max(L, 0.38), 0.62) * 0.55;
       const fold = { along, perp };
-      return { h, side: i ? 1 : -1, sh, elbow, tip, fold };
+      return { h, side: i ? 1 : -1, sh, elbow, wrist, handEnd, tip, fold };
     });
     return { hips: ground(hipPt), chest: ground(chest), head: ground(head), shoulder: ground(shoulder),
       curl, legs, arms };
