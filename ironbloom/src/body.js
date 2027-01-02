@@ -1929,7 +1929,15 @@ export class Fighter {
       // servo tail that has not fully settled does not shorten the strike
       const r0 = sw.x * dir.x + sw.y * dir.y;
       cal.ramp = 0.25 * cal.te;
-      cal.vc = Math.max(0.05, (reach - r0) / (cal.te * 0.875));
+      // THE RAMP IS PAID FOR. The cruise must cover the remaining line minus the
+      // distance the velocity ramp itself eats (half the ramp at average speed),
+      // or every cut lands a hand short of the joint's own limit: the old cruise
+      // planned on a full 0.875·te of travel but the drive spends the first
+      // quarter of it still accelerating, and the measured tip stopped 0.2 short
+      // of reach — the fight's whole reason every cut whiffed by a hand's depth.
+      // (old->new: the cruise covering reach−r0 over te·0.875 -> over the travel
+      // the ramp actually leaves, te·0.875 − ramp/2.)
+      cal.vc = Math.max(0.05, (reach - r0) / Math.max(cal.te * 0.875 - (cal.ramp || 0.25 * cal.te) * 0.5, cal.te * 0.25));
       if (h.throw) this.release_throw(h);
       h.phase = 'extend'; h.pt = 0;
     } else if (h.phase === 'extend') {

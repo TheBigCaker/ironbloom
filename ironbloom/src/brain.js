@@ -1010,7 +1010,19 @@ export class Brain {
     // reason to force the hold instead of waiting for the punish.
     const behind = self.hp < foe.hp * 0.8;
     if (dist > GRAPPLE.reach * (behind ? 1.35 : 1.15)) return false;
-    if (self.hand_slot < 0) return true;
+    // THE DRAW IS THE ATTACK, NOT A GIVE-AWAY. An empty hand whose steel is
+    // a reach away draws into the cut that lands as the blade clears; the
+    // grapple used to pre-empt it at any distance, and at the bout's own
+    // closing speed the hold arrived 6 cm before the steel - the draw's
+    // whole point died in the race (measured, ba-debug's clinch lock: two
+    // bouts with no strikes in them). The reach here is the DRAW's own:
+    // inside the steel's cleared reach the clinch is the honest answer,
+    // outside it the hand draws first. (old->new: the empty hand always
+    // grappled -> the empty hand grapples only inside the draw's reach.)
+    if (self.hand_slot < 0) {
+      const dr = this.iai_hold(self, foe) ? this.iai_reach(self) : 0;
+      return !(dist <= dr);
+    }
     // A BODY ON THE FLOOR IS THE INVITATION: the mount is the punish.
     const punish = foe.drawing || foe.sheathe_t > 0 || foe.stun > 0.1 || foe.stagger > 0.15
       || foe.down > foe.clock;

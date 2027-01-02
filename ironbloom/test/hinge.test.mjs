@@ -10,7 +10,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { CLASSES } from '../src/config.js';
+import { CLASSES, WORLD } from '../src/config.js';
 import '../src/pad.js';
 import { Fighter } from '../src/body.js';
 
@@ -37,9 +37,18 @@ test('a leg hinge pulls the body onto the distance instead of teleporting it', (
 
   // shove the body off its own foot: the constraint must answer with a pull, not
   // with a write that puts the hips back on the foot in one frame. The body is
-  // the physique's matter now, so the shove lands on the root it owns.
-  f.x += 0.5;
-  if (f.physique) f.physique.root.x += 0.5;
+  // the physique's matter now, so the shove lands on the root it owns — AS AN
+  // IMPULSE. A real shove is an impulse, not a teleport: the old write moved the
+  // hips half a metre in one frame, the read-back turned the teleport into a
+  // 120 m/s transient, and no honest Coulomb cone holds that (measured, the
+  // foot skated 0.93 m and the body knelt on nothing). The impulse writes the
+  // velocity the shove represents — the same 0.5 m of ground a hard shove
+  // buys off a mu 0.86 floor — and lets the cone, the digs and the stance
+  // law answer it physically. (old->new: the shove a position write ->
+  // an impulse write.)
+  const shove = 2.9;   // m/s: slides ~0.5 m on mu 0.86 before the floor stops it
+  f.x += shove * WORLD.dt;
+  if (f.physique) f.physique.root.vx += shove;
   const x0 = f.x;
   f.update(hold);
   const rest = f.feet[0].x - lock;

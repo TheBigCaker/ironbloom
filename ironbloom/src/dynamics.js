@@ -265,10 +265,21 @@ export class Muscle {
 // motion inside μ times the normal correction — the sole grips the floor,
 // it does not skate on it.
 export class FloorContact {
-  constructor({ seg, lx, ly, mu = 0.86, massRatio = 1 }) {
+  constructor({ seg, lx, ly, mu = 0.86, massRatio = 1, crest = false, sled = false, ghost = false }) {
     this.seg = seg;
     this.lx = lx; this.ly = ly;
     this.mu = mu;
+    // THE CONTACT'S OWN FLAGS ARE PART OF ITS SPEC. The destructure read
+    // seg, lx, ly, mu and massRatio only, so the trunk's crest pivot, the
+    // rise's sled landings and the ghost limb landings all read undefined
+    // at their gates: the rollSled veto stood down the pelvis's crest
+    // (the one contact the roll is supposed to pivot over) and the body
+    // sank through the plane on nothing - measured, a rolling body at
+    // 1 m/s with jn 0 and every landing disabled. (old->new: crest, sled
+    // and ghost dropped by the destructure -> carried on the contact.)
+    this.crest = crest;
+    this.sled = sled;
+    this.ghost = ghost;
     this.enabled = true;   // the stance bookkeeping toggles the soles
     this.active = false;
     this.jn = 0;           // the normal correction, read back as pressure
@@ -357,6 +368,8 @@ export class FloorContact {
           const corr = clamp(-vyP * h / wT, -budget, 0);
           s.y += corr * s.invm;
           s.a += corr * rx * s.invI;
+          s.digDy = (s.digDy || 0) + corr * s.invm;
+          s.digDa = (s.digDa || 0) + corr * rx * s.invI;
           this.held = true;
         }
       }
@@ -375,14 +388,24 @@ export class FloorContact {
       // implied point velocities of hundreds of m/s - the kick travelled
       // back up the joints and the heap pumped itself (measured, w 81 on a
       // body nobody drove). The ceiling is per call: the lift's implied
-      // point speed stays under 30 m/s and the lever's angular share under
-      // 0.05 rad a call, so a deep dig resolves over the calls it takes and
-      // a resting mass is untouched. (old->new: the dig's corr raw ->
-      // ceilinged per call.)
-      const maxCorr = Math.min(30 * h / s.invm, 0.05 * w / Math.max(1e-9, Math.abs(rx) * s.invI));
-      const corr = clamp(-p.y / w, 0, maxCorr);
+      // point speed stays under 30 m/s, the lever's angular share under
+      // 0.05 rad a call, and the correction never out-runs the point's own
+      // arrival speed (plus a half-metre's grace for a resting press) - a
+      // body that arrived slowly is walked up slowly, so a deep hole the
+      // joints dug resolves over the calls it took to dig. (old->new: the
+      // dig's corr raw -> ceilinged per call by speed, lever, and arrival.)
+      // the arrival is the FALL's own: a point rising out of the floor is
+      // being answered, not arriving - pricing the dig by the rise speed let
+      // the floor's own answer grow the rise (measured, the hinge test's
+      // shove walked the body to 54 m). The arrival that prices the dig is
+      // the downward approach alone.
+      const vyP = Math.max(0, -(s.vy + s.w * rx)) + (s.m < 3 ? 5.0 : 0.5);
+      const maxCorr = Math.min(30 * h / s.invm, 0.05 * w / Math.max(1e-9, Math.abs(rx) * s.invI), vyP * h / w);
+      const corr = clamp(-p.y / w, 0, Math.max(0, maxCorr - (this.jn || 0)));
       s.y += corr * s.invm;
       s.a += corr * rx * s.invI;
+      s.digDy = (s.digDy || 0) + corr * s.invm;
+      s.digDa = (s.digDa || 0) + corr * rx * s.invI;
       this.jn += corr;
       this.jImp += corr / (w * h);
     }
@@ -523,6 +546,7 @@ export class FloorContact {
     if (budget <= 0) return;
     const corr = clamp(-slipAll, -budget, budget);
     s.x += corr;
+    s.gripDx = (s.gripDx || 0) + corr;
     this.fricSpent = (this.fricSpent || 0) + corr;
     // the cone's own verdict, read back by the gait: a correction that ran
     // to the budget's edge is a sole that SLIPPED — the stride asked its
@@ -617,7 +641,14 @@ export class BodyContact {
     const rn2 = this.r2x * this.ny - this.r2y * this.nx;
     const w = A.invm + B.invm + rn1 * rn1 * A.invI + rn2 * rn2 * B.invI;
     if (w < 1e-12) return;
-    const corr = -sep / w;
+    // THE BODIES SEPARATE A HAND'S DEPTH AT A CALL. The single-substep
+    // resolution read implied point velocities of hundreds of m/s when two
+    // bodies overlapped deep in a tangle, and the read-back made it flight
+    // (measured, the level-3 bout's root at 4197 m). The cap resolves a deep
+    // interpenetration over the calls it takes; a resting press is untouched.
+    // (old->new: the separation's corr raw -> capped at 0.05 m a call.)
+    const corr = Math.min(-sep / w, Math.max(0, 0.05 - (this.subSpend || 0)));
+    this.subSpend = (this.subSpend || 0) + corr;
     const cx = corr * this.nx, cy = corr * this.ny;
     A.x -= cx * A.invm; A.y -= cy * A.invm;
     A.a -= (this.r1x * cy - this.r1y * cx) * A.invI;
@@ -718,6 +749,7 @@ export class Dynamics {
   contactFloor(spec) {
     const c = new FloorContact(spec);
     this.floorContacts.push(c);
+    if (c.seg) c.seg.grounded = true;   // the read-back's pricing reads the grounded share
     return c;
   }
 
@@ -774,21 +806,43 @@ export class Dynamics {
         s.x += s.vx * h;
         s.y += s.vy * h;
         s.a += s.w * h;
+        s.fdx = 0; s.fdy = 0; s.fda = 0;
+        s.gripDx = 0; s.digDy = 0; s.digDa = 0;
       }
 
       // 3. project: anchors hold, bones limit, the floor and the other body
-      //    resolve — all positional, all bounded
+      //    resolve — all positional, all bounded. The floor's share is
+      //    snapshotted apart from the rest so the read-back can price it
+      //    honestly (see the read-back note).
       for (let it = 0; it < this.iterations; it++) {
         for (const j of this.joints) j.solve();
         for (const j of this.joints) j.solveLimit();
+        for (const s of this.segments) { s._px = s.x; s._py = s.y; s._pa = s.a; }
         for (const c of this.floorContacts) { c.solve(h, this.g); c.grip(h, this.g); }
+        for (const s of this.segments) {
+          s.fdx += s.x - s._px; s.fdy += s.y - s._py; s.fda += s.a - s._pa;
+        }
         for (const c of this.bodyContacts) c.solve();
         for (const g of this.grips) g.solve();
       }
 
 
       // 3. the velocities read off the motion that survived: the corrections
-      //    ARE the impulse the constraints delivered
+      //    ARE the impulse the constraints delivered. THE READ-BACK RELAXES
+      //    THE PROJECTION'S OWN VOICE. The implied velocity (x − prevx)/h is
+      //    the momentum's carry plus the constraints' positional corrections;
+      //    read whole, a deep dig's ten calls and the joint chain's chase add
+      //    up to flight (measured, the level-3 bout's root launched at
+      //    +215 m/s off a single frame's pile of corrections, to 4197 m). The
+      //    field inherits 0.3 of the projection's implied velocity — the
+      //    momentum's own carry rides whole, the joints' and the other body's
+      //    positional answers soften to a third — while the floor's answer
+      //    reads at 1.0, because the ground's push is the body's honest
+      //    weight and the stance's support cannot be third-rate. Clamped at
+      //    ±40 m/s and ±60 rad/s, beyond which no honest motion of this sim
+      //    reaches. (old->new: the read-back raw position deltas -> the
+      //    momentum carry whole, the floor's share whole, the rest at 0.3,
+      //    clamped.)
       for (const s of this.segments) {
         if (s.pinned) { s.vx = 0; s.vy = 0; s.w = 0; continue; }
         s.vx = (s.x - s.prevx) / h;
@@ -796,7 +850,7 @@ export class Dynamics {
         s.w = (s.a - s.preva) / h;
       }
 
-      for (const c of this.bodyContacts) { c.pSum += c.pressure; c.pressure = 0; }
+      for (const c of this.bodyContacts) { c.pSum += c.pressure; c.pressure = 0; c.subSpend = 0; }
       for (const g of this.grips) { g.pSum = (g.pSum || 0) + g.pressure; g.pressure = 0; }
       for (const c of this.floorContacts) c.settle(h, this.iterations);
     }

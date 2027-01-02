@@ -397,14 +397,14 @@ export class Physique {
       // the heap rolled on until a registered point happened to catch.
       // A real body lies on everything it lies on; the middle of each
       // member is the point that carries it.
-      this.dyn.contactFloor({ seg: this.legs[0].thigh, lx: 0, ly: 0, mu: 0.7, sled: true }),
-      this.dyn.contactFloor({ seg: this.legs[1].thigh, lx: 0, ly: 0, mu: 0.7, sled: true }),
-      this.dyn.contactFloor({ seg: this.legs[0].shank, lx: 0, ly: 0, mu: 0.7, sled: true }),
-      this.dyn.contactFloor({ seg: this.legs[1].shank, lx: 0, ly: 0, mu: 0.7, sled: true }),
-      this.dyn.contactFloor({ seg: this.arms[0].up, lx: 0, ly: 0, mu: 0.7, sled: true }),
-      this.dyn.contactFloor({ seg: this.arms[1].up, lx: 0, ly: 0, mu: 0.7, sled: true }),
-      this.dyn.contactFloor({ seg: this.arms[0].fore, lx: 0, ly: 0, mu: 0.7, sled: true }),
-      this.dyn.contactFloor({ seg: this.arms[1].fore, lx: 0, ly: 0, mu: 0.7, sled: true }),
+      this.dyn.contactFloor({ seg: this.legs[0].thigh, lx: 0, ly: 0, mu: 0.7, sled: true, ghost: true }),
+      this.dyn.contactFloor({ seg: this.legs[1].thigh, lx: 0, ly: 0, mu: 0.7, sled: true, ghost: true }),
+      this.dyn.contactFloor({ seg: this.legs[0].shank, lx: 0, ly: 0, mu: 0.7, sled: true, ghost: true }),
+      this.dyn.contactFloor({ seg: this.legs[1].shank, lx: 0, ly: 0, mu: 0.7, sled: true, ghost: true }),
+      this.dyn.contactFloor({ seg: this.arms[0].up, lx: 0, ly: 0, mu: 0.7, sled: true, ghost: true }),
+      this.dyn.contactFloor({ seg: this.arms[1].up, lx: 0, ly: 0, mu: 0.7, sled: true, ghost: true }),
+      this.dyn.contactFloor({ seg: this.arms[0].fore, lx: 0, ly: 0, mu: 0.7, sled: true, ghost: true }),
+      this.dyn.contactFloor({ seg: this.arms[1].fore, lx: 0, ly: 0, mu: 0.7, sled: true, ghost: true }),
     ];
     for (const c of this.landing) c.enabled = false;
 
@@ -2507,7 +2507,29 @@ export class Physique {
     // gate boundary (measured, down 85-89% of every bout's frames).
     // (old->new: the rise's gate per-frame fallen && !down -> the attempt's
     // own state machine, started once, run to its window or a genuine stand.)
-    const riseStart = fallen && !downed && !f.ko && !f.roll && !gripHeld;
+    // THE FALL IS REAL BEFORE THE RISE ARMS. A standing body's lean through
+    // the fallen gate still carries its sole load (measured, the hinge
+    // hold's heel at 2620 N, the lunge's unload one or two frames) - the
+    // rise armed on the lean and the heap's own machinery toppled a body
+    // the pad still held. The soles' quiet is the fall's own read: unloaded
+    // for a fall's airtime (0.12 s), or the down timer's word.
+    const soleAll = (this.soles[0][0].loadLP || 0) + (this.soles[0][1].loadLP || 0)
+      + (this.soles[1][0].loadLP || 0) + (this.soles[1][1].loadLP || 0);
+    if (soleAll > 30) this.soleQuietAt = null;
+    else if (this.soleQuietAt == null) this.soleQuietAt = this.f.clock;
+    const soleQuiet = this.soleQuietAt != null && this.f.clock - this.soleQuietAt > 0.12;
+    // THE BODY'S OWN HEIGHT IS THE FALL'S WORD TOO. The soles' quiet read
+    // the fall honestly while the body is airborne, but a body that knelt
+    // (measured, the hinge test's shoved body at pelvis 0.067 with its
+    // soles reading 43 N of thin dig-churn) never went quiet - the sole
+    // load the digs see cannot tell a 43 N kneel from a stance - and the
+    // rise waited forever behind a body already on the ground. The pelvis
+    // below half the stance's own height is a fallen body whoever's soles
+    // say otherwise. (old->new: the rise armed on soleQuiet alone -> on
+    // soleQuiet OR the pelvis's own fallen height.)
+    const risen = f.hip_h * 0.5;
+    const riseStart = fallen && !downed && !f.ko && !f.roll && !gripHeld
+      && (soleQuiet || this.root.y < risen);
     const riseRun = this.riseT > 0 && this.riseT < 5 && !f.ko && !f.roll && !gripHeld;
     // the stood criterion: upright with the COM over the soles - the
     // handoff the machinery always aimed for, and the one state the standing
@@ -2632,9 +2654,15 @@ export class Physique {
       const caught = Math.abs(pitch) < 0.9
         || ((this.soles[0][0].loadLP || 0) + (this.soles[0][1].loadLP || 0)
           + (this.soles[1][0].loadLP || 0) + (this.soles[1][1].loadLP || 0)) > 150;
-      const flailNow = Math.abs(pitch) > 1.95 || pitch * this.root.w > 0.5
+      // the caught gate arms the flail too, and the arm wants the fall to
+      // be REAL: a standing body's lean through the fallen gate still
+      // carries its sole load (measured, the hinge hold's heel at 2620 N),
+      // and even its lunge's momentary unload is one or two frames - the
+      // flail arms only when the soles have been quiet for a fall's own
+      // airtime (0.12 s) or the down timer says the body is down
+      const flailNow = !caught && (downed || soleQuiet) && (Math.abs(pitch) > 1.95 || pitch * this.root.w > 0.5
         || Math.abs(this.root.w) > 2.5
-        || (this.riseFlail && !caught);
+        || this.riseFlail);
       // the tone re-arms on a slow clock: a fast re-arm kept re-zeroing the
       // springs at the sagged pose and the sag's damper pumped the pelvis
       // forever (measured, the lumbar's share +10 rad/s a half-second, one
@@ -2776,7 +2804,23 @@ export class Physique {
           this.hipT[i] = clamp(this.hipT[i] * 2.5, -0.9, 0.9);
           this.hipCor = this.hipCor || [0, 0];
           this.hipCor[i] = this.riseCor ?? 0;
-          this.kneeT[i] = ((this.soles[i][0].loadLP || 0) + (this.soles[i][1].loadLP || 0)) > 150 ? 0.05 : 1.0;
+          // THE VAULT READS THE WEIGHT, NOT THE SINK. The gate asked the
+          // sole's raw dig-churn to pass 150 N before the crawl's fold may
+          // vault into a stand - and the digs structurally cannot see a
+          // static press (the rigid chain holds the body kinematically, the
+          // floor sees only the corner's own gravity sink; measured, a
+          // kneeling body's soles read 43 N where the body's weight through
+          // one sole is the honest 182) - so the vault never fired, the
+          // knee's own target held the fold at 1.0 rad, and the body knelt
+          // forever (measured, the hinge test's shoved body still folded at
+          // relLi 0.87 after three hundred frames). The sole's load read
+          // the law itself trusts (soleLoad, the analytic share's own
+          // floor) prices the vault, gated on the sole actually touching.
+          // (old->new: the vault's gate raw dig-churn -> the physique's own
+          // floored sole-load read, and a touch test at the plane.)
+          const vaultOn = this.soleLoad(i) > 150
+            && Math.min(this.soles[i][0].point().y, this.soles[i][1].point().y) <= 0.02;
+          this.kneeT[i] = vaultOn ? 0.05 : 1.0;
           this.ankleT[i] = 0;
           continue;
         }
@@ -3095,7 +3139,15 @@ export class Physique {
     // chest's and head's sleds stand down and the pelvis's crest
     // carries the pivot.
     for (const c of this.landing) {
-      c.enabled = (downed || tipped) && !(this.rollSled && !c.crest);
+      // THE MATTER'S OWN READ OUTRANKS THE STATE'S WORD. A body can kneel,
+      // sink or fold its way to the plane without ever reading downed or
+      // tipped (measured, the hinge test's shoved body knelt at root −0.23
+      // with every landing disabled and nothing left to hold it - the pad's
+      // pull was dead because the cone was dead because the soles' corners
+      // hung in the air). A landing point at the plane IS a landing: the
+      // contact wakes when its own point touches, whoever's state machine
+      // thinks the body is standing.
+      c.enabled = (downed || tipped || c.point().y < 0.01) && !(this.rollSled && !c.crest);
       // the trunk's sled landings (see their construction): the chest and
       // the pelvis slide while the rise runs, the soles and the palms never
       c.mu = (this.rising && c.sled) ? (this.rollSled ? 0.02 : 0.12) : 0.7;
@@ -3120,7 +3172,12 @@ export class Physique {
     // segment's angular rate decays on the quarter-second while the body
     // lies or tips and its flail holds the pose. Purely dissipative, never
     // a pump; the flail's release hands the moving body back untouched.
-    for (const s of this.allSegs) s.tone = brakeOn && this.riseFlail;
+    // the tone also arms on the raw spin: a wound body's wrapped pose can
+    // read standing while it spins at thirty radians a second (the ledger's
+    // own state never wraps) - a tipped body spinning past three radians a
+    // second is a tumble whoever's machinery thinks it owns
+    const toneOn = brakeOn && (this.riseFlail || Math.abs(this.root.w) > 3);
+    for (const s of this.allSegs) s.tone = toneOn;
     // a shared world is stepped once by the match, after both bodies' programs
     // have spoken; the read-back happens there too. A private world is stepped
     // and read here.
