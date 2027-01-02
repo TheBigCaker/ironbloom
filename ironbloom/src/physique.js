@@ -557,7 +557,7 @@ export class Physique {
               const lo = (facing > 0 ? -Math.PI - LIM.hipExt : -Math.PI - LIM.hipFlex) + 0.05;
               const hi = (facing > 0 ? -Math.PI + LIM.hipFlex : -Math.PI + LIM.hipExt) - 0.05;
               const w2 = (x) => { let a = x % (2 * Math.PI); if (a > Math.PI) a -= 2 * Math.PI; else if (a < -Math.PI) a += 2 * Math.PI; return a; };
-              const near = (r0) => clamp(r0, lo, hi);
+              const near = (r0) => { const mid = (lo + hi) / 2; return clamp(r0 + 2 * Math.PI * Math.round((mid - r0) / (2 * Math.PI)), lo, hi); };
               // THE SEAT'S OWN LINE. When this leg's sole carries (the
               // corners' load read) AND the line to it points near-down
               // (the pelvis actually over the sole), the thigh's honest
@@ -667,13 +667,13 @@ export class Physique {
                 // propped on its own crest). The soft cap prices the sweep;
                 // the march runs inside it.
                 if (situp >= 1 && this.riseTWorld != null) {
-                  return near(w2(this.riseTWorld - this.root.a));
+                  return near(this.riseTWorld - this.root.a);
                 }
                 return this.flailHold ? clamp(this.flailHold.hip[i], this.hip[i].min, this.hip[i].max) : this.hip[i].phi();
               }
               if (Math.abs(pitchW) < 1.1) {
-                return near(w2((-Math.PI + facing * (this.hipT[i] + (this.hipCor ? this.hipCor[i] : 0)))
-                  - this.root.a));
+                return near((-Math.PI + facing * (this.hipT[i] + (this.hipCor ? this.hipCor[i] : 0)))
+                  - this.root.a);
               }
               // THE SEAT'S LINE AIMS AT THE PLANE, NOT AT THE AIR. The
               // aim's target is the point the ankle should stand on: the
@@ -693,7 +693,7 @@ export class Physique {
                 const comPt = this.com();
                 let ax = comPt.x;
                 if ((ax - hipPt.x) * facing < 0.15) ax = hipPt.x + facing * 0.15;
-                return near(w2(Math.atan2(sy - hipPt.y, ax - hipPt.x) - this.root.a));
+                return near(Math.atan2(sy - hipPt.y, ax - hipPt.x) - this.root.a);
               }
               // THE PARK PICKS ITS OWN EDGE. The old park rode facing onto
               // one edge, so a heap lying on the far side got a constant
