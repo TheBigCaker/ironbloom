@@ -414,6 +414,7 @@ export class Physique {
       ...this.legs.flatMap(l => [l.thigh, l.shank, l.foot]),
       ...this.arms.flatMap(a => [a.up, a.fore, a.hand])];
     for (const s of this.allSegs) s.tone = false;
+    for (const s of this.allSegs) s.body = this;
 
     // ---------- the muscles -------------------------------------------------
     // a PD on the joint: torque = KPÂ·(target âˆ’ Ï†) âˆ’ KDÂ·Ï‰_rel, with
@@ -442,7 +443,8 @@ export class Physique {
       const armEff = () => (f.tissue.arm_eff ? f.tissue.arm_eff(i) : 1);
       const weak = (base, kp) => () => {
         const e = armEff();
-        const a = 0.5 + 0.5 * base;
+        const b = typeof base === 'function' ? base() : base;
+        const a = 0.5 + 0.5 * b;
         return kp * a * a * e * e;   // the old rateÂ² shape: effÂ² and activationÂ²
       };
       // the legs: the hip's target holds the THIGH-TO-TRUNK angle â€” the
@@ -1195,12 +1197,37 @@ export class Physique {
         () => relW(this.ankle[i]));
       // the arms: the aim is a WORLD angle; the muscle contracts on the
       // joint's relative angle, so the target rides the trunk's own pitch
-      pd(this.shoulder[i], weak(act('deltoid'), KP.shoulder), MUSCLE_TORQUE.shoulder,
-        () => (this.riseFlail && this.flailHold) ? clamp(this.flailHold.shoulder[i], this.shoulder[i].min, this.shoulder[i].max) : (this.aimW[i] - this.thorax.a), () => relW(this.shoulder[i]));
-      pd(this.elbow[i], weak(act('triceps'), KP.elbow), MUSCLE_TORQUE.elbow,
+      pd(this.shoulder[i], weak(() => act('deltoid'), KP.shoulder), MUSCLE_TORQUE.shoulder,
+        () => {
+          if (this.riseFlail && this.flailHold) return clamp(this.flailHold.shoulder[i], this.shoulder[i].min, this.shoulder[i].max);
+          const raw = this.aimW[i] - this.thorax.a;
+          if (!(this.gripAim && this.gripAim[i] != null)) return raw;
+          const j = this.shoulder[i];
+          let tgt = raw;
+          if (Number.isFinite(j.min) && Number.isFinite(j.max)) {
+            let best = null, bestD = Infinity;
+            for (let k = -2; k <= 2; k++) {
+              const c = raw + k * 2 * Math.PI;
+              if (c >= j.min - 1e-9 && c <= j.max + 1e-9) { const d = Math.abs(c - raw); if (d < bestD) { bestD = d; best = c; } }
+            }
+            if (best == null) {
+              let cd = Infinity;
+              for (let k = -2; k <= 2; k++) {
+                const c = raw + k * 2 * Math.PI;
+                const cl = clamp(c, j.min, j.max);
+                const d = Math.abs(cl - c);
+                if (d < cd) { cd = d; best = cl; }
+              }
+            }
+            tgt = best;
+          }
+          const cur = j.phi();
+          return cur + clamp(tgt - cur, -0.6, 0.6);
+        }, () => relW(this.shoulder[i]));
+      pd(this.elbow[i], weak(() => act('triceps'), KP.elbow), MUSCLE_TORQUE.elbow,
         () => (this.riseFlail && this.flailHold) ? clamp(this.flailHold.elbow[i], this.elbow[i].min, this.elbow[i].max) : this.bendW[i], () => relW(this.elbow[i]));
-      pd(this.wrist[i], weak(act('forearm_flexor'), KP.wrist), MUSCLE_TORQUE.wrist,
-        () => -this.bendW[i], () => relW(this.wrist[i]));
+      pd(this.wrist[i], weak(() => act('forearm_flexor'), KP.wrist), MUSCLE_TORQUE.wrist,
+        () => (this.gripWrist && this.gripWrist[i] != null) ? this.gripWrist[i] : -this.bendW[i], () => relW(this.wrist[i]));
     }
 
     // THE ERECTORS. The trunk's pitch is held at the lumbar hinge: the chest
@@ -1738,8 +1765,10 @@ export class Physique {
           // the gate measures the pose the flat-sole ankle actually holds
           // (the same fix as the lift-state's landReady check above)
           const wantLi = (facing > 0 ? Math.PI / 2 : -Math.PI / 2) - facing * this.ankleT[i] - (this.legs[i].shank.a + Math.PI / 2);
+          const soleCg = (this.soles[i][0].point().x + this.soles[i][1].point().x) / 2;
+          const nearPlan = this.landXs == null || this.landXs[i] == null || Math.abs(soleCg - this.landXs[i]) < 0.12;
           const okPose = lowLi >= -0.005 && Math.abs(relLi - wantLi) < 0.12
-            && Math.abs(this.legs[i].foot.vy) < 0.3;
+            && Math.abs(this.legs[i].foot.vy) < 0.3 && nearPlan;
           if (!okPose && this.holdTime < 0.6) continue;
           f.feet[i].planted = true;
           f.feet[i].plantedAt = f.clock;
@@ -1778,8 +1807,10 @@ export class Physique {
           const lowE = Math.min(this.soles[i][0].point().y, this.soles[i][1].point().y);
           const relE = this.legs[i].foot.a - this.legs[i].shank.a;
           const wantE = Math.PI / 2 - (this.legs[i].shank.a + Math.PI / 2);
+          const soleCe = (this.soles[i][0].point().x + this.soles[i][1].point().x) / 2;
+          const nearPlanE = this.landXs == null || this.landXs[i] == null || Math.abs(soleCe - this.landXs[i]) < 0.12;
           const okE = lowE >= -0.005 && Math.abs(relE - wantE) < 0.12
-            && Math.abs(this.legs[i].foot.vy) < 0.3;
+            && Math.abs(this.legs[i].foot.vy) < 0.3 && nearPlanE;
           if (okE) {
             f.feet[i].planted = true;
             f.feet[i].plantedAt = f.clock;
@@ -1802,11 +1833,16 @@ export class Physique {
         this.gaitStance = this.gaitStance || [0, 0];
         this.gaitStance[i] = swinging ? -1 : closing ? -2 : (landing ? 1 : sP);
         const ampEff = swinging && this.placeAmp != null ? this.placeAmp : amp;
-        this.hipT[i] = ampEff
-          * (passOver ? (1 - 2 * sP)
-            : closing ? (-1 + sC)
-            : swinging ? (1 - Math.cos(Math.PI * sS)) / 2
-            : 1) * goSign;
+        if (goSign < 0) {
+          this.hipT[i] = swinging ? -ampEff * (1 - Math.cos(Math.PI * sS)) / 2
+            : passOver ? 0.55 : closing ? 0.55 * (1 - sC) : -Math.abs(ampEff);
+        } else {
+          this.hipT[i] = ampEff
+            * (passOver ? (1 - 2 * sP)
+              : closing ? (-1 + sC)
+              : swinging ? (1 - Math.cos(Math.PI * sS)) / 2
+              : 1) * goSign;
+        }
         // THE CROUCH'S VAULT, the height's owner (the knee's fold reads
         // this.crouchKneeOff[i]; see the stance knee's target): while the
         // other leg swings at its planned footfall, this stance knee folds
@@ -3036,6 +3072,28 @@ export class Physique {
         }
         continue;
       }
+      const gg = f.grapple;
+      if (gg && gg.hand === i && gg.point && gg.point.name) {
+        const S = this.thorax.point(this.shoulder[i].pLocal.x, this.shoulder[i].pLocal.y);
+        const dx = gg.point.x - S.x, dy = gg.point.y - S.y;
+        const d = Math.hypot(dx, dy);
+        const Lu = this.arms[i].up.len, Lf = this.arms[i].fore.len + this.arms[i].hand.len;
+        const dMin = Math.abs(Lu - Lf) + 0.02, dMax = Lu + Lf - 0.01;
+        const dd = clamp(d, dMin, dMax);
+        const fold = Math.acos(clamp((dd * dd - Lu * Lu - Lf * Lf) / (2 * Lu * Lf), -1, 1));
+        const alpha = Math.acos(clamp((dd * dd + Lu * Lu - Lf * Lf) / (2 * dd * Lu), -1, 1));
+        const A = Math.atan2(dy, dx) - alpha;
+        this.gripAim = this.gripAim || [null, null];
+        this.gripAim[i] = A;
+        this.armRise[i] = 1;
+        this.aimW[i] = A;
+        this.bendW[i] = fold;
+        this.gripWrist = this.gripWrist || [null, null];
+        this.gripWrist[i] = 0;
+        continue;
+      }
+      if (this.gripAim) this.gripAim[i] = null;
+      if (this.gripWrist) this.gripWrist[i] = null;
       const h = f.hands[i];
       const idle = h.phase === 'idle';
       // THE AIM ALWAYS EASES ON NERVE TIME - but the phase machinery owns
@@ -3147,7 +3205,7 @@ export class Physique {
       // hung in the air). A landing point at the plane IS a landing: the
       // contact wakes when its own point touches, whoever's state machine
       // thinks the body is standing.
-      c.enabled = (downed || tipped || c.point().y < 0.01) && !(this.rollSled && !c.crest);
+      c.enabled = (downed || tipped || c.point().y < 0.01);
       // the trunk's sled landings (see their construction): the chest and
       // the pelvis slide while the rise runs, the soles and the palms never
       c.mu = (this.rising && c.sled) ? (this.rollSled ? 0.02 : 0.12) : 0.7;

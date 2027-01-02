@@ -519,10 +519,54 @@ export class Brain {
       // the point, not the number: the hand goes to the place the policy chose
       const off_free = self.hold[1].state === 'free';
       if (off_try.length && off_free) self.off_want = self.anchor_of(off_try[0]);
+      // THE FRONT HAND REACHES FOR AN EDGE WHILE ANY EDGE IS UNSPENT. The point
+      // table is the body's and unfiltered (anchor.test: pointing left finds the
+      // board at the shoulder), and with the steel spent the shoulder is the
+      // most forward point on the rack: the front hand drew the board while the
+      // gladius sat in the belt, and the board guarded nothing in the back hand.
+      // The rule the back hand already lives by - steel first, the board only
+      // when nothing else is left - is the front hand's too: when the direction
+      // would put the board in the front hand and steel is still on the belt,
+      // the hand is told the steel instead. Only that case takes the named
+      // reach: a steel draw keeps its draw-cut.
+      if (self.hand_slot < 0) {
+        const pick = self.default_slot(0);
+        if (pick >= 0 && (WEAPONS[self.slots[pick].id] || {}).shield) {
+          const c0 = self.draw_candidates(0).filter((k) => !self.holstered(k) && !(WEAPONS[self.slots[k].id] || {}).shield);
+          if (c0.length) {
+            const best = c0.sort((x, y) => WEAPONS[self.slots[y].id].power - WEAPONS[self.slots[x].id].power)[0];
+            if (self.want_slot < 0) self.want_slot = best;
+          }
+        }
+      }
       if (self.hand_slot < 0 && !iai_wait) this.key('lh', 0.05);
       // a back hand that already holds something is not told to draw again: the
       // press would put its own weapon away and the fight becomes a draw loop
       else if (self.hand_slot >= 0 && arm_free && off_try.length && off_free) this.key('off_draw', 0.05);
+    }
+    // THE BACK HAND ARMS ON ITS OWN CLOCK. The off-draw above lives inside the
+    // draw mode's window, and the front hand's draw-cued cut (or a downed body's
+    // get-up hands) holds both hands busy past the brain's next decision tick:
+    // the mode leaves 'draw' before the back hand ever sees an idle frame, and
+    // the board never reaches the hand that guards with it (measured, level 3:
+    // the front hand drew the gladius at 37.3 s, the back hand stayed empty to
+    // the bell). The back hand's reach is its own: whenever the front hand
+    // holds something that leaves the back hand free and the back hand is
+    // empty, it reaches for its point - steel first, the board when nothing is
+    // left - on the idle frame the body's own start_draw asks for.
+    {
+      const main = self.slot ? WEAPONS[self.slot.id] : null;
+      const arm_free = self.shield_slot >= 0 && self.hold[1].state === 'free'
+        && !(main && main.two_hand);
+      if (arm_free && idle && self.hand_slot >= 0) {
+        const off_reach = self.draw_candidates(1).filter((k) => !self.holstered(k));
+        const off_steel = off_reach.filter((k) => !(WEAPONS[self.slots[k].id] || {}).shield);
+        const off_try = off_steel.length ? off_steel : off_reach;
+        if (off_try.length) {
+          self.off_want = self.anchor_of(off_try[0]);
+          this.key('off_draw', 0.05);
+        }
+      }
     }
 
     // The want is STATE, not a press. A 50 ms pulse is swallowed by a stun and

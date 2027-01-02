@@ -182,6 +182,27 @@ export class Joint {
     this.child.a += dphi * this.child.invI / wSum;
     this.parent.a -= dphi * this.parent.invI / wSum;
   }
+
+  // velocity-level rigid constraint: relative velocity at the anchors is zero
+  solveVelocity() {
+    const A = this.parent, B = this.child;
+    const { pA, pB, r1x, r1y, r2x, r2y } = this.anchors();
+    for (const [nx, ny] of [[1, 0], [0, 1]]) {
+      const vAx = A.vx - A.w * r1y, vAy = A.vy + A.w * r1x;
+      const vBx = B.vx - B.w * r2y, vBy = B.vy + B.w * r2x;
+      const cdot = (vBx - vAx) * nx + (vBy - vAy) * ny;
+      if (Math.abs(cdot) < 1e-12) continue;
+      const r1n = r1x * ny - r1y * nx;
+      const r2n = r2x * ny - r2y * nx;
+      const w = A.invm + r1n * r1n * A.invI + B.invm + r2n * r2n * B.invI;
+      if (w < 1e-12) continue;
+      const J = -cdot / w;
+      const jx = J * nx, jy = J * ny;
+      A.vx -= jx * A.invm; A.vy -= jy * A.invm; A.w -= (r1x * jy - r1y * jx) * A.invI;
+      B.vx += jx * B.invm; B.vy += jy * B.invm; B.w += (r2x * jy - r2y * jx) * B.invI;
+    }
+  }
+
 }
 
 // A MUSCLE'S CONTRACT. The muscle is a force, not a constraint: its torque
@@ -409,6 +430,23 @@ export class FloorContact {
       this.jn += corr;
       this.jImp += corr / (w * h);
     }
+  }
+
+  // velocity-level inelastic contact: the touching point's normal velocity is zero
+  velocity(h, gAcc) {
+    if (!this.enabled || !this.mu) return;
+    const s = this.seg;
+    const p = this.point();
+    const faceY = this.faceOther ? Math.min(p.y, this.faceOther.point().y) : p.y;
+    if (faceY > 0.006) return;
+    const rx = p.x - s.x;
+    const vn = s.vy + s.w * rx;
+    if (Math.abs(vn) < 1e-12) return;
+    const w = s.invm + rx * rx * s.invI;
+    if (w < 1e-12) return;
+    const J = -vn / w;
+    s.vy += J * s.invm;
+    s.w += rx * J * s.invI;
   }
 
   // THE LOAD'S MEMORY, SETTLED ONCE PER SUBSTEP. The digs re-fire every
@@ -676,6 +714,15 @@ export class Grip {
   worldPoint() { return this.held.point(this.local.x, this.local.y); }
 
   solve() {
+    // THE HOLD IS A VELOCITY CONSTRAINT, NOT A TELEPORT. The old positional
+    // solve closed the whole hand-to-anchor distance in one substep; the
+    // read-back turned that correction into velocity (measured: a grip
+    // closing 0.3 m at t=12.14 spiked the trunk to 122 rad/s and yanked both
+    // bodies to the floor). The velocity pass pins the two points and closes
+    // the remaining gap at a bounded pace.
+  }
+
+  solveVelocity(h) {
     const hp = this.hand.point(this.hand.len / 2, 0);
     const bp = this.held.point(this.local.x, this.local.y);
     const ex = bp.x - hp.x, ey = bp.y - hp.y;
@@ -685,17 +732,26 @@ export class Grip {
     const nx = ex / dist, ny = ey / dist;
     const r1x = hp.x - this.hand.x, r1y = hp.y - this.hand.y;
     const r2x = bp.x - this.held.x, r2y = bp.y - this.held.y;
-    const w1 = this.hand.invm + (r1x * ny - r1y * nx) ** 2 * this.hand.invI;
-    const w2 = this.held.invm + (r2x * ny - r2y * nx) ** 2 * this.held.invI;
-    const w = w1 + w2;
-    if (w < 1e-12) return;
-    const corr = dist / w;
-    const cx = corr * nx, cy = corr * ny;
-    this.hand.x += cx * this.hand.invm; this.hand.y += cy * this.hand.invm;
-    this.hand.a += (r1x * cy - r1y * cx) * this.hand.invI;
-    this.held.x -= cx * this.held.invm; this.held.y -= cy * this.held.invm;
-    this.held.a -= (r2x * cy - r2y * cx) * this.held.invI;
-    this.pressure += corr;
+    const close = Math.min(0.6, dist / Math.max(h, 1e-4) * 0.25);
+    const dx = -close * nx, dy = -close * ny;
+    const maxImp = 6000 * h;
+    for (let axis = 0; axis < 2; axis++) {
+      const ax = axis === 0 ? 1 : 0, ay = axis === 0 ? 0 : 1;
+      const c1 = r1x * ay - r1y * ax, c2 = r2x * ay - r2y * ax;
+      const w = this.hand.invm + c1 * c1 * this.hand.invI + this.held.invm + c2 * c2 * this.held.invI;
+      if (w < 1e-12) continue;
+      const vrel = (this.held.vx * ax + this.held.vy * ay + this.held.w * c2)
+        - (this.hand.vx * ax + this.hand.vy * ay + this.hand.w * c1);
+      const des = dx * ax + dy * ay;
+      const lambda = clamp((des - vrel) / w, -maxImp, maxImp);
+      this.hand.vx -= lambda * ax * this.hand.invm;
+      this.hand.vy -= lambda * ay * this.hand.invm;
+      this.hand.w -= lambda * c1 * this.hand.invI;
+      this.held.vx += lambda * ax * this.held.invm;
+      this.held.vy += lambda * ay * this.held.invm;
+      this.held.w += lambda * c2 * this.held.invI;
+      this.pressure += Math.abs(lambda);
+    }
   }
 }
 
@@ -846,10 +902,28 @@ export class Dynamics {
       for (const s of this.segments) {
         if (s.pinned) { s.vx = 0; s.vy = 0; s.w = 0; continue; }
         s.vx = (s.x - s.prevx) / h;
-        s.vy = (s.y - s.prevy) / h;
+        s.vy = (s.y - s.prevy - Math.max(0, s.digDy || 0)) / h;
         s.w = (s.a - s.preva) / h;
       }
 
+      for (let vit = 0; vit < 8; vit++) {
+        for (const g of this.grips) g.solveVelocity(h);
+        for (const c of this.floorContacts) c.velocity(h, this.g);
+      }
+      {
+        const comCap = 0.4;
+        const groups = new Map();
+        for (const s of this.segments) {
+          if (s.pinned || !s.body) continue;
+          let g = groups.get(s.body);
+          if (!g) groups.set(s.body, g = { m: 0, p: 0, segs: [] });
+          g.m += s.m; g.p += s.m * s.vy; g.segs.push(s);
+        }
+        for (const g of groups.values()) {
+          const comVy = g.p / g.m;
+          if (comVy > comCap) for (const s of g.segs) s.vy -= (comVy - comCap);
+        }
+      }
       for (const c of this.bodyContacts) { c.pSum += c.pressure; c.pressure = 0; c.subSpend = 0; }
       for (const g of this.grips) { g.pSum = (g.pSum || 0) + g.pressure; g.pressure = 0; }
       for (const c of this.floorContacts) c.settle(h, this.iterations);
