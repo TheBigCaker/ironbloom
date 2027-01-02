@@ -165,7 +165,16 @@ export class Joint {
     if (this.min === -Infinity && this.max === Infinity) return;
     const phi = this.phi();
     const clamped = clamp(phi, this.min, this.max);
-    const dphi = clamped - phi;       // 0 when the joint is inside its bone
+    // THE LIMIT WRAPS THE SHORTEST ARC. A spun chain's joints sit whole
+    // turns past their edges in the unwrapped ledger while occupying the
+    // very pose the edge names - the raw dphi then read radians of phantom
+    // travel and the limit slammed the joint every call (measured, a heap's
+    // kick cycle wound w to 50 on a body nobody drove). The bone's limit is
+    // about the pose: the walk takes the shortest arc, the state keeps its
+    // history. (old->new: dphi raw -> wrapped to the shortest arc.)
+    let dphi = (clamped - phi) % (2 * Math.PI);
+    if (dphi > Math.PI) dphi -= 2 * Math.PI;
+    else if (dphi < -Math.PI) dphi += 2 * Math.PI;
     if (dphi === 0) return;
     const wSum = this.parent.invI + this.child.invI;
     if (wSum < 1e-12) return;
@@ -221,9 +230,26 @@ export class Muscle {
     if (err > Math.PI) err -= 2 * Math.PI;
     else if (err < -Math.PI) err += 2 * Math.PI;
     const kp = this.resolve(this.kp), kd = this.resolve(this.kd);
-    let tq = kp * err - kd * wRel;
-    if (this.extra) tq += this.extra();
     const cap = this.resolve(this.cap);
+    // THE DAMPER HAS ITS OWN, SMALLER CEILING. The old law capped the SUM:
+    // a spun chain's kd term saturated at the muscle's full strength, and a
+    // damper that saturates there flips a full-strength slam with every
+    // overshoot - the pump behind the barrel-roll (measured, hips +/-19
+    // rad/s per half-second on a body nobody drove). A real muscle's
+    // viscosity is a fraction of its contraction: the damping carries a
+    // fifth of the cap, the contraction keeps its own.
+    // THE DAMPER'S OWN CEILING, on the heap's tone only. A spun chain's kd
+    // term saturates at the muscle's full strength, and a damper that
+    // saturates there flips a full-strength slam with every overshoot - the
+    // pump behind the barrel-roll (measured, hips +/-19 rad/s per
+    // half-second on a body nobody drove). While the body's tissue carries
+    // its heap tone (the physique's own gate) the damping carries a fifth
+    // of the cap; a standing or moving body keeps its full damping.
+    const soft = j.parent.tone || j.child.tone;
+    const kdCap = soft ? 0.2 * cap : cap;
+    let tq = clamp(kp * err, -(soft ? 0.3 * cap : cap), soft ? 0.3 * cap : cap);
+    tq += clamp(-kd * wRel, -kdCap, kdCap);
+    if (this.extra) tq += this.extra();
     tq = clamp(tq, -cap, cap);
     this.torque = tq;
     if (tq === 0) return;
@@ -344,7 +370,17 @@ export class FloorContact {
       // correction brings the corner to the plane and never past it for the
       // centre's own share (invm/w <= 1), so the digs carry the stance's
       // support without launching the segment
-      const corr = -p.y / w;
+      // THE DIG'S ANSWER HAS A MATTER CEILING. A limb swept into the floor
+      // by a spun trunk dug deep, and the single-substep resolution read
+      // implied point velocities of hundreds of m/s - the kick travelled
+      // back up the joints and the heap pumped itself (measured, w 81 on a
+      // body nobody drove). The ceiling is per call: the lift's implied
+      // point speed stays under 30 m/s and the lever's angular share under
+      // 0.05 rad a call, so a deep dig resolves over the calls it takes and
+      // a resting mass is untouched. (old->new: the dig's corr raw ->
+      // ceilinged per call.)
+      const maxCorr = Math.min(30 * h / s.invm, 0.05 * w / Math.max(1e-9, Math.abs(rx) * s.invI));
+      const corr = clamp(-p.y / w, 0, maxCorr);
       s.y += corr * s.invm;
       s.a += corr * rx * s.invI;
       this.jn += corr;
@@ -706,6 +742,28 @@ export class Dynamics {
       for (const s of this.segments) {
         if (s.pinned) { s.vx = 0; s.vy = 0; s.w = 0; continue; }
         s.vy -= this.g * h;
+        // THE HEAP'S TONE (see the physique's own step): the flailed body's
+        // tissue damps every member's spin on the quarter-second.
+        if (s.tone) s.w -= s.w * Math.min(1, h / 0.12);
+      }
+      // THE FLOOR'S OWN ROLLING RESISTANCE, on every loaded landing of a
+      // body that is down or tipped. A point contact prices sliding, never
+      // rolling: a fallen body kept its fall's spin (measured, a heap
+      // rolling at 4-44 rad/s for whole bouts) and, once calm, still crept
+      // - the trunk is a cylinder on a plane and any offset of the COM from
+      // the crest line is a constant gravity torque nothing opposed. A real
+      // body stops in half a turn because its tissue deforms and its lumps
+      // bite: the honest analog is a load-priced angular brake at each
+      // loaded contact - zero at rest, capped by the moment the loaded
+      // patch can anchor. The walk's soles never carry it (their rock is
+      // the stride): the flag is set only for a downed or tipped body.
+      for (const c of this.floorContacts) {
+        if (!c.rollBrake || !c.enabled || (c.loadLP || 0) < 20) continue;
+        const s = c.seg;
+        if (s.pinned) continue;
+        const cap = 0.5 * c.loadLP;
+        const k = 150 * Math.min(1, c.loadLP / 700);
+        s.w -= clamp(k * s.w, -cap, cap) * h * s.invI;
       }
       for (const m of this.muscles) m.applyVelocity(h);
 
