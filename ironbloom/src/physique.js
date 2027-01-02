@@ -111,10 +111,16 @@ export const PHYS_GAINS = {
 };
 
 // the joint limits, in each joint's own relative angle. The hinges measured
-// from the standing rest; the knee and the ankle are handed hinges whose
-// limits mirror with the facing (a knee bends heel-back, whichever way the
-// body faces). The femur's 0.9 and the tibia's 1.1 are the bones' own
-// limits; BODY.hip_swing stays the drive's range inside the hip's.
+// from the standing rest; the hip, the knee and the ankle are handed hinges
+// whose limits mirror with the facing (a knee bends heel-back, whichever way
+// the body faces). The hip's flexion (2.2 rad, the thigh to the chest) and
+// extension (0.5 rad) and the knee's flexion (2.4 rad) are the bones' own
+// ranges: the old symmetric 0.9 rad hip (51.6 deg either way) and 1.1 rad
+// knee could not fold a supine body's leg under its pelvis at all - the
+// foot could not reach the floor beside the hip - so no rise from the floor
+// was geometrically possible. (old->new: LIM.hipSwing 0.9 symmetric, kneeFlex
+// 1.1 -> hipFlex 2.2 / hipExt 0.5, kneeFlex 2.4, mirrored with the facing.)
+// BODY.hip_swing stays the drive's range inside the hip's.
 // THE TRUNK'S FRAME, in the old trunk rod's coordinates (local +x runs up
 // from the hip line's âˆ’0.19 to the skull's +0.665). The three trunk rods and
 // every anchor conversion derive from this one table.
@@ -124,8 +130,9 @@ const LIM = {
   shoulderSpread: 2.6,
   elbow: [0, 2.4],
   wrist: [-1.3, 1.3],
-  hipSwing: 0.9,
-  kneeFlex: 1.1,
+  hipFlex: 2.2,
+  hipExt: 0.5,
+  kneeFlex: 2.4,
   ankleSwing: 0.7,
 };
 
@@ -277,7 +284,8 @@ export class Physique {
       parent: this.root, child: this.legs[i].thigh,
       pLocal: { x: TRUNK.hip - ABD_MID, y: this.legs[i].side * 0.07 },
       cLocal: { x: -half(this.legs[i].thigh), y: 0 },
-      min: -Math.PI - LIM.hipSwing, max: -Math.PI + LIM.hipSwing,
+      min: facing > 0 ? -Math.PI - LIM.hipExt : -Math.PI - LIM.hipFlex,
+      max: facing > 0 ? -Math.PI + LIM.hipFlex : -Math.PI + LIM.hipExt,
     }));
     this.knee = [0, 1].map((i) => J({
       parent: this.legs[i].thigh, child: this.legs[i].shank, cLocal: { x: -half(this.legs[i].shank), y: 0 },
@@ -519,7 +527,7 @@ export class Physique {
           // its pace - and the seat band's own machinery keeps its muscle.
           const pw3 = ((this.root.a - Math.PI / 2 + Math.PI) % (2 * Math.PI) + 2 * Math.PI)
             % (2 * Math.PI) - Math.PI;
-          const deep = Math.abs(pw3) > 1.95;
+          const deep = Math.abs(pw3) > 1.95 && this.root.y < 0.55;
           return MUSCLE_TORQUE.hip * (this.rollSled ? 0.12 : (deep ? 0.15 : 1));
         },
         () => (this.rising && this.riseTWorld != null)
@@ -546,7 +554,8 @@ export class Physique {
               // the difference and picks the wrap branch nearest the
               // window - the sweep that proceeds through the hang on the
               // fall's own side.
-              const lo = -Math.PI - LIM.hipSwing + 0.05, hi = -Math.PI + LIM.hipSwing - 0.05;
+              const lo = (facing > 0 ? -Math.PI - LIM.hipExt : -Math.PI - LIM.hipFlex) + 0.05;
+              const hi = (facing > 0 ? -Math.PI + LIM.hipFlex : -Math.PI + LIM.hipExt) - 0.05;
               const w2 = (x) => { let a = x % (2 * Math.PI); if (a > Math.PI) a -= 2 * Math.PI; else if (a < -Math.PI) a += 2 * Math.PI; return a; };
               const near = (r0) => clamp(r0, lo, hi);
               // THE SEAT'S OWN LINE. When this leg's sole carries (the
@@ -666,30 +675,24 @@ export class Physique {
                 return near(w2((-Math.PI + facing * (this.hipT[i] + (this.hipCor ? this.hipCor[i] : 0)))
                   - this.root.a));
               }
-              if (Math.abs(pitchW) < 1.95 && situp >= 1) {
+              // THE SEAT'S LINE AIMS AT THE PLANE, NOT AT THE AIR. The
+              // aim's target is the point the ankle should stand on: the
+              // COM's own ground x (the soles march under the COM), never
+              // behind the hip's own line (a COM lying over the hip aimed
+              // the thigh up-back over the chest - the cannonball), at the
+              // ankle's height above the floor (a sole's contact corners
+              // read y=0 on the plane, and aiming at y=0 from a hip lying
+              // on the plane pointed the thigh flat along the floor: the
+              // heel never came under the body). It owns the whole rise
+              // past the sit-up's finish (the old 1.95 pitch gate handed
+              // the heap to the park at the squat's own pitch, and the
+              // park's parked fold stalled the hip mid-window).
+              if (situp >= 1) {
                 const hipPt = this.root.point(this.hip[i].pLocal.x, this.hip[i].pLocal.y);
-                const sx = (this.soles[i][0].point().x + this.soles[i][1].point().x) / 2;
-                const syNow = (this.soles[i][0].point().y + this.soles[i][1].point().y) / 2;
-                // THE SEAT'S LINE AIMS AT THE PLANE, NOT AT THE AIR. The
-                // aim's target is the sole's own x ON the plane: a sole in
-                // the air made the ask chase itself (the thigh aims at
-                // where the sole already is, the fold holds the sole up,
-                // the load never builds - measured, 0/0 loads for whole
-                // windows). The plane's own touch is the aim.
-                // THE SEAT'S LINE CAPTURES THE COM. The line aimed at the
-                // sole's own x held the perch forever - measured, a heap sat
-                // at wrapped pitch 1.85 for twelve seconds while the COM ran
-                // 0.8 m outside its soles (0/0 loads, no march, no vault):
-                // the line pointed where the sole already was, so the sole
-                // never moved. The capture's stride: when the COM sits
-                // outside the sole line, the aim takes the COM's own ground
-                // point - the thigh stretches toward under the body, the
-                // sole marches with it, and the load builds where the vault
-                // needs its column.
-                let ax = sx;
+                const sy = this.ankleH;
                 const comPt = this.com();
-                if (Math.abs(comPt.x - sx) > 0.15) ax = comPt.x;
-                const sy = Math.min(syNow, 0.08);
+                let ax = comPt.x;
+                if ((ax - hipPt.x) * facing < 0.15) ax = hipPt.x + facing * 0.15;
                 return near(w2(Math.atan2(sy - hipPt.y, ax - hipPt.x) - this.root.a));
               }
               // THE PARK PICKS ITS OWN EDGE. The old park rode facing onto
@@ -2697,9 +2700,14 @@ export class Physique {
       // (measured, a heap winding 1-2 rad a second through whole bouts).
       // The flail holds until the body is genuinely caught - the pitch
       // inside the standing gate, or a sole carrying the vault's column.
+      const feetDown = [0, 1].some((k) => f.feet[k].planted
+        && Math.min(this.soles[k][0].point().y, this.soles[k][1].point().y) < 0.03);
+      this.feetDown = feetDown;
       const caught = Math.abs(pitch) < 0.9
         || ((this.soles[0][0].loadLP || 0) + (this.soles[0][1].loadLP || 0)
-          + (this.soles[1][0].loadLP || 0) + (this.soles[1][1].loadLP || 0)) > 150;
+          + (this.soles[1][0].loadLP || 0) + (this.soles[1][1].loadLP || 0)) > 150
+        || (Math.abs(pitch) < 1.95 && Math.abs(this.root.w) < 0.4)
+        || (feetDown && this.root.y > 0.5);
       // the caught gate arms the flail too, and the arm wants the fall to
       // be REAL: a standing body's lean through the fallen gate still
       // carries its sole load (measured, the hinge hold's heel at 2620 N),

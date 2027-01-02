@@ -944,7 +944,8 @@ export class Fighter {
   lane_gap(foe) { return Math.abs(this.lane - ((foe && foe.lane) || 0)); }
 
   start_strafe(dir) {
-    if (this.strafe_move || this.roll || this.stun > 0 || this.clock < this.strafe_cd) return false;
+    if (this.strafe_move || this.roll || this.stun > 0 || this.clock < this.strafe_cd
+      || this.ko || this.down > this.clock) return false;
     // no lean means the body steps off its lead foot: out of the line it is already on
     const d = Math.abs(dir || 0) > 0.2 ? Math.sign(dir) : (this.lane > 0.02 ? -1 : 1);
     this.strafe_move = { t: 0, total: STRAFE_STEP.time, dir: d, dist: STRAFE_STEP.dist, travel: 0 };
@@ -954,7 +955,8 @@ export class Fighter {
   }
 
   start_roll(a) {
-    if (this.roll || this.stun > 0 || this.clock < this.roll_cd) return false;
+    if (this.roll || this.stun > 0 || this.clock < this.roll_cd
+      || this.ko || this.down > this.clock) return false;
     const dir = a && Math.abs(a.x || 0) > 0.1 ? Math.sign(a.x) : this.facing;
     const line = roll_line(this);
     this.roll = { t: 0, total: ROLL.time, dir, dist: line.dist };
