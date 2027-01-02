@@ -1064,7 +1064,7 @@ export class Physique {
           const Kx = this.legs[i].thigh.point(this.legs[i].thigh.len, 0);
           const Sx = (this.soles[i][0].point().x + this.soles[i][1].point().x) / 2;
           const lever = Math.max(0, (Kx.x - Sx) * facing);
-          return clamp(N * lever, 0, MUSCLE_TORQUE.knee * 0.9);
+          return clamp(N * lever, 0, MUSCLE_TORQUE.knee * 0.9) * facing;
         });
       // THE ANKLE HOLDS THE SHANK VERTICAL IN THE WORLD (the COP's
       // plantarflex bias rides it): the sole's contact flattens the foot, so
@@ -1383,6 +1383,7 @@ export class Physique {
     // and drops the contact noise. (new with the stand's balance fix.)
     const lp = (cur, v) => (cur == null ? v : cur + (v - cur) * Math.min(1, dt / 0.08));
     this.eXLP = lp(this.eXLP, eX);
+    this.wLP = lp(this.wLP, this.root.w);
     this.vRelLP = lp(this.vRelLP, vRel);
     this.balance = eX;
     this.rollRel = [0, 0];
@@ -1552,7 +1553,8 @@ export class Physique {
       const liftLeg = ph0pre > ph1pre ? 0 : 1;
       const stLeg = 1 - liftLeg;
       const soleSt = (this.soles[stLeg][0].point().x + this.soles[stLeg][1].point().x) / 2;
-      const offRem = (com.x - soleSt) * (goSign || 1);
+      const travel = goSign * facing;
+      const offRem = (com.x - soleSt) * (travel || 1);
       const closerFace = Math.min(
         this.soles[liftLeg][0].point().y, this.soles[liftLeg][1].point().y);
       const liftInWin = Math.abs(offRem) < 0.07 && closerFace < 0.02
@@ -1827,22 +1829,17 @@ export class Physique {
           }
         }
         // the tissue's own drive scales the stride's amplitude
-        const A = (b.hip_swing || 0.42) * (act ? clamp(act.leg[i].hip_t ?? 0, -1, 1) / (b.hip_swing || 0.42) : 0);
+        const A = (b.hip_swing || 0.42) * (act ? Math.abs(clamp(act.leg[i].hip_t ?? 0, -1, 1)) / (b.hip_swing || 0.42) : 0);
         const amp = Math.min(A, b.hip_swing || 0.42) * ramp * (this.coneThrottle ?? 1);
         this.gaitAmp = amp;
         this.gaitStance = this.gaitStance || [0, 0];
         this.gaitStance[i] = swinging ? -1 : closing ? -2 : (landing ? 1 : sP);
         const ampEff = swinging && this.placeAmp != null ? this.placeAmp : amp;
-        if (goSign < 0) {
-          this.hipT[i] = swinging ? -ampEff * (1 - Math.cos(Math.PI * sS)) / 2
-            : passOver ? 0.55 : closing ? 0.55 * (1 - sC) : -Math.abs(ampEff);
-        } else {
-          this.hipT[i] = ampEff
-            * (passOver ? (1 - 2 * sP)
-              : closing ? (-1 + sC)
-              : swinging ? (1 - Math.cos(Math.PI * sS)) / 2
-              : 1) * goSign;
-        }
+        this.hipT[i] = ampEff
+          * (passOver ? (1 - 2 * sP)
+            : closing ? (-1 + sC)
+            : swinging ? (1 - Math.cos(Math.PI * sS)) / 2
+            : 1) * goSign;
         // THE CROUCH'S VAULT, the height's owner (the knee's fold reads
         // this.crouchKneeOff[i]; see the stance knee's target): while the
         // other leg swings at its planned footfall, this stance knee folds
@@ -1948,7 +1945,7 @@ export class Physique {
         // stands). (old->new: walk = facing*goSign -> walk = goSign; the
         // lift's offRem frame factor facing*goSign -> goSign, the bias's
         // push-off and the vault's split ride the same travel frame.)
-        const walk = goSign;          // the passage's direction
+        const walk = goSign * facing;          // the passage's direction
         this.hipCor = this.hipCor || [0, 0];
         this.gaitMode = this.gaitMode || ['stance', 'stance'];
         this.gaitMode[i] = swinging ? 'swing' : closing ? 'closing' : 'stance';
@@ -2238,7 +2235,7 @@ export class Physique {
           // passage plan's ramp 0.10 -> 0.22, reaching the sole's center
           // from the mesh's own capture distance).
           const off = this.passOff + 0.22 * (passOver ? sP : 1) * walk;
-          const prog = (com.x - (soleC + off * walk)) * walk;
+          const prog = (com.x - (soleC + off)) * walk;
           const vErr = (comV - PHYS_GAINS.stance.vdes * (amp / (b.hip_swing || 0.42)) * (0.25 + 0.75 * (passOver ? sP : 1)) * walk) * walk;
           // THE PASSAGE TRIM'S SIGN IS THE FLAT SOLE'S, NOT THE ROCK'S.
           // The old -kx*prog was tuned on the rock walk, where the trim's
@@ -2252,7 +2249,7 @@ export class Physique {
           // +kx*prog + kv*vErr; the copDamp term keeps its sign - the
           // feet's forward slide under the COM is real and the heel-press
           // chases it correctly).
-          this.ankleT[i] = clamp(PHYS_GAINS.stance.kx * prog + PHYS_GAINS.stance.kv * vErr, -0.06, 0.06) * facing
+          this.ankleT[i] = clamp(PHYS_GAINS.stance.kx * prog + PHYS_GAINS.stance.kv * vErr, -0.06, 0.06) * goSign
             + clamp(PHYS_GAINS.copDamp * vRel * facing, -0.05, 0.05);
           // THE TRIM'S OUTPUT IS MIRRORED WITH THE BODY. The trim's inputs
           // are travel-frame (prog and vErr ride walk, and vRel is the
@@ -2377,7 +2374,7 @@ export class Physique {
             : this.chaseX[i] + ((com.x - soleC) - this.chaseX[i]) * Math.min(1, dt / 0.08);
           const chase = clamp(1.2 * this.chaseX[i] * facing
             + 0.3 * (this.vRelLP ?? vRel) * facing, -0.20, 0.20);
-          this.ankleT[i] += this.biasRel[i] * (-facing * this.copBiasRun[i] / KP.ankle)
+          this.ankleT[i] += this.biasRel[i] * (-goSign * this.copBiasRun[i] / KP.ankle)
             + (1 - this.biasRel[i]) * clamp(chase, -0.20, 0.20);
           // THE BIAS FOLLOWS THE BODY IT CARRIES. The stride's static ankle
           // torque is not one number: the equilibrium shifts as the soles
@@ -2411,7 +2408,7 @@ export class Physique {
           // body-relative travel direction; the world walk carries no body
           // frame, and the plan's pitch is a facing-local quantity.)
           const pitchFwd = -(this.root.a - Math.PI / 2) * facing;
-          const pitchRate = -this.root.w * facing;
+          const pitchRate = -this.wLP * facing;
           const pitchErr = goSign * 0.12 * (2 * (passOver ? sP : 1) - 1) - pitchFwd;
           const Nsole = this.soleLoad(i);
           // THE CAP'S LEVER IS THE HIP'S OWN HEIGHT. The comment prices the
@@ -2444,8 +2441,8 @@ export class Physique {
           // (old->new: the pitch cap's ceiling 0.16 -> 0.18, the muscle's
           // own 900 N*m.)
           const pitchCap = clamp(WORLD.floor_friction * Nsole * 0.9 * hipH / KP.hip, 0.02, 0.18);
-          this.hipCor[i] = clamp((-PHYS_GAINS.stance.kp * pitchErr - PHYS_GAINS.stance.kw * pitchRate
-            - PHYS_GAINS.stance.kc * prog - PHYS_GAINS.stance.kvh * vErr) / KP.hip, -pitchCap, pitchCap);
+          this.hipCor[i] = clamp((+PHYS_GAINS.stance.kp * pitchErr - PHYS_GAINS.stance.kw * pitchRate
+            + (PHYS_GAINS.stance.kc * prog + PHYS_GAINS.stance.kvh * vErr) * goSign) / KP.hip, -pitchCap, pitchCap);
         }
         // THE LANDING HOLDS THE DESCENT'S OWN POSE. The landing window's
         // hip target is the sweep's profile value (ampEff, full forward),
@@ -2966,7 +2963,7 @@ export class Physique {
           // 900 N*m = 0.18 rad; old->new: the ceiling 0.16 -> 0.18.)
           const pitchCap = clamp(WORLD.floor_friction * Nsole * 0.9 * hipH / KP.hip, 0.02, 0.18);
           const pitchErr = (this.root.a - Math.PI / 2) * facing;   // the gait's pitchErr with the passage plan at zero
-          const pitchRate = -this.root.w * facing;
+          const pitchRate = -this.wLP * facing;
           this.hipCor = this.hipCor || [0, 0];
           if (this.hipCorTest) {}
           // THE STAND'S COM SHARE LEANS THE TRUNK BACK AGAINST A COM THAT
@@ -2978,7 +2975,7 @@ export class Physique {
           // Measured with the stride's sign: jupiter's hipCor read -0.03 at
           // eX +0.14 â€” the controller folding the body INTO the fall it was
           // trying to catch â€” and the fold ran to the floor.
-          this.hipCor[i] = clamp((-PHYS_GAINS.stance.kp * pitchErr - PHYS_GAINS.stance.kw * pitchRate
+          this.hipCor[i] = clamp((+PHYS_GAINS.stance.kp * pitchErr - PHYS_GAINS.stance.kw * pitchRate
             + PHYS_GAINS.stance.kc * eXb + PHYS_GAINS.stance.kvh * vRelb) / KP.hip, -pitchCap, pitchCap);
         } else {
           this.hipCor = this.hipCor || [0, 0];
