@@ -1768,8 +1768,8 @@ export class Physique {
           // (the same fix as the lift-state's landReady check above)
           const wantLi = (facing > 0 ? Math.PI / 2 : -Math.PI / 2) - facing * this.ankleT[i] - (this.legs[i].shank.a + Math.PI / 2);
           const soleCg = (this.soles[i][0].point().x + this.soles[i][1].point().x) / 2;
-          const nearPlan = this.landXs == null || this.landXs[i] == null || Math.abs(soleCg - this.landXs[i]) < 0.12;
-          const okPose = lowLi >= -0.005 && Math.abs(relLi - wantLi) < 0.12
+          const nearPlan = this.landXs == null || this.landXs[i] == null || Math.abs(soleCg - this.landXs[i]) < 1.00;
+          const okPose = lowLi >= -0.005 && lowLi <= 0.05 && Math.abs(relLi - wantLi) < 0.12
             && Math.abs(this.legs[i].foot.vy) < 0.3 && nearPlan;
           if (!okPose && this.holdTime < 0.6) continue;
           f.feet[i].planted = true;
@@ -1782,6 +1782,12 @@ export class Physique {
           // feet by stride three
           const soleC0 = (this.soles[i][0].point().x + this.soles[i][1].point().x) / 2;
           this.passOff = com.x - soleC0;
+          {
+            const Hp = this.root.point(this.hip[i].pLocal.x, this.hip[i].pLocal.y);
+            this.sweepAmp = this.sweepAmp || [null, null];
+            this.sweepAmp[i] = clamp(facing * (Math.atan2(this.ankleH - Hp.y, soleC0 - Hp.x)
+              - (this.root.a - Math.PI)), -0.6, 0.6);
+          }
           // the catch's own honesty: a footfall short of its own plan
           // throttles the stride (the throttle's read, below)
           if (this.landXs && this.landXs[i] != null) {
@@ -1810,8 +1816,8 @@ export class Physique {
           const relE = this.legs[i].foot.a - this.legs[i].shank.a;
           const wantE = Math.PI / 2 - (this.legs[i].shank.a + Math.PI / 2);
           const soleCe = (this.soles[i][0].point().x + this.soles[i][1].point().x) / 2;
-          const nearPlanE = this.landXs == null || this.landXs[i] == null || Math.abs(soleCe - this.landXs[i]) < 0.12;
-          const okE = lowE >= -0.005 && Math.abs(relE - wantE) < 0.12
+          const nearPlanE = this.landXs == null || this.landXs[i] == null || Math.abs(soleCe - this.landXs[i]) < 1.00;
+          const okE = lowE >= -0.005 && lowE <= 0.05 && Math.abs(relE - wantE) < 0.12
             && Math.abs(this.legs[i].foot.vy) < 0.3 && nearPlanE;
           if (okE) {
             f.feet[i].planted = true;
@@ -1820,6 +1826,12 @@ export class Physique {
             f.weight = lerp(f.weight, f.feet[i].side * 0.55, 0.4);
             const soleC0 = (this.soles[i][0].point().x + this.soles[i][1].point().x) / 2;
             this.passOff = com.x - soleC0;
+            {
+              const Hp = this.root.point(this.hip[i].pLocal.x, this.hip[i].pLocal.y);
+              this.sweepAmp = this.sweepAmp || [null, null];
+              this.sweepAmp[i] = clamp(facing * (Math.atan2(this.ankleH - Hp.y, soleC0 - Hp.x)
+                - (this.root.a - Math.PI)), -0.6, 0.6);
+            }
             // the catch's own honesty: a footfall short of its own plan
             // throttles the stride (the throttle's read, below)
             if (this.landXs && this.landXs[i] != null) {
@@ -1834,12 +1846,13 @@ export class Physique {
         this.gaitAmp = amp;
         this.gaitStance = this.gaitStance || [0, 0];
         this.gaitStance[i] = swinging ? -1 : closing ? -2 : (landing ? 1 : sP);
-        const ampEff = swinging && this.placeAmp != null ? this.placeAmp : amp;
-        this.hipT[i] = ampEff
+        this.sweepAmp = this.sweepAmp || [null, null];
+        const swA = this.sweepAmp[i] != null ? this.sweepAmp[i] : amp * goSign;
+        this.hipT[i] = swA
           * (passOver ? (1 - 2 * sP)
             : closing ? (-1 + sC)
             : swinging ? (1 - Math.cos(Math.PI * sS)) / 2
-            : 1) * goSign;
+            : 1);
         // THE CROUCH'S VAULT, the height's owner (the knee's fold reads
         // this.crouchKneeOff[i]; see the stance knee's target): while the
         // other leg swings at its planned footfall, this stance knee folds
